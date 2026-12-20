@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}{% translate "Zeitplan" %}{% endblock %}
+{% block content %}
+<div class="page-title"><span class="crumb">{% translate "Zeitpläne" %}</span><span class="sep">›</span><h1>{% if form.instance.pk %}{{ form.instance.template.name }}{% else %}{% translate "Neu" %}{% endif %}</h1></div>
+<p class="lead">{% blocktranslate with name=project.name %}Projekt {{ name }}{% endblocktranslate %}</p>
+<section class="card form-card">
+  <form method="post" class="form" autocomplete="off">{% csrf_token %}{{ form.as_div }}
+    <div class="actions"><a class="btn" href="{% url 'schedules:list' project.slug %}">{% translate "Abbrechen" %}</a><button type="submit" class="btn btn-primary">{% icon "check" %}{% translate "Speichern" %}</button></div>
+  </form>
+</section>
+{% endblock %}

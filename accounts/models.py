@@ -1,0 +1,15 @@
+from django.conf import settings
+from django.contrib.auth.models import AbstractUser
+from django.db import models
+from django.utils.translation import gettext_lazy as _
+
+
+class User(AbstractUser):
+    display_name = models.CharField(_("Anzeigename"), max_length=150, blank=True)
+    # Leer: Sprache des Browsers
+    language = models.CharField(_("Sprache"), max_length=10, blank=True, choices=settings.LANGUAGES)
+    # Checkliste «Erste Schritte» auf der Übersicht ausgeblendet
+    onboarding_hidden = models.BooleanField(default=False)
+
+    def __str__(self) -> str:
+        return self.display_name or self.get_username()

@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}{% translate "Backups" %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="page-title"><span class="crumb">{% translate "Administration" %}</span><span class="sep">›</span><h1>{% translate "Backups" %}</h1></div>
+  <form method="post" action="{% url 'backups:create' %}">{% csrf_token %}<button type="submit" class="btn btn-primary btn-md" data-busy="{% translate "Backup läuft …" %}">{% icon "archive" %}{% translate "Backup erstellen" %}</button></form>
+</div>
+{% if error %}<p class="result result-fail">{{ error }}</p>{% endif %}
+<section class="card">
+  <div class="card-head"><h2>{% translate "Gespeicherte Backups" %}{% info _("Vollständige Datenbank (pg_dump), verschlüsselt mit AES-256-GCM. Wiederherstellen nur mit demselben TACHYON_ENCRYPTION_KEYS. Automatisch täglich um 02:17, die ältesten werden gelöscht") %}</h2><span class="muted">{% blocktranslate with n=backups|length %}{{ n }} von max. {{ keep }}{% endblocktranslate %}</span></div>
+  {% if backups %}<table class="table">
+    <thead><tr><th>{% translate "Backup" %}</th><th>{% translate "Anlass" %}</th><th>{% translate "Version" %}</th><th class="right">{% translate "Größe" %}</th><th class="c">{% translate "Aktion" %}</th></tr></thead>
+    <tbody>{% for b in backups %}<tr>
+      <td><span class="mono">{{ b.name }}</span><span class="row-meta">{{ b.created_at|date:"d.m.Y H:i" }}{% if b.created_by %}, von {{ b.created_by }}{% endif %}</span></td>
+      <td>{{ b.reason }}</td>
+      <td class="mono">{{ b.version }}</td>
+      <td class="right num nowrap">{{ b.size|filesizeformat }}</td>
+      <td class="c nowrap"><div class="row-actions">
+        <a class="btn btn-icon btn-md" href="{% url 'backups:download' b.name %}" aria-label="{% translate "Herunterladen" %}" data-tip="{% translate "Herunterladen (verschlüsselt)" %}">{% icon "download" %}</a>
+        <a class="btn btn-icon btn-md" href="{% url 'backups:restore' b.name %}" aria-label="{% translate "Wiederherstellen" %}" data-tip="{% translate "Wiederherstellen" %}">{% icon "rotate" %}</a>
+        <form method="post" action="{% url 'backups:delete' b.name %}" data-confirm="Backup {{ b.name }} endgültig löschen?">{% csrf_token %}<button type="submit" class="btn btn-icon btn-md btn-danger" aria-label="{% translate "Löschen" %}" data-tip="{% translate "Löschen" %}">{% icon "trash" %}</button></form>
+      </div></td>
+    </tr>{% endfor %}</tbody>
+  </table>{% else %}<p class="note">{% translate "Noch keine Backups" %}</p>{% endif %}
+  {% if directory %}<p class="card-foot muted">{% translate "Ordner" %}: <span class="mono">{{ directory }}</span></p>{% endif %}
+</section>
+{% endblock %}

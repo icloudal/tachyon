@@ -1,0 +1,44 @@
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}{% translate "Workflows" %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="page-title"><span class="crumb">{{ project.name }}</span><span class="sep">›</span><h1>{% translate "Workflows" %}</h1></div>
+  <p class="lead">{% translate "Job-Templates und Freigaben nacheinander ausführen, zum Beispiel Check-Mode, Freigabe, Apply" %}</p></div>
+  {% if may_edit %}<a class="btn btn-primary" href="{% url 'workflows:create' project.slug %}">{% icon "plus" %}{% translate "Neuer Workflow" %}</a>{% endif %}
+</div>
+<section class="card">
+  {% if workflows %}
+  <table class="table">
+    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Schritte" %}</th><th class="c">{% translate "Aktion" %}</th></tr></thead>
+    <tbody>{% for wf in workflows %}<tr>
+      <td><b>{{ wf.name }}</b>{% if wf.description %}<div class="muted">{{ wf.description }}</div>{% endif %}</td>
+      <td><ol class="wf-chain">{% for s in wf.steps.all %}<li class="wf-chip wf-{{ s.kind }}">{% if s.kind == "approval" %}{% icon "lock" %}{% else %}{% mode_icon s.mode s.get_mode_display %}{% endif %}{{ s.label }}</li>{% empty %}<li class="muted">{% translate "Noch keine Schritte" %}</li>{% endfor %}</ol></td>
+      <td class="c"><div class="row-actions">
+        {% if may_run %}<form method="post" action="{% url 'workflows:start' project.slug wf.pk %}" data-confirm-title="{% translate "Workflow starten" %}" data-confirm="{% blocktranslate with name=wf.name %}«{{ name }}» wird gestartet. Die Job-Templates laufen mit ihren Standardwerten{% endblocktranslate %}" data-confirm-ok="{% translate "Starten" %}" data-confirm-tone="primary">{% csrf_token %}<button type="submit" class="btn btn-small btn-outline-acc">{% icon "play" %}{% translate "Starten" %}</button></form>{% endif %}
+        {% if may_edit %}<a class="btn btn-small btn-icon" href="{% url 'workflows:edit' project.slug wf.pk %}" aria-label="{% translate "Bearbeiten" %}" data-tip="{% translate "Bearbeiten" %}">{% icon "edit" %}</a>
+        <form method="post" action="{% url 'workflows:delete' project.slug wf.pk %}" data-confirm="{% translate "Workflow löschen? Der Verlauf bleibt erhalten" %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Löschen" %}" data-tip="{% translate "Löschen" %}">{% icon "trash" %}</button></form>{% endif %}
+      </div></td>
+    </tr>{% endfor %}</tbody>
+  </table>
+  {% else %}
+  <p class="empty">{% translate "Noch keine Workflows" %}</p>
+  {% endif %}
+</section>
+<section class="card">
+  <div class="card-head"><h2>{% translate "Verlauf" %}</h2></div>
+  {% if wruns %}
+  <table class="table">
+    <thead><tr><th>{% translate "Lauf" %}</th><th>{% translate "Gestartet" %}</th><th>{% translate "Workflow" %}</th><th>{% translate "Von" %}</th><th class="c">{% translate "Status" %}</th></tr></thead>
+    <tbody>{% for w in wruns %}<tr class="{% if w.status == 'failed' or w.status == 'denied' %}row-fail{% endif %}">
+      <td class="muted"><a href="{% url 'workflows:run' project.slug w.pk %}">{{ w.pk }}</a></td>
+      <td class="nowrap">{{ w.created_at|date:"d.m.Y H:i" }}</td>
+      <td><a href="{% url 'workflows:run' project.slug w.pk %}">{{ w.workflow_name }}</a></td>
+      <td>{% if w.created_by %}{{ w.created_by.get_username }}{% else %}–{% endif %}</td>
+      <td class="c">{% status_icon w.status w.get_status_display %}</td>
+    </tr>{% endfor %}</tbody>
+  </table>
+  {% else %}
+  <p class="empty">{% translate "Noch kein Workflow gestartet" %}</p>
+  {% endif %}
+</section>
+{% endblock %}

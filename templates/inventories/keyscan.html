@@ -1,0 +1,56 @@
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}SSH-Host-Keys {{ inv.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="page-title"><span class="crumb">{{ inv.name }}</span><span class="sep">›</span><h1>{% translate "SSH-Host-Keys prüfen" %}</h1>{% info _("Ansible verbindet nur mit Servern, deren Host-Key in known_hosts steht. So erkennt Tachyon, wenn sich jemand als dein Server ausgibt (Man-in-the-Middle). Der Scan holt die Schlüssel, übernommen werden sie erst nach deinem Vergleich") %}</div>
+</div>
+
+<ol class="ks-steps" aria-label="{% translate "Ablauf" %}">
+  <li class="done">{% icon "check" %}<span><b>{% translate "Gescannt" %}</b>{% blocktranslate with n=hosts|length %}{{ n }} von {{ total }} Hosts erreicht{% endblocktranslate %}</span></li>
+  <li class="now"><i>2</i><span><b>{% translate "Fingerprints vergleichen" %}</b>{% translate "Auf dem Server ausführen und mit der Liste unten vergleichen" %}</span></li>
+  <li><i>3</i><span><b>{% translate "Übernehmen" %}</b>{% translate "In known_hosts des Inventars speichern" %}</span></li>
+</ol>
+
+<section class="card ks-howto">
+  <div class="ks-cmd">
+    <span class="muted">{% translate "Auf jedem Server ausführen, am besten über die Konsole oder eine bereits vertraute Verbindung" %}{% info _("Zeigt den Fingerprint des eigenen Host-Keys. Stimmt er mit der Zeile hier überein, ist der Schlüssel echt. Für RSA oder ECDSA den Dateinamen anpassen, z. B. ssh_host_rsa_key.pub") %}</span>
+    <code>ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</code>
+    <button type="button" class="btn btn-icon btn-sm" data-copy="ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub" aria-label="{% translate "Befehl kopieren" %}" data-tip="{% translate "Befehl kopieren" %}">{% icon "copy" %}</button>
+  </div>
+</section>
+
+{% if changed %}<div class="danger-box ks-alert" role="alert">{% icon "alert" %}<div><b>{% blocktranslate count n=changed %}{{ n }} Host mit geändertem Schlüssel.{% plural %}{{ n }} Hosts mit geändertem Schlüssel.{% endblocktranslate %}</b> {% translate "Das passiert nach einer Neuinstallation, kann aber auch ein Angriff sein. Nur übernehmen, wenn du die Änderung erklären kannst" %}</div></div>{% endif %}
+
+<section class="card">
+  <div class="card-head"><h2>{% translate "Gefunden" %}</h2><span class="muted">{% blocktranslate count n=hosts|length %}{{ n }} Host{% plural %}{{ n }} Hosts{% endblocktranslate %}, {% blocktranslate count k=found|length %}{{ k }} Schlüssel{% plural %}{{ k }} Schlüssel{% endblocktranslate %}</span></div>
+  {% if hosts %}
+  <div class="ks-list">{% for h in hosts %}
+    <div class="ks-host ks-{{ h.status }}">
+      <div class="ks-head">
+        <span class="ks-state" data-tip="{% if h.status == 'changed' %}{% translate "Anderer Schlüssel als bisher hinterlegt" %}{% elif h.status == 'new' %}{% translate "Noch nicht in known_hosts" %}{% else %}{% translate "Bereits hinterlegt, unverändert" %}{% endif %}">{% if h.status == 'changed' %}{% icon "alert" %}{% elif h.status == 'new' %}{% icon "plus" %}{% else %}{% icon "check" %}{% endif %}</span>
+        <b>{{ h.name }}</b><span class="mono muted">{{ h.address }}</span>
+        <span class="ks-badge ks-b-{{ h.status }}">{% if h.status == 'changed' %}{% translate "Geändert" %}{% elif h.status == 'new' %}{% translate "Neu" %}{% else %}{% translate "Bekannt" %}{% endif %}</span>
+      </div>
+      <table class="table ks-keys"><colgroup><col class="w-type"><col><col class="w-copy"><col class="w-st"></colgroup>
+        <tbody>{% for k in h.keys %}<tr>
+          <td class="ks-type">{{ k.key_type }}{% if k.key_type == "ssh-ed25519" %} <span class="muted">{% translate "empfohlen" %}</span>{% endif %}</td>
+          <td class="mono ks-fp">{{ k.fingerprint }}</td>
+          <td class="c"><button type="button" class="btn btn-icon btn-sm" data-copy="{{ k.fingerprint }}" aria-label="{% translate "Fingerprint kopieren" %}" data-tip="{% translate "Fingerprint kopieren" %}">{% icon "copy" %}</button></td>
+          <td class="ks-st">{% if k.status != h.status %}<span class="ks-badge ks-b-{{ k.status }}">{% if k.status == 'changed' %}{% translate "Geändert" %}{% elif k.status == 'new' %}{% translate "Neu" %}{% else %}{% translate "Bekannt" %}{% endif %}</span>{% endif %}</td>
+        </tr>{% endfor %}</tbody>
+      </table>
+    </div>{% endfor %}
+  </div>
+  {% else %}<p class="empty">{% translate "Kein Server hat geantwortet" %}</p>{% endif %}
+</section>
+
+{% if missing %}<section class="card hint-card" role="note">
+  <div class="card-head"><h2>{% translate "Nicht erreicht" %}</h2><span class="muted">{{ missing|length }}</span></div>
+  <table class="table"><tbody>{% for name, address, port in missing %}<tr><td><b>{{ name }}</b></td><td class="mono muted">{{ address }}:{{ port }}</td><td class="muted">{% translate "Keine Antwort innerhalb von 5 Sekunden. Adresse, Port und Firewall prüfen, Tachyon muss den Server per SSH erreichen" %}</td></tr>{% endfor %}</tbody></table>
+</section>{% endif %}
+
+<div class="actions">
+  <a class="btn btn-md" href="{% url 'inventories:detail' project.slug inv.pk %}">{% translate "Abbrechen" %}</a>
+  {% if found %}<form method="post" action="{% url 'inventories:keyscan_apply' project.slug inv.pk %}" data-confirm-title="{% translate "SSH-Host-Keys übernehmen" %}" data-confirm="{% if changed %}{% blocktranslate count n=changed %}Achtung: {{ n }} Host mit geändertem Schlüssel. Der alte Schlüssel wird ersetzt. Hast du die Fingerprints auf den Servern geprüft?{% plural %}Achtung: {{ n }} Hosts mit geändertem Schlüssel. Der alte Schlüssel wird ersetzt. Hast du die Fingerprints auf den Servern geprüft?{% endblocktranslate %}{% else %}{% translate "Tachyon vertraut danach diesen Hosts. Hast du die Fingerprints mit den Servern verglichen?" %}{% endif %}" data-confirm-ok="{% translate "Übernehmen" %}"{% if not changed %} data-confirm-tone="primary"{% endif %}>{% csrf_token %}<button type="submit" class="btn btn-md {% if changed %}btn-danger-solid{% else %}btn-primary{% endif %}" data-busy="{% translate "Wird übernommen …" %}">{% icon "check" %}{% translate "Fingerprints stimmen, übernehmen" %}</button></form>{% endif %}
+</div>
+{% endblock %}

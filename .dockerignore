@@ -1,0 +1,10 @@
+.venv
+.git
+.superpowers
+__pycache__
+*.pyc
+.env
+static_collected
+tests
+docs
+deploy/helm

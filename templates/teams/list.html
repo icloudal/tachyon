@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}{% translate "Teams" %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="page-title"><span class="crumb">{% translate "Administration" %}</span><span class="sep">›</span><h1>{% translate "Teams" %}</h1></div>
+  <a class="btn btn-primary" href="{% url 'teams:create' %}">{% icon "plus" %}{% translate "Neues Team" %}</a>
+</div>
+<section class="card">
+  {% if teams %}
+  <table class="table">
+    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Gruppe im Identity Provider" %}</th><th class="c">{% translate "Mitglieder" %}</th><th>{% translate "Projekte" %}</th></tr></thead>
+    <tbody>{% for t in teams %}<tr>
+      <td><a href="{% url 'teams:edit' t.pk %}"><b>{{ t.name }}</b></a>{% if t.description %}<div class="muted">{{ t.description }}</div>{% endif %}</td>
+      <td class="mono">{{ t.sso_group|default:"–" }}</td>
+      <td class="c num">{{ t.members.all|length }}</td>
+      <td>{% for g in t.grants.all %}<span class="label-chip">{{ g.project.name }}: {{ g.get_role_display }}</span> {% empty %}–{% endfor %}</td>
+    </tr>{% endfor %}</tbody>
+  </table>
+  {% else %}<p class="empty">{% translate "Noch keine Teams" %}</p>{% endif %}
+</section>
+{% endblock %}

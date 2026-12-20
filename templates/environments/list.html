@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}{% translate "Environments" %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="page-title"><span class="crumb">{{ project.name }}</span><span class="sep">›</span><h1>{% translate "Environments" %}</h1></div>
+  <p class="lead">{% translate "Gemeinsame Variablen und Umgebungsvariablen, z. B. pro Stage. Secrets gehören in Credentials" %}</p></div>
+  {% if may_edit %}<a class="btn btn-primary" href="{% url 'environments:create' project.slug %}">{% icon "plus" %}{% translate "Neues Environment" %}</a>{% endif %}
+</div>
+<section class="card">
+  {% if environments %}
+  <table class="table">
+    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Beschreibung" %}</th><th class="c">{% translate "Job-Templates" %}</th><th>{% translate "Geändert" %}</th>{% if may_edit %}<th class="c">{% translate "Aktion" %}</th>{% endif %}</tr></thead>
+    <tbody>{% for e in environments %}<tr><td><b>{{ e.name }}</b></td><td class="desc">{{ e.description|default:"" }}</td><td class="c num">{{ e.template_count }}</td><td class="muted">{{ e.updated_at|date:"d.m.Y H:i" }}</td>
+      {% if may_edit %}<td class="c"><div class="row-actions"><a class="btn btn-small btn-icon" href="{% url 'environments:edit' project.slug e.pk %}" aria-label="{% translate "Bearbeiten" %}" data-tip="{% translate "Bearbeiten" %}">{% icon "edit" %}</a>
+        <form method="post" action="{% url 'environments:delete' project.slug e.pk %}" data-confirm="Environment «{{ e.name }}» löschen?">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Löschen" %}" data-tip="{% translate "Löschen" %}">{% icon "trash" %}</button></form></div></td>{% endif %}
+    </tr>{% endfor %}</tbody>
+  </table>
+  {% else %}
+  <p class="empty">{% translate "Noch keine Environments" %}</p>
+  {% endif %}
+</section>
+{% endblock %}

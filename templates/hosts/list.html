@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}{% translate "Hosts" %}{% endblock %}
+{% block content %}
+<div class="page-title"><span class="crumb">{{ project.name }}</span><span class="sep">›</span><h1>{% translate "Hosts" %}</h1></div>
+<form method="get" class="card toolbar">
+  <span class="lbl">{% translate "Letztes Ergebnis" %}</span>
+  <div class="seg">{% for key, label in states.items %}<button type="submit" name="zustand" value="{{ key }}" class="{% if state == key %}on{% endif %}">{{ label }}</button>{% endfor %}</div>
+  <label class="search-box">{% icon "search" %}<input type="search" name="q" value="{{ q }}" placeholder="{% translate "Host suchen" %}" aria-label="{% translate "Host suchen" %}"></label>
+</form>
+<section class="card">
+  {% if hosts %}
+  <table class="table">
+    <thead><tr><th>{% translate "Host" %}</th><th>{% translate "Letztes Ergebnis" %}</th><th>{% translate "Letzter Job" %}</th><th>{% translate "Beendet" %}</th><th class="c">{% translate "Jobs" %}</th></tr></thead>
+    <tbody>{% for h in hosts %}<tr class="{% if h.state == 'failed' or h.state == 'unreachable' %}row-fail{% endif %}">
+      <td class="mono"><a href="{% url 'hosts:detail' project.slug %}?name={{ h.host|urlencode }}">{{ h.host }}</a></td>
+      <td>{% include "hosts/_state.html" with state=h.state %}<span class="host-counts">{{ h.result.ok }} ok{% if h.result.changed %} · {{ h.result.changed }} changed{% endif %}{% if h.result.failed %} · {{ h.result.failed }} failed{% endif %}{% if h.result.unreachable %} · {{ h.result.unreachable }} unreachable{% endif %}</span></td>
+      <td><a href="{% url 'runs:detail' project.slug h.run %}">#{{ h.run }}</a> {{ h.template }}</td>
+      <td class="nowrap">{{ h.finished_at|date:"d.m.Y H:i" }}</td>
+      <td class="c num">{{ h.runs }}</td>
+    </tr>{% endfor %}</tbody>
+  </table>
+  {% else %}
+  <p class="empty">{% if q or state != "alle" %}{% translate "Keine Hosts für diesen Filter" %}{% else %}{% translate "Noch keine Ergebnisse. Hosts erscheinen hier, sobald ein Job auf ihnen gelaufen ist" %}{% endif %}</p>
+  {% endif %}
+</section>
+{% endblock %}

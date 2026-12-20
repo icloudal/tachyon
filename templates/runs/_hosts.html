@@ -1,0 +1,11 @@
+{% load i18n %}<div id="run-hosts"{% if oob %} hx-swap-oob="true"{% endif %}>{% if run.is_final %}{% with results=run.host_results.all %}{% if results %}<section class="card">
+  <div class="card-head"><h2>{% translate "Ergebnis pro Host" %}</h2><a href="{% url 'hosts:list' project.slug %}">{% translate "Alle Hosts" %}</a></div>
+  <table class="table">
+    <thead><tr><th>{% translate "Host" %}</th><th>{% translate "Ergebnis" %}</th><th class="c">ok</th><th class="c">changed</th><th class="c">failed</th><th class="c">unreachable</th><th class="c">skipped</th></tr></thead>
+    <tbody>{% for r in results %}<tr class="{% if r.state == 'failed' or r.state == 'unreachable' %}row-fail{% endif %}">
+      <td class="mono"><a href="{% url 'hosts:detail' project.slug %}?name={{ r.host|urlencode }}" data-tip="{% translate "Verlauf dieses Hosts" %}">{{ r.host }}</a></td>
+      <td>{% include "hosts/_state.html" with state=r.state %}</td>
+      <td class="c num">{{ r.ok }}</td><td class="c num">{{ r.changed }}</td><td class="c num">{{ r.failed }}</td><td class="c num">{{ r.unreachable }}</td><td class="c num">{{ r.skipped }}</td>
+    </tr>{% endfor %}</tbody>
+  </table>
+</section>{% endif %}{% endwith %}{% endif %}</div>

@@ -1,0 +1,15 @@
+{{- if .Values.runs.requirementsCache.enabled }}
+# Cache für requirements.yml im Job-Namespace. Job-Pods prüfen jeden Eintrag gegen die Prüfsumme in Tachyon
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: tachyon-runner-cache
+  namespace: {{ .Values.runs.namespace }}
+  labels: {{- include "tachyon.labels" . | nindent 4 }}
+spec:
+  accessModes: [{{ .Values.runs.requirementsCache.accessMode | quote }}]
+  {{- with .Values.runs.requirementsCache.storageClass }}
+  storageClassName: {{ . | quote }}
+  {{- end }}
+  resources: {requests: {storage: {{ .Values.runs.requirementsCache.storage }}}}
+{{- end }}

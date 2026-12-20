@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}{{ name }}{% endblock %}
+{% block content %}
+<div class="page-title"><span class="crumb">{{ project.name }}</span><span class="sep">›</span><a class="crumb" href="{% url 'hosts:list' project.slug %}">{% translate "Hosts" %}</a><span class="sep">›</span><h1 class="mono">{{ name }}</h1></div>
+{% if results %}<p class="lead">{% blocktranslate count n=results|length %}Ergebnis dieses Hosts im letzten Job{% plural %}Ergebnisse dieses Hosts in den letzten {{ n }} Jobs{% endblocktranslate %}</p>{% endif %}
+{% if facts %}<section class="card facts-card">
+  <div class="card-head"><h2>{% translate "Facts" %}</h2><span class="muted">{% blocktranslate with t=facts.updated_at|date:"d.m.Y H:i" %}Stand {{ t }}{% endblocktranslate %}{% if facts.run_id %}, <a href="{% url 'runs:detail' project.slug facts.run_id %}">{% blocktranslate with n=facts.run_id %}Job #{{ n }}{% endblocktranslate %}</a>{% endif %}</span></div>
+  <dl class="kv facts-kv">{% for k, v in facts.summary %}<dt>{{ k }}</dt><dd class="mono">{{ v }}</dd>{% endfor %}</dl>
+  <details class="facts-all"><summary>{% translate "Alle Facts (JSON)" %}</summary>
+    <div class="facts-tools"><button type="button" class="btn btn-small btn-icon" data-copy-from="#facts-json" data-tip="{% translate "Kopieren" %}" aria-label="{% translate "Kopieren" %}">{% icon "copy" %}</button></div>
+    <pre id="facts-json" class="json">{{ facts_json }}</pre>
+  </details>
+</section>{% endif %}
+{% if results %}<section class="card">
+  <table class="table">
+    <thead><tr><th>{% translate "Job" %}</th><th>{% translate "Beendet" %}</th><th>{% translate "Job-Template" %}</th><th>{% translate "Von" %}</th><th class="c">{% translate "Modus" %}</th><th>{% translate "Ergebnis" %}</th><th class="c">ok</th><th class="c">changed</th><th class="c">failed</th><th class="c">skipped</th></tr></thead>
+    <tbody>{% for r in results %}<tr class="{% if r.state == 'failed' or r.state == 'unreachable' %}row-fail{% endif %}">
+      <td class="muted"><a href="{% url 'runs:detail' project.slug r.run_id %}">{{ r.run_id }}</a></td>
+      <td class="nowrap">{{ r.finished_at|date:"d.m.Y H:i" }}</td>
+      <td>{{ r.run.template_name }}</td>
+      <td>{% if r.run.created_by %}{{ r.run.created_by.get_username }}{% elif r.run.schedule_id %}{% translate "Zeitplan" %}{% else %}–{% endif %}</td>
+      <td class="c">{% mode_icon r.run.mode r.run.get_mode_display %}</td>
+      <td>{% include "hosts/_state.html" with state=r.state %}</td>
+      <td class="c num">{{ r.ok }}</td><td class="c num">{{ r.changed }}</td><td class="c num">{{ r.failed }}</td><td class="c num">{{ r.skipped }}</td>
+    </tr>{% endfor %}</tbody>
+  </table>
+</section>{% endif %}
+{% endblock %}

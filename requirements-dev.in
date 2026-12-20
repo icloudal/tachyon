@@ -1,0 +1,9 @@
+-c requirements.txt
+pytest
+pytest-django
+ruff
+bandit
+pip-audit
+bcrypt
+daphne
+pytest-cov

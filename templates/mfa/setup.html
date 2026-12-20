@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}{% translate "Sicherheit" %}{% endblock %}
+{% block content %}
+<div class="page-title"><span class="crumb">{% translate "Konto" %}</span><span class="sep">›</span><h1>{% translate "Sicherheit" %}</h1></div>
+{% if not status.totp and not status.keys %}<p class="lead">{% translate "MFA ist Pflicht. Registriere mindestens einen Faktor" %}</p>{% endif %}
+<div class="cols-2">
+<section class="card">
+  <div class="card-head"><h2>{% translate "Authenticator (TOTP)" %}{% info _("Zeitbasierte Einmal-Codes nach RFC 6238. Kompatibel mit Microsoft Authenticator, Google Authenticator, Aegis und 2FAS") %}</h2>{% if status.totp %}<span class="pill pill-ok">{% translate "Aktiv" %}</span>{% else %}<span class="pill pill-wait">{% translate "Nicht eingerichtet" %}</span>{% endif %}</div>
+  {% if status.totp_since %}<dl class="facts-mini"><dt>{% translate "Registriert" %}</dt><dd>{{ status.totp_since|date:"d.m.Y H:i" }}</dd></dl>{% endif %}
+  <div class="card-actions">
+    {% if status.totp and status.keys %}<form method="post" action="{% url 'mfa:totp_remove' %}" data-confirm="{% translate "Authenticator entfernen? Danach meldest du dich nur noch mit Security-Key an" %}">{% csrf_token %}<button type="submit" class="btn btn-danger btn-icon btn-md" aria-label="{% translate "Authenticator entfernen" %}" data-tip="{% translate "Authenticator entfernen" %}">{% icon "trash" %}</button></form>{% endif %}
+    <form method="post" action="{% url 'mfa:totp_start' %}"{% if status.totp %} data-confirm-title="{% translate "Authenticator neu registrieren" %}" data-confirm="{% translate "Der bisherige Authenticator wird ersetzt, sobald du den neuen bestätigst" %}" data-confirm-ok="{% translate "Weiter" %}" data-confirm-tone="primary"{% endif %}>{% csrf_token %}<button type="submit" class="btn btn-primary">{% icon "key" %}{% if status.totp %}{% translate "Authenticator neu registrieren" %}{% else %}{% translate "Authenticator registrieren" %}{% endif %}</button></form>
+  </div>
+</section>
+<section class="card">
+  <div class="card-head"><h2>{% translate "Security-Keys (FIDO2)" %}{% info _("Hardware-Authenticator nach FIDO2/WebAuthn, z. B. YubiKey, über USB oder NFC. Phishing-resistent durch Origin-Bindung") %}</h2>{% if status.keys %}<span class="pill pill-ok">{% blocktranslate with n=status.keys|length %}{{ n }} aktiv{% endblocktranslate %}</span>{% else %}<span class="pill pill-wait">{% translate "Nicht eingerichtet" %}</span>{% endif %}</div>
+  {% if status.keys %}<table class="table keys">
+    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Zuletzt verwendet" %}</th><th class="c"><span class="sr-only">{% translate "Aktion" %}</span></th></tr></thead>
+    <tbody>{% for k in status.keys %}<tr>
+      <td><span class="key-name">{% icon "fido" %}{{ k.name }}</span><span class="key-meta">{% blocktranslate with d=k.created_at|date:"d.m.Y" %}Registriert am {{ d }}{% endblocktranslate %}</span></td>
+      <td class="muted nowrap">{% if k.last_used_at %}{{ k.last_used_at|date:"d.m.Y H:i" }}{% else %}{% translate "Noch nie verwendet" %}{% endif %}</td>
+      <td class="c"><form method="post" action="{% url 'mfa:key_remove' k.pk %}" data-confirm="Security-Key «{{ k.name }}» entfernen?">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Security-Key entfernen" %}" data-tip="{% translate "Security-Key entfernen" %}">{% icon "trash" %}</button></form></td>
+    </tr>{% endfor %}</tbody>
+  </table>{% endif %}
+  <form class="key-add" data-webauthn="register" data-options="{% url 'mfa:key_options' %}" data-submit="{% url 'mfa:key_register' %}">{% csrf_token %}
+    <label for="id_key_name">{% translate "Bezeichnung" %}</label>
+    <div class="key-add-row">
+      <input type="text" id="id_key_name" name="name" maxlength="64" placeholder="{% translate "z. B. YubiKey 5C NFC" %}" autocomplete="off">
+      <button type="submit" class="btn btn-primary">{% icon "fido" %}{% translate "Security-Key registrieren" %}</button>
+    </div>
+    <p class="key-status" role="status" aria-live="polite"></p>
+  </form>
+</section>
+</div>
+<section class="card">
+  <div class="card-head"><h2>{% translate "Recovery-Codes" %}{% info _("Einmal-Codes für den Fall, dass kein Faktor verfügbar ist. Neu erzeugte Codes ersetzen alle bisherigen") %}</h2><span class="muted">{% blocktranslate with left=status.recovery_left total=status.recovery_total %}{{ left }} von {{ total }} verfügbar{% endblocktranslate %}</span></div>
+  {% if status.totp or status.keys %}<div class="card-actions">
+    <form method="post" action="{% url 'mfa:recovery_regenerate' %}" data-confirm-title="{% translate "Neue Recovery-Codes" %}" data-confirm="{% translate "Alle bisherigen Recovery-Codes werden sofort ungültig. Speichere die neuen Codes direkt danach" %}" data-confirm-ok="{% translate "Neue Codes erzeugen" %}">{% csrf_token %}<button type="submit" class="btn">{% icon "list" %}{% translate "Neue Codes erzeugen" %}</button></form>
+  </div>{% endif %}
+</section>
+{% endblock %}

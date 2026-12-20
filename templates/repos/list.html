@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}{% translate "Repositories" %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="page-title"><span class="crumb">{{ project.name }}</span><span class="sep">›</span><h1>{% translate "Repositories" %}</h1></div>
+  <p class="lead">{% translate "Git-Repositories mit den Playbooks. Jeder Job klont sie frisch auf einen festen Commit" %}</p></div>
+  {% if may_edit %}<a class="btn btn-primary" href="{% url 'repos:create' project.slug %}">{% icon "plus" %}{% translate "Neues Repository" %}</a>{% endif %}
+</div>
+<section class="card">
+  {% if repos %}
+  <table class="table">
+    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Beschreibung" %}</th><th>{% translate "Adresse" %}</th><th>Branch</th><th>{% translate "Credential" %}</th><th class="c nowrap">{% translate "Aktion" %}</th></tr></thead>
+    <tbody>{% for r in repos %}<tr>
+      <td>{{ r.name }}</td><td class="desc">{{ r.description|default:"" }}</td><td class="mono wrap">{{ r.url }}</td><td><span class="pill">{{ r.branch }}</span></td>
+      <td class="muted">{% if r.credential %}{{ r.credential.name }}{% else %}{% translate "keine" %}{% endif %}</td>
+      <td class="c nowrap"><div class="row-actions">
+        <form method="post" action="{% url 'repos:test' project.slug r.pk %}" hx-post="{% url 'repos:test' project.slug r.pk %}" hx-target="#test-{{ r.pk }}" hx-swap="innerHTML">{% csrf_token %}<button type="submit" class="btn btn-small btn-icon" aria-label="{% translate "Verbindung testen" %}" data-tip="{% translate "Verbindung testen" %}">{% icon "plug" %}</button></form>
+        {% if may_edit %}<a class="btn btn-small btn-icon" href="{% url 'repos:edit' project.slug r.pk %}" aria-label="{% translate "Bearbeiten" %}" data-tip="{% translate "Bearbeiten" %}">{% icon "edit" %}</a>
+        <form method="post" action="{% url 'repos:delete' project.slug r.pk %}" data-confirm="Repository «{{ r.name }}» löschen?">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Löschen" %}" data-tip="{% translate "Löschen" %}">{% icon "trash" %}</button></form>{% endif %}
+      </div></td>
+    </tr>
+    <tr class="result-row"><td colspan="6"><div id="test-{{ r.pk }}" class="test-result" aria-live="polite"></div></td></tr>{% endfor %}</tbody>
+  </table>
+  {% else %}
+  <p class="empty">{% translate "Noch keine Repositories" %}</p>
+  {% endif %}
+</section>
+{% endblock %}

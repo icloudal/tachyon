@@ -1,0 +1,89 @@
+{% load static ui i18n %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false, "allowScriptTags": false, "selfRequestsOnly": true}'>
+  <title>{% block title %}{{ APP_NAME }}{% endblock %} · {{ APP_NAME }}</title>
+  <link rel="icon" href="{% static 'brand/favicon.ico' %}">
+  <link rel="stylesheet" href="{% static 'css/tachyon.css' %}">
+  <script src="{% static 'vendor/htmx-2.0.11.min.js' %}" defer></script>
+  <script src="{% static 'js/tachyon.js' %}" defer></script>
+</head>
+<body class="{% block body_class %}app{% if nav_mini %} nav-collapsed{% endif %}{% endblock %}"{% if user.is_authenticated %} data-yaml-check="{% url 'yaml_check' %}"{% endif %}>
+{% block body %}
+{% include "ui/_js_strings.html" %}
+{% with url=request.resolver_match.url_name app=request.resolver_match.app_name %}
+<header class="appbar">
+  <button type="button" id="nav-toggle" class="icon-button" aria-label="{% translate "Navigation minimieren oder erweitern (Strg+B)" %}" data-tip="{% translate "Navigation (Strg+B)" %}" aria-expanded="{% if nav_mini %}false{% else %}true{% endif %}">{% icon "sidebar" %}</button>
+  <a class="brand" href="{% url 'home' %}"><img src="{% static 'brand/logo.svg' %}" alt="" width="26" height="26"><span>{{ APP_NAME }}</span></a>
+  <div class="facts">
+    <div><small>{% translate "Benutzer" %}</small>
+      <b>{{ request.user.get_username }}</b></div>
+    {% if current_project %}
+    <a class="project-button" href="{% url 'projects:detail' current_project.slug %}" data-tip="{% translate "Aktives Projekt" %}">{% icon "folder" %}<span>{{ current_project.name }}</span></a>
+    {% endif %}
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit" class="icon-button" aria-label="{% translate "Abmelden" %}" data-tip="{% translate "Abmelden" %}">{% icon "logout" %}</button></form>
+  </div>
+</header>
+<div class="layout">
+  <nav class="nav" aria-label="{% translate "Hauptnavigation" %}">
+    <div class="nav-sec" data-sec="start"><button type="button" class="nav-group" aria-expanded="true">{% translate "Start" %}{% icon "chevron-down" %}</button><div class="nav-items">
+    <a href="{% url 'home' %}" data-label="{% translate "Übersicht" %}" {% if url == 'home' %}aria-current="page"{% endif %}>{% icon "home" %}<span>{% translate "Übersicht" %}</span></a>
+    <a href="{% url 'projects:list' %}" data-label="{% translate "Projekte" %}" {% if url == 'list' and app == 'projects' or url == 'create' and app == 'projects' %}aria-current="page"{% endif %}>{% icon "folder" %}<span>{% translate "Projekte" %}</span></a>
+    </div></div>
+    {% if current_project %}
+    <div class="nav-sec" data-sec="project"><button type="button" class="nav-group" aria-expanded="true">{% translate "Projekt" %}{% icon "chevron-down" %}</button><div class="nav-items">
+    <a href="{% url 'projects:detail' current_project.slug %}" data-label="{% translate "Mitglieder" %}" {% if app == 'projects' and url == 'detail' or app == 'projects' and url == 'members' or app == 'projects' and url == 'member_remove' %}aria-current="page"{% endif %}>{% icon "users" %}<span>{% translate "Mitglieder" %}</span></a>
+    <a href="{% url 'playbooks:list' current_project.slug %}" data-label="{% translate "Job-Templates" %}" {% if app == 'playbooks' %}aria-current="page"{% endif %}>{% icon "doc" %}<span>{% translate "Job-Templates" %}</span></a>
+    <a href="{% url 'runs:list' current_project.slug %}" data-label="{% translate "Jobs" %}" {% if app == 'runs' and url != 'adhoc' %}aria-current="page"{% endif %}>{% icon "play" %}<span>{% translate "Jobs" %}</span>{% if nav_failed_jobs %}<b class="nav-badge" aria-hidden="true">{{ nav_failed_jobs }}</b><span class="sr-only">, {% blocktranslate count n=nav_failed_jobs %}{{ n }} fehlgeschlagener Job in 24 h{% plural %}{{ n }} fehlgeschlagene Jobs in 24 h{% endblocktranslate %}</span>{% endif %}</a>
+    {% if nav_may_edit %}<a href="{% url 'runs:adhoc' current_project.slug %}" data-label="{% translate "Ad-hoc" %}" {% if app == 'runs' and url == 'adhoc' %}aria-current="page"{% endif %}>{% icon "terminal" %}<span>{% translate "Ad-hoc" %}</span></a>{% endif %}
+    <a href="{% url 'workflows:list' current_project.slug %}" data-label="{% translate "Workflows" %}" {% if app == 'workflows' %}aria-current="page"{% endif %}>{% icon "list" %}<span>{% translate "Workflows" %}</span>{% if nav_approvals %}<b class="nav-badge nav-badge-warn" aria-hidden="true">{{ nav_approvals }}</b><span class="sr-only">, {% blocktranslate count n=nav_approvals %}{{ n }} offene Freigabe{% plural %}{{ n }} offene Freigaben{% endblocktranslate %}</span>{% endif %}</a>
+    {% if nav_may_edit %}<a href="{% url 'webhooks:list' current_project.slug %}" data-label="{% translate "Webhooks" %}" {% if app == 'webhooks' %}aria-current="page"{% endif %}>{% icon "plug" %}<span>{% translate "Webhooks" %}</span></a>{% endif %}
+    <a href="{% url 'schedules:list' current_project.slug %}" data-label="{% translate "Zeitpläne" %}" {% if app == 'schedules' and url != 'drift' %}aria-current="page"{% endif %}>{% icon "clock" %}<span>{% translate "Zeitpläne" %}</span></a>
+    <a href="{% url 'schedules:drift' current_project.slug %}" data-label="{% translate "Drift" %}" {% if app == 'schedules' and url == 'drift' %}aria-current="page"{% endif %}>{% icon "drift" %}<span>{% translate "Drift" %}</span>{% if nav_drift %}<b class="nav-badge nav-badge-warn" aria-hidden="true">{{ nav_drift }}</b><span class="sr-only">, {% blocktranslate count n=nav_drift %}{{ n }} Job-Template mit Drift{% plural %}{{ n }} Job-Templates mit Drift{% endblocktranslate %}</span>{% endif %}</a>
+    <a href="{% url 'notifications:list' current_project.slug %}" data-label="{% translate "Benachrichtigungen" %}" {% if app == 'notifications' %}aria-current="page"{% endif %}>{% icon "bell" %}<span>{% translate "Benachrichtigungen" %}</span></a>
+    <a href="{% url 'hosts:list' current_project.slug %}" data-label="{% translate "Hosts" %}" {% if app == 'hosts' %}aria-current="page"{% endif %}>{% icon "monitor" %}<span>{% translate "Hosts" %}</span></a>
+    <a href="{% url 'repos:list' current_project.slug %}" data-label="{% translate "Repositories" %}" {% if app == 'repos' %}aria-current="page"{% endif %}>{% icon "git" %}<span>{% translate "Repositories" %}</span></a>
+    <a href="{% url 'inventories:list' current_project.slug %}" data-label="{% translate "Inventories" %}" {% if app == 'inventories' %}aria-current="page"{% endif %}>{% icon "server" %}<span>{% translate "Inventories" %}</span></a>
+    <a href="{% url 'environments:list' current_project.slug %}" data-label="{% translate "Environments" %}" {% if app == 'environments' %}aria-current="page"{% endif %}>{% icon "list" %}<span>{% translate "Environments" %}</span></a>
+    <a href="{% url 'credentials:list' current_project.slug %}" data-label="{% translate "Credentials" %}" {% if app == 'credentials' %}aria-current="page"{% endif %}>{% icon "key" %}<span>{% translate "Credentials" %}</span></a>
+    </div></div>
+    {% endif %}
+    {% if request.user.is_superuser %}
+    <div class="nav-sec" data-sec="admin"><button type="button" class="nav-group" aria-expanded="true">{% translate "Administration" %}{% icon "chevron-down" %}</button><div class="nav-items">
+    <a href="{% url 'accounts:user_list' %}" data-label="{% translate "Benutzer" context "Mehrzahl" %}" {% if app == 'accounts' %}aria-current="page"{% endif %}>{% icon "users" %}<span>{% translate "Benutzer" context "Mehrzahl" %}</span></a>
+    <a href="{% url 'teams:list' %}" data-label="{% translate "Teams" %}" {% if app == 'teams' %}aria-current="page"{% endif %}>{% icon "users" %}<span>{% translate "Teams" %}</span></a>
+    <a href="{% url 'backups:list' %}" data-label="{% translate "Backups" %}" {% if app == 'backups' %}aria-current="page"{% endif %}>{% icon "archive" %}<span>{% translate "Backups" %}</span></a>
+    <a href="{% url 'secretstores:list' %}" data-label="{% translate "Secret-Stores" %}" {% if app == 'secretstores' %}aria-current="page"{% endif %}>{% icon "lock" %}<span>{% translate "Secret-Stores" %}</span></a>
+    <a href="{% url 'systemconfig:settings' %}" data-label="{% translate "Einstellungen" %}" {% if app == 'systemconfig' %}aria-current="page"{% endif %}>{% icon "sliders" %}<span>{% translate "Einstellungen" %}</span></a>
+    <a href="{% url 'audit:list' %}" data-label="{% translate "Prüfprotokoll" %}" {% if app == 'audit' %}aria-current="page"{% endif %}>{% icon "doc" %}<span>{% translate "Prüfprotokoll" %}</span></a>
+    <a href="{% url 'components:list' %}" data-label="{% translate "Komponenten" %}" {% if app == 'components' %}aria-current="page"{% endif %}>{% icon "shield" %}<span>{% translate "Komponenten" %}</span>{% if components_alert %}<b class="nav-badge" aria-hidden="true">{{ components_alert }}</b><span class="sr-only">, {% blocktranslate count n=components_alert %}{{ n }} Schwachstelle{% plural %}{{ n }} Schwachstellen{% endblocktranslate %}</span>{% endif %}</a>
+    </div></div>
+    {% endif %}
+    <div class="nav-sec" data-sec="account"><button type="button" class="nav-group" aria-expanded="true">{% translate "Konto" %}{% icon "chevron-down" %}</button><div class="nav-items">
+    <a href="{% url 'mfa:setup' %}" data-label="{% translate "Sicherheit" %}" {% if app == 'mfa' %}aria-current="page"{% endif %}>{% icon "key" %}<span>{% translate "Sicherheit" %}</span></a>
+    <a href="{% url 'api:tokens' %}" data-label="{% translate "API-Tokens" %}" {% if app == 'api' %}aria-current="page"{% endif %}>{% icon "plug" %}<span>{% translate "API-Tokens" %}</span></a>
+    </div></div>
+    <div class="nav-sec" data-sec="system"><button type="button" class="nav-group" aria-expanded="true">{% translate "System" %}{% icon "chevron-down" %}</button><div class="nav-items">
+    <a href="{% url 'help' %}" data-label="{% translate "Hilfe" %}" {% if url == 'help' %}aria-current="page"{% endif %}>{% icon "doc" %}<span>{% translate "Hilfe" %}</span></a>
+    <a href="{% url 'info' %}" data-label="{% translate "Info" %}" {% if url == 'info' %}aria-current="page"{% endif %}>{% icon "info" %}<span>{% translate "Info" %}</span></a>
+    </div></div>
+  </nav>
+  <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <form method="dialog">
+      <h2 id="confirm-title">{% translate "Bestätigen" %}</h2>
+      <p id="confirm-text"></p>
+      <div class="actions"><button type="submit" value="cancel" class="btn" autofocus>{% translate "Abbrechen" %}</button><button type="submit" value="ok" class="btn btn-danger-solid" id="confirm-ok">{% translate "Bestätigen" %}</button></div>
+    </form>
+  </dialog>
+  <main class="content">
+    {% if messages %}<ul class="messages">{% for m in messages %}<li class="msg msg-{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<footer class="statusbar"><span>{% blocktranslate with user=request.user.get_username %}Angemeldet als {{ user }}{% endblocktranslate %}</span>{% include "ui/_language.html" %}<span class="push">{{ APP_NAME }} {{ APP_VERSION }}, {{ APP_AUTHOR }}</span></footer>
+{% endwith %}
+{% endblock %}
+</body>
+</html>

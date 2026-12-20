@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}{% translate "Job-Template" %}{% endblock %}
+{% block content %}
+<div class="page-title"><span class="crumb">{% translate "Job-Templates" %}</span><span class="sep">›</span><h1>{% if form.instance.pk %}{{ form.instance.name }}{% else %}{% translate "Neu" %}{% endif %}</h1></div>
+<p class="lead">{% blocktranslate with name=project.name %}Projekt {{ name }}{% endblocktranslate %}</p>
+<section class="card form-card">
+  <form method="post" class="form sectioned" autocomplete="off">{% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert wide" role="alert">{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
+    {% include "ui/_form_sections.html" with sections=form.sections %}
+    <div id="role-loader" class="role-loader"><button type="button" class="btn btn-small" hx-get="{% url 'playbooks:roles' project.slug %}" hx-include="#id_repository" hx-target="#role-lists" hx-indicator="#role-lists">{% icon "rotate" %}{% translate "Rollen laden" %}</button>
+      <div id="role-lists" aria-live="polite">{% include "playbooks/_roles.html" with roles=None tasks=None error="" repo=None only %}</div></div>
+    <div class="actions">
+      {% if form.instance.pk %}<button type="submit" class="btn btn-danger push-left" formaction="{% url 'playbooks:delete' project.slug form.instance.pk %}" data-confirm="Job-Template «{{ form.instance.name }}» löschen?">{% icon "trash" %}{% translate "Löschen" %}</button>{% endif %}
+      <a class="btn" href="{% url 'playbooks:list' project.slug %}">{% translate "Abbrechen" %}</a><button type="submit" class="btn btn-primary">{% icon "check" %}{% translate "Speichern" %}</button></div>
+  </form>
+</section>
+{% endblock %}

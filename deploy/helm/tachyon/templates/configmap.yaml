@@ -1,0 +1,61 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tachyon-config
+  labels: {{- include "tachyon.labels" . | nindent 4 }}
+data:
+  TACHYON_ENV: prod
+  TACHYON_ALLOWED_HOSTS: {{ .Values.host | quote }}
+  TACHYON_CSRF_TRUSTED_ORIGINS: {{ printf "https://%s" .Values.host | quote }}
+  TACHYON_TRUSTED_PROXIES: {{ .Values.cluster.podCidr | quote }}
+  TACHYON_REDIS_URL: "redis://tachyon-redis:6379/0"
+  TACHYON_EXECUTOR: kubernetes
+  TACHYON_RUN_NAMESPACE: {{ .Values.runs.namespace | quote }}
+  TACHYON_RUNNER_IMAGE: {{ printf "%s:%s" .Values.runnerImage.repository .Values.runnerImage.tag | quote }}
+  TACHYON_RUN_CPU_LIMIT: {{ .Values.runs.cpuLimit | quote }}
+  TACHYON_RUN_MEMORY_LIMIT: {{ .Values.runs.memoryLimit | quote }}
+  {{- if .Values.runs.requirementsCache.enabled }}
+  TACHYON_RUNNER_CACHE_CLAIM: tachyon-runner-cache
+  {{- end }}
+  TACHYON_GIT_ALLOWED_HOSTS: {{ .Values.gitAllowedHosts | quote }}
+  # Backups macht der CronJob tachyon-backup, nicht Celery Beat
+  TACHYON_BEAT_BACKUP: "false"
+  TACHYON_BACKUP_KEEP: {{ .Values.postgres.backup.keep | quote }}
+  TACHYON_BASE_URL: {{ printf "https://%s" .Values.host | quote }}
+  TACHYON_NOTIFY_ALLOWED_HOSTS: {{ .Values.notifyAllowedHosts | quote }}
+  TACHYON_SMTP_HOST: {{ .Values.smtp.host | quote }}
+  TACHYON_SMTP_PORT: {{ .Values.smtp.port | quote }}
+  TACHYON_SMTP_SECURITY: {{ .Values.smtp.security | quote }}
+  TACHYON_SMTP_FROM: {{ .Values.smtp.from | quote }}
+  TACHYON_SMTP_USER: {{ .Values.smtp.user | quote }}
+  {{- if .Values.oidc.issuer }}
+  TACHYON_OIDC_ISSUER: {{ .Values.oidc.issuer | quote }}
+  TACHYON_OIDC_CLIENT_ID: {{ .Values.oidc.clientId | quote }}
+  TACHYON_OIDC_NAME: {{ .Values.oidc.name | quote }}
+  TACHYON_OIDC_USERNAME_CLAIM: {{ .Values.oidc.usernameClaim | quote }}
+  TACHYON_OIDC_CREATE_USERS: {{ .Values.oidc.createUsers | quote }}
+  TACHYON_OIDC_ALLOWED_DOMAINS: {{ .Values.oidc.allowedDomains | quote }}
+  {{- end }}
+  {{- if .Values.ldap.url }}
+  TACHYON_LDAP_URL: {{ .Values.ldap.url | quote }}
+  TACHYON_LDAP_TYPE: {{ .Values.ldap.type | quote }}
+  TACHYON_LDAP_BIND_DN: {{ .Values.ldap.bindDn | quote }}
+  TACHYON_LDAP_USER_BASE: {{ .Values.ldap.userBase | quote }}
+  TACHYON_LDAP_USER_FILTER: {{ .Values.ldap.userFilter | quote }}
+  TACHYON_LDAP_REQUIRED_GROUP: {{ .Values.ldap.requiredGroup | quote }}
+  {{- if .Values.ldap.caConfigMap }}
+  TACHYON_LDAP_CA_FILE: /etc/tachyon/ldap-ca/ca.crt
+  {{- end }}
+  {{- end }}
+  {{- if .Values.secretStores.caConfigMap }}
+  TACHYON_SECRET_STORE_CA_FILE: /etc/tachyon/secret-store-ca/ca.crt
+  {{- end }}
+  {{- with .Values.adhocModules }}
+  TACHYON_ADHOC_MODULES: {{ . | quote }}
+  {{- end }}
+  DB_HOST: {{ if .Values.postgres.external.enabled }}{{ required "postgres.external.host fehlt" .Values.postgres.external.host | quote }}{{ else }}tachyon-postgres{{ end }}
+  DB_PORT: {{ .Values.postgres.external.port | default 5432 | quote }}
+  DB_SSLMODE: {{ if .Values.postgres.external.enabled }}{{ .Values.postgres.external.sslmode | quote }}{{ else }}"prefer"{{ end }}
+  DB_NAME: tachyon
+  DB_USER: tachyon
+  HOME: /tmp

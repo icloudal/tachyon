@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}{% translate "Inventory" %}{% endblock %}
+{% block content %}
+<div class="page-title"><span class="crumb">{% translate "Inventories" %}</span><span class="sep">›</span><h1>{% if form.instance.pk %}{{ form.instance.name }}{% else %}{% translate "Neu" %}{% endif %}</h1></div>
+<p class="lead">{% blocktranslate %}Beim Speichern prüft {{ APP_NAME }} das Inventory mit ansible-inventory{% endblocktranslate %}</p>
+<section class="card form-card">
+  <form method="post" class="form" autocomplete="off">{% csrf_token %}{{ form.as_div }}
+    <div class="actions"><a class="btn" href="{% url 'inventories:list' project.slug %}">{% translate "Abbrechen" %}</a><button type="submit" class="btn btn-primary">{% icon "check" %}{% translate "Prüfen und speichern" %}</button></div>
+  </form>
+</section>
+{{ plugin_examples|json_script:"plugin-examples" }}
+{% endblock %}

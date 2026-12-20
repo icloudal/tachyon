@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load static i18n %}
+{% block title %}{% translate "Info" %}{% endblock %}
+{% block content %}
+<div class="page-title"><span class="crumb">{% translate "System" %}</span><span class="sep">›</span><h1>{% translate "Info" %}</h1></div>
+<section class="card about">
+  <img src="{% static 'brand/logo.svg' %}" alt="" width="72" height="72">
+  <dl class="kv">
+    <dt>{% translate "Anwendung" %}</dt><dd>{{ APP_NAME }}</dd>
+    <dt>{% translate "Version" %}</dt><dd>{{ APP_VERSION }}</dd>
+    <dt>{% translate "Autor" %}</dt><dd>{{ APP_AUTHOR }}</dd>
+    <dt>{% translate "Zweck" %}</dt><dd>{% translate "Ansible-Playbooks im Team ausführen, isoliert und nachvollziehbar" %}</dd>
+  </dl>
+</section>
+<section class="card">
+  <div class="card-head"><h2>{% translate "Verwendete Open-Source-Software" %}</h2></div>
+  <table class="table">
+    <thead><tr><th>{% translate "Komponente" %}</th><th>{% translate "Version" %}</th><th>{% translate "Lizenz" %}</th><th>{% translate "Wofür" %}</th></tr></thead>
+    <tbody>
+      {% for c in components %}<tr><td>{{ c.name }}</td><td class="mono">{{ c.version }}</td><td>{{ c.license }}</td><td class="muted">{{ c.purpose }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <p class="note">{% blocktranslate %}Ansible ist eine Marke von Red Hat, Inc. {{ APP_NAME }} ist ein unabhängiges Projekt{% endblocktranslate %}</p>
+</section>
+{% endblock %}

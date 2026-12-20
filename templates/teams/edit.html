@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}{% translate "Team" %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="page-title"><a class="crumb" href="{% url 'teams:list' %}">{% translate "Teams" %}</a><span class="sep">›</span><h1>{% if team %}{{ team.name }}{% else %}{% translate "Neu" %}{% endif %}</h1></div>
+  {% if team %}<form method="post" action="{% url 'teams:delete' team.pk %}" data-confirm="{% translate "Team löschen? Die Mitglieder verlieren den Zugriff über dieses Team" %}">{% csrf_token %}<button type="submit" class="btn btn-md btn-danger">{% icon "trash" %}{% translate "Löschen" %}</button></form>{% endif %}
+</div>
+<section class="card form-card">
+  <form method="post" class="form" autocomplete="off">{% csrf_token %}{{ form.as_div }}
+    <div class="actions"><a class="btn" href="{% url 'teams:list' %}">{% if team %}{% translate "Fertig" %}{% else %}{% translate "Abbrechen" %}{% endif %}</a><button type="submit" class="btn btn-primary">{% icon "check" %}{% translate "Speichern" %}</button></div>
+  </form>
+</section>
+{% if team %}
+<section class="card">
+  <div class="card-head"><h2>{% translate "Projekte und Rollen" %}</h2></div>
+  {% if grants %}<table class="table"><tbody>{% for g in grants %}<tr>
+    <td>{{ g.project.name }}</td><td><span class="pill pill-{{ g.role }}">{{ g.get_role_display }}</span></td>
+    <td class="c"><form method="post" action="{% url 'teams:grant_remove' team.pk g.pk %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Entfernen" %}" data-tip="{% translate "Entfernen" %}">{% icon "trash" %}</button></form></td>
+  </tr>{% endfor %}</tbody></table>{% endif %}
+  <form method="post" action="{% url 'teams:grant_set' team.pk %}" class="card toolbar inline-add">{% csrf_token %}
+    {{ grant_form.project }} {{ grant_form.role }} <button type="submit" class="btn btn-md">{% icon "plus" %}{% translate "Hinzufügen" %}</button>
+  </form>
+</section>
+<section class="card">
+  <div class="card-head"><h2>{% translate "Mitglieder" %}</h2><span class="muted">{{ members|length }}</span></div>
+  {% if members %}<table class="table"><tbody>{% for m in members %}<tr>
+    <td>{{ m.user.get_username }}</td><td class="muted">{{ m.get_source_display }}</td>
+    <td class="c"><form method="post" action="{% url 'teams:member_remove' team.pk m.pk %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Entfernen" %}" data-tip="{% translate "Entfernen" %}">{% icon "trash" %}</button></form></td>
+  </tr>{% endfor %}</tbody></table>{% endif %}
+  <form method="post" action="{% url 'teams:member_add' team.pk %}" class="card toolbar inline-add">{% csrf_token %}
+    {{ member_form.user }} <button type="submit" class="btn btn-md">{% icon "plus" %}{% translate "Hinzufügen" %}</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

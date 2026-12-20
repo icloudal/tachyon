@@ -1,0 +1,42 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tachyon
+  labels: {{- include "tachyon.labels" . | nindent 4 }}
+  annotations:
+    {{- if .Values.tls.enabled }}
+    cert-manager.io/cluster-issuer: {{ .Values.tls.clusterIssuer }}
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    {{- end }}
+spec:
+  ingressClassName: traefik
+  {{- if .Values.tls.enabled }}
+  tls:
+    - hosts: [{{ .Values.host | quote }}]
+      secretName: tachyon-tls
+  {{- end }}
+  rules:
+    - host: {{ .Values.host | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: {name: tachyon-web, port: {name: http}}
+{{- if and .Values.tls.enabled .Values.tls.createIssuer }}
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: {{ .Values.tls.clusterIssuer }}
+  labels: {{- include "tachyon.labels" . | nindent 4 }}
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    email: {{ required "tls.email ist für Let's Encrypt nötig" .Values.tls.email | quote }}
+    privateKeySecretRef: {name: {{ .Values.tls.clusterIssuer }}-account}
+    solvers:
+      - http01:
+          ingress: {ingressClassName: traefik}
+{{- end }}

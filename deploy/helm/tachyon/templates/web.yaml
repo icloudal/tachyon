@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tachyon-web
+  labels: {{- include "tachyon.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.web.replicas }}
+  selector:
+    matchLabels: {app.kubernetes.io/name: tachyon-web}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: tachyon-web
+        tachyon/db-access: "true"
+        tachyon/redis-access: "true"
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      serviceAccountName: tachyon-web
+      automountServiceAccountToken: false
+      securityContext: {{- include "tachyon.podSecurity" . | nindent 8 }}
+      {{- if .Values.web.spread }}
+      # Kopien möglichst auf verschiedene Knoten verteilen (braucht ein Backup-Volume mit ReadWriteMany)
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector: {matchLabels: {app.kubernetes.io/name: tachyon-web}}
+      {{- end }}
+      containers:
+        - name: web
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports: [{containerPort: 8000, name: http}]
+          envFrom: [{configMapRef: {name: tachyon-config}}]
+          env: {{- include "tachyon.appEnv" . | nindent 12 }}
+          securityContext: {{- include "tachyon.containerSecurity" . | nindent 12 }}
+          readinessProbe:
+            httpGet: {path: /healthz, port: http, httpHeaders: [{name: Host, value: {{ .Values.host | quote }}}, {name: X-Forwarded-Proto, value: https}]}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /healthz, port: http, httpHeaders: [{name: Host, value: {{ .Values.host | quote }}}, {name: X-Forwarded-Proto, value: https}]}
+            periodSeconds: 30
+            failureThreshold: 3
+          resources: {{- toYaml .Values.web.resources | nindent 12 }}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+            {{- if .Values.postgres.backup.enabled }}
+            - {name: backups, mountPath: /var/lib/tachyon/backups}
+            {{- end }}
+            {{- if .Values.secretStores.caConfigMap }}
+            - {name: secret-store-ca, mountPath: /etc/tachyon/secret-store-ca, readOnly: true}
+            {{- end }}
+            {{- if .Values.ldap.caConfigMap }}
+            - {name: ldap-ca, mountPath: /etc/tachyon/ldap-ca, readOnly: true}
+            {{- end }}
+      volumes:
+        - {name: tmp, emptyDir: {medium: Memory, sizeLimit: 512Mi}}
+        {{- if .Values.postgres.backup.enabled }}
+        # ReadWriteOnce: Web-Pods und Backup-Job müssen auf demselben Knoten laufen (k3s mit einem Knoten)
+        - {name: backups, persistentVolumeClaim: {claimName: tachyon-backups}}
+        {{- end }}
+        {{- if .Values.secretStores.caConfigMap }}
+        - {name: secret-store-ca, configMap: {name: {{ .Values.secretStores.caConfigMap }}}}
+        {{- end }}
+        {{- if .Values.ldap.caConfigMap }}
+        - {name: ldap-ca, configMap: {name: {{ .Values.ldap.caConfigMap }}}}
+        {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tachyon-web
+  labels: {{- include "tachyon.labels" . | nindent 4 }}
+spec:
+  selector: {app.kubernetes.io/name: tachyon-web}
+  ports: [{port: 80, targetPort: http, name: http}]

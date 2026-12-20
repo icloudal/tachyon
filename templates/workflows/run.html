@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}{{ wrun.workflow_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="page-title"><a class="crumb" href="{% url 'workflows:list' project.slug %}">{% translate "Workflows" %}</a><span class="sep">›</span><h1>#{{ wrun.pk }} {{ wrun.workflow_name }}</h1></div>
+</div>
+{% include "workflows/_steps.html" %}
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}{% translate "Projekte" %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="page-title"><span class="crumb">{% translate "Start" %}</span><span class="sep">›</span><h1>{% translate "Projekte" %}</h1></div>
+  <p class="lead">{% translate "Jedes Projekt hat eigene Mitglieder, Rollen und Credentials" %}</p></div>
+  {% if may_create %}<a class="btn btn-primary" href="{% url 'projects:create' %}">{% icon "plus" %}{% translate "Neues Projekt" %}</a>{% endif %}
+</div>
+<section class="card">
+  {% if projects %}
+  <table class="table">
+    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Kurzname" %}</th><th>{% translate "Beschreibung" %}</th></tr></thead>
+    <tbody>{% for p in projects %}<tr><td><a href="{% url 'projects:detail' p.slug %}">{{ p.name }}</a></td><td class="mono muted">{{ p.slug }}</td><td class="muted">{{ p.description|truncatechars:90 }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% else %}
+  <p class="empty">{% translate "Noch keine Projekte" %}</p>
+  {% endif %}
+</section>
+{% endblock %}

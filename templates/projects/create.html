@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}{% translate "Neues Projekt" %}{% endblock %}
+{% block content %}
+<div class="page-title"><span class="crumb">{% translate "Projekte" %}</span><span class="sep">›</span><h1>{% translate "Neues Projekt" %}</h1></div>
+<p class="lead">{% translate "Du wirst automatisch Owner des Projekts" %}</p>
+<section class="card form-card">
+  <form method="post" class="form">{% csrf_token %}{{ form.as_div }}
+    <div class="actions"><a class="btn" href="{% url 'projects:list' %}">{% translate "Abbrechen" %}</a><button type="submit" class="btn btn-primary">{% icon "check" %}{% translate "Anlegen" %}</button></div>
+  </form>
+</section>
+{% endblock %}

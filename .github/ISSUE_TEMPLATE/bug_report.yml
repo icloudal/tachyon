@@ -1,0 +1,49 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Security problems do not belong here. Please follow SECURITY.md.
+        Remove passwords, tokens, keys and internal host names before you paste logs.
+  - type: input
+    id: version
+    attributes:
+      label: Tachyon version
+      description: Shown under Info and in the status bar
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: setup
+    attributes:
+      label: How do you run Tachyon?
+      options:
+        - WSL (scripts/wsl-start.sh)
+        - Development setup (runserver)
+        - k3s with Helm chart
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. See error
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual result
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or job output
+      render: text

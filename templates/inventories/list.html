@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}{% translate "Inventories" %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="page-title"><span class="crumb">{{ project.name }}</span><span class="sep">›</span><h1>{% translate "Inventories" %}</h1></div>
+  <p class="lead">{% translate "Ziel-Hosts der Jobs. Statisch hier gepflegt oder als Datei aus einem Repository" %}</p></div>
+  {% if may_edit %}<a class="btn btn-primary" href="{% url 'inventories:create' project.slug %}">{% icon "plus" %}{% translate "Neues Inventory" %}</a>{% endif %}
+</div>
+<section class="card">
+  {% if inventories %}
+  <table class="table">
+    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Beschreibung" %}</th><th>{% translate "Art" %}</th><th>{% translate "Quelle" %}</th><th class="c">{% translate "Hosts" %}</th><th>{% translate "Geändert" %}</th></tr></thead>
+    <tbody>{% for i in inventories %}<tr>
+      <td><a href="{% url 'inventories:detail' project.slug i.pk %}">{{ i.name }}</a></td><td class="desc">{{ i.description|default:"" }}</td>
+      <td><span class="pill">{{ i.get_kind_display }}</span></td>
+      <td class="mono muted">{% if i.kind == 'repo' %}{{ i.repository.name }}: {{ i.path }}{% elif i.kind == 'plugin' %}{{ i.get_source_display }}{% else %}{{ i.get_fmt_display }}{% endif %}</td>
+      <td class="c num">{% if i.kind == 'static' %}{{ i.host_count }}{% else %}<span class="muted">{% translate "zur Laufzeit" %}</span>{% endif %}</td>
+      <td class="muted">{{ i.updated_at|date:"d.m.Y H:i" }}</td>
+    </tr>{% endfor %}</tbody>
+  </table>
+  {% else %}
+  <p class="empty">{% translate "Noch keine Inventories" %}</p>
+  {% endif %}
+</section>
+{% endblock %}

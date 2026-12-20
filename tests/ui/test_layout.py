@@ -1,0 +1,136 @@
+import re
+from pathlib import Path
+
+import pytest
+from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.urls import reverse
+
+from projects.models import Membership, Project, Role
+
+ROOT = Path(__file__).resolve().parents[2]
+PW = "Sehr-sicheres-Passwort-42"
+ICONS = [
+    "home",
+    "folder",
+    "key",
+    "users",
+    "info",
+    "play",
+    "search",
+    "logout",
+    "menu",
+    "chevron-down",
+    "plus",
+    "trash",
+    "edit",
+    "check",
+    "x",
+    "flask",
+    "clock",
+    "server",
+    "git",
+    "doc",
+    "list",
+]
+
+
+@pytest.fixture
+def member(client, db):
+    u = get_user_model().objects.create_user(username="ana", password=PW)
+    p = Project.objects.create(name="Webserver", slug="web")
+    Membership.objects.create(project=p, user=u, role=Role.OWNER)
+    client.login(username="ana", password=PW)
+    return u
+
+
+def test_icon_sprite_has_all_symbols():
+    svg = (ROOT / "static" / "icons.svg").read_text(encoding="utf-8")
+    ids = set(re.findall(r'<symbol id="([^"]+)"', svg))
+    assert set(ICONS) <= ids
+
+
+def test_nav_groups_outside_project(client, member):
+    html = client.get(reverse("home")).content.decode()
+    assert 'data-sec="start"' in html
+    assert 'data-sec="system"' in html
+    assert 'data-sec="project"' not in html
+    assert 'aria-current="page"' in html
+
+
+def test_project_context_in_nav_header_and_crumb(client, member):
+    html = client.get(reverse("projects:detail", args=["web"])).content.decode()
+    assert 'data-sec="project"' in html
+    assert reverse("credentials:list", args=["web"]) in html
+    assert 'class="project-button"' in html and "Webserver" in html
+    assert re.search(r'class="crumb"[^>]*>Projekte</', html)
+
+
+def test_header_shows_user(client, member):
+    html = client.get(reverse("home")).content.decode()
+    assert re.search(r"Benutzer</small>\s*<b>ana</b>", html)
+
+
+def test_nav_toggle_script_is_external():
+    js = ROOT / "static" / "js" / "tachyon.js"
+    assert js.exists()
+    base = (ROOT / "templates" / "base.html").read_text(encoding="utf-8")
+    assert "js/tachyon.js" in base
+
+
+def test_nav_mini_mode_rendered_from_cookie(client, member):
+    assert "nav-collapsed" not in client.get(reverse("home")).content.decode()
+    client.cookies["tachyon_nav"] = "mini"
+    html = client.get(reverse("home")).content.decode()
+    assert re.search(r'<body class="app nav-collapsed"', html)
+    assert 'aria-expanded="false"' in html
+    client.cookies["tachyon_nav"] = "<script>"
+    assert "nav-collapsed" not in client.get(reverse("home")).content.decode()
+
+
+def test_nav_links_carry_labels_for_mini_mode(client, member):
+    html = client.get(reverse("projects:detail", args=["web"])).content.decode()
+    assert 'data-label="Jobs"' in html and 'data-label="Credentials"' in html
+
+
+def test_nav_marks_recent_failed_jobs(client, member):
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from runs.models import Run
+
+    p = Project.objects.get(slug="web")
+    html = client.get(reverse("projects:detail", args=["web"])).content.decode()
+    assert "nav-badge" not in html
+    old = Run.objects.create(project=p, template_name="T", mode="run", status=Run.Status.FAILED)
+    Run.objects.filter(pk=old.pk).update(created_at=timezone.now() - timedelta(days=2))
+    assert "nav-badge" not in client.get(reverse("projects:detail", args=["web"])).content.decode()
+    Run.objects.create(project=p, template_name="T", mode="run", status=Run.Status.ERROR)
+    html = client.get(reverse("projects:detail", args=["web"])).content.decode()
+    assert re.search(r'class="nav-badge"[^>]*>1<', html)
+    assert "1 fehlgeschlagener Job in 24 h" in html
+
+
+def test_project_nav_stays_on_overview(client, member):
+    get_user_model().objects.update(onboarding_hidden=True)  # Erste Schritte verlinken ebenfalls ins Projekt
+    tpl_url = reverse("playbooks:list", args=["web"])
+    assert tpl_url not in client.get(reverse("home")).content.decode()
+    client.get(reverse("projects:detail", args=["web"]))
+    html = client.get(reverse("home")).content.decode()
+    assert tpl_url in html
+    assert re.search(r'href="/" data-label="Übersicht" aria-current="page"', html)
+
+
+def test_remembered_project_dropped_without_access(client, member):
+    get_user_model().objects.update(onboarding_hidden=True)
+    client.get(reverse("projects:detail", args=["web"]))
+    Membership.objects.filter(project__slug="web").delete()
+    html = client.get(reverse("home")).content.decode()
+    assert reverse("playbooks:list", args=["web"]) not in html
+
+
+def test_login_fields_never_hidden_by_animation():
+    """Eingabefelder dürfen nie unsichtbar sein, sonst tippt man blind (Autofokus, Passwortmanager, schnelles Tippen)"""
+    css = (settings.BASE_DIR / "static" / "css" / "tachyon.css").read_text()
+    assert ".play-sheet .field, .play-sheet .run { opacity: 1; animation: none; }" in css

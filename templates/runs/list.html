@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}{% translate "Jobs" %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="page-title"><span class="crumb">{{ project.name }}</span><span class="sep">›</span><h1>{% translate "Jobs" %}</h1></div>
+  {% if nav_failed_jobs %}<form method="post" action="{% url 'runs:failed_seen' project.slug %}">{% csrf_token %}<button type="submit" class="btn btn-md">{% icon "check" %}{% blocktranslate count n=nav_failed_jobs %}{{ n }} Fehler als gelesen markieren{% plural %}{{ n }} Fehler als gelesen markieren{% endblocktranslate %}</button></form>{% endif %}
+</div>
+<form method="get" class="card toolbar">
+  <span class="lbl">{% translate "Status" %}</span>
+  <div class="seg">{% for key, label in filters.items %}<button type="submit" name="status" value="{{ key }}" class="{% if status == key %}on{% endif %}">{{ label }}</button>{% endfor %}</div>
+  <input type="hidden" name="zeitraum" value="{{ period }}">
+  <span class="lbl">{% translate "Zeitraum" %}</span>
+  <div class="seg">{% for key, label in periods.items %}<a href="?status={{ status }}&amp;zeitraum={{ key }}" class="{% if period == key %}on{% endif %}">{{ label }}</a>{% endfor %}</div>
+</form>
+<section class="card">
+  {% if runs %}
+  <table class="table">
+    <thead><tr><th>{% translate "Job" %}</th><th>{% translate "Gestartet" %}</th><th>{% translate "Job-Template" %}</th><th>{% translate "Inventory" %}</th><th>{% translate "Von" %}</th><th class="c">{% translate "Modus" %}</th><th class="c">{% translate "Dauer" %}</th><th class="c">{% translate "Hosts" %}</th><th class="c">{% translate "Status" %}</th></tr></thead>
+    <tbody>{% for r in runs %}<tr class="{% if r.status == 'failed' or r.status == 'error' %}row-fail{% endif %}">
+      <td class="muted nowrap"><a href="{% url 'runs:detail' project.slug r.pk %}">{{ r.pk }}</a>{% if r.rerun_of_id %}<span class="rerun-of" data-tip="{% blocktranslate with n=r.rerun_of_id %}Rerun von Job #{{ n }}{% endblocktranslate %}" tabindex="0">Rerun #{{ r.rerun_of_id }}</span>{% endif %}</td>
+      <td>{{ r.created_at|date:"d.m.Y H:i" }}</td>
+      <td><a href="{% url 'runs:detail' project.slug r.pk %}">{{ r.template_name }}</a></td>
+      <td>{{ r.inventory_name }}{% if r.limit %}, <span class="mono">{{ r.limit }}</span>{% endif %}</td>
+      <td>{% if r.created_by %}{{ r.created_by.get_username }}{% elif r.schedule_id %}{% translate "Zeitplan" %}{% else %}–{% endif %}</td>
+      <td class="c">{% mode_icon r.mode r.get_mode_display %}</td>
+      <td class="c num">{{ r.duration|duration }}</td>
+      <td class="c">{% host_bar r %}</td>
+      <td class="c">{% status_icon r.status r.get_status_display %}</td>
+    </tr>{% endfor %}</tbody>
+  </table>
+  {% else %}
+  <p class="empty">{% translate "Keine Jobs für diesen Filter" %}</p>
+  {% endif %}
+</section>
+{% endblock %}

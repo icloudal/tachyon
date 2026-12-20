@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}{% translate "Einstellungen" %}{% endblock %}
+{% block content %}
+<div class="page-title"><span class="crumb">{% translate "Administration" %}</span><span class="sep">›</span><h1>{% translate "Einstellungen" %}</h1></div>
+<p class="lead">{% translate "Eine Variable auf dem Server hat Vorrang und sperrt das Feld" %}</p>
+{% if not recent %}<div class="alert" role="alert">{% blocktranslate with m=minutes %}Ändern ist nur bis {{ m }} Minuten nach der Anmeldung möglich.{% endblocktranslate %} <form method="post" action="{% url 'logout' %}" class="inline-form">{% csrf_token %}<input type="hidden" name="next" value="{% url 'login' %}?next={% url 'systemconfig:settings' %}"><button type="submit" class="btn btn-small">{% translate "Neu anmelden" %}</button></form></div>{% endif %}
+{% for form in forms %}
+<details class="card settings-group" id="g-{{ form.group }}"{% if open_group == form.group or form.errors %} open{% endif %}>
+  <summary><span><b>{{ form.title }}</b>{% if form.description %}<small class="muted">{{ form.description }}</small>{% endif %}</span>{% icon "chevron-down" %}</summary>
+  <form method="post" class="form" autocomplete="off">{% csrf_token %}<input type="hidden" name="group" value="{{ form.group }}">
+    {% if form.non_field_errors %}<div class="alert form-wide" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    {% for field in form %}{% if not field.name|slice:":6" == "clear_" %}
+    <div class="{% if field.field.widget.input_type == 'textarea' or field.name == 'TACHYON_LDAP_CA_PEM' %}form-wide{% endif %}">
+      {{ field.label_tag }}
+      {{ field }}
+      {% if form.locked|get_item:field.name %}<div class="helptext locked">{% icon "lock" %}{% translate "vom Server gesetzt" %} <code>{{ field.name }}</code></div>
+      {% elif field.help_text %}<div class="helptext">{{ field.help_text }}</div>{% endif %}
+      {% for e in field.errors %}<div class="errorlist">{{ e }}</div>{% endfor %}
+    </div>{% endif %}{% endfor %}
+    {% for field in form %}{% if field.name|slice:":6" == "clear_" %}<label class="toggle form-wide">{{ field }} {{ field.label }}: {{ field.name|slice:"6:" }}</label>{% endif %}{% endfor %}
+    <div class="actions">
+      {% if form.group == "smtp" %}<button type="submit" class="btn" formaction="{% url 'systemconfig:smtp_test' %}" formnovalidate>{% icon "send" %}{% translate "Test-Mail an mich" %}</button>{% endif %}
+      <button type="submit" class="btn btn-primary"{% if not recent %} disabled{% endif %}>{% icon "check" %}{% translate "Speichern" %}</button>
+    </div>
+  </form>
+</details>
+{% endfor %}
+{% endblock %}

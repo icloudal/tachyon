@@ -1,0 +1,310 @@
+from datetime import timedelta
+
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.http import Http404, StreamingHttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
+
+from audit.record import record
+from environments.models import validate_env_vars, validate_variables
+from playbooks.models import Template, validate_extra_vars
+from projects.permissions import can, get_project_or_404
+from runs import service
+from runs.diagnose import hints
+from runs.models import Run
+from runs.tasks import blocking_run
+
+FILTERS = {
+    "alle": None,
+    "laufend": [Run.Status.QUEUED, Run.Status.RUNNING],
+    "fehler": [Run.Status.FAILED, Run.Status.ERROR],
+    "erfolgreich": [Run.Status.SUCCESS],
+}
+PERIODS = {"heute": 1, "7-tage": 7, "30-tage": 30, "immer": None}
+STATUS_LABELS = {
+    "alle": gettext_lazy("Alle"),
+    "laufend": gettext_lazy("Laufend"),
+    "fehler": gettext_lazy("Fehler"),
+    "erfolgreich": gettext_lazy("Erfolgreich"),
+}
+PERIOD_LABELS = {
+    "heute": gettext_lazy("Heute"),
+    "7-tage": gettext_lazy("7 Tage"),
+    "30-tage": gettext_lazy("30 Tage"),
+    "immer": gettext_lazy("Immer"),
+}
+
+
+def enqueue(run: Run) -> None:
+    from runs.tasks import execute_run_task
+
+    transaction.on_commit(lambda: execute_run_task.delay(run.pk))
+
+
+def _secret_block(request, template):
+    """Job-Templates mit Klartext-Secrets in extra_vars oder im Environment starten nicht, auch wenn sie vor der
+    Prüfung angelegt wurden. Ungültige Umgebungsvariablen ebenso"""
+    try:
+        validate_extra_vars(template.extra_vars)
+        if template.environment:
+            validate_variables(template.environment.variables)
+            validate_env_vars(template.environment.env_vars)
+    except ValidationError as exc:
+        messages.error(request, " ".join(exc.messages))
+        return redirect("playbooks:list", slug=template.project.slug)
+    return None
+
+
+def _start(request, template, mode, answers=None, rerun_of=None, full=False):
+    """Gemeinsamer Start; enqueue über dieses Modul, damit Tests es ersetzen können"""
+    return service.start_run(
+        template,
+        mode,
+        request.user,
+        request=request,
+        answers=answers,
+        rerun_of=rerun_of,
+        enqueue_fn=lambda run: enqueue(run),
+        full=full,
+    )
+
+
+@login_required
+@require_POST
+def run_start(request, slug, pk):
+    project = get_project_or_404(request.user, slug, "run")
+    template = get_object_or_404(Template, pk=pk, project=project)
+    mode = request.POST.get("mode")
+    if mode not in Run.Mode.values:
+        raise Http404
+    if template.needs_prompt:
+        return redirect(f"{reverse('runs:launch', args=[slug, template.pk])}?mode={mode}")
+    if blocked := _secret_block(request, template):
+        return blocked
+    try:
+        run = _start(request, template, mode)
+    except ValidationError as exc:
+        messages.error(request, " ".join(exc.messages))
+        return redirect("playbooks:list", slug=slug)
+    return redirect("runs:detail", slug=slug, pk=run.pk)
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def run_launch(request, slug, pk):
+    """Start-Formular: abgefragte Werte und Survey-Fragen, dann Check-Mode oder Apply"""
+    from playbooks.survey import LaunchForm
+
+    project = get_project_or_404(request.user, slug, "run")
+    template = get_object_or_404(Template, pk=pk, project=project)
+    mode = request.POST.get("mode") or request.GET.get("mode") or "check"
+    if mode not in Run.Mode.values:
+        raise Http404
+    if blocked := _secret_block(request, template):
+        return blocked
+    # Bearbeiter (Maintainer, Owner) dürfen beim Start alles ändern, Runner nur, was das Template abfragt
+    full = can(request.user, project, "edit")
+    form = LaunchForm(request.POST or None, template=template, full=full)
+    if request.method == "POST" and form.is_valid():
+        try:
+            run = _start(request, template, mode, form.answers(), full=full)
+        except ValidationError as exc:
+            for msg in exc.messages:
+                form.add_error(None, msg)
+        else:
+            return redirect("runs:detail", slug=slug, pk=run.pk)
+    return render(
+        request,
+        "runs/launch.html",
+        {"project": project, "template": template, "form": form, "mode": mode, "full": full},
+    )
+
+
+def _rerun_adhoc(request, project, old):
+    from runs.adhoc import start_adhoc
+
+    if not can(request.user, project, "edit") or old.inventory is None:
+        raise Http404
+    run = start_adhoc(
+        project,
+        old.inventory,
+        old.adhoc,
+        old.mode,
+        request.user,
+        request=request,
+        rerun_of=old,
+        enqueue_fn=lambda r: enqueue(r),
+    )
+    return redirect("runs:detail", slug=project.slug, pk=run.pk)
+
+
+@login_required
+@require_POST
+def run_rerun(request, slug, pk):
+    project = get_project_or_404(request.user, slug, "run")
+    old = get_object_or_404(Run, pk=pk, project=project)
+    if not old.is_final:
+        messages.error(request, _("Der Job ist noch nicht beendet"))
+        return redirect("runs:detail", slug=slug, pk=old.pk)
+    if old.adhoc:
+        return _rerun_adhoc(request, project, old)
+    template = old.template
+    if template is None:
+        messages.error(request, _("Das Job-Template wurde gelöscht, Rerun nicht möglich"))
+        return redirect("runs:detail", slug=slug, pk=old.pk)
+    if blocked := _secret_block(request, template):
+        return blocked
+    answers = service.answers_of(old)
+    if request.POST.get("nur") == "fehler":
+        hosts = failed_hosts(old)
+        if not hosts:
+            messages.error(request, _("Keine fehlgeschlagenen Hosts in diesem Job"))
+            return redirect("runs:detail", slug=slug, pk=old.pk)
+        answers["limit"] = ",".join(hosts)
+    try:
+        run = _start(request, template, old.mode, answers, rerun_of=old)
+    except ValidationError as exc:
+        messages.error(request, " ".join(exc.messages))
+        return redirect("runs:detail", slug=slug, pk=old.pk)
+    return redirect("runs:detail", slug=slug, pk=run.pk)
+
+
+@login_required
+@require_GET
+def run_list(request, slug):
+    project = get_project_or_404(request.user, slug, "view")
+    status = request.GET.get("status", "alle")
+    period = request.GET.get("zeitraum", "7-tage")
+    qs = project.runs.select_related("created_by")
+    if FILTERS.get(status):
+        qs = qs.filter(status__in=FILTERS[status])
+    if PERIODS.get(period):
+        qs = qs.filter(created_at__gte=timezone.now() - timedelta(days=PERIODS[period]))
+    return render(
+        request,
+        "runs/list.html",
+        {
+            "project": project,
+            "runs": qs[:200],
+            "status": status if status in FILTERS else "alle",
+            "period": period if period in PERIODS else "7-tage",
+            "filters": STATUS_LABELS,
+            "periods": PERIOD_LABELS,
+        },
+    )
+
+
+def _get_run(request, slug, pk, action="view"):
+    project = get_project_or_404(request.user, slug, action)
+    return project, get_object_or_404(Run.objects.select_related("template", "created_by"), pk=pk, project=project)
+
+
+@login_required
+@require_GET
+def run_detail(request, slug, pk):
+    project, run = _get_run(request, slug, pk)
+    lines = list(run.lines.values_list("n", "text"))
+    return render(
+        request,
+        "runs/detail.html",
+        {
+            "project": project,
+            "run": run,
+            "lines": lines,
+            "last": lines[-1][0] if lines else 0,
+            **_state(request, project, run),
+            "reruns": run.reruns.order_by("pk"),
+        },
+    )
+
+
+def failed_hosts(run) -> list[str]:
+    return sorted(run.host_results.filter(state__in=["failed", "unreachable"]).values_list("host", flat=True))
+
+
+def _state(request, project, run) -> dict:
+    may_run = can(request.user, project, "run")
+    return {
+        "failed_hosts": failed_hosts(run) if run.is_final and run.template_id and not run.adhoc else [],
+        "may_cancel": may_run and not run.is_final,
+        "may_rerun": run.is_final
+        and (
+            (may_run and run.template_id is not None)
+            or (bool(run.adhoc) and run.inventory_id is not None and can(request.user, project, "edit"))
+        ),
+        "hints": hints(run),
+        "blocked_by": blocking_run(run) if run.status == Run.Status.QUEUED else None,
+    }
+
+
+@login_required
+@require_GET
+def run_download(request, slug, pk):
+    """Ganzer Output als Textdatei, Zeile für Zeile gestreamt"""
+    _project, run = _get_run(request, slug, pk)
+    lines = (f"{text}\n" for text in run.lines.order_by("n").values_list("text", flat=True).iterator(chunk_size=2000))
+    response = StreamingHttpResponse(lines, content_type="text/plain; charset=utf-8")
+    response["Content-Disposition"] = f'attachment; filename="job-{run.pk}.txt"'
+    return response
+
+
+@login_required
+@require_GET
+def run_lines(request, slug, pk):
+    """Neue Zeilen ab ?nach=N, plus Status; htmx fragt jede Sekunde"""
+    project, run = _get_run(request, slug, pk)
+    try:
+        after = max(0, int(request.GET.get("nach", "0")))
+    except ValueError:
+        after = 0
+    lines = list(run.lines.filter(n__gt=after).values_list("n", "text")[:2000])
+    last = lines[-1][0] if lines else after
+    response = render(request, "runs/_lines.html", {"project": project, "run": run, "lines": lines, "last": last})
+    if run.is_final and last >= run.line_count:
+        response["HX-Trigger"] = "run-finished"
+    return response
+
+
+@login_required
+@require_GET
+def run_status(request, slug, pk):
+    project, run = _get_run(request, slug, pk)
+    return render(
+        request,
+        "runs/_status.html",
+        {
+            "project": project,
+            "run": run,
+            **_state(request, project, run),
+            # Commit-Anzeige und Hinweise mitaktualisieren (htmx out-of-band)
+            "oob": True,
+        },
+    )
+
+
+@login_required
+@require_POST
+def run_cancel(request, slug, pk):
+    project, run = _get_run(request, slug, pk, "run")
+    if not run.is_final:
+        Run.objects.filter(pk=run.pk).update(cancel_requested=True)
+        record("run.cancel", actor=request.user, project=project, target=str(run.pk), request=request)
+    return redirect("runs:detail", slug=slug, pk=run.pk)
+
+
+@login_required
+@require_POST
+def failed_seen(request, slug):
+    """Fehlgeschlagene Jobs als gelesen markieren: der Zähler in der Navigation verschwindet"""
+    from .models import FailedSeen
+
+    project = get_project_or_404(request.user, slug, "view")
+    FailedSeen.objects.update_or_create(user=request.user, project=project, defaults={"seen_at": timezone.now()})
+    return redirect("runs:list", slug=slug)

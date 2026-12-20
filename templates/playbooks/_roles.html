@@ -1,0 +1,3 @@
+{% load i18n %}{% if error %}<p class="msg msg-error">{% blocktranslate %}Rollen konnten nicht geladen werden: {{ error }}{% endblocktranslate %}</p>{% elif repo %}<p class="muted">{% blocktranslate count n=roles|length with name=repo.name branch=repo.branch %}{{ n }} Rolle in {{ name }} (Branch {{ branch }}){% plural %}{{ n }} Rollen in {{ name }} (Branch {{ branch }}){% endblocktranslate %}{% if roles %}: {% for r, files in roles.items %}{{ r }} ({{ files|join:", " }}){% if not forloop.last %}; {% endif %}{% endfor %}{% endif %}</p>{% endif %}
+<datalist id="role-paths">{% for r in roles %}<option value="{{ r }}"></option>{% endfor %}</datalist>
+<datalist id="role-tasks">{% for t in tasks %}<option value="{{ t }}"></option>{% endfor %}</datalist>

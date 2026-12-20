@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}{% translate "Drift" %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="page-title"><span class="crumb">{{ project.name }}</span><span class="sep">›</span><h1>{% translate "Drift" %}</h1></div>
+  <p class="lead">{% translate "Letzter Check-Mode-Lauf pro Job-Template. Hosts mit «changed» weichen vom Playbook ab" %}</p></div>
+  {% if may_edit %}<a class="btn" href="{% url 'schedules:list' project.slug %}">{% icon "clock" %}{% translate "Zeitpläne" %}</a>{% endif %}
+</div>
+<section class="card">
+  {% if rows %}
+  <table class="table drift-table">
+    <thead><tr><th>{% translate "Job-Template" %}</th><th>{% translate "Ergebnis" %}</th><th>{% translate "Hosts mit Abweichung" %}</th><th>{% translate "Letzte Prüfung" %}</th></tr></thead>
+    <tbody>{% for r in rows %}<tr class="drift-{{ r.state }}">
+      <td><b>{{ r.template.name }}</b></td>
+      <td>{% if r.state == "drift" %}<span class="pill pill-wait">{% blocktranslate count n=r.hosts|length %}Drift auf {{ n }} Host{% plural %}Drift auf {{ n }} Hosts{% endblocktranslate %}</span>
+        {% elif r.state == "clean" %}<span class="pill pill-ok">{% translate "Kein Drift" %}</span>
+        {% elif r.state == "error" %}<span class="pill pill-fail">{% translate "Prüfung fehlgeschlagen" %}</span>
+        {% else %}<span class="muted">{% translate "Noch nie im Check-Mode geprüft" %}</span>{% endif %}</td>
+      <td>{% if r.hosts %}<span class="drift-hosts">{% for h in r.hosts %}<span class="mono">{{ h }}</span>{% endfor %}</span>{% endif %}</td>
+      <td>{% if r.run %}<a href="{% url 'runs:detail' project.slug r.run.pk %}">#{{ r.run.pk }}</a> <span class="muted">{{ r.run.created_at|date:"d.m.Y H:i" }}</span>{% if r.run.schedule_id %} <span class="muted">· {% translate "Zeitplan" %}</span>{% endif %}{% endif %}</td>
+    </tr>{% endfor %}</tbody>
+  </table>
+  {% else %}
+  <p class="empty">{% translate "Noch keine Job-Templates" %}</p>
+  {% endif %}
+</section>
+{% endblock %}

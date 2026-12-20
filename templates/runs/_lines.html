@@ -1,0 +1,1 @@
+{% load ui %}{% for n, text in lines %}<div class="ln {{ text|line_class }}" data-n="{{ n }}">{{ text }}</div>{% endfor %}<div id="poller" hx-swap-oob="true"{% if not run.is_final or last < run.line_count %} hx-get="{% url 'runs:lines' project.slug run.pk %}?nach={{ last }}" hx-trigger="every 1s" hx-target="#log" hx-swap="beforeend"{% endif %}></div>

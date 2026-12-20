@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tachyon-worker
+  labels: {{- include "tachyon.labels" . | nindent 4 }}
+spec:
+  # Mehrere Worker sind möglich (mehr Jobs gleichzeitig); die Zeitpläne laufen im eigenen Pod tachyon-beat
+  replicas: {{ .Values.worker.replicas }}
+  selector:
+    matchLabels: {app.kubernetes.io/name: tachyon-worker}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: tachyon-worker
+        tachyon/db-access: "true"
+        tachyon/redis-access: "true"
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      serviceAccountName: tachyon-worker
+      # Beim Update laufende Jobs zu Ende führen lassen (Celery beendet sich «warm»)
+      terminationGracePeriodSeconds: {{ .Values.worker.terminationGracePeriodSeconds }}
+      securityContext: {{- include "tachyon.podSecurity" . | nindent 8 }}
+      containers:
+        - name: worker
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["celery", "-A", "tachyon", "worker", "--loglevel=INFO", "--concurrency={{ .Values.runs.maxParallel }}", "--without-gossip", "--without-mingle"]
+          envFrom: [{configMapRef: {name: tachyon-config}}]
+          env: {{- include "tachyon.appEnv" . | nindent 12 }}
+          securityContext: {{- include "tachyon.containerSecurity" . | nindent 12 }}
+          resources: {{- toYaml .Values.worker.resources | nindent 12 }}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+            {{- if .Values.secretStores.caConfigMap }}
+            - {name: secret-store-ca, mountPath: /etc/tachyon/secret-store-ca, readOnly: true}
+            {{- end }}
+      volumes:
+        - {name: tmp, emptyDir: {medium: Memory, sizeLimit: 64Mi}}
+        {{- if .Values.secretStores.caConfigMap }}
+        - {name: secret-store-ca, configMap: {name: {{ .Values.secretStores.caConfigMap }}}}
+        {{- end }}

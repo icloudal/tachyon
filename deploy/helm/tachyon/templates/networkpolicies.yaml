@@ -1,0 +1,84 @@
+# Läufe: keine eingehenden Verbindungen; ausgehend nur DNS und die Ziel-Ports, nie ins Cluster-Netz
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: runs-isolation
+  namespace: {{ .Values.runs.namespace }}
+  labels: {{- include "tachyon.labels" . | nindent 4 }}
+spec:
+  podSelector: {}
+  policyTypes: ["Ingress", "Egress"]
+  ingress: []
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: kube-system}
+          podSelector:
+            matchLabels: {k8s-app: kube-dns}
+      ports:
+        - {protocol: UDP, port: 53}
+        - {protocol: TCP, port: 53}
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - {{ .Values.cluster.podCidr }}
+              - {{ .Values.cluster.serviceCidr }}
+              - 169.254.0.0/16
+      ports:
+        {{- range .Values.runs.egressPorts }}
+        - {protocol: TCP, port: {{ . }}}
+        {{- end }}
+---
+{{- if not .Values.postgres.external.enabled }}
+# Datenbank nur für Web, Worker, Migration und Backup
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: tachyon-postgres
+  labels: {{- include "tachyon.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: tachyon-postgres}
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {tachyon/db-access: "true"}
+      ports:
+        - {protocol: TCP, port: 5432}
+{{- end }}
+---
+# Redis nur für Web und Worker
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: tachyon-redis
+  labels: {{- include "tachyon.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: tachyon-redis}
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {tachyon/redis-access: "true"}
+      ports:
+        - {protocol: TCP, port: 6379}
+---
+# Web nur über Traefik (kube-system)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: tachyon-web
+  labels: {{- include "tachyon.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: tachyon-web}
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: kube-system}
+      ports:
+        - {protocol: TCP, port: 8000}

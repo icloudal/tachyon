@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}{% translate "Webhook" %}{% endblock %}
+{% block content %}
+<div class="page-title"><a class="crumb" href="{% url 'webhooks:list' project.slug %}">{% translate "Webhooks" %}</a><span class="sep">›</span><h1>{% if w %}{{ w.name }}{% else %}{% translate "Neu" %}{% endif %}</h1></div>
+<section class="card form-card">
+  <form method="post" class="form" autocomplete="off">{% csrf_token %}{{ form.as_div }}
+    <div class="actions"><a class="btn" href="{% url 'webhooks:list' project.slug %}">{% translate "Abbrechen" %}</a><button type="submit" class="btn btn-primary">{% icon "check" %}{% translate "Speichern" %}</button></div>
+  </form>
+</section>
+{% endblock %}

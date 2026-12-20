@@ -1,0 +1,5 @@
+{% load i18n %}<form method="post" action="{% url 'set_language' %}" class="lang-form">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <label for="lang-select" class="sr-only">{% translate "Sprache" %}</label>
+  <select id="lang-select" name="language" data-autosubmit>{% for code, name in LANGUAGES %}<option value="{{ code }}" lang="{{ code }}"{% if code == LANGUAGE_CODE %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+  <button type="submit" class="btn btn-small js-hide">{% translate "Wechseln" %}</button>
+</form>

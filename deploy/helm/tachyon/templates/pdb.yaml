@@ -1,0 +1,24 @@
+# Bei Updates und Wartung bleibt immer mindestens eine Kopie erreichbar
+{{- if gt (int .Values.web.replicas) 1 }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: tachyon-web
+  labels: {{- include "tachyon.labels" . | nindent 4 }}
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: tachyon-web}
+{{- end }}
+{{- if gt (int .Values.worker.replicas) 1 }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: tachyon-worker
+  labels: {{- include "tachyon.labels" . | nindent 4 }}
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: tachyon-worker}
+{{- end }}

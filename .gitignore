@@ -1,0 +1,59 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtuelle Umgebungen
+.venv/
+venv/
+env/
+
+# Werkzeuge
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+
+# Geheimnisse und lokale Einstellungen: nur .env.example gehört ins Repository
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+kubeconfig*
+values.local.yaml
+*.local.yaml
+
+# Django
+/static_collected/
+/media/
+*.sqlite3
+*.log
+
+# Redis, Celery
+dump.rdb
+celerybeat-schedule*
+
+# Helm
+deploy/helm/*/charts/*.tgz
+*.tgz
+
+# Editoren und Betriebssystem
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Lokale Ablage von Claude und Werkzeugen
+/Claude outputs/
+.superpowers/
+/docs/superpowers/
+.claude/settings.local.json

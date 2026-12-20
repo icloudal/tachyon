@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}{% translate "Job-Templates" %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="page-title"><span class="crumb">{{ project.name }}</span><span class="sep">›</span><h1>{% translate "Job-Templates" %}</h1></div>
+  <p class="lead">{% translate "Ein Job-Template verbindet Playbook, Inventory und Credentials. Von hier startest du Jobs" %}</p></div>
+  {% if may_edit %}<a class="btn btn-primary" href="{% url 'playbooks:create' project.slug %}">{% icon "plus" %}{% translate "Neues Job-Template" %}</a>{% endif %}
+</div>
+{% if labels %}<div class="card toolbar">
+  <span class="lbl">{% translate "Label" %}</span>
+  <div class="seg"><a href="?" class="{% if not label %}on{% endif %}">{% translate "Alle" %}</a>{% for l in labels %}<a href="?label={{ l|urlencode }}" class="{% if label == l %}on{% endif %}">{{ l }}</a>{% endfor %}</div>
+</div>{% endif %}
+<section class="card">
+  {% if templates %}
+  <table class="table">
+    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Beschreibung" %}</th><th>{% translate "Playbook / Rolle" %}</th><th>{% translate "Inventory" %}</th><th>{% translate "Limit" %}</th><th class="c nowrap">{% translate "Aktion" %}</th></tr></thead>
+    <tbody>{% for t in templates %}<tr>
+      <td><b>{{ t.name }}</b>{% if t.labels %}<span class="label-chips">{% for l in t.label_list %}<span class="label-chip">{{ l }}</span>{% endfor %}</span>{% endif %}</td><td class="desc">{{ t.description|default:"" }}</td>
+      <td class="mono">{{ t.repository.name }}: {{ t.target_label }}</td><td>{{ t.inventory.name }}</td><td class="mono muted">{{ t.limit|default:"alle" }}</td>
+      <td class="c nowrap"><div class="row-actions">
+        {% if may_run and t.needs_prompt %}<a class="btn btn-small btn-icon" href="{% url 'runs:launch' project.slug t.pk %}?mode=check" aria-label="Check-Mode" data-tip="{% translate "Check-Mode mit Start-Formular" %}">{% icon "flask" %}</a><a class="btn btn-small btn-primary btn-icon" href="{% url 'runs:launch' project.slug t.pk %}?mode=run" aria-label="Apply" data-tip="{% translate "Apply mit Start-Formular" %}">{% icon "play" %}</a>{% elif may_run %}<form method="post" action="{% url 'runs:start' project.slug t.pk %}">{% csrf_token %}<input type="hidden" name="mode" value="check"><button type="submit" class="btn btn-small btn-icon" aria-label="Check-Mode" data-tip="{% translate "Check-Mode (--check --diff), ändert nichts" %}">{% icon "flask" %}</button></form>
+        <form method="post" action="{% url 'runs:start' project.slug t.pk %}" data-confirm-title="{% translate "Apply ausführen" %}" data-confirm="«{{ t.name }}» wird mit Apply auf dem Inventory «{{ t.inventory.name }}» ausgeführt. Die Änderungen werden auf den Hosts wirklich durchgeführt" data-confirm-ok="Apply" data-confirm-tone="primary">{% csrf_token %}<input type="hidden" name="mode" value="run"><button type="submit" class="btn btn-small btn-primary btn-icon" aria-label="Apply" data-tip="{% translate "Apply: Job ausführen" %}">{% icon "play" %}</button></form>{% endif %}
+        {% if may_edit and not t.needs_prompt %}<a class="btn btn-small btn-icon" href="{% url 'runs:launch' project.slug t.pk %}?mode=check" aria-label="{% translate "Mit Optionen starten" %}" data-tip="{% translate "Mit Optionen starten: Limit, Variablen, Verbosity … nur für diesen Job" %}">{% icon "sliders" %}</a>{% endif %}
+        {% if may_edit %}<a class="btn btn-small btn-icon" href="{% url 'playbooks:edit' project.slug t.pk %}" aria-label="{% translate "Bearbeiten" %}" data-tip="{% translate "Bearbeiten" %}">{% icon "edit" %}</a>
+        <form method="post" action="{% url 'playbooks:copy' project.slug t.pk %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-icon" aria-label="{% translate "Kopieren" %}" data-tip="{% translate "Kopie mit allen Einstellungen anlegen" %}">{% icon "copy" %}</button></form>{% endif %}
+      </div></td></tr>{% endfor %}</tbody>
+  </table>
+  {% else %}
+  <p class="empty">{% if label %}{% translate "Keine Job-Templates mit diesem Label" %}{% else %}{% translate "Noch keine Job-Templates" %}{% endif %}</p>
+  {% endif %}
+</section>
+{% endblock %}

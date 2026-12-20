@@ -1,0 +1,150 @@
+# Tachyon – Einstellungen für die Installation auf k3s (oder anderem Kubernetes)
+
+# Adresse, unter der das Team Tachyon erreicht
+host: tachyon.example.com
+
+image:
+  repository: registry.example.com/tachyon
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+runnerImage:
+  repository: registry.example.com/tachyon-runner
+  tag: "0.1.0"
+
+# Name des Secrets mit DJANGO_SECRET_KEY, DB_PASSWORD und TACHYON_ENCRYPTION_KEYS.
+# Wird bewusst nicht vom Chart erzeugt, damit keine Geheimnisse in values-Dateien oder im Helm-Verlauf landen
+existingSecret: tachyon-secrets
+
+tls:
+  enabled: true
+  clusterIssuer: letsencrypt
+  # Eigenen ClusterIssuer für Let's Encrypt anlegen (braucht cert-manager)
+  createIssuer: true
+  email: ""
+
+# Nur diese Git-Hosts erlauben, z. B. "gitlab.firma.ch,dev.azure.com" (leer = alle)
+gitAllowedHosts: ""
+
+# E-Mail für Benachrichtigungen (leer = nur Microsoft Teams). Das Passwort kommt als
+# TACHYON_SMTP_PASSWORD aus existingSecret, wenn smtp.passwordFromSecret true ist
+smtp:
+  host: ""
+  port: 587
+  # starttls, ssl oder none (none nur mit host localhost)
+  security: starttls
+  from: ""
+  user: ""
+  passwordFromSecret: false
+
+# Anmeldung über OpenID Connect (Entra ID, Keycloak, GitLab). Leerer issuer = aus.
+# Das Client-Secret kommt als TACHYON_OIDC_CLIENT_SECRET aus existingSecret
+oidc:
+  issuer: ""
+  clientId: ""
+  # Beschriftung des Knopfs, z. B. "Microsoft Entra ID"
+  name: ""
+  usernameClaim: preferred_username
+  # Konten beim ersten Login anlegen (sonst nur bereits verknüpfte Identitäten)
+  createUsers: false
+  # z. B. "firma.ch" (leer = alle Domains des Anbieters)
+  allowedDomains: ""
+
+# Anmeldung gegen LDAP oder Active Directory, danach mit Tachyon-MFA. Leere url = aus.
+# Das Passwort des Dienstkontos kommt als TACHYON_LDAP_BIND_PASSWORD aus existingSecret
+ldap:
+  # ldaps://dc1.firma.ch (Port 636) oder ldap://… mit STARTTLS
+  url: ""
+  # ad oder generic (OpenLDAP, 389 DS, FreeIPA)
+  type: ad
+  bindDn: ""
+  userBase: ""
+  # leer = Standard je nach type, Platzhalter {username}
+  userFilter: ""
+  # Nur Mitglieder dieser Gruppe (DN), bei AD auch verschachtelt
+  requiredGroup: ""
+  # Name eines ConfigMaps mit der CA (Schlüssel ca.crt), leer = System-CAs
+  caConfigMap: ""
+
+# Externe Secrets (Vault/OpenBao): ConfigMap mit eigener CA (Schlüssel ca.crt), leer = System-CAs
+secretStores:
+  caConfigMap: ""
+
+# Erlaubte Module für Ad-hoc-Befehle, durch Komma getrennt (leer = Standardliste von Tachyon)
+adhocModules: ""
+
+# Ziele für Teams-Webhooks (Domain und Subdomains)
+notifyAllowedHosts: "logic.azure.com,api.powerplatform.com,hooks.slack.com"
+
+runs:
+  namespace: tachyon-runs
+  # Gleichzeitige Läufe; bei 4 GB RAM auf dem Server 1 lassen
+  maxParallel: 1
+  cpuLimit: "1"
+  memoryLimit: 1Gi
+  # Ziel-Ports der Läufe: SSH, HTTPS (auch Azure), WinRM, Proxmox-API (8006, dynamische Inventories)
+  egressPorts: [22, 443, 5985, 5986, 8006]
+  # Cache für requirements.yml (Collections, Rollen): einmal installieren, danach geprüft wiederverwenden.
+  # Wie lange, steht unter Administration › Einstellungen (Standard 24 Stunden)
+  requirementsCache:
+    enabled: true
+    storage: 5Gi
+    # ReadWriteMany nötig, wenn Job-Pods auf mehreren Knoten laufen (z. B. storageClass longhorn)
+    accessMode: ReadWriteOnce
+    storageClass: ""
+
+# Netze von k3s (Standardwerte); Läufe dürfen diese Netze nicht erreichen
+cluster:
+  podCidr: 10.42.0.0/16
+  serviceCidr: 10.43.0.0/16
+
+web:
+  # 2 oder 3 für unterbrechungsfreie Updates; ab 2 legt das Chart ein PodDisruptionBudget an
+  replicas: 1
+  # true: Kopien auf verschiedene Knoten verteilen (nur mit ReadWriteMany-Speicher für Backups, z. B. Longhorn)
+  spread: false
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {cpu: "1", memory: 512Mi}
+
+worker:
+  # Mehr Kopien = mehr Jobs gleichzeitig (je runs.maxParallel pro Kopie)
+  replicas: 1
+  # Zeit, laufende Jobs bei einem Update zu Ende zu führen
+  terminationGracePeriodSeconds: 3600
+  resources:
+    requests: {cpu: 50m, memory: 192Mi}
+    limits: {cpu: 500m, memory: 384Mi}
+
+# Zeitpläne, immer genau eine Kopie
+beat:
+  resources:
+    requests: {cpu: 10m, memory: 96Mi}
+    limits: {cpu: 200m, memory: 192Mi}
+
+postgres:
+  # Eigene, hochverfügbare Datenbank statt des eingebauten Pods, z. B. CloudNativePG (Service <name>-rw)
+  external:
+    enabled: false
+    host: ""
+    port: 5432
+    sslmode: require
+  image: postgres:17
+  storage: 10Gi
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {cpu: "1", memory: 512Mi}
+  backup:
+    enabled: true
+    schedule: "17 2 * * *"
+    # Anzahl Backups (1 bis 10), ältere werden gelöscht
+    keep: 10
+    storage: 10Gi
+    # ReadWriteMany nötig, wenn Web-Kopien auf mehreren Knoten laufen (z. B. storageClass longhorn)
+    accessMode: ReadWriteOnce
+    storageClass: ""
+
+redis:
+  image: redis:7
+  resources:
+    requests: {cpu: 50m, memory: 64Mi}
+    limits: {cpu: 250m, memory: 128Mi}

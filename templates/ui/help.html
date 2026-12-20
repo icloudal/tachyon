@@ -1,0 +1,66 @@
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}{% translate "Hilfe" %}{% endblock %}
+{% block content %}
+<div class="page-title"><span class="crumb">{% translate "System" %}</span><span class="sep">›</span><h1>{% translate "Hilfe" %}</h1></div>
+<p class="lead">{% translate "Wie die Teile zusammenhängen und wer was darf" %}</p>
+
+<section class="card help-card">
+  <div class="card-head"><h2>{% translate "So entsteht ein Job" %}</h2></div>
+  <div class="flow" role="img" aria-label="{% translate "Repository, Inventory und Credential ergeben zusammen ein Job-Template; daraus entstehen Jobs" %}">
+    <div class="flow-in">
+      <div class="flow-box">{% icon "git" %}<b>{% translate "Repository" %}</b><small>{% translate "Playbooks und Rollen aus Git" %}</small></div>
+      <div class="flow-box">{% icon "server" %}<b>{% translate "Inventory" %}</b><small>{% translate "Welche Hosts" %}</small></div>
+      <div class="flow-box">{% icon "key" %}<b>{% translate "Credential" %}</b><small>{% translate "Wie anmelden (SSH-Key, Passwort, Vault)" %}</small></div>
+      <div class="flow-box is-optional">{% icon "doc" %}<b>{% translate "Environment" %}</b><small>{% translate "Gemeinsame Variablen, optional" %}</small></div>
+    </div>
+    <div class="flow-arrow" aria-hidden="true"></div>
+    <div class="flow-box is-main">{% icon "list" %}<b>{% translate "Job-Template" %}</b><small>{% translate "Was, wo, wie: startbereit" %}</small></div>
+    <div class="flow-arrow" aria-hidden="true"></div>
+    <div class="flow-out">
+      <div class="flow-box is-run">{% icon "play" %}<b>{% translate "Job" %}</b><small>{% translate "Ein Lauf mit Output und Ergebnis pro Host" %}</small></div>
+      <div class="flow-ways"><span>{% translate "gestartet von Hand" %}</span><span>{% translate "per Zeitplan" %}</span><span>{% translate "per Webhook" %}</span><span>{% translate "in einem Workflow" %}</span><span>{% translate "per API" %}</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="help-cols">
+<section class="card help-card">
+  <div class="card-head"><h2>{% translate "Begriffe" %}</h2></div>
+  <dl class="glossary">
+    <dt>{% translate "Projekt" %}</dt><dd>{% translate "Arbeitsbereich eines Teams. Alles andere gehört zu genau einem Projekt" %}</dd>
+    <dt>{% translate "Check-Mode" %}</dt><dd>{% translate "Probelauf mit --check --diff: zeigt, was sich ändern würde, ändert nichts" %}</dd>
+    <dt>{% translate "Apply" %}</dt><dd>{% translate "Echter Lauf: Änderungen werden auf den Hosts durchgeführt" %}</dd>
+    <dt>{% translate "Drift" %}</dt><dd>{% translate "Ein geplanter Check-Mode meldet changed: der Host weicht vom Soll ab" %}</dd>
+    <dt>{% translate "Survey" %}</dt><dd>{% translate "Fragen beim Start; die Antworten werden zu Variablen" %}</dd>
+    <dt>{% translate "Workflow" %}</dt><dd>{% translate "Mehrere Job-Templates nacheinander, optional mit Freigabe dazwischen" %}</dd>
+    <dt>{% translate "Ad hoc" %}</dt><dd>{% translate "Einzelner Befehl ohne Playbook, z. B. ping oder ein Neustart eines Dienstes" %}</dd>
+    <dt>{% translate "Facts" %}</dt><dd>{% translate "Systeminformationen, die Ansible auf den Hosts sammelt (Betriebssystem, IP, Speicher)" %}</dd>
+  </dl>
+</section>
+
+<section class="card help-card">
+  <div class="card-head"><h2>{% translate "Rollen im Projekt" %}</h2></div>
+  <table class="table roles-table">
+    <thead><tr><th></th><th class="c">{% translate "Viewer" %}</th><th class="c">{% translate "Operator" %}</th><th class="c">{% translate "Maintainer" %}</th><th class="c">{% translate "Owner" %}</th></tr></thead>
+    <tbody>
+      <tr><td>{% translate "Jobs, Hosts und Output ansehen" %}</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+      <tr><td>{% translate "Jobs starten und stoppen" %}</td><td class="c">–</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+      <tr><td>{% translate "Beim Start alle Optionen ändern" %}</td><td class="c">–</td><td class="c">–</td><td class="c">✓</td><td class="c">✓</td></tr>
+      <tr><td>{% translate "Templates, Inventories, Credentials bearbeiten" %}</td><td class="c">–</td><td class="c">–</td><td class="c">✓</td><td class="c">✓</td></tr>
+      <tr><td>{% translate "Mitglieder verwalten, Projekt löschen" %}</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">✓</td></tr>
+    </tbody>
+  </table>
+</section>
+</div>
+
+<section class="card help-card">
+  <div class="card-head"><h2>{% translate "Gut zu wissen" %}</h2></div>
+  <ul class="tips">
+    <li>{% translate "Jeder Job läuft isoliert in einem eigenen Container; Secrets sieht nur dieser Job" %}</li>
+    <li>{% translate "Zuerst im Check-Mode starten, dann mit Apply" %}</li>
+    <li>{% translate "Nach einem Fehler startet «X fehlgeschlagene Hosts» nur diese Hosts neu" %}</li>
+    <li>{% translate "Maintainer können über «Mit Optionen starten» Limit, Variablen, Verbosity und mehr nur für einen Job ändern" %}</li>
+    <li>{% translate "YAML-Felder werden beim Tippen geprüft; ein Klick auf den Fehler springt in die Zeile" %}</li>
+  </ul>
+</section>
+{% endblock %}

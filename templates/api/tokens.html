@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}{% translate "API-Tokens" %}{% endblock %}
+{% block content %}
+<div class="page-title"><span class="crumb">{% translate "Konto" %}</span><span class="sep">›</span><h1>{% translate "API-Tokens" %}</h1></div>
+<p class="lead">{% translate "Für Skripte und Pipelines (GitLab CI, Azure DevOps). Ein Token hat deine Rechte in den Projekten" %}</p>
+{% if new_token %}<section class="card token-new" role="status">
+  <div class="card-head"><h2>{% translate "Neues Token" %}</h2></div>
+  <p>{% translate "Jetzt kopieren und sicher ablegen, z. B. als maskierte CI/CD-Variable. Es wird nie wieder angezeigt" %}</p>
+  <div class="cmd-row"><code class="token-value">{{ new_token }}</code>
+    <button type="button" class="btn btn-icon btn-sm" data-copy="{{ new_token }}" aria-label="{% translate "Token kopieren" %}" data-tip="{% translate "Token kopieren" %}">{% icon "copy" %}</button></div>
+</section>{% endif %}
+<div class="cols-2">
+<section class="card form-card">
+  <div class="card-head"><h2>{% translate "Token erstellen" %}</h2></div>
+  <form method="post" class="form" autocomplete="off">{% csrf_token %}{{ form.as_div }}
+    <div class="actions"><button type="submit" class="btn btn-primary">{% icon "plus" %}{% translate "Token erstellen" %}</button></div>
+  </form>
+</section>
+<section class="card">
+  <div class="card-head"><h2>{% translate "Beispiel" %}</h2></div>
+  <pre class="code-sample">curl -H "Authorization: Bearer $TACHYON_TOKEN" \
+  {{ request.scheme }}://{{ request.get_host }}/api/v1/projects</pre>
+  <p class="muted">{% translate "Alle Endpunkte stehen in docs/api.md im Repository" %}</p>
+</section>
+</div>
+<section class="card">
+  <div class="card-head"><h2>{% translate "Deine Tokens" %}</h2></div>
+  {% if tokens %}<table class="table">
+    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Präfix" %}</th><th>{% translate "Rechte" %}</th><th>{% translate "Erstellt" %}</th><th>{% translate "Läuft ab" %}</th><th>{% translate "Zuletzt verwendet" %}</th><th class="c">{% translate "Aktion" %}</th></tr></thead>
+    <tbody>{% for t in tokens %}<tr{% if not t.is_valid %} class="muted"{% endif %}>
+      <td><b>{{ t.name }}</b></td><td class="mono">tch_{{ t.prefix }}_…</td>
+      <td>{% if t.read_only %}<span class="pill">{% translate "Nur lesen" %}</span>{% else %}<span class="pill pill-run">{% translate "Lesen und starten" %}</span>{% endif %}</td>
+      <td class="muted">{{ t.created_at|date:"d.m.Y" }}</td>
+      <td class="muted">{% if t.revoked_at %}{% translate "Widerrufen" %}{% elif t.expires_at %}{{ t.expires_at|date:"d.m.Y" }}{% else %}{% translate "Nie" %}{% endif %}</td>
+      <td class="muted">{% if t.last_used_at %}{{ t.last_used_at|ago }}{% else %}{% translate "Noch nie verwendet" %}{% endif %}</td>
+      <td class="c">{% if t.is_valid %}<form method="post" action="{% url 'api:token_revoke' t.pk %}" data-confirm-title="{% translate "Token widerrufen" %}" data-confirm="{% blocktranslate with name=t.name %}Token «{{ name }}» widerrufen? Skripte, die es nutzen, funktionieren danach nicht mehr{% endblocktranslate %}" data-confirm-ok="{% translate "Widerrufen" %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Widerrufen" %}" data-tip="{% translate "Widerrufen" %}">{% icon "trash" %}</button></form>{% endif %}</td>
+    </tr>{% endfor %}</tbody>
+  </table>{% else %}<p class="empty">{% translate "Noch keine Tokens" %}</p>{% endif %}
+</section>
+{% endblock %}

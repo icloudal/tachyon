@@ -1,0 +1,222 @@
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
+from django.db.models import F
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
+
+from audit.record import record
+from projects.permissions import can, get_project_or_404
+
+from . import engine
+from .forms import StepForm, WorkflowForm
+from .models import Step, StepRun, Workflow, WorkflowRun
+
+
+@login_required
+@require_GET
+def workflow_list(request, slug):
+    project = get_project_or_404(request.user, slug, "view")
+    workflows = project.workflows.prefetch_related("steps__template")
+    return render(
+        request,
+        "workflows/list.html",
+        {
+            "project": project,
+            "workflows": workflows,
+            "wruns": project.workflow_runs.select_related("created_by")[:50],
+            "may_edit": can(request.user, project, "edit"),
+            "may_run": can(request.user, project, "run"),
+        },
+    )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def workflow_edit(request, slug, pk=None):
+    project = get_project_or_404(request.user, slug, "edit")
+    wf = get_object_or_404(Workflow, pk=pk, project=project) if pk else None
+    form = WorkflowForm(request.POST or None, instance=wf, project=project)
+    if request.method == "POST" and form.is_valid():
+        is_new = form.instance.pk is None
+        obj = form.save(commit=False)
+        obj.project = project
+        obj.save()
+        record(
+            "workflow.create" if is_new else "workflow.update",
+            actor=request.user,
+            project=project,
+            target=str(obj.pk),
+            data={"name": obj.name},
+            request=request,
+        )
+        return redirect("workflows:edit", slug=slug, pk=obj.pk)
+    return render(request, "workflows/edit.html", _edit_context(project, wf, form, StepForm(project=project)))
+
+
+def _edit_context(project, wf, form, step_form):
+    return {
+        "project": project,
+        "wf": wf,
+        "form": form,
+        "step_form": step_form,
+        "steps": wf.steps.select_related("template") if wf else [],
+    }
+
+
+@login_required
+@require_POST
+def workflow_delete(request, slug, pk):
+    project = get_project_or_404(request.user, slug, "edit")
+    wf = get_object_or_404(Workflow, pk=pk, project=project)
+    name, target = wf.name, str(wf.pk)
+    wf.delete()
+    record("workflow.delete", actor=request.user, project=project, target=target, data={"name": name}, request=request)
+    return redirect("workflows:list", slug=slug)
+
+
+@login_required
+@require_POST
+def step_add(request, slug, pk):
+    project = get_project_or_404(request.user, slug, "edit")
+    wf = get_object_or_404(Workflow, pk=pk, project=project)
+    step_form = StepForm(request.POST, project=project)
+    if not step_form.is_valid():
+        return render(
+            request,
+            "workflows/edit.html",
+            _edit_context(project, wf, WorkflowForm(instance=wf, project=project), step_form),
+        )
+    with transaction.atomic():
+        Workflow.objects.select_for_update().get(pk=wf.pk)
+        step = step_form.save(commit=False)
+        step.workflow, step.position = wf, wf.steps.count() + 1
+        step.save()
+    record(
+        "workflow.step_add",
+        actor=request.user,
+        project=project,
+        target=str(wf.pk),
+        data={"name": wf.name, "position": step.position, "kind": step.kind, "step": step.label()},
+        request=request,
+    )
+    return redirect("workflows:edit", slug=slug, pk=wf.pk)
+
+
+def _renumber(wf) -> None:
+    for i, s in enumerate(wf.steps.order_by("position", "pk"), start=1):
+        if s.position != i:
+            Step.objects.filter(pk=s.pk).update(position=i)
+
+
+@login_required
+@require_POST
+def step_move(request, slug, pk, step_pk):
+    project = get_project_or_404(request.user, slug, "edit")
+    wf = get_object_or_404(Workflow, pk=pk, project=project)
+    with transaction.atomic():
+        Workflow.objects.select_for_update().get(pk=wf.pk)
+        step = get_object_or_404(Step, pk=step_pk, workflow=wf)
+        delta = -1 if request.POST.get("direction") == "up" else 1
+        other = wf.steps.filter(position=step.position + delta).first()
+        if other:
+            Step.objects.filter(pk=other.pk).update(position=step.position)
+            Step.objects.filter(pk=step.pk).update(position=F("position") + delta)
+    record(
+        "workflow.step_move",
+        actor=request.user,
+        project=project,
+        target=str(wf.pk),
+        data={"name": wf.name},
+        request=request,
+    )
+    return redirect("workflows:edit", slug=slug, pk=wf.pk)
+
+
+@login_required
+@require_POST
+def step_delete(request, slug, pk, step_pk):
+    project = get_project_or_404(request.user, slug, "edit")
+    wf = get_object_or_404(Workflow, pk=pk, project=project)
+    with transaction.atomic():
+        Workflow.objects.select_for_update().get(pk=wf.pk)
+        step = get_object_or_404(Step, pk=step_pk, workflow=wf)
+        label = step.label()
+        step.delete()
+        _renumber(wf)
+    record(
+        "workflow.step_delete",
+        actor=request.user,
+        project=project,
+        target=str(wf.pk),
+        data={"name": wf.name, "step": label},
+        request=request,
+    )
+    return redirect("workflows:edit", slug=slug, pk=wf.pk)
+
+
+@login_required
+@require_POST
+def workflow_start(request, slug, pk):
+    project = get_project_or_404(request.user, slug, "run")
+    wf = get_object_or_404(Workflow, pk=pk, project=project)
+    try:
+        wrun = engine.start(wf, request.user, request=request)
+    except ValidationError as exc:
+        for m in exc.messages:
+            messages.error(request, m)
+        return redirect("workflows:list", slug=slug)
+    return redirect("workflows:run", slug=slug, pk=wrun.pk)
+
+
+def _get_wrun(request, slug, pk, action="view"):
+    project = get_project_or_404(request.user, slug, action)
+    return project, get_object_or_404(WorkflowRun.objects.select_related("created_by"), pk=pk, project=project)
+
+
+def _run_context(request, project, wrun):
+    steps = list(wrun.steps.select_related("run", "decided_by", "wrun"))
+    for s in steps:
+        s.may_decide = engine.may_decide(request.user, s)
+    return {
+        "project": project,
+        "wrun": wrun,
+        "steps": steps,
+        "may_cancel": not wrun.is_final and can(request.user, project, "run"),
+    }
+
+
+@login_required
+@require_GET
+def wrun_detail(request, slug, pk):
+    project, wrun = _get_wrun(request, slug, pk)
+    return render(request, "workflows/run.html", _run_context(request, project, wrun))
+
+
+@login_required
+@require_GET
+def wrun_steps(request, slug, pk):
+    """Teil-Ansicht für htmx: Schritte und Status, solange der Workflow läuft"""
+    project, wrun = _get_wrun(request, slug, pk)
+    return render(request, "workflows/_steps.html", _run_context(request, project, wrun))
+
+
+@login_required
+@require_POST
+def step_decide(request, slug, pk, step_pk):
+    project, wrun = _get_wrun(request, slug, pk, "edit")
+    step = get_object_or_404(StepRun.objects.select_related("wrun"), pk=step_pk, wrun=wrun)
+    decision = request.POST.get("decision")
+    if decision not in ("approve", "deny"):
+        raise PermissionDenied
+    engine.decide(step, request.user, decision == "approve", request.POST.get("comment", "").strip(), request=request)
+    return redirect("workflows:run", slug=slug, pk=wrun.pk)
+
+
+@login_required
+@require_POST
+def wrun_cancel(request, slug, pk):
+    project, wrun = _get_wrun(request, slug, pk, "run")
+    engine.cancel(wrun, request.user, request=request)
+    return redirect("workflows:run", slug=slug, pk=wrun.pk)

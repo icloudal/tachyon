@@ -1,0 +1,4198 @@
+# Tachyon, Übersetzungen der Oberfläche. Ausgangssprache: Deutsch
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Tachyon 0.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-20 22:42+0100\n"
+"PO-Revision-Date: 2026-12-20 12:00+0100\n"
+"Last-Translator: icloudal\n"
+"Language-Team: en\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#, python-format
+msgid ""
+"Passwort von %(user)s neu gesetzt, bestehende Anmeldungen sind abgemeldet"
+msgstr ""
+"Password of %(user)s has been reset, existing sessions have been signed out"
+
+msgid "Anmeldung fehlgeschlagen"
+msgstr "Sign-in failed"
+
+msgid "Zu viele Versuche, bitte später erneut versuchen"
+msgstr "Too many attempts, please try again later"
+
+msgid "Darf Benutzer verwalten und sieht alle Projekte"
+msgstr "Can manage users and sees all projects"
+
+msgid "Darf neue Projekte anlegen und wird dort Owner"
+msgstr "Can create new projects and becomes their owner"
+
+msgid "Passwort"
+msgstr "Password"
+
+msgid "Mindestens 12 Zeichen, nicht nur Zahlen, kein häufiges Passwort"
+msgstr "At least 12 characters, not only digits, not a common password"
+
+msgid "Passwort wiederholen"
+msgstr "Repeat password"
+
+msgid "Die Passwörter stimmen nicht überein"
+msgstr "The passwords do not match"
+
+msgid "Administrator"
+msgstr "Administrator"
+
+msgid "Darf Projekte anlegen"
+msgstr "Can create projects"
+
+msgid "Für die Anmeldung, Buchstaben, Ziffern und @ . + - _"
+msgstr "For signing in: letters, digits and @ . + - _"
+
+msgid "Benutzername ist schon vergeben"
+msgstr "User name is already taken"
+
+msgid "Aktiv"
+msgstr "Active"
+
+msgid "Gesperrte Benutzer können sich nicht anmelden"
+msgstr "Locked users cannot sign in"
+
+msgid ""
+"Du kannst dich nicht selbst sperren oder dir die Admin-Rechte entziehen"
+msgstr "You cannot lock yourself or remove your own admin rights"
+
+msgid "Neues Passwort"
+msgstr "New password"
+
+msgid "Anzeigename"
+msgstr "Display name"
+
+msgid "Sprache"
+msgstr "Language"
+
+msgid "30 Tage"
+msgstr "30 days"
+
+msgid "90 Tage"
+msgstr "90 days"
+
+msgid "1 Jahr"
+msgstr "1 year"
+
+msgid "Kein Ablauf"
+msgstr "No expiry"
+
+msgid "Name"
+msgstr "Name"
+
+msgid "Wofür, z. B. «GitLab CI web-deploy»"
+msgstr "Used for, e.g. “GitLab CI web-deploy”"
+
+msgid "Gültig"
+msgstr "Valid for"
+
+msgid "Nur lesen"
+msgstr "Read only"
+
+msgid "Kann Jobs ansehen, aber nicht starten oder abbrechen"
+msgstr "Can view jobs, but not start or cancel them"
+
+#, python-format
+msgid "Höchstens %(n)s aktive Tokens pro Benutzer"
+msgstr "At most %(n)s active tokens per user"
+
+#, python-format
+msgid "Token «%(name)s» widerrufen"
+msgstr "Token “%(name)s” revoked"
+
+msgid "Methode nicht erlaubt"
+msgstr "Method not allowed"
+
+msgid "Token fehlt oder ist ungültig"
+msgstr "Token missing or invalid"
+
+msgid "Dieses Token darf nur lesen"
+msgstr "This token is read-only"
+
+msgid "Nicht gefunden"
+msgstr "Not found"
+
+msgid "Keine Berechtigung"
+msgstr "Permission denied"
+
+msgid "Body muss JSON sein"
+msgstr "Body must be JSON"
+
+msgid "mode muss «check» oder «run» sein"
+msgstr "mode must be “check” or “run”"
+
+msgid "Unbekannter Status"
+msgstr "Unknown status"
+
+msgid "template muss eine Zahl sein"
+msgstr "template must be a number"
+
+msgid "Unbekannter Zustand"
+msgstr "Unknown state"
+
+msgid "after muss eine Zahl sein"
+msgstr "after must be a number"
+
+msgid "Keine Facts für diesen Host"
+msgstr "No facts for this host"
+
+msgid "Prüfprotokoll"
+msgstr "Audit log"
+
+msgid "Alle"
+msgstr "All"
+
+msgid "24 h"
+msgstr "24 h"
+
+msgid "7 Tage"
+msgstr "7 days"
+
+msgid "Kein Backup-Ordner konfiguriert (TACHYON_BACKUP_DIR)"
+msgstr "No backup folder configured (TACHYON_BACKUP_DIR)"
+
+#, python-format
+msgid ""
+"Schlüssel %(kid)s fehlt in TACHYON_ENCRYPTION_KEYS, Backup nicht lesbar"
+msgstr ""
+"Key %(kid)s is missing in TACHYON_ENCRYPTION_KEYS, backup cannot be read"
+
+#, python-format
+msgid "%(name)s nicht gefunden, bitte postgresql-client installieren"
+msgstr "%(name)s not found, please install postgresql-client"
+
+#, python-format
+msgid "Zeitüberschreitung bei %(name)s"
+msgstr "Timeout while running %(name)s"
+
+#, python-format
+msgid "%(name)s fehlgeschlagen: "
+msgstr "%(name)s failed: "
+
+msgid "Keine Tachyon-Backup-Datei"
+msgstr "Not a Tachyon backup file"
+
+msgid "Backup-Kopf ungültig"
+msgstr "Invalid backup header"
+
+msgid "Ungültiger Backup-Name"
+msgstr "Invalid backup name"
+
+msgid "Backup nicht gefunden"
+msgstr "Backup not found"
+
+msgid "Backup beschädigt oder mit anderem Schlüssel erstellt"
+msgstr "Backup is damaged or was created with a different key"
+
+#, python-format
+msgid "Backup %(name)s gelöscht"
+msgstr "Backup %(name)s deleted"
+
+msgid "Passwort falsch"
+msgstr "Wrong password"
+
+#, python-format
+msgid "Zur Bestätigung «%(word)s» eingeben"
+msgstr "Type “%(word)s” to confirm"
+
+#, python-format
+msgid "Backup %(name)s wiederhergestellt. Bitte neu anmelden"
+msgstr "Backup %(name)s restored. Please sign in again"
+
+#, python-format
+msgid "Nicht erlaubte Quelle: %(url)s"
+msgstr "Source not allowed: %(url)s"
+
+#, python-format
+msgid "%(host)s nicht erreichbar: %(error)s"
+msgstr "%(host)s not reachable: %(error)s"
+
+msgid "Antwort zu groß"
+msgstr "Response too large"
+
+msgid "Antwort nicht lesbar"
+msgstr "Response could not be read"
+
+#, python-format
+msgid "PyPI: neueste Version für %(n)s Paket(e) nicht abrufbar"
+msgstr "PyPI: latest version could not be retrieved for %(n)s package(s)"
+
+msgid "Kritisch"
+msgstr "Critical"
+
+msgid "Hoch"
+msgstr "High"
+
+msgid "Mittel"
+msgstr "Medium"
+
+msgid "Niedrig"
+msgstr "Low"
+
+msgid "Unbekannt"
+msgstr "Unknown"
+
+msgid "Keine"
+msgstr "None"
+
+#, python-format
+msgid "Prüfung abgeschlossen: %(n)s Schwachstelle"
+msgid_plural "Prüfung abgeschlossen: %(n)s Schwachstellen"
+msgstr[0] "Check finished: %(n)s vulnerability"
+msgstr[1] "Check finished: %(n)s vulnerabilities"
+
+#, python-format
+msgid "Prüfung fehlgeschlagen: %(error)s"
+msgstr "Check failed: %(error)s"
+
+msgid "Geheimnis"
+msgstr "Secret"
+
+msgid ""
+"Wird verschlüsselt gespeichert und nie wieder angezeigt. Beim Bearbeiten "
+"leer lassen, um es zu behalten"
+msgstr ""
+"Stored encrypted and never shown again. Leave empty when editing to keep it"
+
+msgid "Bitte wählen"
+msgstr "Please choose"
+
+msgid "Tachyon (verschlüsselt gespeichert)"
+msgstr "Tachyon (stored encrypted)"
+
+msgid "Name ist in diesem Projekt schon vergeben"
+msgstr "Name is already used in this project"
+
+msgid "Bei einem externen Tresor bleibt dieses Feld leer"
+msgstr "Leave this field empty when using an external vault"
+
+msgid "Bitte das Geheimnis eingeben"
+msgstr "Please enter the secret"
+
+msgid "Ungültiger Wert"
+msgstr "Invalid value"
+
+msgid "Kein gültiger privater SSH-Key"
+msgstr "Not a valid private SSH key"
+
+msgid ""
+"Passwortgeschützte SSH-Schlüssel werden nicht unterstützt, bitte einen "
+"eigenen Schlüssel ohne Passphrase für Tachyon erzeugen"
+msgstr ""
+"Password-protected SSH keys are not supported, please create a separate key "
+"without passphrase for Tachyon"
+
+msgid "SSH-Key"
+msgstr "SSH key"
+
+msgid "Access-Token"
+msgstr "Access token"
+
+msgid "Vault-Passwort"
+msgstr "Vault password"
+
+msgid "Proxmox-API-Token"
+msgstr "Proxmox API token"
+
+msgid "Azure Service Principal"
+msgstr "Azure service principal"
+
+msgid "Galaxy / Automation Hub-Token"
+msgstr "Galaxy / Automation Hub token"
+
+msgid "API-Benutzer"
+msgstr "API user"
+
+msgid "Format user@realm, z. B. ansible@pve"
+msgstr "Format user@realm, e.g. ansible@pve"
+
+msgid "Token-ID"
+msgstr "Token ID"
+
+msgid "Name des API-Tokens, z. B. tachyon"
+msgstr "Name of the API token, e.g. tachyon"
+
+msgid "Tenant-ID"
+msgstr "Tenant ID"
+
+msgid "Verzeichnis-ID (GUID) aus Entra ID"
+msgstr "Directory ID (GUID) from Entra ID"
+
+msgid "Client-ID"
+msgstr "Client ID"
+
+msgid "Anwendungs-ID (GUID) des Service Principals"
+msgstr "Application ID (GUID) of the service principal"
+
+msgid "Subscription-ID"
+msgstr "Subscription ID"
+
+msgid "GUID des Abonnements"
+msgstr "GUID of the subscription"
+
+msgid "Server-URL"
+msgstr "Server URL"
+
+msgid "z. B. https://console.redhat.com/api/automation-hub/content/published/"
+msgstr "e.g. https://console.redhat.com/api/automation-hub/content/published/"
+
+msgid "SSO-URL (optional)"
+msgstr "SSO URL (optional)"
+
+msgid "Nur für Red Hat Automation Hub (Keycloak-Token-URL)"
+msgstr "Only for Red Hat Automation Hub (Keycloak token URL)"
+
+msgid ""
+"Ungültiger Benutzername: Buchstaben, Ziffern, _ . @ - erlaubt, nicht mit - "
+"beginnend, max. 64 Zeichen"
+msgstr ""
+"Invalid user name: letters, digits, _ . @ - allowed, must not start with -, "
+"max. 64 characters"
+
+msgid "kein OpenSSH-Schlüssel"
+msgstr "not an OpenSSH key"
+
+msgid "Art"
+msgstr "Type"
+
+msgid "SSH-Benutzer"
+msgstr "SSH user"
+
+msgid ""
+"Benutzer auf den Hosts, z. B. root. Hat Vorrang vor ansible_user im "
+"Inventory. Leer: Wert aus dem Inventory"
+msgstr ""
+"User on the hosts, e.g. root. Takes precedence over ansible_user in the "
+"inventory. Empty: value from the inventory"
+
+msgid "Beschreibung"
+msgstr "Description"
+
+msgid "Quelle"
+msgstr "Source"
+
+msgid "Referenz im Tresor"
+msgstr "Reference in the vault"
+
+msgid ""
+"Vault/OpenBao: pfad/zum/secret#schlüssel. Azure Key Vault: Name des Secrets"
+msgstr ""
+"Vault/OpenBao: path/to/secret#key. Azure Key Vault: name of the secret"
+
+#, python-format
+msgid ""
+"Credential «%(name)s» wird noch verwendet (Job-Template oder Repository)"
+msgstr "Credential “%(name)s” is still in use (job template or repository)"
+
+msgid "Name ungültig (Buchstaben, Ziffern, _; nicht mit Ziffer beginnen)"
+msgstr "Invalid name (letters, digits, _; must not start with a digit)"
+
+msgid "von Tachyon festgelegt oder sicherheitsrelevant"
+msgstr "set by Tachyon or security-relevant"
+
+#, python-format
+msgid ""
+"Die Variablen enthalten Secrets im Klartext (%(names)s). Lege sie als "
+"Credential oder verschlüsselt mit ansible-vault ab und referenziere sie per "
+"Jinja, z. B. «{{ vault_db_password }}»"
+msgstr ""
+"The variables contain plaintext secrets (%(names)s). Store them as a "
+"credential or encrypted with ansible-vault and reference them with Jinja, "
+"e.g. “{{ vault_db_password }}”"
+
+#, python-format
+msgid "Höchstens %(n)s Umgebungsvariablen"
+msgstr "At most %(n)s environment variables"
+
+#, python-format
+msgid "Zeile %(n)s: Format NAME=Wert"
+msgstr "Line %(n)s: format NAME=value"
+
+#, python-format
+msgid "Zeile %(n)s: %(name)s ist nicht erlaubt, %(problem)s"
+msgstr "Line %(n)s: %(name)s is not allowed, %(problem)s"
+
+#, python-format
+msgid ""
+"Zeile %(n)s: %(name)s sieht nach einem Secret aus. Secrets gehören in ein "
+"Credential"
+msgstr ""
+"Line %(n)s: %(name)s looks like a secret. Secrets belong in a credential"
+
+#, python-format
+msgid "Zeile %(n)s: %(name)s kommt doppelt vor"
+msgstr "Line %(n)s: %(name)s appears twice"
+
+#, python-format
+msgid "Zeile %(n)s: Wert zu lang (höchstens %(max)s Zeichen)"
+msgstr "Line %(n)s: value too long (at most %(max)s characters)"
+
+msgid "Variablen (YAML)"
+msgstr "Variables (YAML)"
+
+msgid ""
+"Werden als extra_vars übergeben. Bei gleichem Namen gilt der Wert aus dem "
+"Job-Template"
+msgstr ""
+"Passed as extra_vars. If a name exists in both, the value from the job "
+"template wins"
+
+msgid "Umgebungsvariablen"
+msgstr "Environment variables"
+
+msgid ""
+"Eine pro Zeile im Format NAME=Wert, z. B. HTTPS_PROXY=http://proxy:3128"
+msgstr ""
+"One per line in the format NAME=value, e.g. HTTPS_PROXY=http://proxy:3128"
+
+#, python-format
+msgid "Environment «%(name)s» wird noch von Job-Templates verwendet: %(used)s"
+msgstr "Environment “%(name)s” is still used by job templates: %(used)s"
+
+msgid "Host"
+msgstr "Host"
+
+msgid "System"
+msgstr "System"
+
+msgid "Kernel"
+msgstr "Kernel"
+
+msgid "Architektur"
+msgstr "Architecture"
+
+msgid "IPv4"
+msgstr "IPv4"
+
+msgid "CPUs"
+msgstr "CPUs"
+
+msgid "Arbeitsspeicher"
+msgstr "Memory"
+
+msgid "Python"
+msgstr "Python"
+
+msgid "Unbekannte Quelle"
+msgstr "Unknown source"
+
+msgid "Konfiguration zu lang"
+msgstr "Configuration too long"
+
+#, python-format
+msgid "Kein gültiges YAML: %(e)s"
+msgstr "Not valid YAML: %(e)s"
+
+msgid "Die Konfiguration muss ein YAML-Objekt sein"
+msgstr "The configuration must be a YAML mapping"
+
+#, python-format
+msgid "Bei «plugin:» muss %(p)s stehen"
+msgstr "“plugin:” must be %(p)s"
+
+#, python-format
+msgid "Zugangsdaten gehören ins Credential, nicht in die Konfiguration: %(k)s"
+msgstr "Credentials belong in the credential, not in the configuration: %(k)s"
+
+msgid "auth_source muss «env» sein: die Anmeldung kommt aus dem Credential"
+msgstr "auth_source must be “env”: the login comes from the credential"
+
+msgid "Lookups sind in der Konfiguration nicht erlaubt"
+msgstr "Lookups are not allowed in the configuration"
+
+msgid ""
+"Statisch: INI oder YAML ohne Plugins und Skripte. Dynamisch: Konfiguration "
+"des Plugins, ohne Zugangsdaten"
+msgstr ""
+"Static: INI or YAML without plugins and scripts. Dynamic: configuration of "
+"the plugin, without credentials"
+
+msgid "Zum Beispiel inventories/prod.ini"
+msgstr "For example inventories/prod.ini"
+
+msgid ""
+"Zeilen im Format von known_hosts. Ohne passenden Eintrag verweigert Ansible "
+"die Verbindung"
+msgstr ""
+"Lines in known_hosts format. Without a matching entry, Ansible refuses the "
+"connection"
+
+msgid "Bitte ein Repository wählen"
+msgstr "Please choose a repository"
+
+msgid "Bitte eine Quelle wählen"
+msgstr "Please choose a source"
+
+#, python-format
+msgid "Bitte ein Credential der Art «%(k)s» wählen"
+msgstr "Please choose a credential of the kind “%(k)s”"
+
+#, python-format
+msgid "%(name)s nicht gefunden, ist openssh-client installiert?"
+msgstr "%(name)s not found, is openssh-client installed?"
+
+#, python-format
+msgid ""
+"Zeile %(n)s: das ist ein öffentlicher Benutzer-Schlüssel (z. B. aus "
+"id_ed25519.pub), kein Host-Key. Eine known_hosts-Zeile beginnt mit Hostname "
+"oder IP. Host-Key holen mit «ssh-keyscan -t ed25519 HOST» oder hier mit "
+"«SSH-Host-Keys scannen»"
+msgstr ""
+"Line %(n)s: this is a public user key (e.g. from id_ed25519.pub), not a host"
+" key. A known_hosts line starts with a host name or IP. Get the host key "
+"with “ssh-keyscan -t ed25519 HOST” or here with “Scan host keys”"
+
+#, python-format
+msgid "Zeile %(n)s: erwartet «HOST SCHLÜSSELTYP SCHLÜSSEL»"
+msgstr "Line %(n)s: expected “HOST KEYTYPE KEY”"
+
+#, python-format
+msgid "Zeile %(n)s: unbekannter Schlüsseltyp %(type)s"
+msgstr "Line %(n)s: unknown key type %(type)s"
+
+#, python-format
+msgid "Zeile %(n)s: Schlüssel ist kein gültiges Base64"
+msgstr "Line %(n)s: key is not valid Base64"
+
+msgid "Bitte einen relativen Pfad im Repository angeben, ohne «..»"
+msgstr "Please enter a relative path in the repository, without “..”"
+
+msgid "Statisch (hier gepflegt)"
+msgstr "Static (maintained here)"
+
+msgid "Datei im Repository"
+msgstr "File in the repository"
+
+msgid "Dynamisch (Proxmox VE, Azure)"
+msgstr "Dynamic (Proxmox VE, Azure)"
+
+msgid "Proxmox VE"
+msgstr "Proxmox VE"
+
+msgid "Azure"
+msgstr "Azure"
+
+msgid "INI"
+msgstr "INI"
+
+msgid "YAML"
+msgstr "YAML"
+
+msgid "Format"
+msgstr "Format"
+
+msgid "Inhalt"
+msgstr "Content"
+
+msgid "Repository"
+msgstr "Repository"
+
+msgid "Pfad im Repository"
+msgstr "Path in the repository"
+
+msgid "Credential für die Quelle"
+msgstr "Credential for the source"
+
+msgid "SSH-Host-Keys (known_hosts)"
+msgstr "SSH host keys (known_hosts)"
+
+#, python-format
+msgid "YAML ungültig: %(error)s"
+msgstr "Invalid YAML: %(error)s"
+
+msgid "Plugins sind in statischen Inventories nicht erlaubt"
+msgstr "Plugins are not allowed in static inventories"
+
+#, python-format
+msgid "%(name)s nicht gefunden, ist ansible-core installiert?"
+msgstr "%(name)s not found, is ansible-core installed?"
+
+#, python-format
+msgid "Zeitüberschreitung nach %(n)s Sekunden"
+msgstr "Timeout after %(n)s seconds"
+
+msgid "Inventory ungültig: "
+msgstr "Invalid inventory: "
+
+msgid "Das Inventory ist leer"
+msgstr "The inventory is empty"
+
+msgid "Format muss ini oder yaml sein"
+msgstr "Format must be ini or yaml"
+
+msgid "Antwort von ansible-inventory nicht lesbar"
+msgstr "Output of ansible-inventory could not be read"
+
+msgid "Kein Repository hinterlegt"
+msgstr "No repository configured"
+
+#, python-format
+msgid "%(path)s im Repository %(repo)s (Branch %(branch)s) nicht gefunden"
+msgstr "%(path)s not found in repository %(repo)s (branch %(branch)s)"
+
+#, python-format
+msgid "%(path)s ist größer als 1 MB"
+msgstr "%(path)s is larger than 1 MB"
+
+msgid ""
+"Bei dynamischen Inventories die Host-Keys bitte unter «Bearbeiten» eintragen"
+msgstr "For dynamic inventories, please enter the host keys under “Edit”"
+
+msgid "Timeout beim Scannen der SSH-Host-Keys"
+msgstr "Timeout while scanning the SSH host keys"
+
+msgid "Keine gescannten Host-Keys vorhanden, bitte erneut scannen"
+msgstr "No scanned host keys available, please scan again"
+
+#, python-format
+msgid "%(n)s SSH-Host-Key übernommen"
+msgid_plural "%(n)s SSH-Host-Keys übernommen"
+msgstr[0] "%(n)s SSH host key saved"
+msgstr[1] "%(n)s SSH host keys saved"
+
+#, python-format
+msgid "Maximal %(n)s Security-Keys pro Konto"
+msgstr "At most %(n)s security keys per account"
+
+msgid "Security-Key konnte nicht registriert werden"
+msgstr "Security key could not be registered"
+
+msgid "Dieser Security-Key ist bereits registriert"
+msgstr "This security key is already registered"
+
+msgid "Code ungültig oder schon verwendet"
+msgstr "Code invalid or already used"
+
+#, python-format
+msgid "Recovery-Code verwendet, noch %(n)s übrig"
+msgstr "Recovery code used, %(n)s left"
+
+msgid "Security-Key nicht akzeptiert"
+msgstr "Security key not accepted"
+
+msgid "Registrierung abgelaufen, bitte erneut starten"
+msgstr "Registration expired, please start again"
+
+#, python-format
+msgid "Name höchstens %(n)s Zeichen"
+msgstr "Name at most %(n)s characters"
+
+msgid "Security-Key registriert"
+msgstr "Security key registered"
+
+#, python-format
+msgid "Security-Key «%(name)s» registriert"
+msgstr "Security key “%(name)s” registered"
+
+msgid ""
+"MFA ist Pflicht. Registriere zuerst einen weiteren Faktor, dann entferne "
+"diesen"
+msgstr "MFA is mandatory. Register another factor first, then remove this one"
+
+#, python-format
+msgid "Security-Key «%(name)s» entfernt"
+msgstr "Security key “%(name)s” removed"
+
+msgid "Anmeldung abgelaufen, bitte neu anmelden"
+msgstr "Sign-in expired, please sign in again"
+
+msgid "Für dieses Konto ist kein Security-Key registriert"
+msgstr "No security key is registered for this account"
+
+#, python-format
+msgid "%(app)s Recovery-Codes für %(user)s"
+msgstr "%(app)s recovery codes for %(user)s"
+
+#, python-format
+msgid "Erstellt am %(when)s"
+msgstr "Created on %(when)s"
+
+msgid ""
+"Jeder Code gilt einmal. Sicher aufbewahren, zum Beispiel im Passwort-Manager"
+msgstr ""
+"Each code works once. Keep them safe, for example in a password manager"
+
+msgid "Lade die Codes zuerst herunter oder drucke sie aus"
+msgstr "Download or print the codes first"
+
+msgid "Authenticator registriert"
+msgstr "Authenticator registered"
+
+msgid "Neue Recovery-Codes"
+msgstr "New recovery codes"
+
+msgid ""
+"MFA ist Pflicht. Registriere einen neuen Authenticator, statt ihn zu "
+"entfernen"
+msgstr "MFA is mandatory. Register a new authenticator instead of removing it"
+
+#, python-format
+msgid ""
+"MFA von %(user)s zurückgesetzt, bei der nächsten Anmeldung neu registrieren"
+msgstr "MFA of %(user)s reset, they register again at the next sign-in"
+
+msgid "Webhook-URL"
+msgstr "Webhook URL"
+
+msgid ""
+"Wird verschlüsselt gespeichert. Beim Bearbeiten leer lassen, um sie zu "
+"behalten"
+msgstr "Stored encrypted. Leave empty when editing to keep it"
+
+msgid "Webhook-URL angeben"
+msgstr "Enter the webhook URL"
+
+msgid "SMTP ist nicht eingerichtet (Administration › Einstellungen)"
+msgstr "SMTP is not set up (Administration › Settings)"
+
+msgid "Mindestens ein Ereignis wählen"
+msgstr "Choose at least one event"
+
+msgid "Mindestens eine E-Mail-Adresse angeben"
+msgstr "Enter at least one e-mail address"
+
+#, python-format
+msgid "Höchstens %(n)s Empfänger"
+msgstr "At most %(n)s recipients"
+
+#, python-format
+msgid "Ungültige E-Mail-Adresse: %(a)s"
+msgstr "Invalid e-mail address: %(a)s"
+
+msgid "Die Webhook-URL muss mit https:// beginnen"
+msgstr "The webhook URL must start with https://"
+
+msgid "IP-Adressen sind als Webhook-Ziel nicht erlaubt"
+msgstr "IP addresses are not allowed as webhook target"
+
+#, python-format
+msgid ""
+"Host %(host)s ist nicht erlaubt. Erlaubt: %(allowed)s "
+"(TACHYON_NOTIFY_ALLOWED_HOSTS)"
+msgstr ""
+"Host %(host)s is not allowed. Allowed: %(allowed)s "
+"(TACHYON_NOTIFY_ALLOWED_HOSTS)"
+
+msgid "E-Mail"
+msgstr "E-mail"
+
+msgid "Microsoft Teams"
+msgstr "Microsoft Teams"
+
+msgid "Eigener Webhook (JSON)"
+msgstr "Own webhook (JSON)"
+
+msgid "Empfänger"
+msgstr "Recipients"
+
+msgid "E-Mail-Adressen, durch Komma oder Zeilenumbruch getrennt"
+msgstr "E-mail addresses, separated by comma or line break"
+
+msgid "Fehlgeschlagene Jobs"
+msgstr "Failed jobs"
+
+msgid "Drift erkannt"
+msgstr "Drift detected"
+
+msgid "Erfolgreiche Jobs"
+msgstr "Successful jobs"
+
+msgid "Job gestartet"
+msgstr "Job started"
+
+msgid "Freigabe nötig"
+msgstr "Approval needed"
+
+#, python-format
+msgid "Job #%(n)s %(name)s fehlgeschlagen"
+msgstr "Job #%(n)s %(name)s failed"
+
+#, python-format
+msgid "Drift: %(name)s weicht auf %(count)s Host ab"
+msgid_plural "Drift: %(name)s weicht auf %(count)s Hosts ab"
+msgstr[0] "Drift: %(name)s differs on %(count)s host"
+msgstr[1] "Drift: %(name)s differs on %(count)s hosts"
+
+#, python-format
+msgid "Job #%(n)s %(name)s erfolgreich"
+msgstr "Job #%(n)s %(name)s succeeded"
+
+msgid "Zeitplan"
+msgstr "Schedule"
+
+msgid "Projekt"
+msgstr "Project"
+
+msgid "Job"
+msgstr "Job"
+
+msgid "Modus"
+msgstr "Mode"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Inventory"
+msgstr "Inventory"
+
+msgid "Hosts"
+msgstr "Hosts"
+
+msgid "Gestartet von"
+msgstr "Started by"
+
+msgid "Hosts mit Abweichung"
+msgstr "Hosts with deviation"
+
+#, python-format
+msgid "Job #%(n)s %(name)s gestartet"
+msgstr "Job #%(n)s %(name)s started"
+
+#, python-format
+msgid "Freigabe nötig: Workflow «%(name)s», Schritt %(n)s"
+msgstr "Approval needed: workflow “%(name)s”, step %(n)s"
+
+msgid "Workflow"
+msgstr "Workflow"
+
+msgid "Schritt"
+msgstr "Step"
+
+msgid "Frist in Stunden"
+msgstr "Deadline in hours"
+
+msgid "In Tachyon öffnen"
+msgstr "Open in Tachyon"
+
+msgid "Tachyon: Testnachricht"
+msgstr "Tachyon: test message"
+
+msgid "Kanal"
+msgstr "Channel"
+
+msgid "Diese Benachrichtigung ist richtig eingerichtet"
+msgstr "This notification is set up correctly"
+
+#, python-format
+msgid "Testnachricht an «%(name)s» gesendet"
+msgstr "Test message sent to “%(name)s”"
+
+#, python-format
+msgid "Senden fehlgeschlagen: %(err)s"
+msgstr "Sending failed: %(err)s"
+
+msgid ""
+"«Rolle ausführen» startet eine Task-Datei einer Rolle, ohne eigenes Playbook"
+" im Repository"
+msgstr ""
+"“Run a role” starts a task file of a role, without a playbook of its own in "
+"the repository"
+
+msgid "Pfad im Repository, z. B. playbooks/zertifikate.yml"
+msgstr "Path in the repository, e.g. playbooks/certificates.yml"
+
+msgid ""
+"Pfad zur Rolle, z. B. roles/firewall. «Rollen laden» liest die Rollen aus "
+"dem Repository"
+msgstr ""
+"Path to the role, e.g. roles/firewall. “Load roles” reads the roles from the"
+" repository"
+
+msgid ""
+"Datei aus tasks/ ohne .yml, z. B. audit. Leer: main. defaults und vars der "
+"Rolle gelten"
+msgstr ""
+"File from tasks/ without .yml, e.g. audit. Empty: main. The role's defaults "
+"and vars apply"
+
+msgid "Optional, z. B. web-0* oder web:!web-03"
+msgstr "Optional, e.g. web-0* or web:!web-03"
+
+msgid "Optional, durch Komma getrennt"
+msgstr "Optional, comma separated"
+
+msgid "Diese Tags auslassen, durch Komma getrennt"
+msgstr "Skip these tags, comma separated"
+
+msgid "Wie viele Hosts gleichzeitig (1 bis 100, Ansible-Standard 5)"
+msgstr "How many hosts at the same time (1 to 100, Ansible default 5)"
+
+msgid "Mehr Details im Job-Output, z. B. zur Fehlersuche"
+msgstr "More details in the job output, e.g. for troubleshooting"
+
+msgid "Der Job wird danach abgebrochen"
+msgstr "The job is stopped after this time"
+
+msgid "Variablen und Umgebungsvariablen für alle Jobs dieses Templates"
+msgstr "Variables and environment variables for all jobs of this template"
+
+msgid "Bei gleichem Namen gilt der Wert hier vor dem aus dem Environment"
+msgstr ""
+"If a name exists in both, the value here wins over the one from the "
+"environment"
+
+msgid "Allgemein"
+msgstr "General"
+
+msgid "Was ausführen"
+msgstr "What to run"
+
+msgid "Playbook oder Rolle aus einem Repository"
+msgstr "Playbook or role from a repository"
+
+msgid "Wo und mit welcher Anmeldung"
+msgstr "Where and with which sign-in"
+
+msgid "Hosts aus dem Inventory, Anmeldung per Credential"
+msgstr "Hosts from the inventory, sign-in via credential"
+
+msgid "Variablen"
+msgstr "Variables"
+
+msgid ""
+"Environment zuerst, die Variablen des Templates überschreiben gleichnamige"
+msgstr ""
+"Environment first; the template's variables override those with the same "
+"name"
+
+msgid "Ausführung"
+msgstr "Execution"
+
+msgid "Beim Start abfragen"
+msgstr "Prompt on launch"
+
+msgid "Was hier angehakt ist, kann beim Start pro Job geändert werden"
+msgstr "What is ticked here can be changed per job on launch"
+
+msgid "Keines"
+msgstr "None"
+
+msgid "Bitte die Rolle angeben, z. B. roles/firewall"
+msgstr "Please enter the role, e.g. roles/firewall"
+
+msgid "Bitte den Pfad zum Playbook angeben"
+msgstr "Please enter the path to the playbook"
+
+msgid "Zwischen 60 Sekunden und 6 Stunden"
+msgstr "Between 60 seconds and 6 hours"
+
+msgid "Ein Playbook endet auf .yml oder .yaml"
+msgstr "A playbook ends in .yml or .yaml"
+
+#, python-format
+msgid ""
+"%(path)s gehört zur Rolle «%(role)s» und ist kein Playbook (es fehlt «- "
+"hosts: …»). Wähle «Rolle ausführen» mit Rolle %(role_path)s und Task-Datei "
+"%(file)s"
+msgstr ""
+"%(path)s belongs to the role “%(role)s” and is not a playbook (it lacks “- "
+"hosts: …”). Choose “Run a role” with role %(role_path)s and task file "
+"%(file)s"
+
+msgid ""
+"Pfad zur Rolle im Repository, z. B. roles/firewall oder "
+"ansible/roles/firewall"
+msgstr ""
+"Path to the role in the repository, e.g. roles/firewall or "
+"ansible/roles/firewall"
+
+msgid "Name der Task-Datei ohne .yml, z. B. audit oder main"
+msgstr "Name of the task file without .yml, e.g. audit or main"
+
+msgid ""
+"Erlaubt sind Host- und Gruppennamen, Platzhalter * und die Zeichen : ! & ,"
+msgstr ""
+"Allowed are host and group names, the wildcard * and the characters : ! & ,"
+
+msgid "Tags durch Komma trennen, ohne Leerzeichen"
+msgstr "Separate tags with commas, without spaces"
+
+msgid ""
+"Bis 10 Labels, durch Komma getrennt: Buchstaben, Ziffern, - _ . (max. 30 "
+"Zeichen)"
+msgstr ""
+"Up to 10 labels, separated by commas: letters, digits, - _ . (max. 30 "
+"characters)"
+
+msgid ""
+"Zusätzliche Variablen müssen eine YAML-Zuordnung sein, z. B. «version: 2»"
+msgstr "Extra variables must be a YAML mapping, e.g. “version: 2”"
+
+#, python-format
+msgid ""
+"%(names)s ist nicht erlaubt: Tachyon prüft Host-Keys immer gegen "
+"known_hosts. Trage den Host-Key im Inventory unter known_hosts ein"
+msgstr ""
+"%(names)s is not allowed: Tachyon always checks host keys against "
+"known_hosts. Add the host key to the inventory under known_hosts"
+
+#, python-format
+msgid ""
+"extra_vars enthält Secrets im Klartext (%(names)s). Lege sie als Credential "
+"oder verschlüsselt mit ansible-vault ab und referenziere sie per Jinja, z. "
+"B. «{{ vault_db_password }}»"
+msgstr ""
+"extra_vars contains plaintext secrets (%(names)s). Store them as a "
+"credential or encrypted with ansible-vault and reference them with Jinja, "
+"e.g. “{{ vault_db_password }}”"
+
+msgid "Playbook ausführen"
+msgstr "Run a playbook"
+
+msgid "Rolle ausführen"
+msgstr "Run a role"
+
+msgid "Playbook"
+msgstr "Playbook"
+
+msgid "Rolle"
+msgstr "Role"
+
+msgid "Task-Datei der Rolle"
+msgstr "Task file of the role"
+
+msgid "SSH-Key für die Hosts"
+msgstr "SSH key for the hosts"
+
+msgid "become-Passwort"
+msgstr "become password"
+
+msgid "Galaxy / Automation Hub"
+msgstr "Galaxy / Automation Hub"
+
+msgid ""
+"Token für requirements.yml aus Automation Hub oder einem eigenen Galaxy-"
+"Server"
+msgstr ""
+"Token for requirements.yml from Automation Hub or your own Galaxy server"
+
+msgid "Labels"
+msgstr "Labels"
+
+msgid "Zum Filtern in der Liste, durch Komma getrennt, z. B. linux, wartung"
+msgstr "For filtering the list, separated by commas, e.g. linux, maintenance"
+
+msgid "Environment"
+msgstr "Environment"
+
+msgid "Zusätzliche Variablen (YAML)"
+msgstr "Extra variables (YAML)"
+
+msgid "Limit"
+msgstr "Limit"
+
+msgid "Tags"
+msgstr "Tags"
+
+msgid "Skip-Tags"
+msgstr "Skip tags"
+
+msgid "become (sudo)"
+msgstr "become (sudo)"
+
+msgid "Tasks mit erhöhten Rechten ausführen"
+msgstr "Run tasks with elevated privileges"
+
+msgid "become-Benutzer"
+msgstr "become user"
+
+msgid "Leer: root"
+msgstr "Empty: root"
+
+msgid "Forks"
+msgstr "Forks"
+
+msgid "Hosts parallel"
+msgstr "Hosts in parallel"
+
+msgid "Verbosity"
+msgstr "Verbosity"
+
+msgid "Diff"
+msgstr "Diff"
+
+msgid "Änderungen an Dateien im Job-Output zeigen"
+msgstr "Show changes to files in the job output"
+
+msgid "Zeitlimit in Sekunden"
+msgstr "Time limit in seconds"
+
+msgid "Abhängigkeiten installieren"
+msgstr "Install dependencies"
+
+msgid ""
+"Vor dem Playbook collections/requirements.yml, roles/requirements.yml und "
+"requirements.yml aus dem Repository mit ansible-galaxy installieren"
+msgstr ""
+"Install collections/requirements.yml, roles/requirements.yml and "
+"requirements.yml from the repository with ansible-galaxy before the playbook"
+
+msgid "Gleichzeitige Jobs erlauben"
+msgstr "Allow concurrent jobs"
+
+msgid ""
+"Aus: ein neuer Job wartet, bis der laufende Job dieses Templates fertig ist"
+msgstr ""
+"Off: a new job waits until the running job of this template has finished"
+
+msgid "Facts speichern"
+msgstr "Store facts"
+
+msgid ""
+"Gesammelte Facts (gather_facts) pro Host speichern und in der Hosts-Ansicht "
+"zeigen"
+msgstr ""
+"Store the gathered facts (gather_facts) per host and show them in the hosts "
+"view"
+
+msgid "Limit beim Start abfragen"
+msgstr "Ask for limit at launch"
+
+msgid "Tags beim Start abfragen"
+msgstr "Ask for tags at launch"
+
+msgid "Inventory beim Start abfragen"
+msgstr "Ask for inventory at launch"
+
+msgid "Variablen beim Start abfragen"
+msgstr "Prompt for variables on launch"
+
+msgid ""
+"Zusätzliche Variablen (YAML) beim Start eingeben, sie überschreiben die des "
+"Templates"
+msgstr ""
+"Enter extra variables (YAML) on launch; they override those of the template"
+
+msgid "Ausführungsoptionen beim Start abfragen"
+msgstr "Prompt for execution options on launch"
+
+msgid "Verbosity, Forks, Diff, become und Zeitlimit pro Job ändern"
+msgstr "Change verbosity, forks, diff, become and time limit per job"
+
+msgid "Environment beim Start abfragen"
+msgstr "Prompt for environment on launch"
+
+msgid "Survey (YAML)"
+msgstr "Survey (YAML)"
+
+msgid ""
+"Fragen beim Start, je mit var, label, type (text, textarea, integer, float, "
+"choice, multichoice, password, boolean), required, default, choices. "
+"Antworten werden zu Variablen"
+msgstr ""
+"Questions at launch, each with var, label, type (text, textarea, integer, "
+"float, choice, multichoice, password, boolean), required, default, choices. "
+"Answers become variables"
+
+#, python-format
+msgid "Rolle %(role)s: %(tasks)s"
+msgstr "Role %(role)s: %(tasks)s"
+
+#, python-format
+msgid "Survey: ungültiges YAML (%(err)s)"
+msgstr "Survey: invalid YAML (%(err)s)"
+
+msgid "Survey: eine Liste von Fragen erwartet"
+msgstr "Survey: a list of questions is expected"
+
+#, python-format
+msgid "Survey: höchstens %(n)s Fragen"
+msgstr "Survey: at most %(n)s questions"
+
+#, python-format
+msgid "Survey: Frage %(i)s ist kein Objekt"
+msgstr "Survey: question %(i)s is not an object"
+
+#, python-format
+msgid "Survey: Frage %(i)s hat unbekannte Felder: %(f)s"
+msgstr "Survey: question %(i)s has unknown fields: %(f)s"
+
+#, python-format
+msgid ""
+"Survey: Frage %(i)s braucht einen gültigen Variablennamen (nicht ansible_…)"
+msgstr "Survey: question %(i)s needs a valid variable name (not ansible_…)"
+
+#, python-format
+msgid "Survey: Variable %(v)s doppelt"
+msgstr "Survey: variable %(v)s is duplicated"
+
+#, python-format
+msgid "Survey: Typ von %(v)s muss einer von %(t)s sein"
+msgstr "Survey: type of %(v)s must be one of %(t)s"
+
+#, python-format
+msgid "Survey: %(v)s braucht eine Liste «choices»"
+msgstr "Survey: %(v)s needs a “choices” list"
+
+#, python-format
+msgid "Survey: Passwort-Fragen dürfen keinen Standardwert haben (%(v)s)"
+msgstr "Survey: password questions must not have a default (%(v)s)"
+
+#, python-format
+msgid "Survey: Standardwert von %(v)s: %(e)s"
+msgstr "Survey: default of %(v)s: %(e)s"
+
+msgid "Jinja-Ausdrücke ({{ … }}) sind in Antworten nicht erlaubt"
+msgstr "Jinja expressions ({{ … }}) are not allowed in answers"
+
+msgid "Ja oder Nein erwartet"
+msgstr "Yes or no expected"
+
+msgid "Zahl erwartet"
+msgstr "Number expected"
+
+#, python-format
+msgid "Mindestens %(n)s"
+msgstr "At least %(n)s"
+
+#, python-format
+msgid "Höchstens %(n)s"
+msgstr "At most %(n)s"
+
+#, python-format
+msgid "Ungültige Auswahl: %(v)s"
+msgstr "Invalid choice: %(v)s"
+
+#, python-format
+msgid "Höchstens %(n)s Zeichen"
+msgstr "At most %(n)s characters"
+
+#, python-format
+msgid "Mindestens %(n)s Zeichen"
+msgstr "At least %(n)s characters"
+
+#, python-format
+msgid "%(name)s: Zahl von %(lo)s bis %(hi)s"
+msgstr "%(name)s: number from %(lo)s to %(hi)s"
+
+msgid "Environment nicht gefunden"
+msgstr "Environment not found"
+
+msgid "Zusätzliche Variablen: höchstens 64 KB"
+msgstr "Extra variables: at most 64 KB"
+
+#, python-format
+msgid "Limit: %(e)s"
+msgstr "Limit: %(e)s"
+
+msgid "Inventory nicht gefunden"
+msgstr "Inventory not found"
+
+msgid "vars muss ein Objekt sein"
+msgstr "vars must be an object"
+
+#, python-format
+msgid "«%(l)s» ist Pflicht"
+msgstr "“%(l)s” is required"
+
+msgid "Ziel"
+msgstr "Target"
+
+msgid "Hosts oder Gruppen, z. B. web01 oder webserver:!web03"
+msgstr "Hosts or groups, e.g. web01 or webserver:!web03"
+
+msgid "Ohne Environment"
+msgstr "No environment"
+
+msgid "Nur für diesen Job; überschreiben gleichnamige Variablen des Templates"
+msgstr ""
+"Only for this job; they override template variables with the same name"
+
+msgid "Fragen"
+msgstr "Questions"
+
+msgid " (Kopie)"
+msgstr " (copy)"
+
+#, python-format
+msgid " (Kopie %(n)s)"
+msgstr " (copy %(n)s)"
+
+msgid "Benutzer wählen"
+msgstr "Choose user"
+
+msgid "Benutzer"
+msgstr "User"
+
+msgid "Benutzer nicht gefunden"
+msgstr "User not found"
+
+msgid "Owner"
+msgstr "Owner"
+
+msgid "Maintainer"
+msgstr "Maintainer"
+
+msgid "Operator"
+msgstr "Operator"
+
+msgid "Viewer"
+msgstr "Viewer"
+
+msgid "Kurzname"
+msgstr "Short name"
+
+msgid "Projekt nicht gefunden"
+msgstr "Project not found"
+
+msgid "Das Projekt braucht mindestens einen Owner"
+msgstr "The project needs at least one owner"
+
+msgid ""
+"Nur bei SSH: die Zeile(n) aus known_hosts des Git-Servers, z. B. mit ssh-"
+"keyscan ermittelt und mit dem Fingerabdruck auf der Seite des Anbieters "
+"verglichen"
+msgstr ""
+"Only for SSH: the line(s) from the Git server's known_hosts, e.g. obtained "
+"with ssh-keyscan and compared with the fingerprint on the provider's website"
+
+msgid "https://… oder git@host:pfad. Credentials nie in die URL schreiben"
+msgstr "https://… or git@host:path. Never put credentials in the URL"
+
+msgid ""
+"Access-Token für https, SSH-Key für SSH. Leer bei öffentlichen Repositories"
+msgstr ""
+"Access token for https, SSH key for SSH. Empty for public repositories"
+
+msgid "SSH-URLs brauchen einen SSH-Key als Credential"
+msgstr "SSH URLs need an SSH key as credential"
+
+msgid "Bitte den SSH-Host-Key des Git-Servers eintragen"
+msgstr "Please enter the SSH host key of the Git server"
+
+msgid "https-URLs brauchen ein Access-Token als Credential"
+msgstr "https URLs need an access token as credential"
+
+#, python-format
+msgid "%(name)s nicht gefunden, ist git installiert?"
+msgstr "%(name)s not found, is git installed?"
+
+#, python-format
+msgid "git beendet mit Code %(code)s"
+msgstr "git exited with code %(code)s"
+
+msgid "Git-Adresse"
+msgstr "Git address"
+
+msgid "Branch"
+msgstr "Branch"
+
+msgid "Credential"
+msgstr "Credential"
+
+msgid "SSH-Host-Key (known_hosts)"
+msgstr "SSH host key (known_hosts)"
+
+msgid "Ungültige Git-Adresse"
+msgstr "Invalid Git address"
+
+msgid "Nur https:// oder SSH-Adressen sind erlaubt"
+msgstr "Only https:// or SSH addresses are allowed"
+
+msgid "Ungültiger Host in der Git-Adresse"
+msgstr "Invalid host in the Git address"
+
+msgid "Credentials gehören nicht in die URL, bitte als Credential anlegen"
+msgstr "Credentials do not belong in the URL, please create a credential"
+
+msgid "Ungültiger Pfad in der Git-Adresse"
+msgstr "Invalid path in the Git address"
+
+#, python-format
+msgid "Host %(host)s ist nicht freigegeben"
+msgstr "Host %(host)s is not allowed"
+
+msgid "Ungültiger Branch-Name"
+msgstr "Invalid branch name"
+
+#, python-format
+msgid "Verbindung erfolgreich, %(n)s Branch"
+msgid_plural "Verbindung erfolgreich, %(n)s Branches"
+msgstr[0] "Connection successful, %(n)s branch"
+msgstr[1] "Connection successful, %(n)s branches"
+
+#, python-format
+msgid "Verbindung erfolgreich, aber Branch %(branch)s nicht gefunden"
+msgstr "Connection successful, but branch %(branch)s not found"
+
+#, python-format
+msgid "Verbindung fehlgeschlagen: %(error)s"
+msgstr "Connection failed: %(error)s"
+
+msgid "Host-Muster, z. B. all, webserver oder web01:web02"
+msgstr "Host pattern, e.g. all, webserver or web01:web02"
+
+msgid "Modul"
+msgstr "Module"
+
+msgid "Argumente"
+msgstr "Arguments"
+
+msgid "Wie bei ansible -a, z. B. «uptime» oder «name=nginx state=restarted»"
+msgstr "As with ansible -a, e.g. “uptime” or “name=nginx state=restarted”"
+
+msgid "aus Inventory"
+msgstr "from inventory"
+
+msgid "Ungültiges Host-Muster"
+msgstr "Invalid host pattern"
+
+msgid "Lege zuerst ein Inventory an"
+msgstr "Create an inventory first"
+
+msgid ""
+"Host key verification failed: der SSH-Host-Key fehlt in known_hosts oder hat"
+" sich geändert. Im Inventory mit «SSH-Host-Keys scannen» übernehmen oder "
+"manuell eintragen"
+msgstr ""
+"Host key verification failed: the SSH host key is missing in known_hosts or "
+"has changed. Add it in the inventory with “Scan host keys” or enter it "
+"manually"
+
+msgid ""
+"Permission denied (publickey): im Job-Template den richtigen SSH-Key wählen "
+"und prüfen, ob ansible_user stimmt und der öffentliche Schlüssel auf dem "
+"Server hinterlegt ist"
+msgstr ""
+"Permission denied (publickey): choose the right SSH key in the job template "
+"and check that ansible_user is correct and the public key is installed on "
+"the server"
+
+msgid ""
+"Connection timed out: ansible_host, ansible_port und Firewall prüfen, "
+"Tachyon muss den Host per SSH erreichen"
+msgstr ""
+"Connection timed out: check ansible_host, ansible_port and the firewall, "
+"Tachyon must reach the host via SSH"
+
+msgid ""
+"DNS-Auflösung fehlgeschlagen: im Inventory ansible_host als IP-Adresse oder "
+"FQDN angeben"
+msgstr ""
+"DNS resolution failed: set ansible_host in the inventory to an IP address or"
+" FQDN"
+
+msgid "Check-Mode"
+msgstr "Check mode"
+
+msgid "Apply"
+msgstr "Apply"
+
+msgid "Wartet"
+msgstr "Queued"
+
+msgid "Läuft"
+msgstr "Running"
+
+msgid "Erfolgreich"
+msgstr "Successful"
+
+msgid "Fehlgeschlagen"
+msgstr "Failed"
+
+msgid "Abgebrochen"
+msgstr "Canceled"
+
+msgid "Runner-Fehler"
+msgstr "Runner error"
+
+msgid "Laufend"
+msgstr "Running"
+
+msgid "Fehler"
+msgstr "Errors"
+
+msgid "Heute"
+msgstr "Today"
+
+msgid "Immer"
+msgstr "Always"
+
+msgid "Der Job ist noch nicht beendet"
+msgstr "The job has not finished yet"
+
+msgid "Das Job-Template wurde gelöscht, Rerun nicht möglich"
+msgstr "The job template was deleted, rerun not possible"
+
+msgid "Keine fehlgeschlagenen Hosts in diesem Job"
+msgstr "No failed hosts in this job"
+
+msgid "leerer Eintrag"
+msgstr "empty entry"
+
+#, python-format
+msgid "ungültige Schrittweite: %(part)s"
+msgstr "invalid step: %(part)s"
+
+#, python-format
+msgid "ungültiger Bereich: %(part)s"
+msgstr "invalid range: %(part)s"
+
+#, python-format
+msgid "ungültiger Wert: %(part)s"
+msgstr "invalid value: %(part)s"
+
+#, python-format
+msgid "ausserhalb von %(low)s–%(high)s: %(part)s"
+msgstr "outside %(low)s–%(high)s: %(part)s"
+
+msgid "genau 5 Felder: Minute Stunde Tag Monat Wochentag"
+msgstr "exactly 5 fields: minute hour day month weekday"
+
+msgid "kein passender Zeitpunkt in den nächsten Jahren"
+msgstr "no matching time in the coming years"
+
+#, python-format
+msgid "Ungültiger Cron-Ausdruck: %(err)s"
+msgstr "Invalid cron expression: %(err)s"
+
+msgid "Check-Mode (Drift-Erkennung)"
+msgstr "Check mode (drift detection)"
+
+msgid "Job-Template"
+msgstr "Job template"
+
+msgid "Cron-Ausdruck"
+msgstr "Cron expression"
+
+msgid ""
+"Minute Stunde Tag Monat Wochentag, z. B. «0 3 * * 1-5» = Mo–Fr um 03:00"
+msgstr "Minute hour day month weekday, e.g. “0 3 * * 1-5” = Mon–Fri at 03:00"
+
+msgid "Inaktive Zeitpläne starten keine Jobs"
+msgstr "Inactive schedules do not start jobs"
+
+msgid "Format: pfad/zum/secret#schlüssel, z. B. tachyon/web/ssh#private_key"
+msgstr "Format: path/to/secret#key, e.g. tachyon/web/ssh#private_key"
+
+msgid "Format: Name des Secrets, optional /Version, z. B. web-ssh-key"
+msgstr "Format: name of the secret, optionally /version, e.g. web-ssh-key"
+
+#, python-format
+msgid "%(what)s: keine Berechtigung (HTTP %(code)s)"
+msgstr "%(what)s: permission denied (HTTP %(code)s)"
+
+#, python-format
+msgid "%(what)s: nicht gefunden"
+msgstr "%(what)s: not found"
+
+#, python-format
+msgid "Schlüssel %(key)s fehlt in %(path)s"
+msgstr "Key %(key)s is missing in %(path)s"
+
+#, python-format
+msgid "Secret %(name)s hat keinen Wert"
+msgstr "Secret %(name)s has no value"
+
+msgid "Token, Secret-ID oder Client-Secret"
+msgstr "Token, secret ID or client secret"
+
+msgid "Freigegeben für Projekte"
+msgstr "Released for projects"
+
+msgid "Nur diese Projekte dürfen Credentials aus diesem Tresor verwenden"
+msgstr "Only these projects may use credentials from this vault"
+
+msgid "Vault/OpenBao: Token oder AppRole"
+msgstr "Vault/OpenBao: token or AppRole"
+
+msgid "Role-ID angeben"
+msgstr "Enter the role ID"
+
+msgid "Für Azure Key Vault nötig"
+msgstr "Required for Azure Key Vault"
+
+msgid "Die Adresse muss mit https:// beginnen"
+msgstr "The address must start with https://"
+
+msgid "Ungültige Adresse"
+msgstr "Invalid address"
+
+msgid "Azure Key Vault: Adresse wie https://NAME.vault.azure.net"
+msgstr "Azure Key Vault: address like https://NAME.vault.azure.net"
+
+msgid "HashiCorp Vault / OpenBao (KV v2)"
+msgstr "HashiCorp Vault / OpenBao (KV v2)"
+
+msgid "Azure Key Vault"
+msgstr "Azure Key Vault"
+
+msgid "Token"
+msgstr "Token"
+
+msgid "AppRole"
+msgstr "AppRole"
+
+msgid "Service Principal (Client-Secret)"
+msgstr "Service principal (client secret)"
+
+msgid "Adresse"
+msgstr "Address"
+
+msgid "z. B. https://vault.firma.ch:8200 oder https://NAME.vault.azure.net"
+msgstr "e.g. https://vault.example.com:8200 or https://NAME.vault.azure.net"
+
+msgid "Anmeldung"
+msgstr "Authentication"
+
+msgid "KV-Mount"
+msgstr "KV mount"
+
+msgid "Namespace"
+msgstr "Namespace"
+
+msgid "Nur Vault Enterprise / OpenBao"
+msgstr "Vault Enterprise / OpenBao only"
+
+msgid "Role-ID"
+msgstr "Role ID"
+
+msgid "Projekte"
+msgstr "Projects"
+
+#, python-format
+msgid "«%(name)s» wird noch von Credentials verwendet"
+msgstr "“%(name)s” is still used by credentials"
+
+#, python-format
+msgid "Anmeldung bei «%(name)s» erfolgreich"
+msgstr "Authentication with “%(name)s” successful"
+
+#, python-format
+msgid "Anmeldung fehlgeschlagen: %(err)s"
+msgstr "Authentication failed: %(err)s"
+
+msgid "Antwort des Anbieters unvollständig"
+msgstr "Incomplete response from the provider"
+
+#, python-format
+msgid "Der Anbieter liefert keinen gültigen Benutzernamen (%(claim)s)"
+msgstr "The provider does not send a valid user name (%(claim)s)"
+
+msgid "Dieses Konto gehört nicht zu einer erlaubten Domain"
+msgstr "This account does not belong to an allowed domain"
+
+msgid ""
+"Für dieses Konto gibt es in Tachyon keinen Zugang. Bitte die Administration "
+"fragen"
+msgstr "This account has no access to Tachyon. Please ask an administrator"
+
+#, python-format
+msgid ""
+"Der Benutzername %(name)s ist in Tachyon schon vergeben. Bitte die "
+"Administration fragen"
+msgstr ""
+"The user name %(name)s is already taken in Tachyon. Please ask an "
+"administrator"
+
+msgid "Dieses Konto ist gesperrt"
+msgstr "This account is locked"
+
+msgid "Der Anmeldedienst ist nicht erreichbar"
+msgstr "The sign-in service cannot be reached"
+
+msgid "Anmeldung abgebrochen"
+msgstr "Sign-in canceled"
+
+msgid "Entfernen"
+msgstr "Remove"
+
+msgid "vom Server gesetzt"
+msgstr "set on the server"
+
+msgid "gespeichert, leer lassen = unverändert"
+msgstr "saved, leave empty to keep"
+
+msgid "Standard"
+msgstr "Default"
+
+msgid "Ja"
+msgstr "Yes"
+
+msgid "Nein"
+msgstr "No"
+
+msgid "Ungültige Zeichen"
+msgstr "Invalid characters"
+
+msgid "Erwartet ein Zertifikat im PEM-Format (-----BEGIN CERTIFICATE-----)"
+msgstr "Expects a certificate in PEM format (-----BEGIN CERTIFICATE-----)"
+
+msgid "E-Mail (SMTP)"
+msgstr "E-mail (SMTP)"
+
+msgid ""
+"Für Benachrichtigungen per E-Mail. Ohne Server sind E-Mail-Kanäle "
+"ausgeschaltet."
+msgstr "For e-mail notifications. Without a server, e-mail channels are off."
+
+msgid "Server"
+msgstr "Server"
+
+msgid "Port"
+msgstr "Port"
+
+msgid "Leer: 587, bei SSL 465"
+msgstr "Empty: 587, with SSL 465"
+
+msgid "Verschlüsselung"
+msgstr "Encryption"
+
+msgid "Absender"
+msgstr "Sender"
+
+msgid "Single Sign-on (OpenID Connect)"
+msgstr "Single sign-on (OpenID Connect)"
+
+msgid "Microsoft Entra ID, Keycloak oder GitLab. Ohne Issuer ausgeschaltet."
+msgstr "Microsoft Entra ID, Keycloak or GitLab. Off without an issuer."
+
+msgid "Name auf dem Anmeldeknopf"
+msgstr "Name on the sign-in button"
+
+msgid "Issuer"
+msgstr "Issuer"
+
+msgid "Metadaten-URL"
+msgstr "Metadata URL"
+
+msgid "Leer: <Issuer>/.well-known/openid-configuration"
+msgstr "Empty: <Issuer>/.well-known/openid-configuration"
+
+msgid "Client-Secret"
+msgstr "Client secret"
+
+msgid "Scopes"
+msgstr "Scopes"
+
+msgid "Claim für den Benutzernamen"
+msgstr "Claim for the username"
+
+msgid "Claim für Gruppen (Teams)"
+msgstr "Claim for groups (teams)"
+
+msgid "Erlaubte E-Mail-Domains"
+msgstr "Allowed e-mail domains"
+
+msgid "Durch Komma getrennt, leer = alle"
+msgstr "Comma-separated, empty = all"
+
+msgid "Konten beim ersten Login anlegen"
+msgstr "Create accounts on first sign-in"
+
+msgid "LDAP / Active Directory"
+msgstr "LDAP / Active Directory"
+
+msgid ""
+"Anmeldung mit Konten aus dem Verzeichnis, danach mit dem zweiten Faktor von "
+"Tachyon. Ohne URL ausgeschaltet."
+msgstr ""
+"Sign-in with directory accounts, then with Tachyon's second factor. Off "
+"without a URL."
+
+msgid "Name auf der Anmeldeseite"
+msgstr "Name on the sign-in page"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "StartTLS (bei ldap://)"
+msgstr "StartTLS (with ldap://)"
+
+msgid "CA-Zertifikat (PEM)"
+msgstr "CA certificate (PEM)"
+
+msgid "Nur nötig, wenn die interne CA nicht im System bekannt ist"
+msgstr "Only needed if the internal CA is not known to the system"
+
+msgid "Dienstkonto (Bind-DN)"
+msgstr "Service account (bind DN)"
+
+msgid "Passwort des Dienstkontos"
+msgstr "Service account password"
+
+msgid "Suchbasis für Benutzer"
+msgstr "User search base"
+
+msgid "Filter"
+msgstr "Filter"
+
+#, python-brace-format
+msgid "Leer: Standard der Art, braucht {username}"
+msgstr "Empty: default for the kind, needs {username}"
+
+msgid "Attribut Benutzername"
+msgstr "Username attribute"
+
+msgid "Attribut für die feste ID"
+msgstr "Attribute for the permanent ID"
+
+msgid "Nur Mitglieder dieser Gruppe (DN)"
+msgstr "Only members of this group (DN)"
+
+msgid "Jobs"
+msgstr "Jobs"
+
+msgid "Grenzen für Jobs und Ad-hoc-Befehle."
+msgstr "Limits for jobs and ad hoc commands."
+
+msgid "Erlaubte Ad-hoc-Module"
+msgstr "Allowed ad hoc modules"
+
+msgid "Durch Komma getrennt"
+msgstr "Comma-separated"
+
+msgid "CPU pro Job-Pod"
+msgstr "CPU per job pod"
+
+msgid "Kubernetes-Angabe, z. B. 1 oder 500m"
+msgstr "Kubernetes notation, e.g. 1 or 500m"
+
+msgid "Arbeitsspeicher pro Job-Pod"
+msgstr "Memory per job pod"
+
+msgid "Kubernetes-Angabe, z. B. 1Gi"
+msgstr "Kubernetes notation, e.g. 1Gi"
+
+msgid "Cache für requirements.yml (Stunden)"
+msgstr "Cache for requirements.yml (hours)"
+
+msgid ""
+"Installierte Collections und Rollen so lange wiederverwenden. 0: bei jedem "
+"Job neu installieren"
+msgstr ""
+"Reuse installed collections and roles for this long. 0: install again for "
+"every job"
+
+msgid "Backups"
+msgstr "Backups"
+
+msgid "Anzahl aufbewahrter Backups"
+msgstr "Number of backups kept"
+
+msgid "Tägliches Backup um 02:17"
+msgstr "Daily backup at 02:17"
+
+msgid "In Kubernetes macht das der CronJob des Helm-Charts"
+msgstr "In Kubernetes, the Helm chart's CronJob does this"
+
+msgid "Monitoring"
+msgstr "Monitoring"
+
+msgid ""
+"Prometheus liest die Kennzahlen unter /metrics mit diesem Token. Leer: "
+"Endpunkt aus."
+msgstr ""
+"Prometheus reads the metrics at /metrics with this token. Empty: endpoint "
+"off."
+
+msgid "Token für /metrics"
+msgstr "Token for /metrics"
+
+msgid "Mindestens 32 Zeichen, z. B. mit «openssl rand -hex 32»"
+msgstr "At least 32 characters, e.g. from “openssl rand -hex 32”"
+
+msgid "Erlaubte Ziele"
+msgstr "Allowed targets"
+
+msgid "Schützt vor Anfragen ins interne Netz."
+msgstr "Protects against requests into the internal network."
+
+msgid "Git-Server"
+msgstr "Git servers"
+
+msgid "Erlaubte Ziele für Webhook-Benachrichtigungen"
+msgstr "Allowed targets for webhook notifications"
+
+msgid "Domains durch Komma getrennt"
+msgstr "Domains, comma-separated"
+
+msgid ""
+"Bitte zuerst neu anmelden: Einstellungen lassen sich nur bis 15 Minuten nach"
+" der Anmeldung ändern"
+msgstr ""
+"Please sign in again first: settings can only be changed up to 15 minutes "
+"after signing in"
+
+#, python-format
+msgid "%(group)s gespeichert"
+msgstr "%(group)s saved"
+
+msgid "Zuerst einen SMTP-Server eintragen und speichern"
+msgstr "Enter and save an SMTP server first"
+
+msgid "Dein Konto hat keine E-Mail-Adresse"
+msgstr "Your account has no e-mail address"
+
+msgid "Tachyon: Test-Mail"
+msgstr "Tachyon: test e-mail"
+
+msgid "Der E-Mail-Versand ist richtig eingerichtet."
+msgstr "E-mail sending is set up correctly."
+
+#, python-format
+msgid "Test-Mail an %(to)s gesendet"
+msgstr "Test e-mail sent to %(to)s"
+
+msgid "Gruppe im Identity Provider"
+msgstr "Group in the identity provider"
+
+msgid ""
+"Entra ID: Objekt-ID der Gruppe. Keycloak: Gruppenname, z. B. /ansible-"
+"admins. LDAP/AD: DN der Gruppe. Leer = Mitglieder nur von Hand"
+msgstr ""
+"Entra ID: object ID of the group. Keycloak: group name, e.g. /ansible-"
+"admins. LDAP/AD: DN of the group. Empty = members only by hand"
+
+msgid "von Hand"
+msgstr "by hand"
+
+msgid "aus der Gruppe"
+msgstr "from the group"
+
+msgid "Anmelden"
+msgstr "Sign in"
+
+msgid "tachyon anmelden"
+msgstr "tachyon login"
+
+#, python-format
+msgid "PLAY [Anmeldung bei %(APP_NAME)s]"
+msgstr "PLAY [Sign in to %(APP_NAME)s]"
+
+msgid "TASK [Verbindung prüfen]"
+msgstr "TASK [Check connection]"
+
+msgid "TASK [Benutzername]"
+msgstr "TASK [User name]"
+
+msgid "TASK [Passwort]"
+msgstr "TASK [Password]"
+
+#, python-format
+msgid "# Lokales Konto oder %(name)s-Konto"
+msgstr "# Local account or %(name)s account"
+
+msgid "anmeldung"
+msgstr "login"
+
+msgid "oder Enter drücken"
+msgstr "or press Enter"
+
+#, python-format
+msgid "Mit %(name)s anmelden"
+msgstr "Sign in with %(name)s"
+
+msgid "Ansible ist eine Marke von Red Hat"
+msgstr "Ansible is a trademark of Red Hat"
+
+msgctxt "Mehrzahl"
+msgid "Benutzer"
+msgstr "Users"
+
+msgid "Neu"
+msgstr "New"
+
+msgid ""
+"Benutzer können nicht gelöscht werden, damit das Prüfprotokoll vollständig "
+"bleibt. Sperre sie stattdessen"
+msgstr ""
+"Users cannot be deleted, so that the audit log stays complete. Lock them "
+"instead"
+
+msgid ""
+"Das Passwort gibst du der Person persönlich weiter, nie per E-Mail oder Chat"
+msgstr "Hand the password to the person yourself, never by e-mail or chat"
+
+msgid "Angaben und Rechte"
+msgstr "Details and rights"
+
+msgid "Abbrechen"
+msgstr "Cancel"
+
+msgid "Speichern"
+msgstr "Save"
+
+msgid "Anlegen"
+msgstr "Create"
+
+msgid "Passwort neu setzen"
+msgstr "Reset password"
+
+msgid "Passwort setzen"
+msgstr "Set password"
+
+msgid "TOTP aktiv"
+msgstr "TOTP active"
+
+msgid "Nicht eingerichtet"
+msgstr "Not set up"
+
+#, python-format
+msgid ""
+"Recovery-Codes übrig: %(left)s. Zurücksetzen bei verlorenem Gerät, die "
+"Person registriert bei der nächsten Anmeldung neu"
+msgstr ""
+"Recovery codes left: %(left)s. Reset if the device is lost, the person "
+"registers again at the next sign-in"
+
+msgid "MFA zurücksetzen"
+msgstr "Reset MFA"
+
+msgid "In keinem Projekt Mitglied"
+msgstr "Not a member of any project"
+
+msgid "Administration"
+msgstr "Administration"
+
+msgid ""
+"Wer sich anmelden darf. Zugriff auf Projekte vergibst du im Projekt unter "
+"«Mitglieder»"
+msgstr ""
+"Who can sign in. Access to projects is granted in the project under "
+"“Members”"
+
+msgid "Neuer Benutzer"
+msgstr "New user"
+
+msgid "Rechte"
+msgstr "Rights"
+
+msgid "Letzte Anmeldung"
+msgstr "Last sign-in"
+
+msgid "Aktion"
+msgstr "Action"
+
+msgid "Authenticator (TOTP)"
+msgstr "Authenticator (TOTP)"
+
+msgid "Security-Key"
+msgstr "Security key"
+
+msgid "Anmeldung über OIDC, den zweiten Faktor prüft der Anmeldedienst"
+msgstr "Signs in via OIDC, the sign-in service checks the second factor"
+
+msgid "Fehlt"
+msgstr "Missing"
+
+msgid "Gesperrt"
+msgstr "Locked"
+
+msgid "Bearbeiten"
+msgstr "Edit"
+
+msgid "API-Tokens"
+msgstr "API tokens"
+
+msgid "Konto"
+msgstr "Account"
+
+msgid ""
+"Für Skripte und Pipelines (GitLab CI, Azure DevOps). Ein Token hat deine "
+"Rechte in den Projekten"
+msgstr ""
+"For scripts and pipelines (GitLab CI, Azure DevOps). A token has your rights"
+" in the projects"
+
+msgid "Neues Token"
+msgstr "New token"
+
+msgid ""
+"Jetzt kopieren und sicher ablegen, z. B. als maskierte CI/CD-Variable. Es "
+"wird nie wieder angezeigt"
+msgstr ""
+"Copy it now and store it safely, e.g. as a masked CI/CD variable. It will "
+"never be shown again"
+
+msgid "Token kopieren"
+msgstr "Copy token"
+
+msgid "Token erstellen"
+msgstr "Create token"
+
+msgid "Beispiel"
+msgstr "Example"
+
+msgid "Alle Endpunkte stehen in docs/api.md im Repository"
+msgstr "All endpoints are described in docs/api.md in the repository"
+
+msgid "Deine Tokens"
+msgstr "Your tokens"
+
+msgid "Präfix"
+msgstr "Prefix"
+
+msgid "Erstellt"
+msgstr "Created"
+
+msgid "Läuft ab"
+msgstr "Expires"
+
+msgid "Zuletzt verwendet"
+msgstr "Last used"
+
+msgid "Lesen und starten"
+msgstr "Read and start"
+
+msgid "Widerrufen"
+msgstr "Revoked"
+
+msgid "Nie"
+msgstr "Never"
+
+msgid "Noch nie verwendet"
+msgstr "Never used"
+
+msgid "Token widerrufen"
+msgstr "Revoke token"
+
+#, python-format
+msgid ""
+"Token «%(name)s» widerrufen? Skripte, die es nutzen, funktionieren danach "
+"nicht mehr"
+msgstr "Revoke token “%(name)s”? Scripts using it will stop working"
+
+msgid "Noch keine Tokens"
+msgstr "No tokens yet"
+
+msgid "Eine JSON-Zeile pro Eintrag, z. B. für ein SIEM"
+msgstr "One JSON line per entry, e.g. for a SIEM"
+
+msgid "Filtern"
+msgstr "Filter"
+
+msgid "Zeitraum"
+msgstr "Period"
+
+msgid "Zeitpunkt"
+msgstr "Time"
+
+msgid "Details"
+msgstr "Details"
+
+#, python-format
+msgid ""
+"Die neuesten %(n)s Einträge. Für mehr den Filter eingrenzen oder exportieren"
+msgstr "The latest %(n)s entries. Narrow the filter or export for more"
+
+msgid "Keine Einträge für diesen Filter"
+msgstr "No entries for this filter"
+
+msgid "Backup läuft …"
+msgstr "Backup running …"
+
+msgid "Backup erstellen"
+msgstr "Create backup"
+
+msgid "Gespeicherte Backups"
+msgstr "Stored backups"
+
+msgid ""
+"Vollständige Datenbank (pg_dump), verschlüsselt mit AES-256-GCM. "
+"Wiederherstellen nur mit demselben TACHYON_ENCRYPTION_KEYS. Automatisch "
+"täglich um 02:17, die ältesten werden gelöscht"
+msgstr ""
+"Complete database (pg_dump), encrypted with AES-256-GCM. Restore only with "
+"the same TACHYON_ENCRYPTION_KEYS. Automatically every day at 02:17, the "
+"oldest are deleted"
+
+#, python-format
+msgid "%(n)s von max. %(keep)s"
+msgstr "%(n)s of max. %(keep)s"
+
+msgid "Backup"
+msgstr "Backup"
+
+msgid "Anlass"
+msgstr "Reason"
+
+msgid "Version"
+msgstr "Version"
+
+msgid "Größe"
+msgstr "Size"
+
+msgid "Herunterladen"
+msgstr "Download"
+
+msgid "Herunterladen (verschlüsselt)"
+msgstr "Download (encrypted)"
+
+msgid "Wiederherstellen"
+msgstr "Restore"
+
+msgid "Löschen"
+msgstr "Delete"
+
+msgid "Noch keine Backups"
+msgstr "No backups yet"
+
+msgid "Ordner"
+msgstr "Folder"
+
+msgid "Backup wiederherstellen"
+msgstr "Restore backup"
+
+msgid "Dein Passwort"
+msgstr "Your password"
+
+#, python-format
+msgid "Zur Bestätigung <span class=\"mono\">%(confirm_word)s</span> eingeben"
+msgstr "Type <span class=\"mono\">%(confirm_word)s</span> to confirm"
+
+msgid "Wird wiederhergestellt …"
+msgstr "Restoring …"
+
+msgid "Navigation minimieren oder erweitern (Strg+B)"
+msgstr "Collapse or expand navigation (Ctrl+B)"
+
+msgid "Navigation (Strg+B)"
+msgstr "Navigation (Ctrl+B)"
+
+msgid "Aktives Projekt"
+msgstr "Active project"
+
+msgid "Abmelden"
+msgstr "Sign out"
+
+msgid "Hauptnavigation"
+msgstr "Main navigation"
+
+msgid "Start"
+msgstr "Start"
+
+msgid "Übersicht"
+msgstr "Overview"
+
+msgid "Mitglieder"
+msgstr "Members"
+
+msgid "Job-Templates"
+msgstr "Job templates"
+
+#, python-format
+msgid "%(n)s fehlgeschlagener Job in 24 h"
+msgid_plural "%(n)s fehlgeschlagene Jobs in 24 h"
+msgstr[0] "%(n)s failed job in 24 h"
+msgstr[1] "%(n)s failed jobs in 24 h"
+
+msgid "Ad-hoc"
+msgstr "Ad hoc"
+
+msgid "Workflows"
+msgstr "Workflows"
+
+#, python-format
+msgid "%(n)s offene Freigabe"
+msgid_plural "%(n)s offene Freigaben"
+msgstr[0] "%(n)s pending approval"
+msgstr[1] "%(n)s pending approvals"
+
+msgid "Webhooks"
+msgstr "Webhooks"
+
+msgid "Zeitpläne"
+msgstr "Schedules"
+
+msgid "Drift"
+msgstr "Drift"
+
+#, python-format
+msgid "%(n)s Job-Template mit Drift"
+msgid_plural "%(n)s Job-Templates mit Drift"
+msgstr[0] "%(n)s job template with drift"
+msgstr[1] "%(n)s job templates with drift"
+
+msgid "Benachrichtigungen"
+msgstr "Notifications"
+
+msgid "Repositories"
+msgstr "Repositories"
+
+msgid "Inventories"
+msgstr "Inventories"
+
+msgid "Environments"
+msgstr "Environments"
+
+msgid "Credentials"
+msgstr "Credentials"
+
+msgid "Teams"
+msgstr "Teams"
+
+msgid "Secret-Stores"
+msgstr "Secret stores"
+
+msgid "Einstellungen"
+msgstr "Settings"
+
+msgid "Komponenten"
+msgstr "Components"
+
+#, python-format
+msgid "%(n)s Schwachstelle"
+msgid_plural "%(n)s Schwachstellen"
+msgstr[0] "%(n)s vulnerability"
+msgstr[1] "%(n)s vulnerabilities"
+
+msgid "Sicherheit"
+msgstr "Security"
+
+msgid "Hilfe"
+msgstr "Help"
+
+msgid "Info"
+msgstr "Info"
+
+msgid "Bestätigen"
+msgstr "Confirm"
+
+#, python-format
+msgid "Angemeldet als %(user)s"
+msgstr "Signed in as %(user)s"
+
+#, python-format
+msgid "behoben in %(v)s"
+msgstr "fixed in %(v)s"
+
+msgid "Prüfe …"
+msgstr "Checking …"
+
+msgid "Jetzt prüfen"
+msgstr "Check now"
+
+#, python-format
+msgid "Letzte Prüfung am %(when)s fehlgeschlagen: %(error)s"
+msgstr "Last check on %(when)s failed: %(error)s"
+
+msgid "Noch nicht geprüft"
+msgstr "Not checked yet"
+
+msgid ""
+"«Jetzt prüfen» gleicht alle installierten Python-Pakete mit OSV.dev und PyPI"
+" ab. Danach automatisch täglich um 06:41"
+msgstr ""
+"“Check now” compares all installed Python packages with OSV.dev and PyPI. "
+"After that automatically every day at 06:41"
+
+msgid "Geprüft"
+msgstr "Checked"
+
+msgid "Pakete"
+msgstr "Packages"
+
+msgid ""
+"Quellen: OSV.dev (u. a. GitHub Advisory Database, PyPA) für Schwachstellen, "
+"PyPI für die neueste Version. Schweregrad aus dem CVSS-v3-Vektor nach FIRST,"
+" sonst laut Quelle"
+msgstr ""
+"Sources: OSV.dev (including GitHub Advisory Database, PyPA) for "
+"vulnerabilities, PyPI for the latest version. Severity from the CVSS v3 "
+"vector according to FIRST, otherwise as stated by the source"
+
+msgid "Betroffen"
+msgstr "Affected"
+
+msgid "Veraltet"
+msgstr "Outdated"
+
+msgid "Paket"
+msgstr "Package"
+
+msgid "Installiert"
+msgstr "Installed"
+
+msgid "Patch"
+msgstr "Patch"
+
+msgid "Neueste"
+msgstr "Latest"
+
+msgid "Risiko"
+msgstr "Risk"
+
+msgid "Schwachstellen"
+msgstr "Vulnerabilities"
+
+msgid "aktuell"
+msgstr "up to date"
+
+msgid "keine bekannt"
+msgstr "none known"
+
+#, python-format
+msgid "+%(n)s weitere"
+msgstr "+%(n)s more"
+
+msgid "Keine bekannten Schwachstellen"
+msgstr "No known vulnerabilities"
+
+msgid "Alles aktuell"
+msgstr "Everything up to date"
+
+#, python-format
+msgid "Projekt %(name)s"
+msgstr "Project %(name)s"
+
+msgid "Geheimnisse werden verschlüsselt gespeichert und nie wieder angezeigt"
+msgstr "Secrets are stored encrypted and never shown again"
+
+msgid "Neues Credential"
+msgstr "New credential"
+
+msgid "Geändert"
+msgstr "Changed"
+
+msgid "ansible_user aus dem Inventory oder Standard"
+msgstr "ansible_user from the inventory or default"
+
+msgid "Noch keine Credentials"
+msgstr "No credentials yet"
+
+msgid ""
+"Gemeinsame Variablen und Umgebungsvariablen, z. B. pro Stage. Secrets "
+"gehören in Credentials"
+msgstr ""
+"Shared variables and environment variables, e.g. per stage. Secrets belong "
+"in credentials"
+
+msgid "Neues Environment"
+msgstr "New environment"
+
+msgid "Noch keine Environments"
+msgstr "No environments yet"
+
+#, python-format
+msgid "Ergebnis dieses Hosts im letzten Job"
+msgid_plural "Ergebnisse dieses Hosts in den letzten %(n)s Jobs"
+msgstr[0] "Result of this host in the last job"
+msgstr[1] "Results of this host in the last %(n)s jobs"
+
+msgid "Facts"
+msgstr "Facts"
+
+#, python-format
+msgid "Stand %(t)s"
+msgstr "As of %(t)s"
+
+#, python-format
+msgid "Job #%(n)s"
+msgstr "Job #%(n)s"
+
+msgid "Alle Facts (JSON)"
+msgstr "All facts (JSON)"
+
+msgid "Kopieren"
+msgstr "Copy"
+
+msgid "Beendet"
+msgstr "Finished"
+
+msgid "Von"
+msgstr "From"
+
+msgid "Ergebnis"
+msgstr "Result"
+
+msgid "Letztes Ergebnis"
+msgstr "Last result"
+
+msgid "Host suchen"
+msgstr "Search host"
+
+msgid "Letzter Job"
+msgstr "Last job"
+
+msgid "Keine Hosts für diesen Filter"
+msgstr "No hosts for this filter"
+
+msgid ""
+"Noch keine Ergebnisse. Hosts erscheinen hier, sobald ein Job auf ihnen "
+"gelaufen ist"
+msgstr "No results yet. Hosts appear here as soon as a job has run on them"
+
+msgid "Scanne Hosts …"
+msgstr "Scanning hosts …"
+
+msgid ""
+"Holt die SSH-Host-Keys aller Hosts (ssh-keyscan, bis 5 Sekunden pro Host). "
+"Übernommen wird erst nach deiner Prüfung"
+msgstr ""
+"Fetches the SSH host keys of all hosts (ssh-keyscan, up to 5 seconds per "
+"host). They are only saved after your check"
+
+msgid "Host-Keys scannen"
+msgstr "Scan host keys"
+
+msgid "Plugin-Konfiguration"
+msgstr "Plugin configuration"
+
+msgid "Die Hosts werden bei jedem Job neu abgefragt"
+msgstr "The hosts are queried again for every job"
+
+msgid "Dieses Inventory wird bei jedem Job frisch aus dem Repository gelesen"
+msgstr "This inventory is read fresh from the repository for every job"
+
+msgid "Gruppen und Hosts"
+msgstr "Groups and hosts"
+
+#, python-format
+msgid "%(n)s Host"
+msgid_plural "%(n)s Hosts"
+msgstr[0] "%(n)s host"
+msgstr[1] "%(n)s hosts"
+
+msgid "Gruppe"
+msgstr "Group"
+
+msgid "Untergruppen"
+msgstr "Subgroups"
+
+msgid "keine"
+msgstr "none"
+
+#, python-format
+msgid "Beim Speichern prüft %(APP_NAME)s das Inventory mit ansible-inventory"
+msgstr "On save, %(APP_NAME)s checks the inventory with ansible-inventory"
+
+msgid "Prüfen und speichern"
+msgstr "Check and save"
+
+msgid "SSH-Host-Keys prüfen"
+msgstr "Check SSH host keys"
+
+msgid ""
+"Ansible verbindet nur mit Servern, deren Host-Key in known_hosts steht. So "
+"erkennt Tachyon, wenn sich jemand als dein Server ausgibt (Man-in-the-"
+"Middle). Der Scan holt die Schlüssel, übernommen werden sie erst nach deinem"
+" Vergleich"
+msgstr ""
+"Ansible only connects to servers whose host key is in known_hosts. This way "
+"Tachyon notices when someone pretends to be your server (man in the middle)."
+" The scan fetches the keys, they are only saved after your comparison"
+
+msgid "Ablauf"
+msgstr "Steps"
+
+msgid "Gescannt"
+msgstr "Scanned"
+
+#, python-format
+msgid "%(n)s von %(total)s Hosts erreicht"
+msgstr "%(n)s of %(total)s hosts reached"
+
+msgid "Fingerprints vergleichen"
+msgstr "Compare fingerprints"
+
+msgid "Auf dem Server ausführen und mit der Liste unten vergleichen"
+msgstr "Run on the server and compare with the list below"
+
+msgid "Übernehmen"
+msgstr "Save"
+
+msgid "In known_hosts des Inventars speichern"
+msgstr "Store in the inventory's known_hosts"
+
+msgid ""
+"Auf jedem Server ausführen, am besten über die Konsole oder eine bereits "
+"vertraute Verbindung"
+msgstr ""
+"Run on each server, ideally via the console or an already trusted connection"
+
+msgid ""
+"Zeigt den Fingerprint des eigenen Host-Keys. Stimmt er mit der Zeile hier "
+"überein, ist der Schlüssel echt. Für RSA oder ECDSA den Dateinamen anpassen,"
+" z. B. ssh_host_rsa_key.pub"
+msgstr ""
+"Shows the fingerprint of the server's own host key. If it matches the line "
+"here, the key is genuine. For RSA or ECDSA, adjust the file name, e.g. "
+"ssh_host_rsa_key.pub"
+
+msgid "Befehl kopieren"
+msgstr "Copy command"
+
+#, python-format
+msgid "%(n)s Host mit geändertem Schlüssel."
+msgid_plural "%(n)s Hosts mit geändertem Schlüssel."
+msgstr[0] "%(n)s host with a changed key."
+msgstr[1] "%(n)s hosts with a changed key."
+
+msgid ""
+"Das passiert nach einer Neuinstallation, kann aber auch ein Angriff sein. "
+"Nur übernehmen, wenn du die Änderung erklären kannst"
+msgstr ""
+"This happens after a reinstallation, but it can also be an attack. Only "
+"accept it if you can explain the change"
+
+msgid "Gefunden"
+msgstr "Found"
+
+#, python-format
+msgid "%(k)s Schlüssel"
+msgid_plural "%(k)s Schlüssel"
+msgstr[0] "%(k)s key"
+msgstr[1] "%(k)s keys"
+
+msgid "Anderer Schlüssel als bisher hinterlegt"
+msgstr "Different key than the one stored so far"
+
+msgid "Noch nicht in known_hosts"
+msgstr "Not yet in known_hosts"
+
+msgid "Bereits hinterlegt, unverändert"
+msgstr "Already stored, unchanged"
+
+msgid "Bekannt"
+msgstr "Known"
+
+msgid "empfohlen"
+msgstr "recommended"
+
+msgid "Fingerprint kopieren"
+msgstr "Copy fingerprint"
+
+msgid "Kein Server hat geantwortet"
+msgstr "No server responded"
+
+msgid "Nicht erreicht"
+msgstr "Not reached"
+
+msgid ""
+"Keine Antwort innerhalb von 5 Sekunden. Adresse, Port und Firewall prüfen, "
+"Tachyon muss den Server per SSH erreichen"
+msgstr ""
+"No response within 5 seconds. Check address, port and firewall, Tachyon must"
+" reach the server via SSH"
+
+msgid "SSH-Host-Keys übernehmen"
+msgstr "Save SSH host keys"
+
+#, python-format
+msgid ""
+"Achtung: %(n)s Host mit geändertem Schlüssel. Der alte Schlüssel wird "
+"ersetzt. Hast du die Fingerprints auf den Servern geprüft?"
+msgid_plural ""
+"Achtung: %(n)s Hosts mit geändertem Schlüssel. Der alte Schlüssel wird "
+"ersetzt. Hast du die Fingerprints auf den Servern geprüft?"
+msgstr[0] ""
+"Warning: %(n)s host with a changed key. The old key will be replaced. Did "
+"you check the fingerprints on the servers?"
+msgstr[1] ""
+"Warning: %(n)s hosts with a changed key. The old keys will be replaced. Did "
+"you check the fingerprints on the servers?"
+
+msgid ""
+"Tachyon vertraut danach diesen Hosts. Hast du die Fingerprints mit den "
+"Servern verglichen?"
+msgstr ""
+"Tachyon will then trust these hosts. Did you compare the fingerprints with "
+"the servers?"
+
+msgid "Wird übernommen …"
+msgstr "Saving …"
+
+msgid "Fingerprints stimmen, übernehmen"
+msgstr "Fingerprints match, save"
+
+msgid ""
+"Ziel-Hosts der Jobs. Statisch hier gepflegt oder als Datei aus einem "
+"Repository"
+msgstr ""
+"Target hosts of the jobs. Maintained here or as a file from a repository"
+
+msgid "Neues Inventory"
+msgstr "New inventory"
+
+msgid "zur Laufzeit"
+msgstr "at run time"
+
+msgid "Noch keine Inventories"
+msgstr "No inventories yet"
+
+msgid "Recovery-Codes"
+msgstr "Recovery codes"
+
+msgid ""
+"Lade die Codes herunter oder drucke sie aus, erst dann geht es weiter. Sie "
+"werden nur jetzt angezeigt, jeder Code gilt einmal"
+msgstr ""
+"Download or print the codes, only then can you continue. They are shown only"
+" now, each code works once"
+
+#, python-format
+msgid "%(APP_NAME)s Recovery-Codes für %(user)s"
+msgstr "%(APP_NAME)s recovery codes for %(user)s"
+
+msgid "10 Codes"
+msgstr "10 codes"
+
+msgid ""
+"Jeder Code gilt einmal. Sicher aufbewahren, nicht zusammen mit dem Handy"
+msgstr "Each code works once. Keep them safe, not together with your phone"
+
+msgid "Drucken"
+msgstr "Print"
+
+msgid "Gespeichert, weiter"
+msgstr "Saved, continue"
+
+msgid "MFA ist Pflicht. Registriere mindestens einen Faktor"
+msgstr "MFA is mandatory. Register at least one factor"
+
+msgid ""
+"Zeitbasierte Einmal-Codes nach RFC 6238. Kompatibel mit Microsoft "
+"Authenticator, Google Authenticator, Aegis und 2FAS"
+msgstr ""
+"Time-based one-time codes according to RFC 6238. Compatible with Microsoft "
+"Authenticator, Google Authenticator, Aegis and 2FAS"
+
+msgid "Registriert"
+msgstr "Registered"
+
+msgid ""
+"Authenticator entfernen? Danach meldest du dich nur noch mit Security-Key an"
+msgstr ""
+"Remove the authenticator? After that you sign in only with a security key"
+
+msgid "Authenticator entfernen"
+msgstr "Remove authenticator"
+
+msgid "Authenticator neu registrieren"
+msgstr "Register authenticator again"
+
+msgid ""
+"Der bisherige Authenticator wird ersetzt, sobald du den neuen bestätigst"
+msgstr ""
+"The current authenticator is replaced as soon as you confirm the new one"
+
+msgid "Weiter"
+msgstr "Continue"
+
+msgid "Authenticator registrieren"
+msgstr "Register authenticator"
+
+msgid "Security-Keys (FIDO2)"
+msgstr "Security keys (FIDO2)"
+
+msgid ""
+"Hardware-Authenticator nach FIDO2/WebAuthn, z. B. YubiKey, über USB oder "
+"NFC. Phishing-resistent durch Origin-Bindung"
+msgstr ""
+"Hardware authenticator according to FIDO2/WebAuthn, e.g. YubiKey, via USB or"
+" NFC. Phishing-resistant through origin binding"
+
+#, python-format
+msgid "%(n)s aktiv"
+msgstr "%(n)s active"
+
+#, python-format
+msgid "Registriert am %(d)s"
+msgstr "Registered on %(d)s"
+
+msgid "Security-Key entfernen"
+msgstr "Remove security key"
+
+msgid "Bezeichnung"
+msgstr "Label"
+
+msgid "z. B. YubiKey 5C NFC"
+msgstr "e.g. YubiKey 5C NFC"
+
+msgid "Security-Key registrieren"
+msgstr "Register security key"
+
+msgid ""
+"Einmal-Codes für den Fall, dass kein Faktor verfügbar ist. Neu erzeugte "
+"Codes ersetzen alle bisherigen"
+msgstr ""
+"One-time codes in case no factor is available. Newly created codes replace "
+"all previous ones"
+
+#, python-format
+msgid "%(left)s von %(total)s verfügbar"
+msgstr "%(left)s of %(total)s available"
+
+msgid ""
+"Alle bisherigen Recovery-Codes werden sofort ungültig. Speichere die neuen "
+"Codes direkt danach"
+msgstr ""
+"All previous recovery codes become invalid immediately. Save the new codes "
+"right afterwards"
+
+msgid "Neue Codes erzeugen"
+msgstr "Create new codes"
+
+msgid ""
+"Scanne den QR-Code mit deinem Authenticator und gib den TOTP-Code ein. Erst "
+"danach ist die Registrierung aktiv"
+msgstr ""
+"Scan the QR code with your authenticator and enter the TOTP code. Only then "
+"is the registration active"
+
+msgid "QR-Code für den Authenticator"
+msgstr "QR code for the authenticator"
+
+msgid ""
+"Scannen geht nicht? Secret manuell eintragen: TOTP, SHA-1, 6 Stellen, 30 "
+"Sekunden"
+msgstr ""
+"Cannot scan? Enter the secret manually: TOTP, SHA-1, 6 digits, 30 seconds"
+
+msgid "TOTP-Code"
+msgstr "TOTP code"
+
+msgid "Anmeldung bestätigen"
+msgstr "Confirm sign-in"
+
+msgid "tachyon anmelden --mfa"
+msgstr "tachyon login --mfa"
+
+msgid "Passwort geprüft"
+msgstr "password checked"
+
+msgid "TASK [Security-Key]"
+msgstr "TASK [Security key]"
+
+msgid "Security-Key verwenden"
+msgstr "Use security key"
+
+msgid "Key einstecken und berühren, wenn er blinkt"
+msgstr "Insert the key and touch it when it blinks"
+
+msgid "TASK [TOTP-Code]"
+msgstr "TASK [TOTP code]"
+
+msgid "TASK [Recovery-Code]"
+msgstr "TASK [Recovery code]"
+
+msgid "6-stelliger TOTP-Code oder Recovery-Code (XXXXX-XXXXX)"
+msgstr "6-digit TOTP code or recovery code (XXXXX-XXXXX)"
+
+msgid "Recovery-Code (XXXXX-XXXXX), falls der Security-Key fehlt"
+msgstr "Recovery code (XXXXX-XXXXX), if the security key is missing"
+
+msgid "Code bestätigen"
+msgstr "Confirm code"
+
+msgid "Benachrichtigung"
+msgstr "Notification"
+
+msgid "Eine Webhook-URL ist gespeichert"
+msgstr "A webhook URL is stored"
+
+msgid "Ereignisse"
+msgstr "Events"
+
+msgid ""
+"Meldungen per E-Mail oder in einen Microsoft-Teams-Kanal, wenn Jobs "
+"fehlschlagen, Drift finden oder erfolgreich sind"
+msgstr ""
+"Messages by e-mail or to a Microsoft Teams channel when jobs fail, find "
+"drift or succeed"
+
+msgid "Neuer Kanal"
+msgstr "New channel"
+
+msgid ""
+"E-Mail ist nicht eingerichtet. Die Administration setzt dafür "
+"TACHYON_SMTP_HOST und die weiteren SMTP-Einstellungen"
+msgstr ""
+"E-mail is not set up. Administrators enable it with TACHYON_SMTP_HOST and "
+"the other SMTP settings"
+
+msgid "Zuletzt gesendet"
+msgstr "Last sent"
+
+msgid "Inaktiv"
+msgstr "Inactive"
+
+msgid "Webhook-URL (verschlüsselt)"
+msgstr "Webhook URL (encrypted)"
+
+msgid "Testnachricht senden"
+msgstr "Send test message"
+
+msgid "Kanal löschen?"
+msgstr "Delete channel?"
+
+msgid "Noch keine Kanäle"
+msgstr "No channels yet"
+
+#, python-format
+msgid "Rollen konnten nicht geladen werden: %(error)s"
+msgstr "Roles could not be loaded: %(error)s"
+
+#, python-format
+msgid "%(n)s Rolle in %(name)s (Branch %(branch)s)"
+msgid_plural "%(n)s Rollen in %(name)s (Branch %(branch)s)"
+msgstr[0] "%(n)s role in %(name)s (branch %(branch)s)"
+msgstr[1] "%(n)s roles in %(name)s (branch %(branch)s)"
+
+msgid "Rollen laden"
+msgstr "Load roles"
+
+msgid ""
+"Ein Job-Template verbindet Playbook, Inventory und Credentials. Von hier "
+"startest du Jobs"
+msgstr ""
+"A job template combines playbook, inventory and credentials. This is where "
+"you start jobs"
+
+msgid "Neues Job-Template"
+msgstr "New job template"
+
+msgid "Label"
+msgstr "Label"
+
+msgid "Playbook / Rolle"
+msgstr "Playbook / role"
+
+msgid "Check-Mode mit Start-Formular"
+msgstr "Check mode with launch form"
+
+msgid "Apply mit Start-Formular"
+msgstr "Apply with launch form"
+
+msgid "Check-Mode (--check --diff), ändert nichts"
+msgstr "Check mode (--check --diff), changes nothing"
+
+msgid "Apply ausführen"
+msgstr "Run apply"
+
+msgid "Apply: Job ausführen"
+msgstr "Apply: run job"
+
+msgid "Mit Optionen starten"
+msgstr "Launch with options"
+
+msgid "Mit Optionen starten: Limit, Variablen, Verbosity … nur für diesen Job"
+msgstr "Launch with options: limit, variables, verbosity … for this job only"
+
+msgid "Kopie mit allen Einstellungen anlegen"
+msgstr "Create a copy with all settings"
+
+msgid "Keine Job-Templates mit diesem Label"
+msgstr "No job templates with this label"
+
+msgid "Noch keine Job-Templates"
+msgstr "No job templates yet"
+
+msgid "Neues Projekt"
+msgstr "New project"
+
+msgid "Du wirst automatisch Owner des Projekts"
+msgstr "You automatically become owner of the project"
+
+msgid "Mitglied speichern"
+msgstr "Save member"
+
+msgid "Fehlt jemand in der Liste?"
+msgstr "Someone missing from the list?"
+
+#, python-format
+msgid ""
+"Lege die Person unter <a href=\"%(users_url)s\">Administration › "
+"Benutzer</a> an"
+msgstr ""
+"Create the person under <a href=\"%(users_url)s\">Administration › Users</a>"
+
+msgid "Eine Person mit Admin-Rechten legt neue Benutzer an"
+msgstr "A person with admin rights creates new users"
+
+msgid "Rollen"
+msgstr "Roles"
+
+msgid "Berechtigungen"
+msgstr "Permissions"
+
+msgid "Projekt und Jobs ansehen"
+msgstr "View project and jobs"
+
+msgid "zusätzlich Jobs starten"
+msgstr "also start jobs"
+
+msgid "zusätzlich Job-Templates, Inventories und Credentials bearbeiten"
+msgstr "also edit job templates, inventories and credentials"
+
+msgid "zusätzlich Mitglieder verwalten und das Projekt löschen"
+msgstr "also manage members and delete the project"
+
+msgid "Jedes Projekt hat eigene Mitglieder, Rollen und Credentials"
+msgstr "Each project has its own members, roles and credentials"
+
+msgid "Noch keine Projekte"
+msgstr "No projects yet"
+
+msgid ""
+"Git-Repositories mit den Playbooks. Jeder Job klont sie frisch auf einen "
+"festen Commit"
+msgstr ""
+"Git repositories with the playbooks. Every job clones them fresh at a fixed "
+"commit"
+
+msgid "Neues Repository"
+msgstr "New repository"
+
+msgid "Verbindung testen"
+msgstr "Test connection"
+
+msgid "Noch keine Repositories"
+msgstr "No repositories yet"
+
+#, python-format
+msgid ""
+"Wartet, bis Job #%(n)s fertig ist; gleichzeitige Jobs sind für dieses "
+"Template aus"
+msgstr ""
+"Waiting until job #%(n)s has finished; concurrent jobs are off for this "
+"template"
+
+msgid "Job ansehen"
+msgstr "View job"
+
+msgid "Diagnose"
+msgstr "Diagnosis"
+
+msgid "Ergebnis pro Host"
+msgstr "Result per host"
+
+msgid "Alle Hosts"
+msgstr "All hosts"
+
+msgid "Verlauf dieses Hosts"
+msgstr "History of this host"
+
+msgid "Job stoppen"
+msgstr "Stop job"
+
+#, python-format
+msgid ""
+"Job #%(n)s wird abgebrochen. Bereits ausgeführte Tasks werden nicht "
+"zurückgenommen, Hosts können in einem Zwischenstand bleiben"
+msgstr ""
+"Job #%(n)s will be canceled. Tasks already run are not rolled back, hosts "
+"can remain in an intermediate state"
+
+msgid "Stoppen"
+msgstr "Stop"
+
+msgid "Wird abgebrochen"
+msgstr "Canceling"
+
+msgid "Stop"
+msgstr "Stop"
+
+msgid "Rerun mit Apply"
+msgstr "Rerun with apply"
+
+#, python-format
+msgid ""
+"Job #%(n)s wird mit denselben Einstellungen erneut mit Apply ausgeführt. Die"
+" Änderungen werden auf den Hosts wirklich durchgeführt"
+msgstr ""
+"Job #%(n)s will run again with the same settings using apply. The changes "
+"are really made on the hosts"
+
+msgid "Rerun"
+msgstr "Rerun"
+
+msgid "Neuer Job mit denselben Einstellungen, dieser bleibt in der Historie"
+msgstr "New job with the same settings, this one stays in the history"
+
+msgid "Fehlgeschlagene Hosts erneut"
+msgstr "Rerun failed hosts"
+
+#, python-format
+msgid ""
+"Nur der fehlgeschlagene oder nicht erreichbare Host wird erneut ausgeführt"
+msgid_plural ""
+"Nur die %(n)s fehlgeschlagenen oder nicht erreichbaren Hosts werden erneut "
+"ausgeführt"
+msgstr[0] "Only the failed or unreachable host is run again"
+msgstr[1] "Only the %(n)s failed or unreachable hosts are run again"
+
+msgid "Neuer Job nur auf den fehlgeschlagenen Hosts"
+msgstr "New job only on the failed hosts"
+
+#, python-format
+msgid "%(n)s fehlgeschlagener Host"
+msgid_plural "%(n)s fehlgeschlagene Hosts"
+msgstr[0] "%(n)s failed host"
+msgstr[1] "%(n)s failed hosts"
+
+msgid "nicht geklont"
+msgstr "not cloned"
+
+msgid "wird geklont"
+msgstr "cloning"
+
+msgid "läuft noch"
+msgstr "still running"
+
+msgid "Ad-hoc-Befehl"
+msgstr "Ad hoc command"
+
+msgid ""
+"Ein Ansible-Modul direkt auf Hosts ausführen, ohne Playbook. Jeder Befehl "
+"steht im Prüfprotokoll"
+msgstr ""
+"Run an Ansible module directly on hosts, without a playbook. Every command "
+"is recorded in the audit log"
+
+msgid "nur Module mit Check-Unterstützung, ändert nichts"
+msgstr "only modules with check support, changes nothing"
+
+msgid "Ausführen"
+msgstr "Run"
+
+msgid "Der Befehl läuft wirklich auf den Hosts"
+msgstr "The command really runs on the hosts"
+
+msgid "Befehl starten"
+msgstr "Run command"
+
+msgid "Gestartet"
+msgstr "Started"
+
+#, python-format
+msgid "Rerun von Job #%(n)s"
+msgstr "Rerun of job #%(n)s"
+
+msgid "Reruns:"
+msgstr "Reruns:"
+
+#, python-format
+msgid "Schritt %(n)s von Workflow «%(w)s»"
+msgstr "Step %(n)s of workflow “%(w)s”"
+
+msgid "Job-Output"
+msgstr "Job output"
+
+msgid "Output durchsuchen"
+msgstr "Search output"
+
+msgid "Nur changed und failed"
+msgstr "Only changed and failed"
+
+msgid "Auto-Scroll"
+msgstr "Auto-scroll"
+
+msgid "Ganzen Output kopieren"
+msgstr "Copy entire output"
+
+msgid "Output als Textdatei herunterladen"
+msgstr "Download output as text file"
+
+#, python-format
+msgid "%(name)s starten"
+msgstr "Launch %(name)s"
+
+#, python-format
+msgid "%(target)s auf «%(inv)s». Werte gelten nur für diesen Job"
+msgstr "%(target)s on “%(inv)s”. Values apply to this job only"
+
+msgid ""
+"Als Bearbeiter kannst du alle Werte für diesen Job ändern. Vorgaben aus dem "
+"Template sind eingetragen"
+msgstr ""
+"As an editor you can change every value for this job. The template's values "
+"are filled in"
+
+msgid "--check --diff, ändert nichts"
+msgstr "--check --diff, changes nothing"
+
+msgid "Änderungen werden auf den Hosts durchgeführt"
+msgstr "Changes are made on the hosts"
+
+msgid "Job starten"
+msgstr "Start job"
+
+#, python-format
+msgid "%(n)s Fehler als gelesen markieren"
+msgid_plural "%(n)s Fehler als gelesen markieren"
+msgstr[0] "Mark %(n)s failure as read"
+msgstr[1] "Mark %(n)s failures as read"
+
+msgid "Dauer"
+msgstr "Duration"
+
+msgid "Keine Jobs für diesen Filter"
+msgstr "No jobs for this filter"
+
+msgid ""
+"Letzter Check-Mode-Lauf pro Job-Template. Hosts mit «changed» weichen vom "
+"Playbook ab"
+msgstr ""
+"Last check mode run per job template. Hosts with “changed” differ from the "
+"playbook"
+
+msgid "Letzte Prüfung"
+msgstr "Last check"
+
+#, python-format
+msgid "Drift auf %(n)s Host"
+msgid_plural "Drift auf %(n)s Hosts"
+msgstr[0] "Drift on %(n)s host"
+msgstr[1] "Drift on %(n)s hosts"
+
+msgid "Kein Drift"
+msgstr "No drift"
+
+msgid "Prüfung fehlgeschlagen"
+msgstr "Check failed"
+
+msgid "Noch nie im Check-Mode geprüft"
+msgstr "Never checked in check mode"
+
+msgid ""
+"Job-Templates automatisch starten. Im Check-Mode erkennt Tachyon Drift: "
+"Hosts, deren Ist-Zustand vom Playbook abweicht"
+msgstr ""
+"Start job templates automatically. In check mode, Tachyon detects drift: "
+"hosts whose actual state differs from the playbook"
+
+msgid "Neuer Zeitplan"
+msgstr "New schedule"
+
+msgid "Nächster Start"
+msgstr "Next start"
+
+msgid "Zeitplan löschen?"
+msgstr "Delete schedule?"
+
+msgid "Noch keine Zeitpläne"
+msgstr "No schedules yet"
+
+#, python-format
+msgid ""
+"Fünf Felder: Minute, Stunde, Tag, Monat, Wochentag (0 oder 7 = Sonntag). "
+"Zeitzone: %(tz)s"
+msgstr ""
+"Five fields: minute, hour, day, month, weekday (0 or 7 = Sunday). Time zone:"
+" %(tz)s"
+
+msgid "täglich um 03:00"
+msgstr "daily at 03:00"
+
+msgid "Montag bis Freitag um 06:30"
+msgstr "Monday to Friday at 06:30"
+
+msgid "alle 15 Minuten"
+msgstr "every 15 minutes"
+
+msgid "sonntags um 22:00"
+msgstr "Sundays at 22:00"
+
+msgid "Secret-Store"
+msgstr "Secret store"
+
+msgid ""
+"Die Rechte im Tresor (Policy oder Zugriffsrichtlinie) sollen nur die Secrets"
+" der freigegebenen Projekte erlauben"
+msgstr ""
+"The permissions in the vault (policy or access policy) should only allow the"
+" secrets of the released projects"
+
+msgid "Ein Geheimnis ist gespeichert"
+msgstr "A secret is stored"
+
+msgid ""
+"Externe Tresore (HashiCorp Vault, OpenBao, Azure Key Vault). Credentials "
+"lesen ihr Geheimnis erst beim Start eines Jobs"
+msgstr ""
+"External vaults (HashiCorp Vault, OpenBao, Azure Key Vault). Credentials "
+"read their secret only when a job starts"
+
+msgid "Neuer Secret-Store"
+msgstr "New secret store"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Anmeldung prüfen"
+msgstr "Test authentication"
+
+msgid "Secret-Store löschen?"
+msgstr "Delete secret store?"
+
+msgid "Noch keine Secret-Stores"
+msgstr "No secret stores yet"
+
+msgid "Eine Variable auf dem Server hat Vorrang und sperrt das Feld"
+msgstr "A variable on the server takes precedence and locks the field"
+
+#, python-format
+msgid "Ändern ist nur bis %(m)s Minuten nach der Anmeldung möglich."
+msgstr "Changes are only possible up to %(m)s minutes after signing in."
+
+msgid "Neu anmelden"
+msgstr "Sign in again"
+
+msgid "Test-Mail an mich"
+msgstr "Test e-mail to me"
+
+msgid "Team"
+msgstr "Team"
+
+msgid "Team löschen? Die Mitglieder verlieren den Zugriff über dieses Team"
+msgstr "Delete team? Its members lose the access granted by this team"
+
+msgid "Fertig"
+msgstr "Done"
+
+msgid "Projekte und Rollen"
+msgstr "Projects and roles"
+
+msgid "Hinzufügen"
+msgstr "Add"
+
+msgid "Neues Team"
+msgstr "New team"
+
+msgid "Noch keine Teams"
+msgstr "No teams yet"
+
+msgid "Anfrage fehlgeschlagen"
+msgstr "Request failed"
+
+msgid ""
+"Abgebrochen, Zeit abgelaufen oder Key nicht registriert. Erneut versuchen"
+msgstr "Canceled, timed out or key not registered. Try again"
+
+msgid "Adresse passt nicht zur Konfiguration (TACHYON_WEBAUTHN_ORIGINS)"
+msgstr "Address does not match the configuration (TACHYON_WEBAUTHN_ORIGINS)"
+
+msgid ""
+"Dieser Browser unterstützt keine Security-Keys. Nutze einen aktuellen "
+"Browser über https oder localhost"
+msgstr ""
+"This browser does not support security keys. Use a current browser via https"
+" or localhost"
+
+msgid "Key berühren, wenn er blinkt"
+msgstr "Touch the key when it blinks"
+
+msgid "Kopiert"
+msgstr "Copied"
+
+msgid "Kopieren nicht möglich, bitte markieren"
+msgstr "Copying not possible, please select the text"
+
+msgid "YAML gültig"
+msgstr "Valid YAML"
+
+msgid "Prüfung nicht erreichbar"
+msgstr "Check not reachable"
+
+msgid "Wechseln"
+msgstr "Switch"
+
+msgid "Eigenen Zeitraum wählen"
+msgstr "Choose a custom period"
+
+msgid "Von – bis"
+msgstr "From – to"
+
+msgid "Bis"
+msgstr "To"
+
+msgid "Anwenden"
+msgstr "Apply"
+
+msgid "Wie die Teile zusammenhängen und wer was darf"
+msgstr "How the parts fit together and who may do what"
+
+msgid "So entsteht ein Job"
+msgstr "How a job comes about"
+
+msgid ""
+"Repository, Inventory und Credential ergeben zusammen ein Job-Template; "
+"daraus entstehen Jobs"
+msgstr ""
+"Repository, inventory and credential together form a job template; jobs are "
+"created from it"
+
+msgid "Playbooks und Rollen aus Git"
+msgstr "Playbooks and roles from Git"
+
+msgid "Welche Hosts"
+msgstr "Which hosts"
+
+msgid "Wie anmelden (SSH-Key, Passwort, Vault)"
+msgstr "How to sign in (SSH key, password, vault)"
+
+msgid "Gemeinsame Variablen, optional"
+msgstr "Shared variables, optional"
+
+msgid "Was, wo, wie: startbereit"
+msgstr "What, where, how: ready to launch"
+
+msgid "Ein Lauf mit Output und Ergebnis pro Host"
+msgstr "One run with output and a result per host"
+
+msgid "gestartet von Hand"
+msgstr "started by hand"
+
+msgid "per Zeitplan"
+msgstr "by schedule"
+
+msgid "per Webhook"
+msgstr "by webhook"
+
+msgid "in einem Workflow"
+msgstr "in a workflow"
+
+msgid "per API"
+msgstr "by API"
+
+msgid "Begriffe"
+msgstr "Terms"
+
+msgid "Arbeitsbereich eines Teams. Alles andere gehört zu genau einem Projekt"
+msgstr "A team's workspace. Everything else belongs to exactly one project"
+
+msgid ""
+"Probelauf mit --check --diff: zeigt, was sich ändern würde, ändert nichts"
+msgstr "Dry run with --check --diff: shows what would change, changes nothing"
+
+msgid "Echter Lauf: Änderungen werden auf den Hosts durchgeführt"
+msgstr "Real run: changes are made on the hosts"
+
+msgid "Ein geplanter Check-Mode meldet changed: der Host weicht vom Soll ab"
+msgstr ""
+"A scheduled check mode reports changed: the host deviates from the desired "
+"state"
+
+msgid "Survey"
+msgstr "Survey"
+
+msgid "Fragen beim Start; die Antworten werden zu Variablen"
+msgstr "Questions on launch; the answers become variables"
+
+msgid "Mehrere Job-Templates nacheinander, optional mit Freigabe dazwischen"
+msgstr ""
+"Several job templates in sequence, optionally with an approval in between"
+
+msgid "Ad hoc"
+msgstr "Ad hoc"
+
+msgid ""
+"Einzelner Befehl ohne Playbook, z. B. ping oder ein Neustart eines Dienstes"
+msgstr ""
+"A single command without a playbook, e.g. ping or restarting a service"
+
+msgid ""
+"Systeminformationen, die Ansible auf den Hosts sammelt (Betriebssystem, IP, "
+"Speicher)"
+msgstr ""
+"System information Ansible gathers on the hosts (operating system, IP, "
+"memory)"
+
+msgid "Rollen im Projekt"
+msgstr "Roles in the project"
+
+msgid "Jobs, Hosts und Output ansehen"
+msgstr "View jobs, hosts and output"
+
+msgid "Jobs starten und stoppen"
+msgstr "Start and stop jobs"
+
+msgid "Beim Start alle Optionen ändern"
+msgstr "Change every option on launch"
+
+msgid "Templates, Inventories, Credentials bearbeiten"
+msgstr "Edit templates, inventories, credentials"
+
+msgid "Mitglieder verwalten, Projekt löschen"
+msgstr "Manage members, delete the project"
+
+msgid "Gut zu wissen"
+msgstr "Good to know"
+
+msgid ""
+"Jeder Job läuft isoliert in einem eigenen Container; Secrets sieht nur "
+"dieser Job"
+msgstr ""
+"Every job runs isolated in its own container; only that job sees the secrets"
+
+msgid "Zuerst im Check-Mode starten, dann mit Apply"
+msgstr "Start in check mode first, then with apply"
+
+msgid ""
+"Nach einem Fehler startet «X fehlgeschlagene Hosts» nur diese Hosts neu"
+msgstr "After a failure, “X failed hosts” reruns only those hosts"
+
+msgid ""
+"Maintainer können über «Mit Optionen starten» Limit, Variablen, Verbosity "
+"und mehr nur für einen Job ändern"
+msgstr ""
+"Maintainers can use “Launch with options” to change limit, variables, "
+"verbosity and more for a single job"
+
+msgid ""
+"YAML-Felder werden beim Tippen geprüft; ein Klick auf den Fehler springt in "
+"die Zeile"
+msgstr ""
+"YAML fields are checked while typing; clicking an error jumps to the line"
+
+msgid "in installierten Komponenten. Details und verfügbare Fixes ansehen"
+msgstr "in installed components. View details and available fixes"
+
+msgid "Erste Schritte"
+msgstr "Getting started"
+
+#, python-format
+msgid "im Projekt %(name)s"
+msgstr "in project %(name)s"
+
+#, python-format
+msgid "%(done)s von %(total)s erledigt"
+msgstr "%(done)s of %(total)s done"
+
+msgid "Wie hängt alles zusammen?"
+msgstr "How does it all fit together?"
+
+msgid "Ausblenden"
+msgstr "Hide"
+
+msgid "Fortschritt"
+msgstr "Progress"
+
+msgid ""
+"Lege ein Projekt an, verbinde ein Git-Repository mit deinen Playbooks und "
+"starte den ersten Job"
+msgstr ""
+"Create a project, connect a Git repository with your playbooks and start the"
+" first job"
+
+msgid ""
+"Du bist noch in keinem Projekt Mitglied. Bitte eine Person mit Admin-"
+"Rechten, dich hinzuzufügen"
+msgstr ""
+"You are not a member of any project yet. Ask a person with admin rights to "
+"add you"
+
+msgid "Keine abgeschlossenen Jobs"
+msgstr "No finished jobs"
+
+#, python-format
+msgid "Erfolgsquote %(rate)s Prozent"
+msgstr "Success rate %(rate)s percent"
+
+msgid "Noch keine abgeschlossenen Jobs"
+msgstr "No finished jobs yet"
+
+msgid "Erfolgsquote"
+msgstr "Success rate"
+
+#, python-format
+msgid "%(ok)s von %(total)s Jobs"
+msgstr "%(ok)s of %(total)s jobs"
+
+msgid "Wartend"
+msgstr "Queued"
+
+msgid "Fehler mehr als im Vorzeitraum"
+msgstr "more errors than in the previous period"
+
+msgid "Fehler weniger als im Vorzeitraum"
+msgstr "fewer errors than in the previous period"
+
+msgid "Fehler wie im Vorzeitraum"
+msgstr "errors, same as in the previous period"
+
+msgid "behoben"
+msgstr "fixed"
+
+#, python-format
+msgid "<b>%(n)s</b> Host betroffen"
+msgid_plural "<b>%(n)s</b> Hosts betroffen"
+msgstr[0] "<b>%(n)s</b> host affected"
+msgstr[1] "<b>%(n)s</b> hosts affected"
+
+msgid ""
+"Jeder Punkt ist ein Abschnitt mit abgeschlossenen Jobs. Abschnitte ohne Jobs"
+" werden übersprungen. Grün ab 80 Prozent, gelb ab 50 Prozent, rot darunter"
+msgstr ""
+"Each point is a period with finished jobs. Periods without jobs are skipped."
+" Green from 80 percent, yellow from 50 percent, red below"
+
+#, python-format
+msgid "%(delta)s Punkte seit %(since)s"
+msgstr "%(delta)s points since %(since)s"
+
+msgid "Keine abgeschlossenen Jobs im Zeitraum"
+msgstr "No finished jobs in this period"
+
+msgid "Stündlich ansehen"
+msgstr "View hourly"
+
+msgid "Zuerst beheben"
+msgstr "Fix first"
+
+msgid ""
+"Job-Templates, deren letzter abgeschlossener Job im Zeitraum fehlgeschlagen "
+"ist, neueste zuerst"
+msgstr ""
+"Job templates whose last finished job in the period failed, newest first"
+
+msgid "Alles in Ordnung"
+msgstr "All good"
+
+msgid "Keine fehlgeschlagenen Job-Templates im Zeitraum"
+msgstr "No failed job templates in this period"
+
+msgid "Letzte Jobs"
+msgstr "Latest jobs"
+
+msgid "Noch keine Jobs"
+msgstr "No jobs yet"
+
+msgid "Deine Projekte"
+msgstr "Your projects"
+
+msgid "Anwendung"
+msgstr "Application"
+
+msgid "Autor"
+msgstr "Author"
+
+msgid "Zweck"
+msgstr "Purpose"
+
+msgid "Ansible-Playbooks im Team ausführen, isoliert und nachvollziehbar"
+msgstr "Run Ansible playbooks as a team, isolated and traceable"
+
+msgid "Verwendete Open-Source-Software"
+msgstr "Open-source software used"
+
+msgid "Komponente"
+msgstr "Component"
+
+msgid "Lizenz"
+msgstr "License"
+
+msgid "Wofür"
+msgstr "Used for"
+
+#, python-format
+msgid ""
+"Ansible ist eine Marke von Red Hat, Inc. %(APP_NAME)s ist ein unabhängiges "
+"Projekt"
+msgstr ""
+"Ansible is a trademark of Red Hat, Inc. %(APP_NAME)s is an independent "
+"project"
+
+msgid "Webhook"
+msgstr "Webhook"
+
+msgid "Neuer Webhook"
+msgstr "New webhook"
+
+msgid "Startet"
+msgstr "Starts"
+
+msgid "Letzter Aufruf"
+msgstr "Last call"
+
+msgid "aus"
+msgstr "off"
+
+msgid "URL kopieren"
+msgstr "Copy URL"
+
+msgid "Neues Secret erzeugen? Das alte gilt sofort nicht mehr"
+msgstr "Create a new secret? The old one stops working immediately"
+
+msgid "Neues Secret"
+msgstr "New secret"
+
+msgid "Webhook löschen?"
+msgstr "Delete webhook?"
+
+msgid "Noch keine Webhooks"
+msgstr "No webhooks yet"
+
+msgid ""
+"Das Secret wird nur jetzt angezeigt. Trage URL und Secret in GitLab oder "
+"Azure DevOps ein"
+msgstr ""
+"The secret is shown only now. Enter the URL and secret in GitLab or Azure "
+"DevOps"
+
+msgid "Secret"
+msgstr "Secret"
+
+msgid ""
+"GitLab: Projekt › Einstellungen › Webhooks. URL eintragen, Secret als "
+"«Secret token», Ereignisse «Push events» und/oder «Merge request events»."
+msgstr ""
+"GitLab: Project › Settings › Webhooks. Enter the URL, the secret as “Secret "
+"token”, events “Push events” and/or “Merge request events”."
+
+msgid ""
+"Azure DevOps: Projekteinstellungen › Service Hooks › Web Hooks. Ereignis "
+"«Code pushed» oder «Pull request merge attempted», URL eintragen, als Basic-"
+"Authentifizierung einen beliebigen Benutzer und das Secret als Passwort."
+msgstr ""
+"Azure DevOps: Project settings › Service hooks › Web Hooks. Event “Code "
+"pushed” or “Pull request merge attempted”, enter the URL, and for basic "
+"authentication any user name with the secret as password."
+
+msgid "Workflow abbrechen"
+msgstr "Cancel workflow"
+
+msgid ""
+"Der laufende Job wird gestoppt, die übrigen Schritte werden nicht mehr "
+"ausgeführt"
+msgstr "The running job is stopped and the remaining steps are not run"
+
+msgid "Schritte"
+msgstr "Steps"
+
+msgid "Freigabe"
+msgstr "Approval"
+
+#, python-format
+msgid "Frist bis %(d)s"
+msgstr "Deadline %(d)s"
+
+msgid "ohne Frist"
+msgstr "no deadline"
+
+#, python-format
+msgid "von %(u)s am %(d)s"
+msgstr "by %(u)s on %(d)s"
+
+msgid "Kommentar (optional)"
+msgstr "Comment (optional)"
+
+msgid "Kommentar"
+msgstr "Comment"
+
+msgid "Freigeben"
+msgstr "Approve"
+
+msgid "Ablehnen"
+msgstr "Deny"
+
+msgid ""
+"Freigeben dürfen Maintainer und Owner, aber nicht die Person, die den "
+"Workflow gestartet hat"
+msgstr ""
+"Maintainers and owners can approve, but not the person who started the "
+"workflow"
+
+msgid ""
+"Laufen nacheinander. Nach einem Fehler mit «Workflow stoppen» laufen nur "
+"noch Schritte «nach einem Fehler» und «immer»"
+msgstr ""
+"Run one after another. After a failure with “stop workflow”, only steps "
+"“after a failure” and “always” run"
+
+#, python-format
+msgid "Frist %(n)s Stunde"
+msgid_plural "Frist %(n)s Stunden"
+msgstr[0] "Deadline %(n)s hour"
+msgstr[1] "Deadline %(n)s hours"
+
+msgid "bei Fehler"
+msgstr "on failure"
+
+msgid "Nach oben"
+msgstr "Move up"
+
+msgid "Nach unten"
+msgstr "Move down"
+
+msgid "Schritt entfernen?"
+msgstr "Remove step?"
+
+msgid "Noch keine Schritte"
+msgstr "No steps yet"
+
+msgid "Schritt hinzufügen"
+msgstr "Add step"
+
+msgid "Startet einen Job und wartet auf das Ergebnis"
+msgstr "Starts a job and waits for the result"
+
+msgid "Wartet, bis ein Maintainer oder Owner zustimmt"
+msgstr "Waits until a maintainer or owner approves"
+
+msgid ""
+"Job-Templates und Freigaben nacheinander ausführen, zum Beispiel Check-Mode,"
+" Freigabe, Apply"
+msgstr ""
+"Run job templates and approvals one after another, for example check mode, "
+"approval, apply"
+
+msgid "Neuer Workflow"
+msgstr "New workflow"
+
+msgid "Workflow starten"
+msgstr "Start workflow"
+
+#, python-format
+msgid ""
+"«%(name)s» wird gestartet. Die Job-Templates laufen mit ihren Standardwerten"
+msgstr ""
+"“%(name)s” will be started. The job templates run with their default values"
+
+msgid "Starten"
+msgstr "Start"
+
+msgid "Workflow löschen? Der Verlauf bleibt erhalten"
+msgstr "Delete workflow? The history is kept"
+
+msgid "Noch keine Workflows"
+msgstr "No workflows yet"
+
+msgid "Verlauf"
+msgstr "History"
+
+msgid "Lauf"
+msgstr "Run"
+
+msgid "Noch kein Workflow gestartet"
+msgstr "No workflow started yet"
+
+#, python-format
+msgid "%(von)s bis %(bis)s"
+msgstr "%(von)s to %(bis)s"
+
+msgid "Jetzt"
+msgstr "Now"
+
+msgid "keine Jobs"
+msgstr "no jobs"
+
+#, python-format
+msgid "%(rate)s%% von %(total)s Job"
+msgid_plural "%(rate)s%% von %(total)s Jobs"
+msgstr[0] "%(rate)s%% of %(total)s job"
+msgstr[1] "%(rate)s%% of %(total)s jobs"
+
+#, python-format
+msgid "Erfolgsquote pro Stunde, %(range)s"
+msgstr "Success rate per hour, %(range)s"
+
+#, python-format
+msgid "Erfolgsquote pro Tag, %(range)s"
+msgstr "Success rate per day, %(range)s"
+
+#, python-format
+msgid "Erfolgsquote pro Woche, %(range)s"
+msgstr "Success rate per week, %(range)s"
+
+#, python-format
+msgid "Nur in einer Stunde Jobs (%(rate)s%%), ein Verlauf entsteht ab zwei"
+msgstr "Jobs in only one hour (%(rate)s%%), a trend needs at least two"
+
+#, python-format
+msgid "Nur an einem Tag Jobs (%(rate)s%%), ein Verlauf entsteht ab zwei"
+msgstr "Jobs on only one day (%(rate)s%%), a trend needs at least two"
+
+#, python-format
+msgid "Nur in einer Woche Jobs (%(rate)s%%), ein Verlauf entsteht ab zwei"
+msgstr "Jobs in only one week (%(rate)s%%), a trend needs at least two"
+
+msgid "Konto absichern"
+msgstr "Secure your account"
+
+msgid "Zweiten Faktor einrichten: Authenticator-App oder Security-Key"
+msgstr "Set up a second factor: authenticator app or security key"
+
+msgid "Einrichten"
+msgstr "Set up"
+
+msgid "Projekt anlegen"
+msgstr "Create a project"
+
+msgid ""
+"Ein Projekt bündelt Repositories, Inventories, Credentials und Jobs eines "
+"Teams"
+msgstr ""
+"A project groups a team's repositories, inventories, credentials and jobs"
+
+msgid ""
+"Bitte eine Person mit Admin-Rechten, dich zu einem Projekt hinzuzufügen"
+msgstr "Ask an administrator to add you to a project"
+
+msgid "Ersten Job starten"
+msgstr "Start your first job"
+
+msgid ""
+"Unter Job-Templates einen Job im Check-Mode starten: zeigt Änderungen, "
+"ändert nichts"
+msgstr ""
+"Start a job in check mode under job templates: shows changes, changes "
+"nothing"
+
+msgid "Zu den Job-Templates"
+msgstr "Go to job templates"
+
+msgid "Repository verbinden"
+msgstr "Connect a repository"
+
+msgid "Git-Repository mit deinen Playbooks (GitLab, GitHub, Azure DevOps)"
+msgstr "Git repository with your playbooks (GitLab, GitHub, Azure DevOps)"
+
+msgid "Credential anlegen"
+msgstr "Create a credential"
+
+msgid ""
+"SSH-Key oder Passwort, mit dem sich Ansible an den Hosts anmeldet; wird "
+"verschlüsselt gespeichert"
+msgstr ""
+"SSH key or password Ansible uses to sign in to the hosts; stored encrypted"
+
+msgid "Inventory anlegen"
+msgstr "Create an inventory"
+
+msgid ""
+"Liste der Hosts und Gruppen, direkt eingetragen, aus dem Repository oder aus"
+" Proxmox/Azure"
+msgstr ""
+"List of hosts and groups, entered directly, from the repository or from "
+"Proxmox/Azure"
+
+msgid "Job-Template anlegen"
+msgstr "Create a job template"
+
+msgid "Verbindet Playbook, Inventory und Credential zu einem startbaren Job"
+msgstr "Combines playbook, inventory and credential into a job you can launch"
+
+msgid ""
+"Zuerst im Check-Mode: zeigt, was sich ändern würde, ohne etwas zu ändern"
+msgstr "Check mode first: shows what would change without changing anything"
+
+msgid "Benachrichtigung einrichten"
+msgstr "Set up a notification"
+
+msgid "Bei Fehlern eine Meldung per E-Mail, Teams, Slack oder Mattermost"
+msgstr "A message by e-mail, Teams, Slack or Mattermost on failures"
+
+msgid "gerade eben"
+msgstr "just now"
+
+#, python-format
+msgid "vor %(n)s Min."
+msgstr "%(n)s min. ago"
+
+#, python-format
+msgid "vor %(n)s Std."
+msgstr "%(n)s h ago"
+
+#, python-format
+msgid "vor %(n)s Tag"
+msgid_plural "vor %(n)s Tagen"
+msgstr[0] "%(n)s day ago"
+msgstr[1] "%(n)s days ago"
+
+msgid "24 Std."
+msgstr "24 h"
+
+msgid "14 Tage"
+msgstr "14 days"
+
+msgid "letzte 24 Std."
+msgstr "last 24 h"
+
+msgid "letzte 7 Tage"
+msgstr "last 7 days"
+
+msgid "letzte 14 Tage"
+msgstr "last 14 days"
+
+msgid "letzte 30 Tage"
+msgstr "last 30 days"
+
+msgid "letzte 90 Tage"
+msgstr "last 90 days"
+
+msgid "Bitte Start- und Enddatum angeben"
+msgstr "Please enter start and end date"
+
+msgid "Das Startdatum liegt nach dem Enddatum"
+msgstr "The start date is after the end date"
+
+msgid "Das Enddatum liegt in der Zukunft"
+msgstr "The end date is in the future"
+
+#, python-format
+msgid "Der Zeitraum darf höchstens %(days)s Tage lang sein"
+msgstr "The period may be at most %(days)s days long"
+
+msgid "Web-Framework"
+msgstr "Web framework"
+
+msgid "Live-Aktualisierung im Browser, lokal ausgeliefert"
+msgstr "Live updates in the browser, served locally"
+
+msgid "Apache-2.0 oder BSD-3-Clause"
+msgstr "Apache-2.0 or BSD-3-Clause"
+
+msgid "Verschlüsselung der Credentials"
+msgstr "Encryption of the credentials"
+
+msgid "PostgreSQL-Anbindung"
+msgstr "PostgreSQL connection"
+
+msgid "Job-Queue"
+msgstr "Job queue"
+
+msgid "Verbindung zu Redis"
+msgstr "Connection to Redis"
+
+msgid "Ausführung der Playbooks"
+msgstr "Running the playbooks"
+
+msgid "Webserver"
+msgstr "Web server"
+
+msgid "Auslieferung von CSS, JavaScript und Bildern"
+msgstr "Serving CSS, JavaScript and images"
+
+msgid "Content Security Policy"
+msgstr "Content Security Policy"
+
+msgid "Passwort-Hashes"
+msgstr "Password hashes"
+
+msgid "TOTP (RFC 6238)"
+msgstr "TOTP (RFC 6238)"
+
+msgid "YAML lesen"
+msgstr "Reading YAML"
+
+msgid "Jobs als Kubernetes-Jobs"
+msgstr "Jobs as Kubernetes jobs"
+
+msgid "nicht installiert"
+msgstr "not installed"
+
+msgid "Text zu lang"
+msgstr "Text too long"
+
+msgid "Ungültige Anfrage"
+msgstr "Invalid request"
+
+msgid "Einrückung mit Tabulator, YAML erlaubt nur Leerzeichen"
+msgstr "Indented with a tab, YAML only allows spaces"
+
+#, python-format
+msgid "YAML ungültig: %(reason)s"
+msgstr "Invalid YAML: %(reason)s"
+
+#, python-format
+msgid "Zeile %(line)s, Spalte %(column)s: %(reason)s"
+msgstr "Line %(line)s, column %(column)s: %(reason)s"
+
+#, python-format
+msgid ""
+"Zeile %(line)s: «%(key)s» kommt doppelt vor, es gilt nur der letzte Wert"
+msgstr "Line %(line)s: “%(key)s” appears twice, only the last value applies"
+
+msgid "Bitte ein Job-Template oder einen Workflow wählen"
+msgstr "Please choose a job template or a workflow"
+
+msgid "Leer = jeder Branch"
+msgstr "Empty = any branch"
+
+msgid "Bei Push"
+msgstr "On push"
+
+msgid "Bei Merge eines Merge/Pull Requests"
+msgstr "On merge of a merge/pull request"
+
+msgid "Ignoriert"
+msgstr "Ignored"
+
+msgid "Abgelehnt"
+msgstr "Denied"
+
+msgid "Ungültig"
+msgstr "Invalid"
+
+msgid "Fehler beim Start"
+msgstr "Start failed"
+
+msgid "Der Workflow hat keine Schritte"
+msgstr "The workflow has no steps"
+
+#, python-format
+msgid "Schritt %(n)s: Das Job-Template wurde gelöscht"
+msgstr "Step %(n)s: the job template was deleted"
+
+#, python-format
+msgid "Schritt %(n)s (%(t)s): %(e)s"
+msgstr "Step %(n)s (%(t)s): %(e)s"
+
+msgid "Das Job-Template wurde gelöscht"
+msgstr "The job template was deleted"
+
+msgid "Diesen Namen gibt es in diesem Projekt schon"
+msgstr "This name already exists in this project"
+
+msgid "z. B. Patch auf Produktion ausrollen?"
+msgstr "e.g. Roll out the patch to production?"
+
+msgid ""
+"Ohne Entscheid bis dann gilt die Freigabe als abgelehnt. 0 = ohne Frist"
+msgstr ""
+"Without a decision by then, the approval counts as denied. 0 = no deadline"
+
+msgid "Bitte ein Job-Template wählen"
+msgstr "Please choose a job template"
+
+msgid "Höchstens 30 Tage"
+msgstr "At most 30 days"
+
+msgid "Workflow stoppen"
+msgstr "Stop the workflow"
+
+msgid "Weiter mit dem nächsten Schritt"
+msgstr "Continue with the next step"
+
+msgid "Wenn bisher alles erfolgreich war"
+msgstr "If everything has succeeded so far"
+
+msgid "Nur nach einem Fehler (z. B. Rollback)"
+msgstr "Only after a failure (e.g. rollback)"
+
+msgid "Immer (z. B. Aufräumen, Meldung)"
+msgstr "Always (e.g. clean-up, notification)"
+
+msgid "Bei Fehler"
+msgstr "On failure"
+
+msgid "Frage"
+msgstr "Question"
+
+msgid "Wartet auf Freigabe"
+msgstr "Waiting for approval"
+
+msgid "Ausstehend"
+msgstr "Pending"
+
+msgid "Freigegeben"
+msgstr "Approved"
+
+msgid "Frist abgelaufen"
+msgstr "Deadline expired"
+
+msgid "Übersprungen"
+msgstr "Skipped"

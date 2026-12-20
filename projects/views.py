@@ -1,0 +1,112 @@
+from django.contrib.auth import get_user_model
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from django.db import transaction
+from django.shortcuts import redirect, render
+from django.utils.translation import gettext as _
+from django.views.decorators.http import require_http_methods, require_POST
+
+from audit.record import record
+from projects.forms import MemberForm, ProjectForm
+from projects.models import Membership, Role
+from projects.permissions import can, get_project_or_404, visible_projects
+
+LAST_OWNER = _("Das Projekt braucht mindestens einen Owner")
+
+
+def _may_create(user) -> bool:
+    return user.is_active and (user.is_staff or user.is_superuser)
+
+
+@login_required
+def project_list(request):
+    return render(
+        request,
+        "projects/list.html",
+        {"projects": visible_projects(request.user), "may_create": _may_create(request.user)},
+    )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def project_create(request):
+    if not _may_create(request.user):
+        raise PermissionDenied
+    form = ProjectForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        with transaction.atomic():
+            project = form.save(commit=False)
+            project.created_by = request.user
+            project.save()
+            Membership.objects.create(project=project, user=request.user, role=Role.OWNER)
+            record(
+                "project.create",
+                actor=request.user,
+                project=project,
+                target=project.slug,
+                data={"name": project.name},
+                request=request,
+            )
+        return redirect("projects:detail", slug=project.slug)
+    return render(request, "projects/create.html", {"form": form})
+
+
+def _detail_context(request, project, member_form=None, error=None):
+    return {
+        "project": project,
+        "memberships": project.memberships.select_related("user").order_by("user__username"),
+        "team_grants": project.team_grants.select_related("team").prefetch_related("team__members__user"),
+        "member_form": member_form or MemberForm(),
+        "may_manage": can(request.user, project, "manage_members"),
+        "error": error,
+    }
+
+
+@login_required
+def project_detail(request, slug):
+    project = get_project_or_404(request.user, slug, "view")
+    return render(request, "projects/detail.html", _detail_context(request, project))
+
+
+def _owner_count(project) -> int:
+    return project.memberships.filter(role=Role.OWNER).count()
+
+
+@login_required
+@require_POST
+def member_set(request, slug):
+    project = get_project_or_404(request.user, slug, "manage_members")
+    form = MemberForm(request.POST)
+    if not form.is_valid():
+        return render(request, "projects/detail.html", _detail_context(request, project, member_form=form))
+    with transaction.atomic():
+        existing = Membership.objects.select_for_update().filter(project=project, user=form.user).first()
+        new_role = form.cleaned_data["role"]
+        if existing and existing.role == Role.OWNER and new_role != Role.OWNER and _owner_count(project) <= 1:
+            return render(request, "projects/detail.html", _detail_context(request, project, error=LAST_OWNER))
+        Membership.objects.update_or_create(project=project, user=form.user, defaults={"role": new_role})
+        record(
+            "project.member.set",
+            actor=request.user,
+            project=project,
+            target=form.user.username,
+            data={"role": new_role},
+            request=request,
+        )
+    return redirect("projects:detail", slug=slug)
+
+
+@login_required
+@require_POST
+def member_remove(request, slug, username):
+    project = get_project_or_404(request.user, slug, "manage_members")
+    user = get_user_model().objects.filter(username=username).first()
+    m = Membership.objects.filter(project=project, user=user).first() if user else None
+    if m is None:
+        return redirect("projects:detail", slug=slug)
+    with transaction.atomic():
+        if m.role == Role.OWNER and _owner_count(project) <= 1:
+            return render(request, "projects/detail.html", _detail_context(request, project, error=LAST_OWNER))
+        m.delete()
+        record("project.member.remove", actor=request.user, project=project, target=username, request=request)
+    return redirect("projects:detail", slug=slug)

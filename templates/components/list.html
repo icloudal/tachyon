@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}{% translate "Komponenten" %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="page-title"><span class="crumb">{% translate "Administration" %}</span><span class="sep">›</span><h1>{% translate "Komponenten" %}</h1></div>
+  <form method="post" action="{% url 'components:check' %}">{% csrf_token %}<button type="submit" class="btn btn-primary btn-md" data-busy="{% translate "Prüfe …" %}">{% icon "shield" %}{% translate "Jetzt prüfen" %}</button></form>
+</div>
+{% if last and not last.ok %}<p class="result result-fail">{% blocktranslate with when=last.created_at|date:"d.m.Y H:i" error=last.error %}Letzte Prüfung am {{ when }} fehlgeschlagen: {{ error }}{% endblocktranslate %}</p>{% endif %}
+{% if not ok %}
+<section class="card empty-card"><h2>{% translate "Noch nicht geprüft" %}</h2><p class="muted">{% translate "«Jetzt prüfen» gleicht alle installierten Python-Pakete mit OSV.dev und PyPI ab. Danach automatisch täglich um 06:41" %}</p></section>
+{% else %}
+<section class="card sev-strip">
+  <div><small>{% translate "Geprüft" %}</small><b>{{ ok.created_at|date:"d.m.Y H:i" }}</b></div>
+  {% for key, label in levels %}<div class="sev sev-{{ key }}"><small>{{ label }}</small><b>{{ report.counts|get_item:key }}</b></div>{% endfor %}
+  <div><small>{% translate "Pakete" %}</small><b>{{ n_all }}</b></div>
+</section>
+{% for w in report.warnings %}<p class="result result-warn">{{ w }}</p>{% endfor %}
+<section class="card">
+  <div class="card-head"><h2>{% translate "Pakete" %}{% info _("Quellen: OSV.dev (u. a. GitHub Advisory Database, PyPA) für Schwachstellen, PyPI für die neueste Version. Schweregrad aus dem CVSS-v3-Vektor nach FIRST, sonst laut Quelle") %}</h2>
+    <nav class="seg" aria-label="{% translate "Filter" %}"><a href="?filter=betroffen"{% if show == 'betroffen' %} aria-current="true"{% endif %}>{% translate "Betroffen" %} {{ n_affected }}</a><a href="?filter=veraltet"{% if show == 'veraltet' %} aria-current="true"{% endif %}>{% translate "Veraltet" %} {{ n_outdated }}</a><a href="?filter=alle"{% if show == 'alle' %} aria-current="true"{% endif %}>{% translate "Alle" %} {{ n_all }}</a></nav>
+  </div>
+  {% if rows %}<table class="table comp">
+    <thead><tr><th>{% translate "Paket" %}</th><th>{% translate "Installiert" %}</th><th>{% translate "Patch" %}</th><th>{% translate "Neueste" %}</th><th class="c">{% translate "Risiko" %}</th><th>{% translate "Schwachstellen" %}</th></tr></thead>
+    <tbody>{% for c in rows %}<tr>
+      <td class="mono">{{ c.name }}</td>
+      <td class="mono">{{ c.version }}</td>
+      <td class="mono">{% if c.latest_patch and c.latest_patch != c.version %}<span class="upd">{{ c.latest_patch }}</span>{% else %}<span class="muted">–</span>{% endif %}</td>
+      <td class="mono">{% if c.latest %}{% if c.latest != c.version %}<span class="upd-major">{{ c.latest }}</span>{% else %}<span class="muted">{% translate "aktuell" %}</span>{% endif %}{% else %}<span class="muted">?</span>{% endif %}</td>
+      <td class="c">{% if c.worst != 'none' %}<span class="sev-pill sev-{{ c.worst }}">{{ labels|get_item:c.worst }}</span>{% else %}<span class="muted">–</span>{% endif %}</td>
+      <td>{% for v in c.vulns|slice:":3" %}{% include "components/_vuln.html" %}{% empty %}<span class="muted">{% translate "keine bekannt" %}</span>{% endfor %}
+        {% if c.vulns|length > 3 %}<details class="more"><summary>{% blocktranslate with n=c.vulns|length|add:"-3" %}+{{ n }} weitere{% endblocktranslate %}</summary>{% for v in c.vulns|slice:"3:" %}{% include "components/_vuln.html" %}{% endfor %}</details>{% endif %}</td>
+    </tr>{% endfor %}</tbody>
+  </table>{% else %}<p class="empty-ok">{% status_icon "success" _("Keine") %}{% if show == 'betroffen' %}{% translate "Keine bekannten Schwachstellen" %}{% else %}{% translate "Alles aktuell" %}{% endif %}</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

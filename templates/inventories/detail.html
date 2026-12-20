@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}{{ inv.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="page-title"><span class="crumb">{% translate "Inventories" %}</span><span class="sep">›</span><h1>{{ inv.name }}</h1></div>
+  <p class="lead">{{ inv.get_kind_display }}{% if inv.kind == 'repo' %}: {{ inv.repository.name }}, {{ inv.path }}{% elif inv.kind == 'plugin' %}: {{ inv.get_source_display }}, {% translate "Credential" %} {{ inv.credential.name|default:"–" }}{% endif %}</p></div>
+  {% if may_edit %}<div class="row-actions">{% if inv.kind != 'plugin' %}<form method="post" action="{% url 'inventories:keyscan' project.slug inv.pk %}">{% csrf_token %}<button type="submit" class="btn btn-md" data-busy="{% translate "Scanne Hosts …" %}" data-tip="{% translate "Holt die SSH-Host-Keys aller Hosts (ssh-keyscan, bis 5 Sekunden pro Host). Übernommen wird erst nach deiner Prüfung" %}">{% icon "shield" %}{% translate "Host-Keys scannen" %}</button></form>{% endif %}<a class="btn btn-icon btn-md" href="{% url 'inventories:edit' project.slug inv.pk %}" aria-label="{% translate "Bearbeiten" %}" data-tip="{% translate "Bearbeiten" %}">{% icon "edit" %}</a>
+  <form method="post" action="{% url 'inventories:delete' project.slug inv.pk %}" data-confirm="Inventory «{{ inv.name }}» löschen?">{% csrf_token %}<button type="submit" class="btn btn-danger btn-icon btn-md" aria-label="{% translate "Löschen" %}" data-tip="{% translate "Löschen" %}">{% icon "trash" %}</button></form></div>{% endif %}
+</div>
+{% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
+{% if inv.kind == 'plugin' %}
+<section class="card">
+  <div class="card-head"><h2>{% translate "Plugin-Konfiguration" %}</h2><span class="muted">{% translate "Die Hosts werden bei jedem Job neu abgefragt" %}</span></div>
+  <pre class="code">{{ inv.content }}</pre>
+</section>
+{% elif inv.kind == 'repo' %}
+<section class="card"><p class="empty">{% translate "Dieses Inventory wird bei jedem Job frisch aus dem Repository gelesen" %}</p></section>
+{% elif tree %}
+<section class="card">
+  <div class="card-head"><h2>{% translate "Gruppen und Hosts" %}</h2><span class="muted">{% blocktranslate count n=tree.host_count %}{{ n }} Host{% plural %}{{ n }} Hosts{% endblocktranslate %}</span></div>
+  <table class="table">
+    <thead><tr><th>{% translate "Gruppe" %}</th><th>{% translate "Untergruppen" %}</th><th>{% translate "Hosts" %}</th></tr></thead>
+    <tbody>{% for g in groups %}<tr><td><b>{{ g.name }}</b></td>
+      <td>{% for c in g.children %}<span class="pill">{{ c }}</span> {% empty %}<span class="muted">{% translate "keine" %}</span>{% endfor %}</td>
+      <td class="mono">{% for h in g.hosts %}{{ h }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="muted">{% translate "keine" %}</span>{% endfor %}</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+<section class="card">
+  <div class="card-head"><h2>{% translate "Inhalt" %}</h2><span class="pill">{{ inv.get_fmt_display }}</span></div>
+  <pre class="code">{{ inv.content }}</pre>
+</section>
+{% endif %}
+{% endblock %}

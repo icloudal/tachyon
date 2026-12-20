@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}{% translate "Secret-Store" %}{% endblock %}
+{% block content %}
+<div class="page-title"><span class="crumb">{% translate "Secret-Stores" %}</span><span class="sep">›</span><h1>{% if form.instance.pk %}{{ form.instance.name }}{% else %}{% translate "Neu" %}{% endif %}</h1></div>
+<p class="lead">{% translate "Die Rechte im Tresor (Policy oder Zugriffsrichtlinie) sollen nur die Secrets der freigegebenen Projekte erlauben" %}</p>
+<section class="card form-card">
+  <form method="post" class="form" autocomplete="off">{% csrf_token %}{{ form.as_div }}
+    {% if form.instance.has_secret %}<p class="muted">{% translate "Ein Geheimnis ist gespeichert" %}</p>{% endif %}
+    <div class="actions"><a class="btn" href="{% url 'secretstores:list' %}">{% translate "Abbrechen" %}</a><button type="submit" class="btn btn-primary">{% icon "check" %}{% translate "Speichern" %}</button></div>
+  </form>
+</section>
+{% endblock %}

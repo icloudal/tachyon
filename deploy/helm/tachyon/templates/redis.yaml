@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tachyon-redis
+  labels: {{- include "tachyon.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: tachyon-redis}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: tachyon-redis}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: redis
+          image: {{ .Values.redis.image }}
+          args: ["--save", "60", "1", "--appendonly", "yes", "--dir", "/data", "--protected-mode", "no"]
+          ports: [{containerPort: 6379, name: redis}]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          resources: {{- toYaml .Values.redis.resources | nindent 12 }}
+          volumeMounts: [{name: data, mountPath: /data}]
+      volumes: [{name: data, emptyDir: {}}]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tachyon-redis
+  labels: {{- include "tachyon.labels" . | nindent 4 }}
+spec:
+  selector: {app.kubernetes.io/name: tachyon-redis}
+  ports: [{port: 6379, targetPort: redis, name: redis}]

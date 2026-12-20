@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}{% translate "Prüfprotokoll" %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="page-title"><span class="crumb">{% if project %}{{ project.name }}{% else %}{% translate "Administration" %}{% endif %}</span><span class="sep">›</span><h1>{% translate "Prüfprotokoll" %}</h1></div>
+  </div>
+  <div class="row-actions">
+    <a class="btn btn-md" href="?{{ query }}{% if query %}&amp;{% endif %}format=csv">{% icon "download" %}CSV</a>
+    <a class="btn btn-md" href="?{{ query }}{% if query %}&amp;{% endif %}format=jsonl" data-tip="{% translate "Eine JSON-Zeile pro Eintrag, z. B. für ein SIEM" %}">{% icon "download" %}JSON Lines</a>
+  </div>
+</div>
+<form method="get" class="card toolbar audit-filter">
+  <label class="lbl" for="f-aktion">{% translate "Aktion" %}</label><input id="f-aktion" type="search" name="aktion" value="{{ f.aktion }}" placeholder="run." class="mono">
+  <label class="lbl" for="f-benutzer">{% translate "Benutzer" %}</label><input id="f-benutzer" type="search" name="benutzer" value="{{ f.benutzer }}">
+  {% if not project %}<label class="lbl" for="f-projekt">{% translate "Projekt" %}</label><input id="f-projekt" type="search" name="projekt" value="{{ f.projekt }}" placeholder="{% translate "Kurzname" %}">{% endif %}
+  <button type="submit" class="btn btn-md">{% icon "search" %}{% translate "Filtern" %}</button>
+  <span class="lbl period-lbl">{% translate "Zeitraum" %}</span>
+  <div class="seg">{% for key, label in periods %}<button type="submit" name="zeitraum" value="{{ key }}" class="{% if f.zeitraum == key %}on{% endif %}">{{ label }}</button>{% endfor %}</div>
+</form>
+<section class="card">
+  {% if events %}
+  <table class="table audit-table">
+    <thead><tr><th>{% translate "Zeitpunkt" %}</th><th>{% translate "Benutzer" %}</th><th>{% translate "Aktion" %}</th>{% if not project %}<th>{% translate "Projekt" %}</th>{% endif %}<th>{% translate "Ziel" %}</th><th>{% translate "Details" %}</th><th>IP</th></tr></thead>
+    <tbody>{% for e in events %}<tr>
+      <td class="nowrap">{{ e.created_at|date:"d.m.Y H:i:s" }}</td>
+      <td>{{ e.actor_name|default:"–" }}</td>
+      <td class="mono">{{ e.action }}</td>
+      {% if not project %}<td>{{ e.project_slug|default:"–" }}</td>{% endif %}
+      <td>{{ e.target }}</td>
+      <td class="mono audit-data">{% if e.data %}{% for k, v in e.data.items %}<span>{{ k }}={{ v }}</span>{% endfor %}{% endif %}</td>
+      <td class="mono muted">{{ e.ip|default:"" }}</td>
+    </tr>{% endfor %}</tbody>
+  </table>
+  {% if events|length == page_size %}<p class="muted table-note">{% blocktranslate with n=page_size %}Die neuesten {{ n }} Einträge. Für mehr den Filter eingrenzen oder exportieren{% endblocktranslate %}</p>{% endif %}
+  {% else %}
+  <p class="empty">{% translate "Keine Einträge für diesen Filter" %}</p>
+  {% endif %}
+</section>
+{% endblock %}

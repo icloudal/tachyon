@@ -1,0 +1,2 @@
+{% load ui %}
+<div class="result {% if ok %}result-ok{% else %}result-fail{% endif %}" role="status">{% if ok %}{% icon "check" %}{% else %}{% icon "x" %}{% endif %}<span>{{ msg }}</span></div>

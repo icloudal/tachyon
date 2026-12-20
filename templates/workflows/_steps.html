@@ -1,0 +1,30 @@
+{% load ui i18n %}<div id="wf-run"{% if not wrun.is_final %} hx-get="{% url 'workflows:run_steps' project.slug wrun.pk %}" hx-trigger="every 3s" hx-swap="outerHTML"{% endif %}>
+<section class="card facts-strip wf-facts">
+  <div class="state-cell"><small>{% translate "Status" %}</small>{% status_icon wrun.status wrun.get_status_display %}</div>
+  <div><small>{% translate "Gestartet von" %}</small><b>{% if wrun.created_by %}{{ wrun.created_by.get_username }}{% else %}–{% endif %}</b></div>
+  <div><small>{% translate "Gestartet" %}</small><b>{{ wrun.created_at|date:"d.m.Y H:i:s" }}</b></div>
+  <div><small>{% translate "Beendet" %}</small><b>{% if wrun.finished_at %}{{ wrun.finished_at|date:"d.m.Y H:i:s" }}{% else %}–{% endif %}</b></div>
+  <div class="wf-cancel">{% if may_cancel %}<form method="post" action="{% url 'workflows:cancel' project.slug wrun.pk %}" data-confirm-title="{% translate "Workflow abbrechen" %}" data-confirm="{% translate "Der laufende Job wird gestoppt, die übrigen Schritte werden nicht mehr ausgeführt" %}" data-confirm-ok="{% translate "Abbrechen" %}">{% csrf_token %}<button type="submit" class="btn btn-outline-danger btn-md">{% icon "stop" %}{% translate "Workflow abbrechen" %}</button></form>{% endif %}</div>
+</section>
+<section class="card">
+  <div class="card-head"><h2>{% translate "Schritte" %}</h2></div>
+  <ol class="wf-steps">{% for s in steps %}<li class="wf-step wf-{{ s.status }}">
+    <span class="wf-num">{{ s.position }}</span>
+    <span class="wf-body">
+      <b>{% if s.kind == "approval" %}{% translate "Freigabe" %}: {% endif %}{{ s.name }}</b>
+      <small class="muted">
+        {% if s.kind == "template" %}{% if s.run %}<a href="{% url 'runs:detail' project.slug s.run.pk %}">{% blocktranslate with n=s.run.pk %}Job #{{ n }}{% endblocktranslate %}</a> · {% endif %}{% if s.mode == "check" %}{% translate "Check-Mode" %}{% else %}{% translate "Apply" %}{% endif %}{% endif %}
+        {% if s.status == "waiting" %}{% if s.deadline %}{% blocktranslate with d=s.deadline|date:"d.m.Y H:i" %}Frist bis {{ d }}{% endblocktranslate %}{% else %}{% translate "ohne Frist" %}{% endif %}{% endif %}
+        {% if s.decided_by %}{% blocktranslate with u=s.decided_by.get_username d=s.finished_at|date:"d.m.Y H:i" %}von {{ u }} am {{ d }}{% endblocktranslate %}{% if s.comment %}: «{{ s.comment }}»{% endif %}{% endif %}
+        {% if s.error %}<span class="c-failed">{{ s.error }}</span>{% endif %}
+      </small>
+      {% if s.may_decide %}<form method="post" class="wf-decide" action="{% url 'workflows:decide' project.slug wrun.pk s.pk %}">{% csrf_token %}
+        <input type="text" name="comment" maxlength="500" placeholder="{% translate "Kommentar (optional)" %}" aria-label="{% translate "Kommentar" %}">
+        <button type="submit" name="decision" value="approve" class="btn btn-primary btn-md">{% icon "check" %}{% translate "Freigeben" %}</button>
+        <button type="submit" name="decision" value="deny" class="btn btn-outline-danger btn-md">{% icon "x" %}{% translate "Ablehnen" %}</button>
+      </form>{% elif s.status == "waiting" %}<p class="muted wf-hint">{% translate "Freigeben dürfen Maintainer und Owner, aber nicht die Person, die den Workflow gestartet hat" %}</p>{% endif %}
+    </span>
+    <span class="wf-state">{% status_icon s.status s.get_status_display %}</span>
+  </li>{% endfor %}</ol>
+</section>
+</div>

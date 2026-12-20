@@ -1,0 +1,29 @@
+# Tachyon Runner: führt genau einen Ansible-Lauf aus (ein Pod pro Lauf)
+FROM python:3.13-slim-trixie
+
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends git openssh-client \
+ && rm -rf /var/lib/apt/lists/* \
+ && useradd --uid 10001 --no-create-home tachyon
+
+WORKDIR /opt/tachyon
+COPY requirements-runner.txt .
+RUN pip install --require-hashes -r requirements-runner.txt
+# Dynamische Inventories: Collections systemweit, dazu die Python-Pakete, die azure.azcollection selbst vorgibt.
+# Ohne Azure (WITH_AZURE=false) ist das Image rund 800 MB kleiner, dann gehen nur Proxmox und statische Inventories.
+ARG WITH_AZURE=true
+COPY deploy/runner-collections.yml /tmp/runner-collections.yml
+RUN ansible-galaxy collection install -r /tmp/runner-collections.yml -p /usr/share/ansible/collections \
+ && if [ "$WITH_AZURE" = "true" ]; then \
+      pip install -r /usr/share/ansible/collections/ansible_collections/azure/azcollection/requirements.txt; \
+    else \
+      rm -rf /usr/share/ansible/collections/ansible_collections/azure; \
+    fi \
+ && rm -rf /root/.ansible /tmp/runner-collections.yml
+COPY runner/ runner/
+USER 10001
+WORKDIR /work
+ENV PYTHONPATH=/opt/tachyon
+ENTRYPOINT []
+CMD ["python", "-m", "runner.job"]

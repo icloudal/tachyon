@@ -1,0 +1,46 @@
+# Prüfungen bei jedem Push und Pull Request: Ruff, Bandit, pip-audit, Migrationen, pytest gegen PostgreSQL
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: tachyon
+          POSTGRES_USER: tachyon
+          POSTGRES_PASSWORD: devpass-only-local
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U tachyon" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install system packages
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends openssh-client git
+      - name: Install dependencies (pinned with hashes)
+        run: pip install --require-hashes -r requirements.txt -r requirements-dev.txt
+      - name: Ruff
+        run: ruff check . && ruff format --check .
+      - name: Bandit
+        run: bandit -q -c pyproject.toml -r . -ll
+      - name: pip-audit
+        run: pip-audit -r requirements.txt --require-hashes --disable-pip
+      - name: Migrations complete
+        run: DJANGO_SETTINGS_MODULE=tests.settings python manage.py makemigrations --check --dry-run
+      - name: Tests
+        run: python -m pytest

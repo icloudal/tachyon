@@ -1,0 +1,4280 @@
+# Tachyon, Übersetzungen der Oberfläche. Ausgangssprache: Deutsch
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Tachyon 0.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-20 22:42+0100\n"
+"PO-Revision-Date: 2026-12-20 12:00+0100\n"
+"Last-Translator: icloudal\n"
+"Language-Team: fr\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#, python-format
+msgid ""
+"Passwort von %(user)s neu gesetzt, bestehende Anmeldungen sind abgemeldet"
+msgstr ""
+"Mot de passe de %(user)s réinitialisé, les sessions ouvertes ont été fermées"
+
+msgid "Anmeldung fehlgeschlagen"
+msgstr "Échec de la connexion"
+
+msgid "Zu viele Versuche, bitte später erneut versuchen"
+msgstr "Trop de tentatives, réessayez plus tard"
+
+msgid "Darf Benutzer verwalten und sieht alle Projekte"
+msgstr "Peut gérer les utilisateurs et voit tous les projets"
+
+msgid "Darf neue Projekte anlegen und wird dort Owner"
+msgstr "Peut créer des projets et en devient owner"
+
+msgid "Passwort"
+msgstr "Mot de passe"
+
+msgid "Mindestens 12 Zeichen, nicht nur Zahlen, kein häufiges Passwort"
+msgstr ""
+"Au moins 12 caractères, pas uniquement des chiffres, pas de mot de passe "
+"courant"
+
+msgid "Passwort wiederholen"
+msgstr "Répéter le mot de passe"
+
+msgid "Die Passwörter stimmen nicht überein"
+msgstr "Les mots de passe ne correspondent pas"
+
+msgid "Administrator"
+msgstr "Administrateur"
+
+msgid "Darf Projekte anlegen"
+msgstr "Peut créer des projets"
+
+msgid "Für die Anmeldung, Buchstaben, Ziffern und @ . + - _"
+msgstr "Pour la connexion : lettres, chiffres et @ . + - _"
+
+msgid "Benutzername ist schon vergeben"
+msgstr "Ce nom d'utilisateur est déjà pris"
+
+msgid "Aktiv"
+msgstr "Actif"
+
+msgid "Gesperrte Benutzer können sich nicht anmelden"
+msgstr "Les utilisateurs bloqués ne peuvent pas se connecter"
+
+msgid ""
+"Du kannst dich nicht selbst sperren oder dir die Admin-Rechte entziehen"
+msgstr ""
+"Vous ne pouvez pas vous bloquer vous-même ni retirer vos droits "
+"d'administrateur"
+
+msgid "Neues Passwort"
+msgstr "Nouveau mot de passe"
+
+msgid "Anzeigename"
+msgstr "Nom affiché"
+
+msgid "Sprache"
+msgstr "Langue"
+
+msgid "30 Tage"
+msgstr "30 jours"
+
+msgid "90 Tage"
+msgstr "90 jours"
+
+msgid "1 Jahr"
+msgstr "1 an"
+
+msgid "Kein Ablauf"
+msgstr "Sans expiration"
+
+msgid "Name"
+msgstr "Nom"
+
+msgid "Wofür, z. B. «GitLab CI web-deploy»"
+msgstr "Usage, p. ex. «GitLab CI web-deploy»"
+
+msgid "Gültig"
+msgstr "Validité"
+
+msgid "Nur lesen"
+msgstr "Lecture seule"
+
+msgid "Kann Jobs ansehen, aber nicht starten oder abbrechen"
+msgstr "Peut voir les jobs, mais pas les lancer ni les interrompre"
+
+#, python-format
+msgid "Höchstens %(n)s aktive Tokens pro Benutzer"
+msgstr "Au maximum %(n)s jetons actifs par utilisateur"
+
+#, python-format
+msgid "Token «%(name)s» widerrufen"
+msgstr "Jeton «%(name)s» révoqué"
+
+msgid "Methode nicht erlaubt"
+msgstr "Méthode non autorisée"
+
+msgid "Token fehlt oder ist ungültig"
+msgstr "Jeton absent ou invalide"
+
+msgid "Dieses Token darf nur lesen"
+msgstr "Ce jeton est en lecture seule"
+
+msgid "Nicht gefunden"
+msgstr "Introuvable"
+
+msgid "Keine Berechtigung"
+msgstr "Autorisation refusée"
+
+msgid "Body muss JSON sein"
+msgstr "Le corps doit être du JSON"
+
+msgid "mode muss «check» oder «run» sein"
+msgstr "mode doit valoir «check» ou «run»"
+
+msgid "Unbekannter Status"
+msgstr "Statut inconnu"
+
+msgid "template muss eine Zahl sein"
+msgstr "template doit être un nombre"
+
+msgid "Unbekannter Zustand"
+msgstr "État inconnu"
+
+msgid "after muss eine Zahl sein"
+msgstr "after doit être un nombre"
+
+msgid "Keine Facts für diesen Host"
+msgstr "Aucun fact pour cet hôte"
+
+msgid "Prüfprotokoll"
+msgstr "Journal d'audit"
+
+msgid "Alle"
+msgstr "Tous"
+
+msgid "24 h"
+msgstr "24 h"
+
+msgid "7 Tage"
+msgstr "7 jours"
+
+msgid "Kein Backup-Ordner konfiguriert (TACHYON_BACKUP_DIR)"
+msgstr "Aucun dossier de sauvegarde configuré (TACHYON_BACKUP_DIR)"
+
+#, python-format
+msgid ""
+"Schlüssel %(kid)s fehlt in TACHYON_ENCRYPTION_KEYS, Backup nicht lesbar"
+msgstr ""
+"La clé %(kid)s manque dans TACHYON_ENCRYPTION_KEYS, la sauvegarde est "
+"illisible"
+
+#, python-format
+msgid "%(name)s nicht gefunden, bitte postgresql-client installieren"
+msgstr "%(name)s introuvable, veuillez installer postgresql-client"
+
+#, python-format
+msgid "Zeitüberschreitung bei %(name)s"
+msgstr "Délai dépassé pour %(name)s"
+
+#, python-format
+msgid "%(name)s fehlgeschlagen: "
+msgstr "Échec de %(name)s : "
+
+msgid "Keine Tachyon-Backup-Datei"
+msgstr "Ce n'est pas un fichier de sauvegarde Tachyon"
+
+msgid "Backup-Kopf ungültig"
+msgstr "En-tête de sauvegarde invalide"
+
+msgid "Ungültiger Backup-Name"
+msgstr "Nom de sauvegarde invalide"
+
+msgid "Backup nicht gefunden"
+msgstr "Sauvegarde introuvable"
+
+msgid "Backup beschädigt oder mit anderem Schlüssel erstellt"
+msgstr "Sauvegarde endommagée ou créée avec une autre clé"
+
+#, python-format
+msgid "Backup %(name)s gelöscht"
+msgstr "Sauvegarde %(name)s supprimée"
+
+msgid "Passwort falsch"
+msgstr "Mot de passe incorrect"
+
+#, python-format
+msgid "Zur Bestätigung «%(word)s» eingeben"
+msgstr "Saisissez «%(word)s» pour confirmer"
+
+#, python-format
+msgid "Backup %(name)s wiederhergestellt. Bitte neu anmelden"
+msgstr "Sauvegarde %(name)s restaurée. Veuillez vous reconnecter"
+
+#, python-format
+msgid "Nicht erlaubte Quelle: %(url)s"
+msgstr "Source non autorisée : %(url)s"
+
+#, python-format
+msgid "%(host)s nicht erreichbar: %(error)s"
+msgstr "%(host)s injoignable : %(error)s"
+
+msgid "Antwort zu groß"
+msgstr "Réponse trop volumineuse"
+
+msgid "Antwort nicht lesbar"
+msgstr "Réponse illisible"
+
+#, python-format
+msgid "PyPI: neueste Version für %(n)s Paket(e) nicht abrufbar"
+msgstr "PyPI : dernière version introuvable pour %(n)s paquet(s)"
+
+msgid "Kritisch"
+msgstr "Critique"
+
+msgid "Hoch"
+msgstr "Élevé"
+
+msgid "Mittel"
+msgstr "Moyen"
+
+msgid "Niedrig"
+msgstr "Faible"
+
+msgid "Unbekannt"
+msgstr "Inconnu"
+
+msgid "Keine"
+msgstr "Aucune"
+
+#, python-format
+msgid "Prüfung abgeschlossen: %(n)s Schwachstelle"
+msgid_plural "Prüfung abgeschlossen: %(n)s Schwachstellen"
+msgstr[0] "Vérification terminée : %(n)s vulnérabilité"
+msgstr[1] "Vérification terminée : %(n)s vulnérabilités"
+
+#, python-format
+msgid "Prüfung fehlgeschlagen: %(error)s"
+msgstr "Échec de la vérification : %(error)s"
+
+msgid "Geheimnis"
+msgstr "Secret"
+
+msgid ""
+"Wird verschlüsselt gespeichert und nie wieder angezeigt. Beim Bearbeiten "
+"leer lassen, um es zu behalten"
+msgstr ""
+"Enregistré chiffré et jamais réaffiché. Laissez vide lors de la modification"
+" pour le conserver"
+
+msgid "Bitte wählen"
+msgstr "Veuillez choisir"
+
+msgid "Tachyon (verschlüsselt gespeichert)"
+msgstr "Tachyon (stocké chiffré)"
+
+msgid "Name ist in diesem Projekt schon vergeben"
+msgstr "Ce nom est déjà utilisé dans ce projet"
+
+msgid "Bei einem externen Tresor bleibt dieses Feld leer"
+msgstr "Avec un coffre externe, laissez ce champ vide"
+
+msgid "Bitte das Geheimnis eingeben"
+msgstr "Veuillez saisir le secret"
+
+msgid "Ungültiger Wert"
+msgstr "Valeur non valide"
+
+msgid "Kein gültiger privater SSH-Key"
+msgstr "Clé SSH privée invalide"
+
+msgid ""
+"Passwortgeschützte SSH-Schlüssel werden nicht unterstützt, bitte einen "
+"eigenen Schlüssel ohne Passphrase für Tachyon erzeugen"
+msgstr ""
+"Les clés SSH protégées par mot de passe ne sont pas prises en charge, créez "
+"une clé dédiée sans phrase secrète pour Tachyon"
+
+msgid "SSH-Key"
+msgstr "Clé SSH"
+
+msgid "Access-Token"
+msgstr "Jeton d'accès"
+
+msgid "Vault-Passwort"
+msgstr "Mot de passe Vault"
+
+msgid "Proxmox-API-Token"
+msgstr "Jeton d'API Proxmox"
+
+msgid "Azure Service Principal"
+msgstr "Principal de service Azure"
+
+msgid "Galaxy / Automation Hub-Token"
+msgstr "Jeton Galaxy / Automation Hub"
+
+msgid "API-Benutzer"
+msgstr "Utilisateur API"
+
+msgid "Format user@realm, z. B. ansible@pve"
+msgstr "Format user@realm, p. ex. ansible@pve"
+
+msgid "Token-ID"
+msgstr "ID du jeton"
+
+msgid "Name des API-Tokens, z. B. tachyon"
+msgstr "Nom du jeton d'API, p. ex. tachyon"
+
+msgid "Tenant-ID"
+msgstr "ID de locataire"
+
+msgid "Verzeichnis-ID (GUID) aus Entra ID"
+msgstr "ID d'annuaire (GUID) d'Entra ID"
+
+msgid "Client-ID"
+msgstr "ID client"
+
+msgid "Anwendungs-ID (GUID) des Service Principals"
+msgstr "ID d'application (GUID) du principal de service"
+
+msgid "Subscription-ID"
+msgstr "ID d'abonnement"
+
+msgid "GUID des Abonnements"
+msgstr "GUID de l'abonnement"
+
+msgid "Server-URL"
+msgstr "URL du serveur"
+
+msgid "z. B. https://console.redhat.com/api/automation-hub/content/published/"
+msgstr ""
+"p. ex. https://console.redhat.com/api/automation-hub/content/published/"
+
+msgid "SSO-URL (optional)"
+msgstr "URL SSO (facultatif)"
+
+msgid "Nur für Red Hat Automation Hub (Keycloak-Token-URL)"
+msgstr "Uniquement pour Red Hat Automation Hub (URL de jeton Keycloak)"
+
+msgid ""
+"Ungültiger Benutzername: Buchstaben, Ziffern, _ . @ - erlaubt, nicht mit - "
+"beginnend, max. 64 Zeichen"
+msgstr ""
+"Nom d'utilisateur invalide : lettres, chiffres, _ . @ - autorisés, sans "
+"commencer par -, 64 caractères max."
+
+msgid "kein OpenSSH-Schlüssel"
+msgstr "pas une clé OpenSSH"
+
+msgid "Art"
+msgstr "Type"
+
+msgid "SSH-Benutzer"
+msgstr "Utilisateur SSH"
+
+msgid ""
+"Benutzer auf den Hosts, z. B. root. Hat Vorrang vor ansible_user im "
+"Inventory. Leer: Wert aus dem Inventory"
+msgstr ""
+"Utilisateur sur les hôtes, p. ex. root. Prioritaire sur ansible_user de "
+"l'inventaire. Vide : valeur de l'inventaire"
+
+msgid "Beschreibung"
+msgstr "Description"
+
+msgid "Quelle"
+msgstr "Source"
+
+msgid "Referenz im Tresor"
+msgstr "Référence dans le coffre"
+
+msgid ""
+"Vault/OpenBao: pfad/zum/secret#schlüssel. Azure Key Vault: Name des Secrets"
+msgstr ""
+"Vault/OpenBao : chemin/vers/secret#clé. Azure Key Vault : nom du secret"
+
+#, python-format
+msgid ""
+"Credential «%(name)s» wird noch verwendet (Job-Template oder Repository)"
+msgstr "L'identifiant «%(name)s» est encore utilisé (modèle de job ou dépôt)"
+
+msgid "Name ungültig (Buchstaben, Ziffern, _; nicht mit Ziffer beginnen)"
+msgstr "Nom invalide (lettres, chiffres, _ ; ne commence pas par un chiffre)"
+
+msgid "von Tachyon festgelegt oder sicherheitsrelevant"
+msgstr "défini par Tachyon ou lié à la sécurité"
+
+#, python-format
+msgid ""
+"Die Variablen enthalten Secrets im Klartext (%(names)s). Lege sie als "
+"Credential oder verschlüsselt mit ansible-vault ab und referenziere sie per "
+"Jinja, z. B. «{{ vault_db_password }}»"
+msgstr ""
+"Les variables contiennent des secrets en clair (%(names)s). Enregistrez-les "
+"comme identifiant ou chiffrés avec ansible-vault et référencez-les avec "
+"Jinja, p. ex. «{{ vault_db_password }}»"
+
+#, python-format
+msgid "Höchstens %(n)s Umgebungsvariablen"
+msgstr "Au maximum %(n)s variables d'environnement"
+
+#, python-format
+msgid "Zeile %(n)s: Format NAME=Wert"
+msgstr "Ligne %(n)s : format NOM=valeur"
+
+#, python-format
+msgid "Zeile %(n)s: %(name)s ist nicht erlaubt, %(problem)s"
+msgstr "Ligne %(n)s : %(name)s n'est pas autorisé, %(problem)s"
+
+#, python-format
+msgid ""
+"Zeile %(n)s: %(name)s sieht nach einem Secret aus. Secrets gehören in ein "
+"Credential"
+msgstr ""
+"Ligne %(n)s : %(name)s ressemble à un secret. Les secrets vont dans un "
+"identifiant"
+
+#, python-format
+msgid "Zeile %(n)s: %(name)s kommt doppelt vor"
+msgstr "Ligne %(n)s : %(name)s apparaît deux fois"
+
+#, python-format
+msgid "Zeile %(n)s: Wert zu lang (höchstens %(max)s Zeichen)"
+msgstr "Ligne %(n)s : valeur trop longue (au maximum %(max)s caractères)"
+
+msgid "Variablen (YAML)"
+msgstr "Variables (YAML)"
+
+msgid ""
+"Werden als extra_vars übergeben. Bei gleichem Namen gilt der Wert aus dem "
+"Job-Template"
+msgstr ""
+"Transmises comme extra_vars. Si un nom existe des deux côtés, la valeur du "
+"modèle de job l'emporte"
+
+msgid "Umgebungsvariablen"
+msgstr "Variables d'environnement"
+
+msgid ""
+"Eine pro Zeile im Format NAME=Wert, z. B. HTTPS_PROXY=http://proxy:3128"
+msgstr ""
+"Une par ligne au format NOM=valeur, p. ex. HTTPS_PROXY=http://proxy:3128"
+
+#, python-format
+msgid "Environment «%(name)s» wird noch von Job-Templates verwendet: %(used)s"
+msgstr ""
+"L'environnement «%(name)s» est encore utilisé par des modèles de job : "
+"%(used)s"
+
+msgid "Host"
+msgstr "Hôte"
+
+msgid "System"
+msgstr "Système"
+
+msgid "Kernel"
+msgstr "Noyau"
+
+msgid "Architektur"
+msgstr "Architecture"
+
+msgid "IPv4"
+msgstr "IPv4"
+
+msgid "CPUs"
+msgstr "CPU"
+
+msgid "Arbeitsspeicher"
+msgstr "Mémoire"
+
+msgid "Python"
+msgstr "Python"
+
+msgid "Unbekannte Quelle"
+msgstr "Source inconnue"
+
+msgid "Konfiguration zu lang"
+msgstr "Configuration trop longue"
+
+#, python-format
+msgid "Kein gültiges YAML: %(e)s"
+msgstr "YAML non valide : %(e)s"
+
+msgid "Die Konfiguration muss ein YAML-Objekt sein"
+msgstr "La configuration doit être un objet YAML"
+
+#, python-format
+msgid "Bei «plugin:» muss %(p)s stehen"
+msgstr "« plugin: » doit valoir %(p)s"
+
+#, python-format
+msgid "Zugangsdaten gehören ins Credential, nicht in die Konfiguration: %(k)s"
+msgstr ""
+"Les identifiants vont dans le credential, pas dans la configuration : %(k)s"
+
+msgid "auth_source muss «env» sein: die Anmeldung kommt aus dem Credential"
+msgstr "auth_source doit être « env » : la connexion vient du credential"
+
+msgid "Lookups sind in der Konfiguration nicht erlaubt"
+msgstr "Les lookups ne sont pas autorisés dans la configuration"
+
+msgid ""
+"Statisch: INI oder YAML ohne Plugins und Skripte. Dynamisch: Konfiguration "
+"des Plugins, ohne Zugangsdaten"
+msgstr ""
+"Statique : INI ou YAML sans plugins ni scripts. Dynamique : configuration du"
+" plugin, sans identifiants"
+
+msgid "Zum Beispiel inventories/prod.ini"
+msgstr "Par exemple inventories/prod.ini"
+
+msgid ""
+"Zeilen im Format von known_hosts. Ohne passenden Eintrag verweigert Ansible "
+"die Verbindung"
+msgstr ""
+"Lignes au format known_hosts. Sans entrée correspondante, Ansible refuse la "
+"connexion"
+
+msgid "Bitte ein Repository wählen"
+msgstr "Veuillez choisir un dépôt"
+
+msgid "Bitte eine Quelle wählen"
+msgstr "Veuillez choisir une source"
+
+#, python-format
+msgid "Bitte ein Credential der Art «%(k)s» wählen"
+msgstr "Veuillez choisir un credential du type « %(k)s »"
+
+#, python-format
+msgid "%(name)s nicht gefunden, ist openssh-client installiert?"
+msgstr "%(name)s introuvable, openssh-client est-il installé ?"
+
+#, python-format
+msgid ""
+"Zeile %(n)s: das ist ein öffentlicher Benutzer-Schlüssel (z. B. aus "
+"id_ed25519.pub), kein Host-Key. Eine known_hosts-Zeile beginnt mit Hostname "
+"oder IP. Host-Key holen mit «ssh-keyscan -t ed25519 HOST» oder hier mit "
+"«SSH-Host-Keys scannen»"
+msgstr ""
+"Ligne %(n)s : il s'agit d'une clé publique d'utilisateur (p. ex. de "
+"id_ed25519.pub), pas d'une clé d'hôte. Une ligne known_hosts commence par un"
+" nom d'hôte ou une IP. Récupérez la clé d'hôte avec «ssh-keyscan -t ed25519 "
+"HOST» ou ici avec «Scanner les clés d'hôte»"
+
+#, python-format
+msgid "Zeile %(n)s: erwartet «HOST SCHLÜSSELTYP SCHLÜSSEL»"
+msgstr "Ligne %(n)s : attendu «HÔTE TYPE CLÉ»"
+
+#, python-format
+msgid "Zeile %(n)s: unbekannter Schlüsseltyp %(type)s"
+msgstr "Ligne %(n)s : type de clé inconnu %(type)s"
+
+#, python-format
+msgid "Zeile %(n)s: Schlüssel ist kein gültiges Base64"
+msgstr "Ligne %(n)s : la clé n'est pas un Base64 valide"
+
+msgid "Bitte einen relativen Pfad im Repository angeben, ohne «..»"
+msgstr "Indiquez un chemin relatif dans le dépôt, sans «..»"
+
+msgid "Statisch (hier gepflegt)"
+msgstr "Statique (géré ici)"
+
+msgid "Datei im Repository"
+msgstr "Fichier du dépôt"
+
+msgid "Dynamisch (Proxmox VE, Azure)"
+msgstr "Dynamique (Proxmox VE, Azure)"
+
+msgid "Proxmox VE"
+msgstr "Proxmox VE"
+
+msgid "Azure"
+msgstr "Azure"
+
+msgid "INI"
+msgstr "INI"
+
+msgid "YAML"
+msgstr "YAML"
+
+msgid "Format"
+msgstr "Format"
+
+msgid "Inhalt"
+msgstr "Contenu"
+
+msgid "Repository"
+msgstr "Dépôt"
+
+msgid "Pfad im Repository"
+msgstr "Chemin dans le dépôt"
+
+msgid "Credential für die Quelle"
+msgstr "Credential pour la source"
+
+msgid "SSH-Host-Keys (known_hosts)"
+msgstr "Clés d'hôte SSH (known_hosts)"
+
+#, python-format
+msgid "YAML ungültig: %(error)s"
+msgstr "YAML invalide : %(error)s"
+
+msgid "Plugins sind in statischen Inventories nicht erlaubt"
+msgstr "Les plugins ne sont pas autorisés dans les inventaires statiques"
+
+#, python-format
+msgid "%(name)s nicht gefunden, ist ansible-core installiert?"
+msgstr "%(name)s introuvable, ansible-core est-il installé ?"
+
+#, python-format
+msgid "Zeitüberschreitung nach %(n)s Sekunden"
+msgstr "Délai dépassé après %(n)s secondes"
+
+msgid "Inventory ungültig: "
+msgstr "Inventaire invalide : "
+
+msgid "Das Inventory ist leer"
+msgstr "L'inventaire est vide"
+
+msgid "Format muss ini oder yaml sein"
+msgstr "Le format doit être ini ou yaml"
+
+msgid "Antwort von ansible-inventory nicht lesbar"
+msgstr "Sortie de ansible-inventory illisible"
+
+msgid "Kein Repository hinterlegt"
+msgstr "Aucun dépôt configuré"
+
+#, python-format
+msgid "%(path)s im Repository %(repo)s (Branch %(branch)s) nicht gefunden"
+msgstr "%(path)s introuvable dans le dépôt %(repo)s (branche %(branch)s)"
+
+#, python-format
+msgid "%(path)s ist größer als 1 MB"
+msgstr "%(path)s dépasse 1 Mo"
+
+msgid ""
+"Bei dynamischen Inventories die Host-Keys bitte unter «Bearbeiten» eintragen"
+msgstr ""
+"Pour les inventaires dynamiques, saisissez les clés d'hôte sous « Modifier »"
+
+msgid "Timeout beim Scannen der SSH-Host-Keys"
+msgstr "Délai dépassé lors du scan des clés d'hôte SSH"
+
+msgid "Keine gescannten Host-Keys vorhanden, bitte erneut scannen"
+msgstr "Aucune clé d'hôte scannée, veuillez relancer le scan"
+
+#, python-format
+msgid "%(n)s SSH-Host-Key übernommen"
+msgid_plural "%(n)s SSH-Host-Keys übernommen"
+msgstr[0] "%(n)s clé d'hôte SSH enregistrée"
+msgstr[1] "%(n)s clés d'hôte SSH enregistrées"
+
+#, python-format
+msgid "Maximal %(n)s Security-Keys pro Konto"
+msgstr "Au maximum %(n)s clés de sécurité par compte"
+
+msgid "Security-Key konnte nicht registriert werden"
+msgstr "La clé de sécurité n'a pas pu être enregistrée"
+
+msgid "Dieser Security-Key ist bereits registriert"
+msgstr "Cette clé de sécurité est déjà enregistrée"
+
+msgid "Code ungültig oder schon verwendet"
+msgstr "Code invalide ou déjà utilisé"
+
+#, python-format
+msgid "Recovery-Code verwendet, noch %(n)s übrig"
+msgstr "Code de récupération utilisé, il en reste %(n)s"
+
+msgid "Security-Key nicht akzeptiert"
+msgstr "Clé de sécurité refusée"
+
+msgid "Registrierung abgelaufen, bitte erneut starten"
+msgstr "Enregistrement expiré, veuillez recommencer"
+
+#, python-format
+msgid "Name höchstens %(n)s Zeichen"
+msgstr "Nom de %(n)s caractères au maximum"
+
+msgid "Security-Key registriert"
+msgstr "Clé de sécurité enregistrée"
+
+#, python-format
+msgid "Security-Key «%(name)s» registriert"
+msgstr "Clé de sécurité «%(name)s» enregistrée"
+
+msgid ""
+"MFA ist Pflicht. Registriere zuerst einen weiteren Faktor, dann entferne "
+"diesen"
+msgstr ""
+"La MFA est obligatoire. Enregistrez d'abord un autre facteur, puis supprimez"
+" celui-ci"
+
+#, python-format
+msgid "Security-Key «%(name)s» entfernt"
+msgstr "Clé de sécurité «%(name)s» supprimée"
+
+msgid "Anmeldung abgelaufen, bitte neu anmelden"
+msgstr "Connexion expirée, veuillez vous reconnecter"
+
+msgid "Für dieses Konto ist kein Security-Key registriert"
+msgstr "Aucune clé de sécurité n'est enregistrée pour ce compte"
+
+#, python-format
+msgid "%(app)s Recovery-Codes für %(user)s"
+msgstr "Codes de récupération %(app)s pour %(user)s"
+
+#, python-format
+msgid "Erstellt am %(when)s"
+msgstr "Créé le %(when)s"
+
+msgid ""
+"Jeder Code gilt einmal. Sicher aufbewahren, zum Beispiel im Passwort-Manager"
+msgstr ""
+"Chaque code ne sert qu'une fois. Conservez-les en lieu sûr, par exemple dans"
+" un gestionnaire de mots de passe"
+
+msgid "Lade die Codes zuerst herunter oder drucke sie aus"
+msgstr "Téléchargez ou imprimez d'abord les codes"
+
+msgid "Authenticator registriert"
+msgstr "Authentificateur enregistré"
+
+msgid "Neue Recovery-Codes"
+msgstr "Nouveaux codes de récupération"
+
+msgid ""
+"MFA ist Pflicht. Registriere einen neuen Authenticator, statt ihn zu "
+"entfernen"
+msgstr ""
+"La MFA est obligatoire. Enregistrez un nouvel authentificateur au lieu de le"
+" supprimer"
+
+#, python-format
+msgid ""
+"MFA von %(user)s zurückgesetzt, bei der nächsten Anmeldung neu registrieren"
+msgstr ""
+"MFA de %(user)s réinitialisée, nouvel enregistrement à la prochaine "
+"connexion"
+
+msgid "Webhook-URL"
+msgstr "URL du webhook"
+
+msgid ""
+"Wird verschlüsselt gespeichert. Beim Bearbeiten leer lassen, um sie zu "
+"behalten"
+msgstr ""
+"Stockée chiffrée. Laisser vide lors de la modification pour la conserver"
+
+msgid "Webhook-URL angeben"
+msgstr "Indiquez l'URL du webhook"
+
+msgid "SMTP ist nicht eingerichtet (Administration › Einstellungen)"
+msgstr "SMTP n'est pas configuré (Administration › Paramètres)"
+
+msgid "Mindestens ein Ereignis wählen"
+msgstr "Choisissez au moins un événement"
+
+msgid "Mindestens eine E-Mail-Adresse angeben"
+msgstr "Indiquez au moins une adresse e-mail"
+
+#, python-format
+msgid "Höchstens %(n)s Empfänger"
+msgstr "Au maximum %(n)s destinataires"
+
+#, python-format
+msgid "Ungültige E-Mail-Adresse: %(a)s"
+msgstr "Adresse e-mail invalide : %(a)s"
+
+msgid "Die Webhook-URL muss mit https:// beginnen"
+msgstr "L'URL du webhook doit commencer par https://"
+
+msgid "IP-Adressen sind als Webhook-Ziel nicht erlaubt"
+msgstr "Les adresses IP ne sont pas autorisées comme cible du webhook"
+
+#, python-format
+msgid ""
+"Host %(host)s ist nicht erlaubt. Erlaubt: %(allowed)s "
+"(TACHYON_NOTIFY_ALLOWED_HOSTS)"
+msgstr ""
+"L'hôte %(host)s n'est pas autorisé. Autorisés : %(allowed)s "
+"(TACHYON_NOTIFY_ALLOWED_HOSTS)"
+
+msgid "E-Mail"
+msgstr "E-mail"
+
+msgid "Microsoft Teams"
+msgstr "Microsoft Teams"
+
+msgid "Eigener Webhook (JSON)"
+msgstr "Webhook personnalisé (JSON)"
+
+msgid "Empfänger"
+msgstr "Destinataires"
+
+msgid "E-Mail-Adressen, durch Komma oder Zeilenumbruch getrennt"
+msgstr "Adresses e-mail séparées par une virgule ou un saut de ligne"
+
+msgid "Fehlgeschlagene Jobs"
+msgstr "Jobs échoués"
+
+msgid "Drift erkannt"
+msgstr "Dérive détectée"
+
+msgid "Erfolgreiche Jobs"
+msgstr "Jobs réussis"
+
+msgid "Job gestartet"
+msgstr "Job démarré"
+
+msgid "Freigabe nötig"
+msgstr "Approbation requise"
+
+#, python-format
+msgid "Job #%(n)s %(name)s fehlgeschlagen"
+msgstr "Job #%(n)s %(name)s échoué"
+
+#, python-format
+msgid "Drift: %(name)s weicht auf %(count)s Host ab"
+msgid_plural "Drift: %(name)s weicht auf %(count)s Hosts ab"
+msgstr[0] "Dérive : %(name)s diffère sur %(count)s hôte"
+msgstr[1] "Dérive : %(name)s diffère sur %(count)s hôtes"
+
+#, python-format
+msgid "Job #%(n)s %(name)s erfolgreich"
+msgstr "Job #%(n)s %(name)s réussi"
+
+msgid "Zeitplan"
+msgstr "Planification"
+
+msgid "Projekt"
+msgstr "Projet"
+
+msgid "Job"
+msgstr "Job"
+
+msgid "Modus"
+msgstr "Mode"
+
+msgid "Status"
+msgstr "Statut"
+
+msgid "Inventory"
+msgstr "Inventaire"
+
+msgid "Hosts"
+msgstr "Hôtes"
+
+msgid "Gestartet von"
+msgstr "Lancé par"
+
+msgid "Hosts mit Abweichung"
+msgstr "Hôtes avec écart"
+
+#, python-format
+msgid "Job #%(n)s %(name)s gestartet"
+msgstr "Job #%(n)s %(name)s démarré"
+
+#, python-format
+msgid "Freigabe nötig: Workflow «%(name)s», Schritt %(n)s"
+msgstr "Approbation requise : workflow « %(name)s », étape %(n)s"
+
+msgid "Workflow"
+msgstr "Workflow"
+
+msgid "Schritt"
+msgstr "Étape"
+
+msgid "Frist in Stunden"
+msgstr "Délai en heures"
+
+msgid "In Tachyon öffnen"
+msgstr "Ouvrir dans Tachyon"
+
+msgid "Tachyon: Testnachricht"
+msgstr "Tachyon : message de test"
+
+msgid "Kanal"
+msgstr "Canal"
+
+msgid "Diese Benachrichtigung ist richtig eingerichtet"
+msgstr "Cette notification est correctement configurée"
+
+#, python-format
+msgid "Testnachricht an «%(name)s» gesendet"
+msgstr "Message de test envoyé à «%(name)s»"
+
+#, python-format
+msgid "Senden fehlgeschlagen: %(err)s"
+msgstr "Échec de l'envoi : %(err)s"
+
+msgid ""
+"«Rolle ausführen» startet eine Task-Datei einer Rolle, ohne eigenes Playbook"
+" im Repository"
+msgstr ""
+"«Exécuter un rôle» lance un fichier de tâches d'un rôle, sans playbook "
+"propre dans le dépôt"
+
+msgid "Pfad im Repository, z. B. playbooks/zertifikate.yml"
+msgstr "Chemin dans le dépôt, p. ex. playbooks/certificats.yml"
+
+msgid ""
+"Pfad zur Rolle, z. B. roles/firewall. «Rollen laden» liest die Rollen aus "
+"dem Repository"
+msgstr ""
+"Chemin vers le rôle, p. ex. roles/firewall. «Charger les rôles» lit les "
+"rôles du dépôt"
+
+msgid ""
+"Datei aus tasks/ ohne .yml, z. B. audit. Leer: main. defaults und vars der "
+"Rolle gelten"
+msgstr ""
+"Fichier de tasks/ sans .yml, p. ex. audit. Vide : main. Les defaults et vars"
+" du rôle s'appliquent"
+
+msgid "Optional, z. B. web-0* oder web:!web-03"
+msgstr "Facultatif, p. ex. web-0* ou web:!web-03"
+
+msgid "Optional, durch Komma getrennt"
+msgstr "Facultatif, séparés par des virgules"
+
+msgid "Diese Tags auslassen, durch Komma getrennt"
+msgstr "Ignorer ces tags, séparés par des virgules"
+
+msgid "Wie viele Hosts gleichzeitig (1 bis 100, Ansible-Standard 5)"
+msgstr "Nombre d'hôtes en même temps (1 à 100, par défaut 5 dans Ansible)"
+
+msgid "Mehr Details im Job-Output, z. B. zur Fehlersuche"
+msgstr "Plus de détails dans la sortie du job, p. ex. pour le dépannage"
+
+msgid "Der Job wird danach abgebrochen"
+msgstr "Le job est interrompu après ce délai"
+
+msgid "Variablen und Umgebungsvariablen für alle Jobs dieses Templates"
+msgstr ""
+"Variables et variables d'environnement pour tous les jobs de ce modèle"
+
+msgid "Bei gleichem Namen gilt der Wert hier vor dem aus dem Environment"
+msgstr ""
+"Si un nom existe des deux côtés, la valeur ici l'emporte sur celle de "
+"l'environnement"
+
+msgid "Allgemein"
+msgstr "Général"
+
+msgid "Was ausführen"
+msgstr "Quoi exécuter"
+
+msgid "Playbook oder Rolle aus einem Repository"
+msgstr "Playbook ou rôle d'un dépôt"
+
+msgid "Wo und mit welcher Anmeldung"
+msgstr "Où et avec quelle connexion"
+
+msgid "Hosts aus dem Inventory, Anmeldung per Credential"
+msgstr "Hôtes de l'inventaire, connexion via identifiant"
+
+msgid "Variablen"
+msgstr "Variables"
+
+msgid ""
+"Environment zuerst, die Variablen des Templates überschreiben gleichnamige"
+msgstr ""
+"D'abord l'environment ; les variables du modèle remplacent celles de même "
+"nom"
+
+msgid "Ausführung"
+msgstr "Exécution"
+
+msgid "Beim Start abfragen"
+msgstr "Demander au lancement"
+
+msgid "Was hier angehakt ist, kann beim Start pro Job geändert werden"
+msgstr "Ce qui est coché ici peut être modifié par job au lancement"
+
+msgid "Keines"
+msgstr "Aucun"
+
+msgid "Bitte die Rolle angeben, z. B. roles/firewall"
+msgstr "Veuillez indiquer le rôle, p. ex. roles/firewall"
+
+msgid "Bitte den Pfad zum Playbook angeben"
+msgstr "Veuillez indiquer le chemin du playbook"
+
+msgid "Zwischen 60 Sekunden und 6 Stunden"
+msgstr "Entre 60 secondes et 6 heures"
+
+msgid "Ein Playbook endet auf .yml oder .yaml"
+msgstr "Un playbook se termine par .yml ou .yaml"
+
+#, python-format
+msgid ""
+"%(path)s gehört zur Rolle «%(role)s» und ist kein Playbook (es fehlt «- "
+"hosts: …»). Wähle «Rolle ausführen» mit Rolle %(role_path)s und Task-Datei "
+"%(file)s"
+msgstr ""
+"%(path)s appartient au rôle «%(role)s» et n'est pas un playbook (il manque "
+"«- hosts: …»). Choisissez «Exécuter un rôle» avec le rôle %(role_path)s et "
+"le fichier de tâches %(file)s"
+
+msgid ""
+"Pfad zur Rolle im Repository, z. B. roles/firewall oder "
+"ansible/roles/firewall"
+msgstr ""
+"Chemin du rôle dans le dépôt, p. ex. roles/firewall ou "
+"ansible/roles/firewall"
+
+msgid "Name der Task-Datei ohne .yml, z. B. audit oder main"
+msgstr "Nom du fichier de tâches sans .yml, p. ex. audit ou main"
+
+msgid ""
+"Erlaubt sind Host- und Gruppennamen, Platzhalter * und die Zeichen : ! & ,"
+msgstr ""
+"Sont autorisés les noms d'hôtes et de groupes, le joker * et les caractères "
+": ! & ,"
+
+msgid "Tags durch Komma trennen, ohne Leerzeichen"
+msgstr "Séparez les tags par des virgules, sans espaces"
+
+msgid ""
+"Bis 10 Labels, durch Komma getrennt: Buchstaben, Ziffern, - _ . (max. 30 "
+"Zeichen)"
+msgstr ""
+"Jusqu'à 10 labels séparés par des virgules : lettres, chiffres, - _ . (30 "
+"caractères max.)"
+
+msgid ""
+"Zusätzliche Variablen müssen eine YAML-Zuordnung sein, z. B. «version: 2»"
+msgstr ""
+"Les variables supplémentaires doivent être un mapping YAML, p. ex. «version:"
+" 2»"
+
+#, python-format
+msgid ""
+"%(names)s ist nicht erlaubt: Tachyon prüft Host-Keys immer gegen "
+"known_hosts. Trage den Host-Key im Inventory unter known_hosts ein"
+msgstr ""
+"%(names)s n'est pas autorisé : Tachyon vérifie toujours les clés d'hôte avec"
+" known_hosts. Ajoute la clé d'hôte dans l'inventaire, sous known_hosts"
+
+#, python-format
+msgid ""
+"extra_vars enthält Secrets im Klartext (%(names)s). Lege sie als Credential "
+"oder verschlüsselt mit ansible-vault ab und referenziere sie per Jinja, z. "
+"B. «{{ vault_db_password }}»"
+msgstr ""
+"extra_vars contient des secrets en clair (%(names)s). Enregistrez-les comme "
+"identifiant ou chiffrés avec ansible-vault et référencez-les avec Jinja, p. "
+"ex. «{{ vault_db_password }}»"
+
+msgid "Playbook ausführen"
+msgstr "Exécuter un playbook"
+
+msgid "Rolle ausführen"
+msgstr "Exécuter un rôle"
+
+msgid "Playbook"
+msgstr "Playbook"
+
+msgid "Rolle"
+msgstr "Rôle"
+
+msgid "Task-Datei der Rolle"
+msgstr "Fichier de tâches du rôle"
+
+msgid "SSH-Key für die Hosts"
+msgstr "Clé SSH pour les hôtes"
+
+msgid "become-Passwort"
+msgstr "Mot de passe become"
+
+msgid "Galaxy / Automation Hub"
+msgstr "Galaxy / Automation Hub"
+
+msgid ""
+"Token für requirements.yml aus Automation Hub oder einem eigenen Galaxy-"
+"Server"
+msgstr ""
+"Jeton pour requirements.yml depuis Automation Hub ou votre propre serveur "
+"Galaxy"
+
+msgid "Labels"
+msgstr "Labels"
+
+msgid "Zum Filtern in der Liste, durch Komma getrennt, z. B. linux, wartung"
+msgstr ""
+"Pour filtrer la liste, séparés par des virgules, p. ex. linux, maintenance"
+
+msgid "Environment"
+msgstr "Environnement"
+
+msgid "Zusätzliche Variablen (YAML)"
+msgstr "Variables supplémentaires (YAML)"
+
+msgid "Limit"
+msgstr "Limite"
+
+msgid "Tags"
+msgstr "Tags"
+
+msgid "Skip-Tags"
+msgstr "Tags ignorés"
+
+msgid "become (sudo)"
+msgstr "become (sudo)"
+
+msgid "Tasks mit erhöhten Rechten ausführen"
+msgstr "Exécuter les tâches avec des privilèges élevés"
+
+msgid "become-Benutzer"
+msgstr "Utilisateur become"
+
+msgid "Leer: root"
+msgstr "Vide : root"
+
+msgid "Forks"
+msgstr "Forks"
+
+msgid "Hosts parallel"
+msgstr "Hôtes en parallèle"
+
+msgid "Verbosity"
+msgstr "Verbosité"
+
+msgid "Diff"
+msgstr "Diff"
+
+msgid "Änderungen an Dateien im Job-Output zeigen"
+msgstr "Afficher les modifications de fichiers dans la sortie du job"
+
+msgid "Zeitlimit in Sekunden"
+msgstr "Délai en secondes"
+
+msgid "Abhängigkeiten installieren"
+msgstr "Installer les dépendances"
+
+msgid ""
+"Vor dem Playbook collections/requirements.yml, roles/requirements.yml und "
+"requirements.yml aus dem Repository mit ansible-galaxy installieren"
+msgstr ""
+"Avant le playbook, installer collections/requirements.yml, "
+"roles/requirements.yml et requirements.yml du dépôt avec ansible-galaxy"
+
+msgid "Gleichzeitige Jobs erlauben"
+msgstr "Autoriser les jobs simultanés"
+
+msgid ""
+"Aus: ein neuer Job wartet, bis der laufende Job dieses Templates fertig ist"
+msgstr "Désactivé : un nouveau job attend la fin du job en cours de ce modèle"
+
+msgid "Facts speichern"
+msgstr "Enregistrer les facts"
+
+msgid ""
+"Gesammelte Facts (gather_facts) pro Host speichern und in der Hosts-Ansicht "
+"zeigen"
+msgstr ""
+"Enregistrer les facts collectés (gather_facts) par hôte et les afficher dans"
+" la vue des hôtes"
+
+msgid "Limit beim Start abfragen"
+msgstr "Demander la limite au lancement"
+
+msgid "Tags beim Start abfragen"
+msgstr "Demander les tags au lancement"
+
+msgid "Inventory beim Start abfragen"
+msgstr "Demander l'inventaire au lancement"
+
+msgid "Variablen beim Start abfragen"
+msgstr "Demander les variables au lancement"
+
+msgid ""
+"Zusätzliche Variablen (YAML) beim Start eingeben, sie überschreiben die des "
+"Templates"
+msgstr ""
+"Saisir des variables supplémentaires (YAML) au lancement ; elles remplacent "
+"celles du modèle"
+
+msgid "Ausführungsoptionen beim Start abfragen"
+msgstr "Demander les options d'exécution au lancement"
+
+msgid "Verbosity, Forks, Diff, become und Zeitlimit pro Job ändern"
+msgstr "Modifier verbosity, forks, diff, become et délai par job"
+
+msgid "Environment beim Start abfragen"
+msgstr "Demander l'environment au lancement"
+
+msgid "Survey (YAML)"
+msgstr "Questionnaire (YAML)"
+
+msgid ""
+"Fragen beim Start, je mit var, label, type (text, textarea, integer, float, "
+"choice, multichoice, password, boolean), required, default, choices. "
+"Antworten werden zu Variablen"
+msgstr ""
+"Questions au lancement, chacune avec var, label, type (text, textarea, "
+"integer, float, choice, multichoice, password, boolean), required, default, "
+"choices. Les réponses deviennent des variables"
+
+#, python-format
+msgid "Rolle %(role)s: %(tasks)s"
+msgstr "Rôle %(role)s : %(tasks)s"
+
+#, python-format
+msgid "Survey: ungültiges YAML (%(err)s)"
+msgstr "Questionnaire : YAML invalide (%(err)s)"
+
+msgid "Survey: eine Liste von Fragen erwartet"
+msgstr "Questionnaire : une liste de questions est attendue"
+
+#, python-format
+msgid "Survey: höchstens %(n)s Fragen"
+msgstr "Questionnaire : au maximum %(n)s questions"
+
+#, python-format
+msgid "Survey: Frage %(i)s ist kein Objekt"
+msgstr "Questionnaire : la question %(i)s n'est pas un objet"
+
+#, python-format
+msgid "Survey: Frage %(i)s hat unbekannte Felder: %(f)s"
+msgstr ""
+"Questionnaire : la question %(i)s contient des champs inconnus : %(f)s"
+
+#, python-format
+msgid ""
+"Survey: Frage %(i)s braucht einen gültigen Variablennamen (nicht ansible_…)"
+msgstr ""
+"Questionnaire : la question %(i)s nécessite un nom de variable valide (pas "
+"ansible_…)"
+
+#, python-format
+msgid "Survey: Variable %(v)s doppelt"
+msgstr "Questionnaire : variable %(v)s en double"
+
+#, python-format
+msgid "Survey: Typ von %(v)s muss einer von %(t)s sein"
+msgstr "Questionnaire : le type de %(v)s doit être l'un de %(t)s"
+
+#, python-format
+msgid "Survey: %(v)s braucht eine Liste «choices»"
+msgstr "Questionnaire : %(v)s nécessite une liste «choices»"
+
+#, python-format
+msgid "Survey: Passwort-Fragen dürfen keinen Standardwert haben (%(v)s)"
+msgstr ""
+"Questionnaire : les questions de mot de passe ne doivent pas avoir de valeur"
+" par défaut (%(v)s)"
+
+#, python-format
+msgid "Survey: Standardwert von %(v)s: %(e)s"
+msgstr "Questionnaire : valeur par défaut de %(v)s : %(e)s"
+
+msgid "Jinja-Ausdrücke ({{ … }}) sind in Antworten nicht erlaubt"
+msgstr ""
+"Les expressions Jinja ({{ … }}) ne sont pas autorisées dans les réponses"
+
+msgid "Ja oder Nein erwartet"
+msgstr "Oui ou non attendu"
+
+msgid "Zahl erwartet"
+msgstr "Nombre attendu"
+
+#, python-format
+msgid "Mindestens %(n)s"
+msgstr "Au moins %(n)s"
+
+#, python-format
+msgid "Höchstens %(n)s"
+msgstr "Au maximum %(n)s"
+
+#, python-format
+msgid "Ungültige Auswahl: %(v)s"
+msgstr "Choix invalide : %(v)s"
+
+#, python-format
+msgid "Höchstens %(n)s Zeichen"
+msgstr "Au maximum %(n)s caractères"
+
+#, python-format
+msgid "Mindestens %(n)s Zeichen"
+msgstr "Au moins %(n)s caractères"
+
+#, python-format
+msgid "%(name)s: Zahl von %(lo)s bis %(hi)s"
+msgstr "%(name)s : nombre de %(lo)s à %(hi)s"
+
+msgid "Environment nicht gefunden"
+msgstr "Environment introuvable"
+
+msgid "Zusätzliche Variablen: höchstens 64 KB"
+msgstr "Variables supplémentaires : 64 Ko au maximum"
+
+#, python-format
+msgid "Limit: %(e)s"
+msgstr "Limite : %(e)s"
+
+msgid "Inventory nicht gefunden"
+msgstr "Inventaire introuvable"
+
+msgid "vars muss ein Objekt sein"
+msgstr "vars doit être un objet"
+
+#, python-format
+msgid "«%(l)s» ist Pflicht"
+msgstr "«%(l)s» est obligatoire"
+
+msgid "Ziel"
+msgstr "Cible"
+
+msgid "Hosts oder Gruppen, z. B. web01 oder webserver:!web03"
+msgstr "Hôtes ou groupes, p. ex. web01 ou webserver:!web03"
+
+msgid "Ohne Environment"
+msgstr "Sans environment"
+
+msgid "Nur für diesen Job; überschreiben gleichnamige Variablen des Templates"
+msgstr ""
+"Uniquement pour ce job ; elles remplacent les variables du modèle de même "
+"nom"
+
+msgid "Fragen"
+msgstr "Questions"
+
+msgid " (Kopie)"
+msgstr " (copie)"
+
+#, python-format
+msgid " (Kopie %(n)s)"
+msgstr " (copie %(n)s)"
+
+msgid "Benutzer wählen"
+msgstr "Choisir un utilisateur"
+
+msgid "Benutzer"
+msgstr "Utilisateur"
+
+msgid "Benutzer nicht gefunden"
+msgstr "Utilisateur introuvable"
+
+msgid "Owner"
+msgstr "Owner"
+
+msgid "Maintainer"
+msgstr "Maintainer"
+
+msgid "Operator"
+msgstr "Operator"
+
+msgid "Viewer"
+msgstr "Viewer"
+
+msgid "Kurzname"
+msgstr "Nom court"
+
+msgid "Projekt nicht gefunden"
+msgstr "Projet introuvable"
+
+msgid "Das Projekt braucht mindestens einen Owner"
+msgstr "Le projet doit avoir au moins un owner"
+
+msgid ""
+"Nur bei SSH: die Zeile(n) aus known_hosts des Git-Servers, z. B. mit ssh-"
+"keyscan ermittelt und mit dem Fingerabdruck auf der Seite des Anbieters "
+"verglichen"
+msgstr ""
+"Uniquement pour SSH : la ou les lignes known_hosts du serveur Git, p. ex. "
+"obtenues avec ssh-keyscan et comparées à l'empreinte publiée par le "
+"fournisseur"
+
+msgid "https://… oder git@host:pfad. Credentials nie in die URL schreiben"
+msgstr ""
+"https://… ou git@hôte:chemin. Ne mettez jamais d'identifiants dans l'URL"
+
+msgid ""
+"Access-Token für https, SSH-Key für SSH. Leer bei öffentlichen Repositories"
+msgstr ""
+"Jeton d'accès pour https, clé SSH pour SSH. Vide pour les dépôts publics"
+
+msgid "SSH-URLs brauchen einen SSH-Key als Credential"
+msgstr "Les URL SSH nécessitent une clé SSH comme identifiant"
+
+msgid "Bitte den SSH-Host-Key des Git-Servers eintragen"
+msgstr "Veuillez saisir la clé d'hôte SSH du serveur Git"
+
+msgid "https-URLs brauchen ein Access-Token als Credential"
+msgstr "Les URL https nécessitent un jeton d'accès comme identifiant"
+
+#, python-format
+msgid "%(name)s nicht gefunden, ist git installiert?"
+msgstr "%(name)s introuvable, git est-il installé ?"
+
+#, python-format
+msgid "git beendet mit Code %(code)s"
+msgstr "git s'est terminé avec le code %(code)s"
+
+msgid "Git-Adresse"
+msgstr "Adresse Git"
+
+msgid "Branch"
+msgstr "Branche"
+
+msgid "Credential"
+msgstr "Identifiant"
+
+msgid "SSH-Host-Key (known_hosts)"
+msgstr "Clé d'hôte SSH (known_hosts)"
+
+msgid "Ungültige Git-Adresse"
+msgstr "Adresse Git invalide"
+
+msgid "Nur https:// oder SSH-Adressen sind erlaubt"
+msgstr "Seules les adresses https:// ou SSH sont autorisées"
+
+msgid "Ungültiger Host in der Git-Adresse"
+msgstr "Hôte invalide dans l'adresse Git"
+
+msgid "Credentials gehören nicht in die URL, bitte als Credential anlegen"
+msgstr "Les identifiants n'ont rien à faire dans l'URL, créez un identifiant"
+
+msgid "Ungültiger Pfad in der Git-Adresse"
+msgstr "Chemin invalide dans l'adresse Git"
+
+#, python-format
+msgid "Host %(host)s ist nicht freigegeben"
+msgstr "L'hôte %(host)s n'est pas autorisé"
+
+msgid "Ungültiger Branch-Name"
+msgstr "Nom de branche invalide"
+
+#, python-format
+msgid "Verbindung erfolgreich, %(n)s Branch"
+msgid_plural "Verbindung erfolgreich, %(n)s Branches"
+msgstr[0] "Connexion réussie, %(n)s branche"
+msgstr[1] "Connexion réussie, %(n)s branches"
+
+#, python-format
+msgid "Verbindung erfolgreich, aber Branch %(branch)s nicht gefunden"
+msgstr "Connexion réussie, mais branche %(branch)s introuvable"
+
+#, python-format
+msgid "Verbindung fehlgeschlagen: %(error)s"
+msgstr "Échec de la connexion : %(error)s"
+
+msgid "Host-Muster, z. B. all, webserver oder web01:web02"
+msgstr "Motif d'hôtes, p. ex. all, webserver ou web01:web02"
+
+msgid "Modul"
+msgstr "Module"
+
+msgid "Argumente"
+msgstr "Arguments"
+
+msgid "Wie bei ansible -a, z. B. «uptime» oder «name=nginx state=restarted»"
+msgstr ""
+"Comme avec ansible -a, p. ex. «uptime» ou «name=nginx state=restarted»"
+
+msgid "aus Inventory"
+msgstr "de l'inventaire"
+
+msgid "Ungültiges Host-Muster"
+msgstr "Motif d'hôtes invalide"
+
+msgid "Lege zuerst ein Inventory an"
+msgstr "Créez d'abord un inventaire"
+
+msgid ""
+"Host key verification failed: der SSH-Host-Key fehlt in known_hosts oder hat"
+" sich geändert. Im Inventory mit «SSH-Host-Keys scannen» übernehmen oder "
+"manuell eintragen"
+msgstr ""
+"Host key verification failed : la clé d'hôte SSH manque dans known_hosts ou "
+"a changé. Ajoutez-la dans l'inventaire avec «Scanner les clés d'hôte» ou "
+"saisissez-la à la main"
+
+msgid ""
+"Permission denied (publickey): im Job-Template den richtigen SSH-Key wählen "
+"und prüfen, ob ansible_user stimmt und der öffentliche Schlüssel auf dem "
+"Server hinterlegt ist"
+msgstr ""
+"Permission denied (publickey) : choisissez la bonne clé SSH dans le modèle "
+"de job et vérifiez que ansible_user est correct et que la clé publique est "
+"installée sur le serveur"
+
+msgid ""
+"Connection timed out: ansible_host, ansible_port und Firewall prüfen, "
+"Tachyon muss den Host per SSH erreichen"
+msgstr ""
+"Connection timed out : vérifiez ansible_host, ansible_port et le pare-feu, "
+"Tachyon doit joindre l'hôte en SSH"
+
+msgid ""
+"DNS-Auflösung fehlgeschlagen: im Inventory ansible_host als IP-Adresse oder "
+"FQDN angeben"
+msgstr ""
+"Échec de la résolution DNS : indiquez ansible_host comme adresse IP ou FQDN "
+"dans l'inventaire"
+
+msgid "Check-Mode"
+msgstr "Mode check"
+
+msgid "Apply"
+msgstr "Appliquer"
+
+msgid "Wartet"
+msgstr "En attente"
+
+msgid "Läuft"
+msgstr "En cours"
+
+msgid "Erfolgreich"
+msgstr "Réussi"
+
+msgid "Fehlgeschlagen"
+msgstr "Échoué"
+
+msgid "Abgebrochen"
+msgstr "Interrompu"
+
+msgid "Runner-Fehler"
+msgstr "Erreur du runner"
+
+msgid "Laufend"
+msgstr "En cours"
+
+msgid "Fehler"
+msgstr "Erreurs"
+
+msgid "Heute"
+msgstr "Aujourd'hui"
+
+msgid "Immer"
+msgstr "Toujours"
+
+msgid "Der Job ist noch nicht beendet"
+msgstr "Le job n'est pas encore terminé"
+
+msgid "Das Job-Template wurde gelöscht, Rerun nicht möglich"
+msgstr "Le modèle de job a été supprimé, relance impossible"
+
+msgid "Keine fehlgeschlagenen Hosts in diesem Job"
+msgstr "Aucun hôte en échec dans ce job"
+
+msgid "leerer Eintrag"
+msgstr "entrée vide"
+
+#, python-format
+msgid "ungültige Schrittweite: %(part)s"
+msgstr "pas invalide : %(part)s"
+
+#, python-format
+msgid "ungültiger Bereich: %(part)s"
+msgstr "plage invalide : %(part)s"
+
+#, python-format
+msgid "ungültiger Wert: %(part)s"
+msgstr "valeur invalide : %(part)s"
+
+#, python-format
+msgid "ausserhalb von %(low)s–%(high)s: %(part)s"
+msgstr "hors de %(low)s–%(high)s : %(part)s"
+
+msgid "genau 5 Felder: Minute Stunde Tag Monat Wochentag"
+msgstr "exactement 5 champs : minute heure jour mois jour de la semaine"
+
+msgid "kein passender Zeitpunkt in den nächsten Jahren"
+msgstr "aucun moment correspondant dans les prochaines années"
+
+#, python-format
+msgid "Ungültiger Cron-Ausdruck: %(err)s"
+msgstr "Expression cron invalide : %(err)s"
+
+msgid "Check-Mode (Drift-Erkennung)"
+msgstr "Mode check (détection de dérive)"
+
+msgid "Job-Template"
+msgstr "Modèle de job"
+
+msgid "Cron-Ausdruck"
+msgstr "Expression cron"
+
+msgid ""
+"Minute Stunde Tag Monat Wochentag, z. B. «0 3 * * 1-5» = Mo–Fr um 03:00"
+msgstr ""
+"Minute heure jour mois jour de la semaine, p. ex. «0 3 * * 1-5» = lun–ven à "
+"03:00"
+
+msgid "Inaktive Zeitpläne starten keine Jobs"
+msgstr "Les planifications inactives ne lancent aucun job"
+
+msgid "Format: pfad/zum/secret#schlüssel, z. B. tachyon/web/ssh#private_key"
+msgstr "Format : chemin/vers/secret#clé, p. ex. tachyon/web/ssh#private_key"
+
+msgid "Format: Name des Secrets, optional /Version, z. B. web-ssh-key"
+msgstr "Format : nom du secret, éventuellement /version, p. ex. web-ssh-key"
+
+#, python-format
+msgid "%(what)s: keine Berechtigung (HTTP %(code)s)"
+msgstr "%(what)s : autorisation refusée (HTTP %(code)s)"
+
+#, python-format
+msgid "%(what)s: nicht gefunden"
+msgstr "%(what)s : introuvable"
+
+#, python-format
+msgid "Schlüssel %(key)s fehlt in %(path)s"
+msgstr "La clé %(key)s manque dans %(path)s"
+
+#, python-format
+msgid "Secret %(name)s hat keinen Wert"
+msgstr "Le secret %(name)s n'a pas de valeur"
+
+msgid "Token, Secret-ID oder Client-Secret"
+msgstr "Jeton, secret ID ou client secret"
+
+msgid "Freigegeben für Projekte"
+msgstr "Autorisé pour les projets"
+
+msgid "Nur diese Projekte dürfen Credentials aus diesem Tresor verwenden"
+msgstr "Seuls ces projets peuvent utiliser des identifiants de ce coffre"
+
+msgid "Vault/OpenBao: Token oder AppRole"
+msgstr "Vault/OpenBao : jeton ou AppRole"
+
+msgid "Role-ID angeben"
+msgstr "Indiquez le role ID"
+
+msgid "Für Azure Key Vault nötig"
+msgstr "Nécessaire pour Azure Key Vault"
+
+msgid "Die Adresse muss mit https:// beginnen"
+msgstr "L'adresse doit commencer par https://"
+
+msgid "Ungültige Adresse"
+msgstr "Adresse invalide"
+
+msgid "Azure Key Vault: Adresse wie https://NAME.vault.azure.net"
+msgstr "Azure Key Vault : adresse comme https://NAME.vault.azure.net"
+
+msgid "HashiCorp Vault / OpenBao (KV v2)"
+msgstr "HashiCorp Vault / OpenBao (KV v2)"
+
+msgid "Azure Key Vault"
+msgstr "Azure Key Vault"
+
+msgid "Token"
+msgstr "Jeton"
+
+msgid "AppRole"
+msgstr "AppRole"
+
+msgid "Service Principal (Client-Secret)"
+msgstr "Principal de service (client secret)"
+
+msgid "Adresse"
+msgstr "Adresse"
+
+msgid "z. B. https://vault.firma.ch:8200 oder https://NAME.vault.azure.net"
+msgstr "p. ex. https://vault.example.com:8200 ou https://NAME.vault.azure.net"
+
+msgid "Anmeldung"
+msgstr "Authentification"
+
+msgid "KV-Mount"
+msgstr "Montage KV"
+
+msgid "Namespace"
+msgstr "Espace de noms"
+
+msgid "Nur Vault Enterprise / OpenBao"
+msgstr "Uniquement Vault Enterprise / OpenBao"
+
+msgid "Role-ID"
+msgstr "Role ID"
+
+msgid "Projekte"
+msgstr "Projets"
+
+#, python-format
+msgid "«%(name)s» wird noch von Credentials verwendet"
+msgstr "«%(name)s» est encore utilisé par des identifiants"
+
+#, python-format
+msgid "Anmeldung bei «%(name)s» erfolgreich"
+msgstr "Authentification auprès de «%(name)s» réussie"
+
+#, python-format
+msgid "Anmeldung fehlgeschlagen: %(err)s"
+msgstr "Échec de l'authentification : %(err)s"
+
+msgid "Antwort des Anbieters unvollständig"
+msgstr "Réponse incomplète du fournisseur"
+
+#, python-format
+msgid "Der Anbieter liefert keinen gültigen Benutzernamen (%(claim)s)"
+msgstr "Le fournisseur n'envoie pas de nom d'utilisateur valide (%(claim)s)"
+
+msgid "Dieses Konto gehört nicht zu einer erlaubten Domain"
+msgstr "Ce compte n'appartient pas à un domaine autorisé"
+
+msgid ""
+"Für dieses Konto gibt es in Tachyon keinen Zugang. Bitte die Administration "
+"fragen"
+msgstr ""
+"Ce compte n'a pas accès à Tachyon. Veuillez contacter l'administration"
+
+#, python-format
+msgid ""
+"Der Benutzername %(name)s ist in Tachyon schon vergeben. Bitte die "
+"Administration fragen"
+msgstr ""
+"Le nom d'utilisateur %(name)s est déjà pris dans Tachyon. Veuillez contacter"
+" l'administration"
+
+msgid "Dieses Konto ist gesperrt"
+msgstr "Ce compte est verrouillé"
+
+msgid "Der Anmeldedienst ist nicht erreichbar"
+msgstr "Le service de connexion est injoignable"
+
+msgid "Anmeldung abgebrochen"
+msgstr "Connexion annulée"
+
+msgid "Entfernen"
+msgstr "Retirer"
+
+msgid "vom Server gesetzt"
+msgstr "défini sur le serveur"
+
+msgid "gespeichert, leer lassen = unverändert"
+msgstr "enregistré, laisser vide = inchangé"
+
+msgid "Standard"
+msgstr "Par défaut"
+
+msgid "Ja"
+msgstr "Oui"
+
+msgid "Nein"
+msgstr "Non"
+
+msgid "Ungültige Zeichen"
+msgstr "Caractères non valides"
+
+msgid "Erwartet ein Zertifikat im PEM-Format (-----BEGIN CERTIFICATE-----)"
+msgstr "Un certificat au format PEM est attendu (-----BEGIN CERTIFICATE-----)"
+
+msgid "E-Mail (SMTP)"
+msgstr "E-mail (SMTP)"
+
+msgid ""
+"Für Benachrichtigungen per E-Mail. Ohne Server sind E-Mail-Kanäle "
+"ausgeschaltet."
+msgstr ""
+"Pour les notifications par e-mail. Sans serveur, les canaux e-mail sont "
+"désactivés."
+
+msgid "Server"
+msgstr "Serveur"
+
+msgid "Port"
+msgstr "Port"
+
+msgid "Leer: 587, bei SSL 465"
+msgstr "Vide : 587, avec SSL 465"
+
+msgid "Verschlüsselung"
+msgstr "Chiffrement"
+
+msgid "Absender"
+msgstr "Expéditeur"
+
+msgid "Single Sign-on (OpenID Connect)"
+msgstr "Authentification unique (OpenID Connect)"
+
+msgid "Microsoft Entra ID, Keycloak oder GitLab. Ohne Issuer ausgeschaltet."
+msgstr "Microsoft Entra ID, Keycloak ou GitLab. Désactivé sans issuer."
+
+msgid "Name auf dem Anmeldeknopf"
+msgstr "Nom sur le bouton de connexion"
+
+msgid "Issuer"
+msgstr "Issuer"
+
+msgid "Metadaten-URL"
+msgstr "URL des métadonnées"
+
+msgid "Leer: <Issuer>/.well-known/openid-configuration"
+msgstr "Vide : <Issuer>/.well-known/openid-configuration"
+
+msgid "Client-Secret"
+msgstr "Secret client"
+
+msgid "Scopes"
+msgstr "Scopes"
+
+msgid "Claim für den Benutzernamen"
+msgstr "Claim pour le nom d'utilisateur"
+
+msgid "Claim für Gruppen (Teams)"
+msgstr "Claim pour les groupes (équipes)"
+
+msgid "Erlaubte E-Mail-Domains"
+msgstr "Domaines e-mail autorisés"
+
+msgid "Durch Komma getrennt, leer = alle"
+msgstr "Séparés par des virgules, vide = tous"
+
+msgid "Konten beim ersten Login anlegen"
+msgstr "Créer les comptes à la première connexion"
+
+msgid "LDAP / Active Directory"
+msgstr "LDAP / Active Directory"
+
+msgid ""
+"Anmeldung mit Konten aus dem Verzeichnis, danach mit dem zweiten Faktor von "
+"Tachyon. Ohne URL ausgeschaltet."
+msgstr ""
+"Connexion avec les comptes de l'annuaire, puis avec le second facteur de "
+"Tachyon. Désactivé sans URL."
+
+msgid "Name auf der Anmeldeseite"
+msgstr "Nom sur la page de connexion"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "StartTLS (bei ldap://)"
+msgstr "StartTLS (avec ldap://)"
+
+msgid "CA-Zertifikat (PEM)"
+msgstr "Certificat de l'AC (PEM)"
+
+msgid "Nur nötig, wenn die interne CA nicht im System bekannt ist"
+msgstr "Nécessaire uniquement si l'AC interne n'est pas connue du système"
+
+msgid "Dienstkonto (Bind-DN)"
+msgstr "Compte de service (bind DN)"
+
+msgid "Passwort des Dienstkontos"
+msgstr "Mot de passe du compte de service"
+
+msgid "Suchbasis für Benutzer"
+msgstr "Base de recherche des utilisateurs"
+
+msgid "Filter"
+msgstr "Filtre"
+
+#, python-brace-format
+msgid "Leer: Standard der Art, braucht {username}"
+msgstr "Vide : valeur par défaut du type, nécessite {username}"
+
+msgid "Attribut Benutzername"
+msgstr "Attribut du nom d'utilisateur"
+
+msgid "Attribut für die feste ID"
+msgstr "Attribut pour l'ID permanent"
+
+msgid "Nur Mitglieder dieser Gruppe (DN)"
+msgstr "Uniquement les membres de ce groupe (DN)"
+
+msgid "Jobs"
+msgstr "Jobs"
+
+msgid "Grenzen für Jobs und Ad-hoc-Befehle."
+msgstr "Limites pour les jobs et les commandes ad hoc."
+
+msgid "Erlaubte Ad-hoc-Module"
+msgstr "Modules ad hoc autorisés"
+
+msgid "Durch Komma getrennt"
+msgstr "Séparés par des virgules"
+
+msgid "CPU pro Job-Pod"
+msgstr "CPU par pod de job"
+
+msgid "Kubernetes-Angabe, z. B. 1 oder 500m"
+msgstr "Notation Kubernetes, p. ex. 1 ou 500m"
+
+msgid "Arbeitsspeicher pro Job-Pod"
+msgstr "Mémoire par pod de job"
+
+msgid "Kubernetes-Angabe, z. B. 1Gi"
+msgstr "Notation Kubernetes, p. ex. 1Gi"
+
+msgid "Cache für requirements.yml (Stunden)"
+msgstr "Cache pour requirements.yml (heures)"
+
+msgid ""
+"Installierte Collections und Rollen so lange wiederverwenden. 0: bei jedem "
+"Job neu installieren"
+msgstr ""
+"Réutiliser les collections et rôles installés pendant cette durée. 0 : "
+"réinstaller à chaque job"
+
+msgid "Backups"
+msgstr "Sauvegardes"
+
+msgid "Anzahl aufbewahrter Backups"
+msgstr "Nombre de sauvegardes conservées"
+
+msgid "Tägliches Backup um 02:17"
+msgstr "Sauvegarde quotidienne à 02:17"
+
+msgid "In Kubernetes macht das der CronJob des Helm-Charts"
+msgstr "Dans Kubernetes, c'est le CronJob du chart Helm qui s'en charge"
+
+msgid "Monitoring"
+msgstr "Supervision"
+
+msgid ""
+"Prometheus liest die Kennzahlen unter /metrics mit diesem Token. Leer: "
+"Endpunkt aus."
+msgstr ""
+"Prometheus lit les métriques sur /metrics avec ce jeton. Vide : point "
+"d'accès désactivé."
+
+msgid "Token für /metrics"
+msgstr "Jeton pour /metrics"
+
+msgid "Mindestens 32 Zeichen, z. B. mit «openssl rand -hex 32»"
+msgstr "Au moins 32 caractères, p. ex. avec « openssl rand -hex 32 »"
+
+msgid "Erlaubte Ziele"
+msgstr "Cibles autorisées"
+
+msgid "Schützt vor Anfragen ins interne Netz."
+msgstr "Protège contre les requêtes vers le réseau interne."
+
+msgid "Git-Server"
+msgstr "Serveurs Git"
+
+msgid "Erlaubte Ziele für Webhook-Benachrichtigungen"
+msgstr "Cibles autorisées pour les notifications webhook"
+
+msgid "Domains durch Komma getrennt"
+msgstr "Domaines séparés par des virgules"
+
+msgid ""
+"Bitte zuerst neu anmelden: Einstellungen lassen sich nur bis 15 Minuten nach"
+" der Anmeldung ändern"
+msgstr ""
+"Veuillez d'abord vous reconnecter : les paramètres ne peuvent être modifiés "
+"que jusqu'à 15 minutes après la connexion"
+
+#, python-format
+msgid "%(group)s gespeichert"
+msgstr "%(group)s enregistré"
+
+msgid "Zuerst einen SMTP-Server eintragen und speichern"
+msgstr "Saisissez et enregistrez d'abord un serveur SMTP"
+
+msgid "Dein Konto hat keine E-Mail-Adresse"
+msgstr "Votre compte n'a pas d'adresse e-mail"
+
+msgid "Tachyon: Test-Mail"
+msgstr "Tachyon : e-mail de test"
+
+msgid "Der E-Mail-Versand ist richtig eingerichtet."
+msgstr "L'envoi d'e-mails est correctement configuré."
+
+#, python-format
+msgid "Test-Mail an %(to)s gesendet"
+msgstr "E-mail de test envoyé à %(to)s"
+
+msgid "Gruppe im Identity Provider"
+msgstr "Groupe dans le fournisseur d'identité"
+
+msgid ""
+"Entra ID: Objekt-ID der Gruppe. Keycloak: Gruppenname, z. B. /ansible-"
+"admins. LDAP/AD: DN der Gruppe. Leer = Mitglieder nur von Hand"
+msgstr ""
+"Entra ID : ID d'objet du groupe. Keycloak : nom du groupe, p. ex. /ansible-"
+"admins. LDAP/AD : DN du groupe. Vide = membres uniquement à la main"
+
+msgid "von Hand"
+msgstr "à la main"
+
+msgid "aus der Gruppe"
+msgstr "du groupe"
+
+msgid "Anmelden"
+msgstr "Se connecter"
+
+msgid "tachyon anmelden"
+msgstr "tachyon login"
+
+#, python-format
+msgid "PLAY [Anmeldung bei %(APP_NAME)s]"
+msgstr "PLAY [Connexion à %(APP_NAME)s]"
+
+msgid "TASK [Verbindung prüfen]"
+msgstr "TASK [Vérifier la connexion]"
+
+msgid "TASK [Benutzername]"
+msgstr "TASK [Nom d'utilisateur]"
+
+msgid "TASK [Passwort]"
+msgstr "TASK [Mot de passe]"
+
+#, python-format
+msgid "# Lokales Konto oder %(name)s-Konto"
+msgstr "# Compte local ou compte %(name)s"
+
+msgid "anmeldung"
+msgstr "login"
+
+msgid "oder Enter drücken"
+msgstr "ou appuyez sur Entrée"
+
+#, python-format
+msgid "Mit %(name)s anmelden"
+msgstr "Se connecter avec %(name)s"
+
+msgid "Ansible ist eine Marke von Red Hat"
+msgstr "Ansible est une marque de Red Hat"
+
+msgctxt "Mehrzahl"
+msgid "Benutzer"
+msgstr "Utilisateurs"
+
+msgid "Neu"
+msgstr "Nouveau"
+
+msgid ""
+"Benutzer können nicht gelöscht werden, damit das Prüfprotokoll vollständig "
+"bleibt. Sperre sie stattdessen"
+msgstr ""
+"Les utilisateurs ne peuvent pas être supprimés afin que le journal d'audit "
+"reste complet. Bloquez-les plutôt"
+
+msgid ""
+"Das Passwort gibst du der Person persönlich weiter, nie per E-Mail oder Chat"
+msgstr "Remettez le mot de passe en personne, jamais par e-mail ou chat"
+
+msgid "Angaben und Rechte"
+msgstr "Informations et droits"
+
+msgid "Abbrechen"
+msgstr "Annuler"
+
+msgid "Speichern"
+msgstr "Enregistrer"
+
+msgid "Anlegen"
+msgstr "Créer"
+
+msgid "Passwort neu setzen"
+msgstr "Réinitialiser le mot de passe"
+
+msgid "Passwort setzen"
+msgstr "Définir le mot de passe"
+
+msgid "TOTP aktiv"
+msgstr "TOTP actif"
+
+msgid "Nicht eingerichtet"
+msgstr "Non configuré"
+
+#, python-format
+msgid ""
+"Recovery-Codes übrig: %(left)s. Zurücksetzen bei verlorenem Gerät, die "
+"Person registriert bei der nächsten Anmeldung neu"
+msgstr ""
+"Codes de récupération restants : %(left)s. Réinitialisez en cas d'appareil "
+"perdu, la personne s'enregistre à nouveau à la prochaine connexion"
+
+msgid "MFA zurücksetzen"
+msgstr "Réinitialiser la MFA"
+
+msgid "In keinem Projekt Mitglied"
+msgstr "Membre d'aucun projet"
+
+msgid "Administration"
+msgstr "Administration"
+
+msgid ""
+"Wer sich anmelden darf. Zugriff auf Projekte vergibst du im Projekt unter "
+"«Mitglieder»"
+msgstr ""
+"Qui peut se connecter. L'accès aux projets se donne dans le projet, sous "
+"«Membres»"
+
+msgid "Neuer Benutzer"
+msgstr "Nouvel utilisateur"
+
+msgid "Rechte"
+msgstr "Droits"
+
+msgid "Letzte Anmeldung"
+msgstr "Dernière connexion"
+
+msgid "Aktion"
+msgstr "Action"
+
+msgid "Authenticator (TOTP)"
+msgstr "Authentificateur (TOTP)"
+
+msgid "Security-Key"
+msgstr "Clé de sécurité"
+
+msgid "Anmeldung über OIDC, den zweiten Faktor prüft der Anmeldedienst"
+msgstr "Connexion via OIDC, le service de connexion vérifie le second facteur"
+
+msgid "Fehlt"
+msgstr "Absent"
+
+msgid "Gesperrt"
+msgstr "Bloqué"
+
+msgid "Bearbeiten"
+msgstr "Modifier"
+
+msgid "API-Tokens"
+msgstr "Jetons d'API"
+
+msgid "Konto"
+msgstr "Compte"
+
+msgid ""
+"Für Skripte und Pipelines (GitLab CI, Azure DevOps). Ein Token hat deine "
+"Rechte in den Projekten"
+msgstr ""
+"Pour les scripts et pipelines (GitLab CI, Azure DevOps). Un jeton a vos "
+"droits dans les projets"
+
+msgid "Neues Token"
+msgstr "Nouveau jeton"
+
+msgid ""
+"Jetzt kopieren und sicher ablegen, z. B. als maskierte CI/CD-Variable. Es "
+"wird nie wieder angezeigt"
+msgstr ""
+"Copiez-le maintenant et conservez-le en lieu sûr, p. ex. comme variable "
+"CI/CD masquée. Il ne sera plus jamais affiché"
+
+msgid "Token kopieren"
+msgstr "Copier le jeton"
+
+msgid "Token erstellen"
+msgstr "Créer un jeton"
+
+msgid "Beispiel"
+msgstr "Exemple"
+
+msgid "Alle Endpunkte stehen in docs/api.md im Repository"
+msgstr "Tous les points d'accès sont décrits dans docs/api.md du dépôt"
+
+msgid "Deine Tokens"
+msgstr "Vos jetons"
+
+msgid "Präfix"
+msgstr "Préfixe"
+
+msgid "Erstellt"
+msgstr "Créé"
+
+msgid "Läuft ab"
+msgstr "Expire le"
+
+msgid "Zuletzt verwendet"
+msgstr "Dernière utilisation"
+
+msgid "Lesen und starten"
+msgstr "Lire et lancer"
+
+msgid "Widerrufen"
+msgstr "Révoqué"
+
+msgid "Nie"
+msgstr "Jamais"
+
+msgid "Noch nie verwendet"
+msgstr "Jamais utilisée"
+
+msgid "Token widerrufen"
+msgstr "Révoquer le jeton"
+
+#, python-format
+msgid ""
+"Token «%(name)s» widerrufen? Skripte, die es nutzen, funktionieren danach "
+"nicht mehr"
+msgstr ""
+"Révoquer le jeton «%(name)s» ? Les scripts qui l'utilisent ne fonctionneront"
+" plus"
+
+msgid "Noch keine Tokens"
+msgstr "Pas encore de jetons"
+
+msgid "Eine JSON-Zeile pro Eintrag, z. B. für ein SIEM"
+msgstr "Une ligne JSON par entrée, p. ex. pour un SIEM"
+
+msgid "Filtern"
+msgstr "Filtrer"
+
+msgid "Zeitraum"
+msgstr "Période"
+
+msgid "Zeitpunkt"
+msgstr "Date et heure"
+
+msgid "Details"
+msgstr "Détails"
+
+#, python-format
+msgid ""
+"Die neuesten %(n)s Einträge. Für mehr den Filter eingrenzen oder exportieren"
+msgstr ""
+"Les %(n)s entrées les plus récentes. Pour en voir plus, affinez le filtre ou"
+" exportez"
+
+msgid "Keine Einträge für diesen Filter"
+msgstr "Aucune entrée pour ce filtre"
+
+msgid "Backup läuft …"
+msgstr "Sauvegarde en cours …"
+
+msgid "Backup erstellen"
+msgstr "Créer une sauvegarde"
+
+msgid "Gespeicherte Backups"
+msgstr "Sauvegardes enregistrées"
+
+msgid ""
+"Vollständige Datenbank (pg_dump), verschlüsselt mit AES-256-GCM. "
+"Wiederherstellen nur mit demselben TACHYON_ENCRYPTION_KEYS. Automatisch "
+"täglich um 02:17, die ältesten werden gelöscht"
+msgstr ""
+"Base de données complète (pg_dump), chiffrée en AES-256-GCM. Restauration "
+"uniquement avec les mêmes TACHYON_ENCRYPTION_KEYS. Automatiquement chaque "
+"jour à 02:17, les plus anciennes sont supprimées"
+
+#, python-format
+msgid "%(n)s von max. %(keep)s"
+msgstr "%(n)s sur %(keep)s max."
+
+msgid "Backup"
+msgstr "Sauvegarde"
+
+msgid "Anlass"
+msgstr "Motif"
+
+msgid "Version"
+msgstr "Version"
+
+msgid "Größe"
+msgstr "Taille"
+
+msgid "Herunterladen"
+msgstr "Télécharger"
+
+msgid "Herunterladen (verschlüsselt)"
+msgstr "Télécharger (chiffré)"
+
+msgid "Wiederherstellen"
+msgstr "Restaurer"
+
+msgid "Löschen"
+msgstr "Supprimer"
+
+msgid "Noch keine Backups"
+msgstr "Pas encore de sauvegarde"
+
+msgid "Ordner"
+msgstr "Dossier"
+
+msgid "Backup wiederherstellen"
+msgstr "Restaurer la sauvegarde"
+
+msgid "Dein Passwort"
+msgstr "Votre mot de passe"
+
+#, python-format
+msgid "Zur Bestätigung <span class=\"mono\">%(confirm_word)s</span> eingeben"
+msgstr "Saisissez <span class=\"mono\">%(confirm_word)s</span> pour confirmer"
+
+msgid "Wird wiederhergestellt …"
+msgstr "Restauration …"
+
+msgid "Navigation minimieren oder erweitern (Strg+B)"
+msgstr "Réduire ou développer la navigation (Ctrl+B)"
+
+msgid "Navigation (Strg+B)"
+msgstr "Navigation (Ctrl+B)"
+
+msgid "Aktives Projekt"
+msgstr "Projet actif"
+
+msgid "Abmelden"
+msgstr "Se déconnecter"
+
+msgid "Hauptnavigation"
+msgstr "Navigation principale"
+
+msgid "Start"
+msgstr "Accueil"
+
+msgid "Übersicht"
+msgstr "Vue d'ensemble"
+
+msgid "Mitglieder"
+msgstr "Membres"
+
+msgid "Job-Templates"
+msgstr "Modèles de job"
+
+#, python-format
+msgid "%(n)s fehlgeschlagener Job in 24 h"
+msgid_plural "%(n)s fehlgeschlagene Jobs in 24 h"
+msgstr[0] "%(n)s job échoué en 24 h"
+msgstr[1] "%(n)s jobs échoués en 24 h"
+
+msgid "Ad-hoc"
+msgstr "Ad hoc"
+
+msgid "Workflows"
+msgstr "Workflows"
+
+#, python-format
+msgid "%(n)s offene Freigabe"
+msgid_plural "%(n)s offene Freigaben"
+msgstr[0] "%(n)s approbation en attente"
+msgstr[1] "%(n)s approbations en attente"
+
+msgid "Webhooks"
+msgstr "Webhooks"
+
+msgid "Zeitpläne"
+msgstr "Planifications"
+
+msgid "Drift"
+msgstr "Dérive"
+
+#, python-format
+msgid "%(n)s Job-Template mit Drift"
+msgid_plural "%(n)s Job-Templates mit Drift"
+msgstr[0] "%(n)s modèle de job avec dérive"
+msgstr[1] "%(n)s modèles de job avec dérive"
+
+msgid "Benachrichtigungen"
+msgstr "Notifications"
+
+msgid "Repositories"
+msgstr "Dépôts"
+
+msgid "Inventories"
+msgstr "Inventaires"
+
+msgid "Environments"
+msgstr "Environnements"
+
+msgid "Credentials"
+msgstr "Identifiants"
+
+msgid "Teams"
+msgstr "Équipes"
+
+msgid "Secret-Stores"
+msgstr "Coffres de secrets"
+
+msgid "Einstellungen"
+msgstr "Paramètres"
+
+msgid "Komponenten"
+msgstr "Composants"
+
+#, python-format
+msgid "%(n)s Schwachstelle"
+msgid_plural "%(n)s Schwachstellen"
+msgstr[0] "%(n)s vulnérabilité"
+msgstr[1] "%(n)s vulnérabilités"
+
+msgid "Sicherheit"
+msgstr "Sécurité"
+
+msgid "Hilfe"
+msgstr "Aide"
+
+msgid "Info"
+msgstr "Infos"
+
+msgid "Bestätigen"
+msgstr "Confirmer"
+
+#, python-format
+msgid "Angemeldet als %(user)s"
+msgstr "Connecté en tant que %(user)s"
+
+#, python-format
+msgid "behoben in %(v)s"
+msgstr "corrigé en %(v)s"
+
+msgid "Prüfe …"
+msgstr "Vérification …"
+
+msgid "Jetzt prüfen"
+msgstr "Vérifier maintenant"
+
+#, python-format
+msgid "Letzte Prüfung am %(when)s fehlgeschlagen: %(error)s"
+msgstr "La dernière vérification du %(when)s a échoué : %(error)s"
+
+msgid "Noch nicht geprüft"
+msgstr "Pas encore vérifié"
+
+msgid ""
+"«Jetzt prüfen» gleicht alle installierten Python-Pakete mit OSV.dev und PyPI"
+" ab. Danach automatisch täglich um 06:41"
+msgstr ""
+"«Vérifier maintenant» compare tous les paquets Python installés avec OSV.dev"
+" et PyPI. Ensuite automatiquement chaque jour à 06:41"
+
+msgid "Geprüft"
+msgstr "Vérifié"
+
+msgid "Pakete"
+msgstr "Paquets"
+
+msgid ""
+"Quellen: OSV.dev (u. a. GitHub Advisory Database, PyPA) für Schwachstellen, "
+"PyPI für die neueste Version. Schweregrad aus dem CVSS-v3-Vektor nach FIRST,"
+" sonst laut Quelle"
+msgstr ""
+"Sources : OSV.dev (notamment GitHub Advisory Database, PyPA) pour les "
+"vulnérabilités, PyPI pour la dernière version. Gravité selon le vecteur CVSS"
+" v3 du FIRST, sinon selon la source"
+
+msgid "Betroffen"
+msgstr "Concernés"
+
+msgid "Veraltet"
+msgstr "Obsolètes"
+
+msgid "Paket"
+msgstr "Paquet"
+
+msgid "Installiert"
+msgstr "Installé"
+
+msgid "Patch"
+msgstr "Correctif"
+
+msgid "Neueste"
+msgstr "Dernière"
+
+msgid "Risiko"
+msgstr "Risque"
+
+msgid "Schwachstellen"
+msgstr "Vulnérabilités"
+
+msgid "aktuell"
+msgstr "à jour"
+
+msgid "keine bekannt"
+msgstr "aucune connue"
+
+#, python-format
+msgid "+%(n)s weitere"
+msgstr "+%(n)s autres"
+
+msgid "Keine bekannten Schwachstellen"
+msgstr "Aucune vulnérabilité connue"
+
+msgid "Alles aktuell"
+msgstr "Tout est à jour"
+
+#, python-format
+msgid "Projekt %(name)s"
+msgstr "Projet %(name)s"
+
+msgid "Geheimnisse werden verschlüsselt gespeichert und nie wieder angezeigt"
+msgstr "Les secrets sont enregistrés chiffrés et ne sont jamais réaffichés"
+
+msgid "Neues Credential"
+msgstr "Nouvel identifiant"
+
+msgid "Geändert"
+msgstr "Modifié"
+
+msgid "ansible_user aus dem Inventory oder Standard"
+msgstr "ansible_user de l'inventaire ou valeur par défaut"
+
+msgid "Noch keine Credentials"
+msgstr "Pas encore d'identifiants"
+
+msgid ""
+"Gemeinsame Variablen und Umgebungsvariablen, z. B. pro Stage. Secrets "
+"gehören in Credentials"
+msgstr ""
+"Variables et variables d'environnement partagées, p. ex. par stage. Les "
+"secrets vont dans les identifiants"
+
+msgid "Neues Environment"
+msgstr "Nouvel environnement"
+
+msgid "Noch keine Environments"
+msgstr "Pas encore d'environnements"
+
+#, python-format
+msgid "Ergebnis dieses Hosts im letzten Job"
+msgid_plural "Ergebnisse dieses Hosts in den letzten %(n)s Jobs"
+msgstr[0] "Résultat de cet hôte dans le dernier job"
+msgstr[1] "Résultats de cet hôte dans les %(n)s derniers jobs"
+
+msgid "Facts"
+msgstr "Facts"
+
+#, python-format
+msgid "Stand %(t)s"
+msgstr "État au %(t)s"
+
+#, python-format
+msgid "Job #%(n)s"
+msgstr "Job #%(n)s"
+
+msgid "Alle Facts (JSON)"
+msgstr "Tous les facts (JSON)"
+
+msgid "Kopieren"
+msgstr "Copier"
+
+msgid "Beendet"
+msgstr "Terminé"
+
+msgid "Von"
+msgstr "Du"
+
+msgid "Ergebnis"
+msgstr "Résultat"
+
+msgid "Letztes Ergebnis"
+msgstr "Dernier résultat"
+
+msgid "Host suchen"
+msgstr "Rechercher un hôte"
+
+msgid "Letzter Job"
+msgstr "Dernier job"
+
+msgid "Keine Hosts für diesen Filter"
+msgstr "Aucun hôte pour ce filtre"
+
+msgid ""
+"Noch keine Ergebnisse. Hosts erscheinen hier, sobald ein Job auf ihnen "
+"gelaufen ist"
+msgstr ""
+"Pas encore de résultats. Les hôtes apparaissent ici dès qu'un job y a été "
+"exécuté"
+
+msgid "Scanne Hosts …"
+msgstr "Scan des hôtes …"
+
+msgid ""
+"Holt die SSH-Host-Keys aller Hosts (ssh-keyscan, bis 5 Sekunden pro Host). "
+"Übernommen wird erst nach deiner Prüfung"
+msgstr ""
+"Récupère les clés d'hôte SSH de tous les hôtes (ssh-keyscan, jusqu'à 5 "
+"secondes par hôte). Elles ne sont enregistrées qu'après votre vérification"
+
+msgid "Host-Keys scannen"
+msgstr "Scanner les clés d'hôte"
+
+msgid "Plugin-Konfiguration"
+msgstr "Configuration du plugin"
+
+msgid "Die Hosts werden bei jedem Job neu abgefragt"
+msgstr "Les hôtes sont interrogés à chaque job"
+
+msgid "Dieses Inventory wird bei jedem Job frisch aus dem Repository gelesen"
+msgstr "Cet inventaire est relu depuis le dépôt à chaque job"
+
+msgid "Gruppen und Hosts"
+msgstr "Groupes et hôtes"
+
+#, python-format
+msgid "%(n)s Host"
+msgid_plural "%(n)s Hosts"
+msgstr[0] "%(n)s hôte"
+msgstr[1] "%(n)s hôtes"
+
+msgid "Gruppe"
+msgstr "Groupe"
+
+msgid "Untergruppen"
+msgstr "Sous-groupes"
+
+msgid "keine"
+msgstr "aucun"
+
+#, python-format
+msgid "Beim Speichern prüft %(APP_NAME)s das Inventory mit ansible-inventory"
+msgstr ""
+"À l'enregistrement, %(APP_NAME)s vérifie l'inventaire avec ansible-inventory"
+
+msgid "Prüfen und speichern"
+msgstr "Vérifier et enregistrer"
+
+msgid "SSH-Host-Keys prüfen"
+msgstr "Vérifier les clés d'hôte SSH"
+
+msgid ""
+"Ansible verbindet nur mit Servern, deren Host-Key in known_hosts steht. So "
+"erkennt Tachyon, wenn sich jemand als dein Server ausgibt (Man-in-the-"
+"Middle). Der Scan holt die Schlüssel, übernommen werden sie erst nach deinem"
+" Vergleich"
+msgstr ""
+"Ansible ne se connecte qu'aux serveurs dont la clé d'hôte figure dans "
+"known_hosts. Tachyon détecte ainsi si quelqu'un se fait passer pour votre "
+"serveur (man in the middle). Le scan récupère les clés, elles ne sont "
+"enregistrées qu'après votre comparaison"
+
+msgid "Ablauf"
+msgstr "Étapes"
+
+msgid "Gescannt"
+msgstr "Scanné"
+
+#, python-format
+msgid "%(n)s von %(total)s Hosts erreicht"
+msgstr "%(n)s hôtes joints sur %(total)s"
+
+msgid "Fingerprints vergleichen"
+msgstr "Comparer les empreintes"
+
+msgid "Auf dem Server ausführen und mit der Liste unten vergleichen"
+msgstr "Exécuter sur le serveur et comparer avec la liste ci-dessous"
+
+msgid "Übernehmen"
+msgstr "Enregistrer"
+
+msgid "In known_hosts des Inventars speichern"
+msgstr "Enregistrer dans le known_hosts de l'inventaire"
+
+msgid ""
+"Auf jedem Server ausführen, am besten über die Konsole oder eine bereits "
+"vertraute Verbindung"
+msgstr ""
+"Exécuter sur chaque serveur, idéalement via la console ou une connexion déjà"
+" fiable"
+
+msgid ""
+"Zeigt den Fingerprint des eigenen Host-Keys. Stimmt er mit der Zeile hier "
+"überein, ist der Schlüssel echt. Für RSA oder ECDSA den Dateinamen anpassen,"
+" z. B. ssh_host_rsa_key.pub"
+msgstr ""
+"Affiche l'empreinte de la clé d'hôte du serveur. Si elle correspond à la "
+"ligne ici, la clé est authentique. Pour RSA ou ECDSA, adaptez le nom du "
+"fichier, p. ex. ssh_host_rsa_key.pub"
+
+msgid "Befehl kopieren"
+msgstr "Copier la commande"
+
+#, python-format
+msgid "%(n)s Host mit geändertem Schlüssel."
+msgid_plural "%(n)s Hosts mit geändertem Schlüssel."
+msgstr[0] "%(n)s hôte avec une clé modifiée."
+msgstr[1] "%(n)s hôtes avec une clé modifiée."
+
+msgid ""
+"Das passiert nach einer Neuinstallation, kann aber auch ein Angriff sein. "
+"Nur übernehmen, wenn du die Änderung erklären kannst"
+msgstr ""
+"Cela arrive après une réinstallation, mais peut aussi être une attaque. "
+"N'acceptez que si vous pouvez expliquer le changement"
+
+msgid "Gefunden"
+msgstr "Trouvé"
+
+#, python-format
+msgid "%(k)s Schlüssel"
+msgid_plural "%(k)s Schlüssel"
+msgstr[0] "%(k)s clé"
+msgstr[1] "%(k)s clés"
+
+msgid "Anderer Schlüssel als bisher hinterlegt"
+msgstr "Clé différente de celle enregistrée"
+
+msgid "Noch nicht in known_hosts"
+msgstr "Pas encore dans known_hosts"
+
+msgid "Bereits hinterlegt, unverändert"
+msgstr "Déjà enregistrée, inchangée"
+
+msgid "Bekannt"
+msgstr "Connue"
+
+msgid "empfohlen"
+msgstr "recommandé"
+
+msgid "Fingerprint kopieren"
+msgstr "Copier l'empreinte"
+
+msgid "Kein Server hat geantwortet"
+msgstr "Aucun serveur n'a répondu"
+
+msgid "Nicht erreicht"
+msgstr "Non joint"
+
+msgid ""
+"Keine Antwort innerhalb von 5 Sekunden. Adresse, Port und Firewall prüfen, "
+"Tachyon muss den Server per SSH erreichen"
+msgstr ""
+"Pas de réponse en 5 secondes. Vérifiez l'adresse, le port et le pare-feu, "
+"Tachyon doit joindre le serveur en SSH"
+
+msgid "SSH-Host-Keys übernehmen"
+msgstr "Enregistrer les clés d'hôte SSH"
+
+#, python-format
+msgid ""
+"Achtung: %(n)s Host mit geändertem Schlüssel. Der alte Schlüssel wird "
+"ersetzt. Hast du die Fingerprints auf den Servern geprüft?"
+msgid_plural ""
+"Achtung: %(n)s Hosts mit geändertem Schlüssel. Der alte Schlüssel wird "
+"ersetzt. Hast du die Fingerprints auf den Servern geprüft?"
+msgstr[0] ""
+"Attention : %(n)s hôte avec une clé modifiée. L'ancienne clé sera remplacée."
+" Avez-vous vérifié les empreintes sur les serveurs ?"
+msgstr[1] ""
+"Attention : %(n)s hôtes avec une clé modifiée. Les anciennes clés seront "
+"remplacées. Avez-vous vérifié les empreintes sur les serveurs ?"
+
+msgid ""
+"Tachyon vertraut danach diesen Hosts. Hast du die Fingerprints mit den "
+"Servern verglichen?"
+msgstr ""
+"Tachyon fera ensuite confiance à ces hôtes. Avez-vous comparé les empreintes"
+" avec les serveurs ?"
+
+msgid "Wird übernommen …"
+msgstr "Enregistrement …"
+
+msgid "Fingerprints stimmen, übernehmen"
+msgstr "Les empreintes correspondent, enregistrer"
+
+msgid ""
+"Ziel-Hosts der Jobs. Statisch hier gepflegt oder als Datei aus einem "
+"Repository"
+msgstr "Hôtes cibles des jobs. Gérés ici ou fichier d'un dépôt"
+
+msgid "Neues Inventory"
+msgstr "Nouvel inventaire"
+
+msgid "zur Laufzeit"
+msgstr "à l'exécution"
+
+msgid "Noch keine Inventories"
+msgstr "Pas encore d'inventaires"
+
+msgid "Recovery-Codes"
+msgstr "Codes de récupération"
+
+msgid ""
+"Lade die Codes herunter oder drucke sie aus, erst dann geht es weiter. Sie "
+"werden nur jetzt angezeigt, jeder Code gilt einmal"
+msgstr ""
+"Téléchargez ou imprimez les codes, c'est seulement ensuite que vous pourrez "
+"continuer. Ils ne s'affichent qu'une fois, chaque code ne sert qu'une fois"
+
+#, python-format
+msgid "%(APP_NAME)s Recovery-Codes für %(user)s"
+msgstr "Codes de récupération %(APP_NAME)s pour %(user)s"
+
+msgid "10 Codes"
+msgstr "10 codes"
+
+msgid ""
+"Jeder Code gilt einmal. Sicher aufbewahren, nicht zusammen mit dem Handy"
+msgstr ""
+"Chaque code ne sert qu'une fois. Conservez-les en lieu sûr, pas avec votre "
+"téléphone"
+
+msgid "Drucken"
+msgstr "Imprimer"
+
+msgid "Gespeichert, weiter"
+msgstr "Enregistré, continuer"
+
+msgid "MFA ist Pflicht. Registriere mindestens einen Faktor"
+msgstr "La MFA est obligatoire. Enregistrez au moins un facteur"
+
+msgid ""
+"Zeitbasierte Einmal-Codes nach RFC 6238. Kompatibel mit Microsoft "
+"Authenticator, Google Authenticator, Aegis und 2FAS"
+msgstr ""
+"Codes à usage unique basés sur le temps selon la RFC 6238. Compatible avec "
+"Microsoft Authenticator, Google Authenticator, Aegis et 2FAS"
+
+msgid "Registriert"
+msgstr "Enregistré"
+
+msgid ""
+"Authenticator entfernen? Danach meldest du dich nur noch mit Security-Key an"
+msgstr ""
+"Supprimer l'authentificateur ? Vous ne vous connecterez ensuite qu'avec une "
+"clé de sécurité"
+
+msgid "Authenticator entfernen"
+msgstr "Supprimer l'authentificateur"
+
+msgid "Authenticator neu registrieren"
+msgstr "Réenregistrer l'authentificateur"
+
+msgid ""
+"Der bisherige Authenticator wird ersetzt, sobald du den neuen bestätigst"
+msgstr ""
+"L'authentificateur actuel est remplacé dès que vous confirmez le nouveau"
+
+msgid "Weiter"
+msgstr "Continuer"
+
+msgid "Authenticator registrieren"
+msgstr "Enregistrer l'authentificateur"
+
+msgid "Security-Keys (FIDO2)"
+msgstr "Clés de sécurité (FIDO2)"
+
+msgid ""
+"Hardware-Authenticator nach FIDO2/WebAuthn, z. B. YubiKey, über USB oder "
+"NFC. Phishing-resistent durch Origin-Bindung"
+msgstr ""
+"Authentificateur matériel FIDO2/WebAuthn, p. ex. YubiKey, en USB ou NFC. "
+"Résistant au phishing grâce à la liaison à l'origine"
+
+#, python-format
+msgid "%(n)s aktiv"
+msgstr "%(n)s actives"
+
+#, python-format
+msgid "Registriert am %(d)s"
+msgstr "Enregistrée le %(d)s"
+
+msgid "Security-Key entfernen"
+msgstr "Supprimer la clé de sécurité"
+
+msgid "Bezeichnung"
+msgstr "Libellé"
+
+msgid "z. B. YubiKey 5C NFC"
+msgstr "p. ex. YubiKey 5C NFC"
+
+msgid "Security-Key registrieren"
+msgstr "Enregistrer une clé de sécurité"
+
+msgid ""
+"Einmal-Codes für den Fall, dass kein Faktor verfügbar ist. Neu erzeugte "
+"Codes ersetzen alle bisherigen"
+msgstr ""
+"Codes à usage unique au cas où aucun facteur n'est disponible. Les nouveaux "
+"codes remplacent tous les précédents"
+
+#, python-format
+msgid "%(left)s von %(total)s verfügbar"
+msgstr "%(left)s sur %(total)s disponibles"
+
+msgid ""
+"Alle bisherigen Recovery-Codes werden sofort ungültig. Speichere die neuen "
+"Codes direkt danach"
+msgstr ""
+"Tous les codes de récupération précédents deviennent immédiatement "
+"invalides. Enregistrez les nouveaux juste après"
+
+msgid "Neue Codes erzeugen"
+msgstr "Générer de nouveaux codes"
+
+msgid ""
+"Scanne den QR-Code mit deinem Authenticator und gib den TOTP-Code ein. Erst "
+"danach ist die Registrierung aktiv"
+msgstr ""
+"Scannez le QR code avec votre authentificateur et saisissez le code TOTP. "
+"L'enregistrement n'est actif qu'ensuite"
+
+msgid "QR-Code für den Authenticator"
+msgstr "QR code pour l'authentificateur"
+
+msgid ""
+"Scannen geht nicht? Secret manuell eintragen: TOTP, SHA-1, 6 Stellen, 30 "
+"Sekunden"
+msgstr ""
+"Impossible de scanner ? Saisissez le secret à la main : TOTP, SHA-1, 6 "
+"chiffres, 30 secondes"
+
+msgid "TOTP-Code"
+msgstr "Code TOTP"
+
+msgid "Anmeldung bestätigen"
+msgstr "Confirmer la connexion"
+
+msgid "tachyon anmelden --mfa"
+msgstr "tachyon login --mfa"
+
+msgid "Passwort geprüft"
+msgstr "mot de passe vérifié"
+
+msgid "TASK [Security-Key]"
+msgstr "TASK [Clé de sécurité]"
+
+msgid "Security-Key verwenden"
+msgstr "Utiliser la clé de sécurité"
+
+msgid "Key einstecken und berühren, wenn er blinkt"
+msgstr "Insérez la clé et touchez-la quand elle clignote"
+
+msgid "TASK [TOTP-Code]"
+msgstr "TASK [Code TOTP]"
+
+msgid "TASK [Recovery-Code]"
+msgstr "TASK [Code de récupération]"
+
+msgid "6-stelliger TOTP-Code oder Recovery-Code (XXXXX-XXXXX)"
+msgstr "Code TOTP à 6 chiffres ou code de récupération (XXXXX-XXXXX)"
+
+msgid "Recovery-Code (XXXXX-XXXXX), falls der Security-Key fehlt"
+msgstr "Code de récupération (XXXXX-XXXXX), si la clé de sécurité manque"
+
+msgid "Code bestätigen"
+msgstr "Confirmer le code"
+
+msgid "Benachrichtigung"
+msgstr "Notification"
+
+msgid "Eine Webhook-URL ist gespeichert"
+msgstr "Une URL de webhook est enregistrée"
+
+msgid "Ereignisse"
+msgstr "Événements"
+
+msgid ""
+"Meldungen per E-Mail oder in einen Microsoft-Teams-Kanal, wenn Jobs "
+"fehlschlagen, Drift finden oder erfolgreich sind"
+msgstr ""
+"Messages par e-mail ou dans un canal Microsoft Teams lorsque des jobs "
+"échouent, détectent une dérive ou réussissent"
+
+msgid "Neuer Kanal"
+msgstr "Nouveau canal"
+
+msgid ""
+"E-Mail ist nicht eingerichtet. Die Administration setzt dafür "
+"TACHYON_SMTP_HOST und die weiteren SMTP-Einstellungen"
+msgstr ""
+"L'e-mail n'est pas configuré. L'administration l'active avec "
+"TACHYON_SMTP_HOST et les autres paramètres SMTP"
+
+msgid "Zuletzt gesendet"
+msgstr "Dernier envoi"
+
+msgid "Inaktiv"
+msgstr "Inactive"
+
+msgid "Webhook-URL (verschlüsselt)"
+msgstr "URL du webhook (chiffrée)"
+
+msgid "Testnachricht senden"
+msgstr "Envoyer un message de test"
+
+msgid "Kanal löschen?"
+msgstr "Supprimer le canal ?"
+
+msgid "Noch keine Kanäle"
+msgstr "Pas encore de canaux"
+
+#, python-format
+msgid "Rollen konnten nicht geladen werden: %(error)s"
+msgstr "Impossible de charger les rôles : %(error)s"
+
+#, python-format
+msgid "%(n)s Rolle in %(name)s (Branch %(branch)s)"
+msgid_plural "%(n)s Rollen in %(name)s (Branch %(branch)s)"
+msgstr[0] "%(n)s rôle dans %(name)s (branche %(branch)s)"
+msgstr[1] "%(n)s rôles dans %(name)s (branche %(branch)s)"
+
+msgid "Rollen laden"
+msgstr "Charger les rôles"
+
+msgid ""
+"Ein Job-Template verbindet Playbook, Inventory und Credentials. Von hier "
+"startest du Jobs"
+msgstr ""
+"Un modèle de job réunit playbook, inventaire et identifiants. C'est d'ici "
+"que vous lancez les jobs"
+
+msgid "Neues Job-Template"
+msgstr "Nouveau modèle de job"
+
+msgid "Label"
+msgstr "Label"
+
+msgid "Playbook / Rolle"
+msgstr "Playbook / rôle"
+
+msgid "Check-Mode mit Start-Formular"
+msgstr "Mode check avec formulaire de lancement"
+
+msgid "Apply mit Start-Formular"
+msgstr "Appliquer avec formulaire de lancement"
+
+msgid "Check-Mode (--check --diff), ändert nichts"
+msgstr "Mode check (--check --diff), ne modifie rien"
+
+msgid "Apply ausführen"
+msgstr "Exécuter en mode Appliquer"
+
+msgid "Apply: Job ausführen"
+msgstr "Appliquer : exécuter le job"
+
+msgid "Mit Optionen starten"
+msgstr "Lancer avec options"
+
+msgid "Mit Optionen starten: Limit, Variablen, Verbosity … nur für diesen Job"
+msgstr ""
+"Lancer avec options : limite, variables, verbosity … pour ce job uniquement"
+
+msgid "Kopie mit allen Einstellungen anlegen"
+msgstr "Créer une copie avec tous les réglages"
+
+msgid "Keine Job-Templates mit diesem Label"
+msgstr "Aucun job template avec ce label"
+
+msgid "Noch keine Job-Templates"
+msgstr "Pas encore de modèles de job"
+
+msgid "Neues Projekt"
+msgstr "Nouveau projet"
+
+msgid "Du wirst automatisch Owner des Projekts"
+msgstr "Vous devenez automatiquement owner du projet"
+
+msgid "Mitglied speichern"
+msgstr "Enregistrer le membre"
+
+msgid "Fehlt jemand in der Liste?"
+msgstr "Quelqu'un manque dans la liste ?"
+
+#, python-format
+msgid ""
+"Lege die Person unter <a href=\"%(users_url)s\">Administration › "
+"Benutzer</a> an"
+msgstr ""
+"Créez la personne sous <a href=\"%(users_url)s\">Administration › "
+"Utilisateurs</a>"
+
+msgid "Eine Person mit Admin-Rechten legt neue Benutzer an"
+msgstr ""
+"Une personne disposant des droits d'administrateur crée les nouveaux "
+"utilisateurs"
+
+msgid "Rollen"
+msgstr "Rôles"
+
+msgid "Berechtigungen"
+msgstr "Autorisations"
+
+msgid "Projekt und Jobs ansehen"
+msgstr "Voir le projet et les jobs"
+
+msgid "zusätzlich Jobs starten"
+msgstr "en plus lancer des jobs"
+
+msgid "zusätzlich Job-Templates, Inventories und Credentials bearbeiten"
+msgstr "en plus modifier les modèles de job, inventaires et identifiants"
+
+msgid "zusätzlich Mitglieder verwalten und das Projekt löschen"
+msgstr "en plus gérer les membres et supprimer le projet"
+
+msgid "Jedes Projekt hat eigene Mitglieder, Rollen und Credentials"
+msgstr "Chaque projet a ses propres membres, rôles et identifiants"
+
+msgid "Noch keine Projekte"
+msgstr "Pas encore de projets"
+
+msgid ""
+"Git-Repositories mit den Playbooks. Jeder Job klont sie frisch auf einen "
+"festen Commit"
+msgstr ""
+"Dépôts Git avec les playbooks. Chaque job les clone à neuf sur un commit "
+"fixe"
+
+msgid "Neues Repository"
+msgstr "Nouveau dépôt"
+
+msgid "Verbindung testen"
+msgstr "Tester la connexion"
+
+msgid "Noch keine Repositories"
+msgstr "Pas encore de dépôts"
+
+#, python-format
+msgid ""
+"Wartet, bis Job #%(n)s fertig ist; gleichzeitige Jobs sind für dieses "
+"Template aus"
+msgstr ""
+"En attente de la fin du job #%(n)s ; les jobs simultanés sont désactivés "
+"pour ce modèle"
+
+msgid "Job ansehen"
+msgstr "Voir le job"
+
+msgid "Diagnose"
+msgstr "Diagnostic"
+
+msgid "Ergebnis pro Host"
+msgstr "Résultat par hôte"
+
+msgid "Alle Hosts"
+msgstr "Tous les hôtes"
+
+msgid "Verlauf dieses Hosts"
+msgstr "Historique de cet hôte"
+
+msgid "Job stoppen"
+msgstr "Arrêter le job"
+
+#, python-format
+msgid ""
+"Job #%(n)s wird abgebrochen. Bereits ausgeführte Tasks werden nicht "
+"zurückgenommen, Hosts können in einem Zwischenstand bleiben"
+msgstr ""
+"Le job #%(n)s va être interrompu. Les tâches déjà exécutées ne sont pas "
+"annulées, les hôtes peuvent rester dans un état intermédiaire"
+
+msgid "Stoppen"
+msgstr "Arrêter"
+
+msgid "Wird abgebrochen"
+msgstr "Interruption en cours"
+
+msgid "Stop"
+msgstr "Arrêter"
+
+msgid "Rerun mit Apply"
+msgstr "Relancer en mode Appliquer"
+
+#, python-format
+msgid ""
+"Job #%(n)s wird mit denselben Einstellungen erneut mit Apply ausgeführt. Die"
+" Änderungen werden auf den Hosts wirklich durchgeführt"
+msgstr ""
+"Le job #%(n)s sera relancé avec les mêmes paramètres en mode Appliquer. Les "
+"modifications seront réellement effectuées sur les hôtes"
+
+msgid "Rerun"
+msgstr "Relancer"
+
+msgid "Neuer Job mit denselben Einstellungen, dieser bleibt in der Historie"
+msgstr ""
+"Nouveau job avec les mêmes paramètres, celui-ci reste dans l'historique"
+
+msgid "Fehlgeschlagene Hosts erneut"
+msgstr "Relancer les hôtes en échec"
+
+#, python-format
+msgid ""
+"Nur der fehlgeschlagene oder nicht erreichbare Host wird erneut ausgeführt"
+msgid_plural ""
+"Nur die %(n)s fehlgeschlagenen oder nicht erreichbaren Hosts werden erneut "
+"ausgeführt"
+msgstr[0] "Seul l'hôte en échec ou injoignable est relancé"
+msgstr[1] "Seuls les %(n)s hôtes en échec ou injoignables sont relancés"
+
+msgid "Neuer Job nur auf den fehlgeschlagenen Hosts"
+msgstr "Nouveau job uniquement sur les hôtes en échec"
+
+#, python-format
+msgid "%(n)s fehlgeschlagener Host"
+msgid_plural "%(n)s fehlgeschlagene Hosts"
+msgstr[0] "%(n)s hôte en échec"
+msgstr[1] "%(n)s hôtes en échec"
+
+msgid "nicht geklont"
+msgstr "non cloné"
+
+msgid "wird geklont"
+msgstr "clonage en cours"
+
+msgid "läuft noch"
+msgstr "toujours en cours"
+
+msgid "Ad-hoc-Befehl"
+msgstr "Commande ad hoc"
+
+msgid ""
+"Ein Ansible-Modul direkt auf Hosts ausführen, ohne Playbook. Jeder Befehl "
+"steht im Prüfprotokoll"
+msgstr ""
+"Exécuter un module Ansible directement sur les hôtes, sans playbook. Chaque "
+"commande est inscrite au journal d'audit"
+
+msgid "nur Module mit Check-Unterstützung, ändert nichts"
+msgstr "uniquement les modules compatibles check, ne modifie rien"
+
+msgid "Ausführen"
+msgstr "Exécuter"
+
+msgid "Der Befehl läuft wirklich auf den Hosts"
+msgstr "La commande s'exécute réellement sur les hôtes"
+
+msgid "Befehl starten"
+msgstr "Lancer la commande"
+
+msgid "Gestartet"
+msgstr "Lancé"
+
+#, python-format
+msgid "Rerun von Job #%(n)s"
+msgstr "Relance du job #%(n)s"
+
+msgid "Reruns:"
+msgstr "Relances :"
+
+#, python-format
+msgid "Schritt %(n)s von Workflow «%(w)s»"
+msgstr "Étape %(n)s du workflow « %(w)s »"
+
+msgid "Job-Output"
+msgstr "Sortie du job"
+
+msgid "Output durchsuchen"
+msgstr "Rechercher dans la sortie"
+
+msgid "Nur changed und failed"
+msgstr "Seulement changed et failed"
+
+msgid "Auto-Scroll"
+msgstr "Défilement auto"
+
+msgid "Ganzen Output kopieren"
+msgstr "Copier toute la sortie"
+
+msgid "Output als Textdatei herunterladen"
+msgstr "Télécharger la sortie en fichier texte"
+
+#, python-format
+msgid "%(name)s starten"
+msgstr "Lancer %(name)s"
+
+#, python-format
+msgid "%(target)s auf «%(inv)s». Werte gelten nur für diesen Job"
+msgstr "%(target)s sur «%(inv)s». Les valeurs ne s'appliquent qu'à ce job"
+
+msgid ""
+"Als Bearbeiter kannst du alle Werte für diesen Job ändern. Vorgaben aus dem "
+"Template sind eingetragen"
+msgstr ""
+"En tant qu'éditeur, tu peux modifier toutes les valeurs de ce job. Les "
+"valeurs du modèle sont pré-remplies"
+
+msgid "--check --diff, ändert nichts"
+msgstr "--check --diff, ne modifie rien"
+
+msgid "Änderungen werden auf den Hosts durchgeführt"
+msgstr "Les modifications sont effectuées sur les hôtes"
+
+msgid "Job starten"
+msgstr "Lancer le job"
+
+#, python-format
+msgid "%(n)s Fehler als gelesen markieren"
+msgid_plural "%(n)s Fehler als gelesen markieren"
+msgstr[0] "Marquer %(n)s échec comme lu"
+msgstr[1] "Marquer %(n)s échecs comme lus"
+
+msgid "Dauer"
+msgstr "Durée"
+
+msgid "Keine Jobs für diesen Filter"
+msgstr "Aucun job pour ce filtre"
+
+msgid ""
+"Letzter Check-Mode-Lauf pro Job-Template. Hosts mit «changed» weichen vom "
+"Playbook ab"
+msgstr ""
+"Dernière exécution en mode check par modèle de job. Les hôtes avec «changed»"
+" s'écartent du playbook"
+
+msgid "Letzte Prüfung"
+msgstr "Dernière vérification"
+
+#, python-format
+msgid "Drift auf %(n)s Host"
+msgid_plural "Drift auf %(n)s Hosts"
+msgstr[0] "Dérive sur %(n)s hôte"
+msgstr[1] "Dérive sur %(n)s hôtes"
+
+msgid "Kein Drift"
+msgstr "Aucune dérive"
+
+msgid "Prüfung fehlgeschlagen"
+msgstr "Vérification échouée"
+
+msgid "Noch nie im Check-Mode geprüft"
+msgstr "Jamais vérifié en mode check"
+
+msgid ""
+"Job-Templates automatisch starten. Im Check-Mode erkennt Tachyon Drift: "
+"Hosts, deren Ist-Zustand vom Playbook abweicht"
+msgstr ""
+"Lancer les modèles de job automatiquement. En mode check, Tachyon détecte la"
+" dérive : les hôtes dont l'état réel s'écarte du playbook"
+
+msgid "Neuer Zeitplan"
+msgstr "Nouvelle planification"
+
+msgid "Nächster Start"
+msgstr "Prochain lancement"
+
+msgid "Zeitplan löschen?"
+msgstr "Supprimer la planification ?"
+
+msgid "Noch keine Zeitpläne"
+msgstr "Pas encore de planifications"
+
+#, python-format
+msgid ""
+"Fünf Felder: Minute, Stunde, Tag, Monat, Wochentag (0 oder 7 = Sonntag). "
+"Zeitzone: %(tz)s"
+msgstr ""
+"Cinq champs : minute, heure, jour, mois, jour de la semaine (0 ou 7 = "
+"dimanche). Fuseau horaire : %(tz)s"
+
+msgid "täglich um 03:00"
+msgstr "tous les jours à 03:00"
+
+msgid "Montag bis Freitag um 06:30"
+msgstr "du lundi au vendredi à 06:30"
+
+msgid "alle 15 Minuten"
+msgstr "toutes les 15 minutes"
+
+msgid "sonntags um 22:00"
+msgstr "le dimanche à 22:00"
+
+msgid "Secret-Store"
+msgstr "Coffre de secrets"
+
+msgid ""
+"Die Rechte im Tresor (Policy oder Zugriffsrichtlinie) sollen nur die Secrets"
+" der freigegebenen Projekte erlauben"
+msgstr ""
+"Les droits dans le coffre (policy ou stratégie d'accès) ne doivent autoriser"
+" que les secrets des projets autorisés"
+
+msgid "Ein Geheimnis ist gespeichert"
+msgstr "Un secret est enregistré"
+
+msgid ""
+"Externe Tresore (HashiCorp Vault, OpenBao, Azure Key Vault). Credentials "
+"lesen ihr Geheimnis erst beim Start eines Jobs"
+msgstr ""
+"Coffres externes (HashiCorp Vault, OpenBao, Azure Key Vault). Les "
+"identifiants lisent leur secret seulement au lancement d'un job"
+
+msgid "Neuer Secret-Store"
+msgstr "Nouveau coffre de secrets"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Anmeldung prüfen"
+msgstr "Tester l'authentification"
+
+msgid "Secret-Store löschen?"
+msgstr "Supprimer le coffre de secrets ?"
+
+msgid "Noch keine Secret-Stores"
+msgstr "Pas encore de coffres de secrets"
+
+msgid "Eine Variable auf dem Server hat Vorrang und sperrt das Feld"
+msgstr "Une variable sur le serveur est prioritaire et verrouille le champ"
+
+#, python-format
+msgid "Ändern ist nur bis %(m)s Minuten nach der Anmeldung möglich."
+msgstr ""
+"Les modifications ne sont possibles que jusqu'à %(m)s minutes après la "
+"connexion."
+
+msgid "Neu anmelden"
+msgstr "Se reconnecter"
+
+msgid "Test-Mail an mich"
+msgstr "E-mail de test pour moi"
+
+msgid "Team"
+msgstr "Équipe"
+
+msgid "Team löschen? Die Mitglieder verlieren den Zugriff über dieses Team"
+msgstr ""
+"Supprimer l'équipe ? Les membres perdent l'accès accordé par cette équipe"
+
+msgid "Fertig"
+msgstr "Terminé"
+
+msgid "Projekte und Rollen"
+msgstr "Projets et rôles"
+
+msgid "Hinzufügen"
+msgstr "Ajouter"
+
+msgid "Neues Team"
+msgstr "Nouvelle équipe"
+
+msgid "Noch keine Teams"
+msgstr "Pas encore d'équipes"
+
+msgid "Anfrage fehlgeschlagen"
+msgstr "La requête a échoué"
+
+msgid ""
+"Abgebrochen, Zeit abgelaufen oder Key nicht registriert. Erneut versuchen"
+msgstr "Interrompu, délai dépassé ou clé non enregistrée. Réessayez"
+
+msgid "Adresse passt nicht zur Konfiguration (TACHYON_WEBAUTHN_ORIGINS)"
+msgstr ""
+"L'adresse ne correspond pas à la configuration (TACHYON_WEBAUTHN_ORIGINS)"
+
+msgid ""
+"Dieser Browser unterstützt keine Security-Keys. Nutze einen aktuellen "
+"Browser über https oder localhost"
+msgstr ""
+"Ce navigateur ne prend pas en charge les clés de sécurité. Utilisez un "
+"navigateur récent en https ou sur localhost"
+
+msgid "Key berühren, wenn er blinkt"
+msgstr "Touchez la clé quand elle clignote"
+
+msgid "Kopiert"
+msgstr "Copié"
+
+msgid "Kopieren nicht möglich, bitte markieren"
+msgstr "Copie impossible, veuillez sélectionner le texte"
+
+msgid "YAML gültig"
+msgstr "YAML valide"
+
+msgid "Prüfung nicht erreichbar"
+msgstr "Vérification injoignable"
+
+msgid "Wechseln"
+msgstr "Changer"
+
+msgid "Eigenen Zeitraum wählen"
+msgstr "Choisir une période"
+
+msgid "Von – bis"
+msgstr "Du – au"
+
+msgid "Bis"
+msgstr "Au"
+
+msgid "Anwenden"
+msgstr "Appliquer"
+
+msgid "Wie die Teile zusammenhängen und wer was darf"
+msgstr "Comment les éléments s'articulent et qui peut faire quoi"
+
+msgid "So entsteht ein Job"
+msgstr "Comment naît un job"
+
+msgid ""
+"Repository, Inventory und Credential ergeben zusammen ein Job-Template; "
+"daraus entstehen Jobs"
+msgstr ""
+"Dépôt, inventaire et identifiant forment ensemble un modèle de job ; les "
+"jobs en découlent"
+
+msgid "Playbooks und Rollen aus Git"
+msgstr "Playbooks et rôles depuis Git"
+
+msgid "Welche Hosts"
+msgstr "Quels hôtes"
+
+msgid "Wie anmelden (SSH-Key, Passwort, Vault)"
+msgstr "Comment se connecter (clé SSH, mot de passe, vault)"
+
+msgid "Gemeinsame Variablen, optional"
+msgstr "Variables partagées, facultatif"
+
+msgid "Was, wo, wie: startbereit"
+msgstr "Quoi, où, comment : prêt à lancer"
+
+msgid "Ein Lauf mit Output und Ergebnis pro Host"
+msgstr "Une exécution avec sortie et résultat par hôte"
+
+msgid "gestartet von Hand"
+msgstr "lancé à la main"
+
+msgid "per Zeitplan"
+msgstr "par planification"
+
+msgid "per Webhook"
+msgstr "par webhook"
+
+msgid "in einem Workflow"
+msgstr "dans un workflow"
+
+msgid "per API"
+msgstr "par API"
+
+msgid "Begriffe"
+msgstr "Termes"
+
+msgid "Arbeitsbereich eines Teams. Alles andere gehört zu genau einem Projekt"
+msgstr ""
+"Espace de travail d'une équipe. Tout le reste appartient à un seul projet"
+
+msgid ""
+"Probelauf mit --check --diff: zeigt, was sich ändern würde, ändert nichts"
+msgstr "Essai avec --check --diff : montre ce qui changerait, ne modifie rien"
+
+msgid "Echter Lauf: Änderungen werden auf den Hosts durchgeführt"
+msgstr "Exécution réelle : les modifications sont appliquées sur les hôtes"
+
+msgid "Ein geplanter Check-Mode meldet changed: der Host weicht vom Soll ab"
+msgstr ""
+"Un check mode planifié signale changed : l'hôte s'écarte de l'état voulu"
+
+msgid "Survey"
+msgstr "Survey"
+
+msgid "Fragen beim Start; die Antworten werden zu Variablen"
+msgstr "Questions au lancement ; les réponses deviennent des variables"
+
+msgid "Mehrere Job-Templates nacheinander, optional mit Freigabe dazwischen"
+msgstr ""
+"Plusieurs modèles de job à la suite, avec approbation facultative entre eux"
+
+msgid "Ad hoc"
+msgstr "Ad hoc"
+
+msgid ""
+"Einzelner Befehl ohne Playbook, z. B. ping oder ein Neustart eines Dienstes"
+msgstr ""
+"Une commande isolée sans playbook, p. ex. ping ou redémarrer un service"
+
+msgid ""
+"Systeminformationen, die Ansible auf den Hosts sammelt (Betriebssystem, IP, "
+"Speicher)"
+msgstr ""
+"Informations système collectées par Ansible sur les hôtes (système, IP, "
+"mémoire)"
+
+msgid "Rollen im Projekt"
+msgstr "Rôles dans le projet"
+
+msgid "Jobs, Hosts und Output ansehen"
+msgstr "Voir jobs, hôtes et sortie"
+
+msgid "Jobs starten und stoppen"
+msgstr "Lancer et arrêter des jobs"
+
+msgid "Beim Start alle Optionen ändern"
+msgstr "Modifier toutes les options au lancement"
+
+msgid "Templates, Inventories, Credentials bearbeiten"
+msgstr "Modifier modèles, inventaires, identifiants"
+
+msgid "Mitglieder verwalten, Projekt löschen"
+msgstr "Gérer les membres, supprimer le projet"
+
+msgid "Gut zu wissen"
+msgstr "Bon à savoir"
+
+msgid ""
+"Jeder Job läuft isoliert in einem eigenen Container; Secrets sieht nur "
+"dieser Job"
+msgstr ""
+"Chaque job s'exécute isolé dans son propre conteneur ; seul ce job voit les "
+"secrets"
+
+msgid "Zuerst im Check-Mode starten, dann mit Apply"
+msgstr "Lance d'abord en check mode, puis avec apply"
+
+msgid ""
+"Nach einem Fehler startet «X fehlgeschlagene Hosts» nur diese Hosts neu"
+msgstr "Après un échec, « X hôtes en échec » relance uniquement ces hôtes"
+
+msgid ""
+"Maintainer können über «Mit Optionen starten» Limit, Variablen, Verbosity "
+"und mehr nur für einen Job ändern"
+msgstr ""
+"Les maintainers peuvent, via « Lancer avec options », modifier limite, "
+"variables, verbosity, etc. pour un seul job"
+
+msgid ""
+"YAML-Felder werden beim Tippen geprüft; ein Klick auf den Fehler springt in "
+"die Zeile"
+msgstr ""
+"Les champs YAML sont vérifiés pendant la saisie ; un clic sur l'erreur mène "
+"à la ligne"
+
+msgid "in installierten Komponenten. Details und verfügbare Fixes ansehen"
+msgstr ""
+"dans les composants installés. Voir les détails et les correctifs "
+"disponibles"
+
+msgid "Erste Schritte"
+msgstr "Premiers pas"
+
+#, python-format
+msgid "im Projekt %(name)s"
+msgstr "dans le projet %(name)s"
+
+#, python-format
+msgid "%(done)s von %(total)s erledigt"
+msgstr "%(done)s sur %(total)s faits"
+
+msgid "Wie hängt alles zusammen?"
+msgstr "Comment tout s'articule ?"
+
+msgid "Ausblenden"
+msgstr "Masquer"
+
+msgid "Fortschritt"
+msgstr "Progression"
+
+msgid ""
+"Lege ein Projekt an, verbinde ein Git-Repository mit deinen Playbooks und "
+"starte den ersten Job"
+msgstr ""
+"Créez un projet, connectez un dépôt Git avec vos playbooks et lancez le "
+"premier job"
+
+msgid ""
+"Du bist noch in keinem Projekt Mitglied. Bitte eine Person mit Admin-"
+"Rechten, dich hinzuzufügen"
+msgstr ""
+"Vous n'êtes encore membre d'aucun projet. Demandez à une personne disposant "
+"des droits d'administrateur de vous ajouter"
+
+msgid "Keine abgeschlossenen Jobs"
+msgstr "Aucun job terminé"
+
+#, python-format
+msgid "Erfolgsquote %(rate)s Prozent"
+msgstr "Taux de réussite de %(rate)s pour cent"
+
+msgid "Noch keine abgeschlossenen Jobs"
+msgstr "Pas encore de job terminé"
+
+msgid "Erfolgsquote"
+msgstr "Taux de réussite"
+
+#, python-format
+msgid "%(ok)s von %(total)s Jobs"
+msgstr "%(ok)s jobs sur %(total)s"
+
+msgid "Wartend"
+msgstr "En attente"
+
+msgid "Fehler mehr als im Vorzeitraum"
+msgstr "erreurs de plus que la période précédente"
+
+msgid "Fehler weniger als im Vorzeitraum"
+msgstr "erreurs de moins que la période précédente"
+
+msgid "Fehler wie im Vorzeitraum"
+msgstr "erreurs, comme la période précédente"
+
+msgid "behoben"
+msgstr "corrigés"
+
+#, python-format
+msgid "<b>%(n)s</b> Host betroffen"
+msgid_plural "<b>%(n)s</b> Hosts betroffen"
+msgstr[0] "<b>%(n)s</b> hôte concerné"
+msgstr[1] "<b>%(n)s</b> hôtes concernés"
+
+msgid ""
+"Jeder Punkt ist ein Abschnitt mit abgeschlossenen Jobs. Abschnitte ohne Jobs"
+" werden übersprungen. Grün ab 80 Prozent, gelb ab 50 Prozent, rot darunter"
+msgstr ""
+"Chaque point est une tranche avec des jobs terminés. Les tranches sans job "
+"sont ignorées. Vert dès 80 pour cent, jaune dès 50, rouge en dessous"
+
+#, python-format
+msgid "%(delta)s Punkte seit %(since)s"
+msgstr "%(delta)s points depuis le %(since)s"
+
+msgid "Keine abgeschlossenen Jobs im Zeitraum"
+msgstr "Aucun job terminé sur la période"
+
+msgid "Stündlich ansehen"
+msgstr "Voir par heure"
+
+msgid "Zuerst beheben"
+msgstr "À corriger en premier"
+
+msgid ""
+"Job-Templates, deren letzter abgeschlossener Job im Zeitraum fehlgeschlagen "
+"ist, neueste zuerst"
+msgstr ""
+"Modèles de job dont le dernier job terminé de la période a échoué, les plus "
+"récents d'abord"
+
+msgid "Alles in Ordnung"
+msgstr "Tout va bien"
+
+msgid "Keine fehlgeschlagenen Job-Templates im Zeitraum"
+msgstr "Aucun modèle de job en échec sur la période"
+
+msgid "Letzte Jobs"
+msgstr "Derniers jobs"
+
+msgid "Noch keine Jobs"
+msgstr "Pas encore de jobs"
+
+msgid "Deine Projekte"
+msgstr "Vos projets"
+
+msgid "Anwendung"
+msgstr "Application"
+
+msgid "Autor"
+msgstr "Auteur"
+
+msgid "Zweck"
+msgstr "Objectif"
+
+msgid "Ansible-Playbooks im Team ausführen, isoliert und nachvollziehbar"
+msgstr ""
+"Exécuter des playbooks Ansible en équipe, de manière isolée et traçable"
+
+msgid "Verwendete Open-Source-Software"
+msgstr "Logiciels open source utilisés"
+
+msgid "Komponente"
+msgstr "Composant"
+
+msgid "Lizenz"
+msgstr "Licence"
+
+msgid "Wofür"
+msgstr "Usage"
+
+#, python-format
+msgid ""
+"Ansible ist eine Marke von Red Hat, Inc. %(APP_NAME)s ist ein unabhängiges "
+"Projekt"
+msgstr ""
+"Ansible est une marque de Red Hat, Inc. %(APP_NAME)s est un projet "
+"indépendant"
+
+msgid "Webhook"
+msgstr "Webhook"
+
+msgid "Neuer Webhook"
+msgstr "Nouveau webhook"
+
+msgid "Startet"
+msgstr "Lance"
+
+msgid "Letzter Aufruf"
+msgstr "Dernier appel"
+
+msgid "aus"
+msgstr "désactivé"
+
+msgid "URL kopieren"
+msgstr "Copier l'URL"
+
+msgid "Neues Secret erzeugen? Das alte gilt sofort nicht mehr"
+msgstr "Créer un nouveau secret ? L'ancien cesse immédiatement de fonctionner"
+
+msgid "Neues Secret"
+msgstr "Nouveau secret"
+
+msgid "Webhook löschen?"
+msgstr "Supprimer le webhook ?"
+
+msgid "Noch keine Webhooks"
+msgstr "Pas encore de webhooks"
+
+msgid ""
+"Das Secret wird nur jetzt angezeigt. Trage URL und Secret in GitLab oder "
+"Azure DevOps ein"
+msgstr ""
+"Le secret n'est affiché que maintenant. Saisissez l'URL et le secret dans "
+"GitLab ou Azure DevOps"
+
+msgid "Secret"
+msgstr "Secret"
+
+msgid ""
+"GitLab: Projekt › Einstellungen › Webhooks. URL eintragen, Secret als "
+"«Secret token», Ereignisse «Push events» und/oder «Merge request events»."
+msgstr ""
+"GitLab : Projet › Settings › Webhooks. Saisissez l'URL, le secret comme « "
+"Secret token », les événements « Push events » et/ou « Merge request events "
+"»."
+
+msgid ""
+"Azure DevOps: Projekteinstellungen › Service Hooks › Web Hooks. Ereignis "
+"«Code pushed» oder «Pull request merge attempted», URL eintragen, als Basic-"
+"Authentifizierung einen beliebigen Benutzer und das Secret als Passwort."
+msgstr ""
+"Azure DevOps : Paramètres du projet › Service hooks › Web Hooks. Événement «"
+" Code pushed » ou « Pull request merge attempted », saisissez l'URL et, en "
+"authentification de base, n'importe quel utilisateur avec le secret comme "
+"mot de passe."
+
+msgid "Workflow abbrechen"
+msgstr "Annuler le workflow"
+
+msgid ""
+"Der laufende Job wird gestoppt, die übrigen Schritte werden nicht mehr "
+"ausgeführt"
+msgstr ""
+"Le job en cours est arrêté et les étapes restantes ne sont plus exécutées"
+
+msgid "Schritte"
+msgstr "Étapes"
+
+msgid "Freigabe"
+msgstr "Approbation"
+
+#, python-format
+msgid "Frist bis %(d)s"
+msgstr "Délai jusqu'au %(d)s"
+
+msgid "ohne Frist"
+msgstr "sans délai"
+
+#, python-format
+msgid "von %(u)s am %(d)s"
+msgstr "par %(u)s le %(d)s"
+
+msgid "Kommentar (optional)"
+msgstr "Commentaire (facultatif)"
+
+msgid "Kommentar"
+msgstr "Commentaire"
+
+msgid "Freigeben"
+msgstr "Approuver"
+
+msgid "Ablehnen"
+msgstr "Refuser"
+
+msgid ""
+"Freigeben dürfen Maintainer und Owner, aber nicht die Person, die den "
+"Workflow gestartet hat"
+msgstr ""
+"Les maintainers et owners peuvent approuver, mais pas la personne qui a "
+"lancé le workflow"
+
+msgid ""
+"Laufen nacheinander. Nach einem Fehler mit «Workflow stoppen» laufen nur "
+"noch Schritte «nach einem Fehler» und «immer»"
+msgstr ""
+"S'exécutent l'un après l'autre. Après un échec avec « arrêter le workflow »,"
+" seules les étapes « après un échec » et « toujours » s'exécutent"
+
+#, python-format
+msgid "Frist %(n)s Stunde"
+msgid_plural "Frist %(n)s Stunden"
+msgstr[0] "Délai de %(n)s heure"
+msgstr[1] "Délai de %(n)s heures"
+
+msgid "bei Fehler"
+msgstr "en cas d'erreur"
+
+msgid "Nach oben"
+msgstr "Monter"
+
+msgid "Nach unten"
+msgstr "Descendre"
+
+msgid "Schritt entfernen?"
+msgstr "Supprimer l'étape ?"
+
+msgid "Noch keine Schritte"
+msgstr "Pas encore d'étapes"
+
+msgid "Schritt hinzufügen"
+msgstr "Ajouter une étape"
+
+msgid "Startet einen Job und wartet auf das Ergebnis"
+msgstr "Lance un job et attend le résultat"
+
+msgid "Wartet, bis ein Maintainer oder Owner zustimmt"
+msgstr "Attend qu'un maintainer ou owner approuve"
+
+msgid ""
+"Job-Templates und Freigaben nacheinander ausführen, zum Beispiel Check-Mode,"
+" Freigabe, Apply"
+msgstr ""
+"Exécuter des job templates et des approbations l'un après l'autre, par "
+"exemple check mode, approbation, apply"
+
+msgid "Neuer Workflow"
+msgstr "Nouveau workflow"
+
+msgid "Workflow starten"
+msgstr "Lancer le workflow"
+
+#, python-format
+msgid ""
+"«%(name)s» wird gestartet. Die Job-Templates laufen mit ihren Standardwerten"
+msgstr ""
+"« %(name)s » va être lancé. Les job templates s'exécutent avec leurs valeurs"
+" par défaut"
+
+msgid "Starten"
+msgstr "Lancer"
+
+msgid "Workflow löschen? Der Verlauf bleibt erhalten"
+msgstr "Supprimer le workflow ? L'historique est conservé"
+
+msgid "Noch keine Workflows"
+msgstr "Pas encore de workflows"
+
+msgid "Verlauf"
+msgstr "Historique"
+
+msgid "Lauf"
+msgstr "Exécution"
+
+msgid "Noch kein Workflow gestartet"
+msgstr "Aucun workflow lancé pour l'instant"
+
+#, python-format
+msgid "%(von)s bis %(bis)s"
+msgstr "%(von)s au %(bis)s"
+
+msgid "Jetzt"
+msgstr "Maintenant"
+
+msgid "keine Jobs"
+msgstr "aucun job"
+
+#, python-format
+msgid "%(rate)s%% von %(total)s Job"
+msgid_plural "%(rate)s%% von %(total)s Jobs"
+msgstr[0] "%(rate)s%% de %(total)s job"
+msgstr[1] "%(rate)s%% de %(total)s jobs"
+
+#, python-format
+msgid "Erfolgsquote pro Stunde, %(range)s"
+msgstr "Taux de réussite par heure, %(range)s"
+
+#, python-format
+msgid "Erfolgsquote pro Tag, %(range)s"
+msgstr "Taux de réussite par jour, %(range)s"
+
+#, python-format
+msgid "Erfolgsquote pro Woche, %(range)s"
+msgstr "Taux de réussite par semaine, %(range)s"
+
+#, python-format
+msgid "Nur in einer Stunde Jobs (%(rate)s%%), ein Verlauf entsteht ab zwei"
+msgstr ""
+"Jobs sur une seule heure (%(rate)s%%), une tendance demande au moins deux"
+
+#, python-format
+msgid "Nur an einem Tag Jobs (%(rate)s%%), ein Verlauf entsteht ab zwei"
+msgstr ""
+"Jobs sur un seul jour (%(rate)s%%), une tendance demande au moins deux"
+
+#, python-format
+msgid "Nur in einer Woche Jobs (%(rate)s%%), ein Verlauf entsteht ab zwei"
+msgstr ""
+"Jobs sur une seule semaine (%(rate)s%%), une tendance demande au moins deux"
+
+msgid "Konto absichern"
+msgstr "Sécuriser le compte"
+
+msgid "Zweiten Faktor einrichten: Authenticator-App oder Security-Key"
+msgstr ""
+"Configurer un second facteur : application d'authentification ou clé de "
+"sécurité"
+
+msgid "Einrichten"
+msgstr "Configurer"
+
+msgid "Projekt anlegen"
+msgstr "Créer un projet"
+
+msgid ""
+"Ein Projekt bündelt Repositories, Inventories, Credentials und Jobs eines "
+"Teams"
+msgstr ""
+"Un projet regroupe dépôts, inventaires, identifiants et jobs d'une équipe"
+
+msgid ""
+"Bitte eine Person mit Admin-Rechten, dich zu einem Projekt hinzuzufügen"
+msgstr "Demande à un administrateur de t'ajouter à un projet"
+
+msgid "Ersten Job starten"
+msgstr "Lance ton premier job"
+
+msgid ""
+"Unter Job-Templates einen Job im Check-Mode starten: zeigt Änderungen, "
+"ändert nichts"
+msgstr ""
+"Dans les modèles de job, lance un job en check mode : montre les changements"
+" sans rien modifier"
+
+msgid "Zu den Job-Templates"
+msgstr "Vers les modèles de job"
+
+msgid "Repository verbinden"
+msgstr "Connecter un dépôt"
+
+msgid "Git-Repository mit deinen Playbooks (GitLab, GitHub, Azure DevOps)"
+msgstr "Dépôt Git avec tes playbooks (GitLab, GitHub, Azure DevOps)"
+
+msgid "Credential anlegen"
+msgstr "Créer un identifiant"
+
+msgid ""
+"SSH-Key oder Passwort, mit dem sich Ansible an den Hosts anmeldet; wird "
+"verschlüsselt gespeichert"
+msgstr ""
+"Clé SSH ou mot de passe utilisé par Ansible pour se connecter aux hôtes ; "
+"stocké chiffré"
+
+msgid "Inventory anlegen"
+msgstr "Créer un inventaire"
+
+msgid ""
+"Liste der Hosts und Gruppen, direkt eingetragen, aus dem Repository oder aus"
+" Proxmox/Azure"
+msgstr ""
+"Liste des hôtes et groupes, saisie directement, depuis le dépôt ou depuis "
+"Proxmox/Azure"
+
+msgid "Job-Template anlegen"
+msgstr "Créer un modèle de job"
+
+msgid "Verbindet Playbook, Inventory und Credential zu einem startbaren Job"
+msgstr "Associe playbook, inventaire et identifiant en un job prêt à lancer"
+
+msgid ""
+"Zuerst im Check-Mode: zeigt, was sich ändern würde, ohne etwas zu ändern"
+msgstr "D'abord en check mode : montre ce qui changerait sans rien modifier"
+
+msgid "Benachrichtigung einrichten"
+msgstr "Configurer une notification"
+
+msgid "Bei Fehlern eine Meldung per E-Mail, Teams, Slack oder Mattermost"
+msgstr "Un message par e-mail, Teams, Slack ou Mattermost en cas d'échec"
+
+msgid "gerade eben"
+msgstr "à l'instant"
+
+#, python-format
+msgid "vor %(n)s Min."
+msgstr "il y a %(n)s min"
+
+#, python-format
+msgid "vor %(n)s Std."
+msgstr "il y a %(n)s h"
+
+#, python-format
+msgid "vor %(n)s Tag"
+msgid_plural "vor %(n)s Tagen"
+msgstr[0] "il y a %(n)s jour"
+msgstr[1] "il y a %(n)s jours"
+
+msgid "24 Std."
+msgstr "24 h"
+
+msgid "14 Tage"
+msgstr "14 jours"
+
+msgid "letzte 24 Std."
+msgstr "dernières 24 h"
+
+msgid "letzte 7 Tage"
+msgstr "7 derniers jours"
+
+msgid "letzte 14 Tage"
+msgstr "14 derniers jours"
+
+msgid "letzte 30 Tage"
+msgstr "30 derniers jours"
+
+msgid "letzte 90 Tage"
+msgstr "90 derniers jours"
+
+msgid "Bitte Start- und Enddatum angeben"
+msgstr "Veuillez indiquer les dates de début et de fin"
+
+msgid "Das Startdatum liegt nach dem Enddatum"
+msgstr "La date de début est après la date de fin"
+
+msgid "Das Enddatum liegt in der Zukunft"
+msgstr "La date de fin est dans le futur"
+
+#, python-format
+msgid "Der Zeitraum darf höchstens %(days)s Tage lang sein"
+msgstr "La période ne peut pas dépasser %(days)s jours"
+
+msgid "Web-Framework"
+msgstr "Framework web"
+
+msgid "Live-Aktualisierung im Browser, lokal ausgeliefert"
+msgstr "Mise à jour en direct dans le navigateur, servi localement"
+
+msgid "Apache-2.0 oder BSD-3-Clause"
+msgstr "Apache-2.0 ou BSD-3-Clause"
+
+msgid "Verschlüsselung der Credentials"
+msgstr "Chiffrement des identifiants"
+
+msgid "PostgreSQL-Anbindung"
+msgstr "Connexion à PostgreSQL"
+
+msgid "Job-Queue"
+msgstr "File d'attente des jobs"
+
+msgid "Verbindung zu Redis"
+msgstr "Connexion à Redis"
+
+msgid "Ausführung der Playbooks"
+msgstr "Exécution des playbooks"
+
+msgid "Webserver"
+msgstr "Serveur web"
+
+msgid "Auslieferung von CSS, JavaScript und Bildern"
+msgstr "Distribution du CSS, du JavaScript et des images"
+
+msgid "Content Security Policy"
+msgstr "Content Security Policy"
+
+msgid "Passwort-Hashes"
+msgstr "Hachages de mots de passe"
+
+msgid "TOTP (RFC 6238)"
+msgstr "TOTP (RFC 6238)"
+
+msgid "YAML lesen"
+msgstr "Lecture du YAML"
+
+msgid "Jobs als Kubernetes-Jobs"
+msgstr "Jobs en tant que jobs Kubernetes"
+
+msgid "nicht installiert"
+msgstr "non installé"
+
+msgid "Text zu lang"
+msgstr "Texte trop long"
+
+msgid "Ungültige Anfrage"
+msgstr "Requête invalide"
+
+msgid "Einrückung mit Tabulator, YAML erlaubt nur Leerzeichen"
+msgstr "Indentation avec une tabulation, YAML n'accepte que des espaces"
+
+#, python-format
+msgid "YAML ungültig: %(reason)s"
+msgstr "YAML invalide : %(reason)s"
+
+#, python-format
+msgid "Zeile %(line)s, Spalte %(column)s: %(reason)s"
+msgstr "Ligne %(line)s, colonne %(column)s : %(reason)s"
+
+#, python-format
+msgid ""
+"Zeile %(line)s: «%(key)s» kommt doppelt vor, es gilt nur der letzte Wert"
+msgstr ""
+"Ligne %(line)s : « %(key)s » apparaît deux fois, seule la dernière valeur "
+"compte"
+
+msgid "Bitte ein Job-Template oder einen Workflow wählen"
+msgstr "Veuillez choisir un job template ou un workflow"
+
+msgid "Leer = jeder Branch"
+msgstr "Vide = toute branche"
+
+msgid "Bei Push"
+msgstr "Lors d'un push"
+
+msgid "Bei Merge eines Merge/Pull Requests"
+msgstr "Lors de la fusion d'une merge/pull request"
+
+msgid "Ignoriert"
+msgstr "Ignoré"
+
+msgid "Abgelehnt"
+msgstr "Refusé"
+
+msgid "Ungültig"
+msgstr "Non valide"
+
+msgid "Fehler beim Start"
+msgstr "Échec du lancement"
+
+msgid "Der Workflow hat keine Schritte"
+msgstr "Le workflow n'a pas d'étapes"
+
+#, python-format
+msgid "Schritt %(n)s: Das Job-Template wurde gelöscht"
+msgstr "Étape %(n)s : le job template a été supprimé"
+
+#, python-format
+msgid "Schritt %(n)s (%(t)s): %(e)s"
+msgstr "Étape %(n)s (%(t)s) : %(e)s"
+
+msgid "Das Job-Template wurde gelöscht"
+msgstr "Le job template a été supprimé"
+
+msgid "Diesen Namen gibt es in diesem Projekt schon"
+msgstr "Ce nom existe déjà dans ce projet"
+
+msgid "z. B. Patch auf Produktion ausrollen?"
+msgstr "p. ex. Déployer le correctif en production ?"
+
+msgid ""
+"Ohne Entscheid bis dann gilt die Freigabe als abgelehnt. 0 = ohne Frist"
+msgstr ""
+"Sans décision d'ici là, l'approbation est considérée comme refusée. 0 = sans"
+" délai"
+
+msgid "Bitte ein Job-Template wählen"
+msgstr "Veuillez choisir un job template"
+
+msgid "Höchstens 30 Tage"
+msgstr "30 jours au maximum"
+
+msgid "Workflow stoppen"
+msgstr "Arrêter le workflow"
+
+msgid "Weiter mit dem nächsten Schritt"
+msgstr "Continuer avec l'étape suivante"
+
+msgid "Wenn bisher alles erfolgreich war"
+msgstr "Si tout a réussi jusqu'ici"
+
+msgid "Nur nach einem Fehler (z. B. Rollback)"
+msgstr "Uniquement après un échec (p. ex. rollback)"
+
+msgid "Immer (z. B. Aufräumen, Meldung)"
+msgstr "Toujours (p. ex. nettoyage, notification)"
+
+msgid "Bei Fehler"
+msgstr "En cas d'erreur"
+
+msgid "Frage"
+msgstr "Question"
+
+msgid "Wartet auf Freigabe"
+msgstr "En attente d'approbation"
+
+msgid "Ausstehend"
+msgstr "En attente"
+
+msgid "Freigegeben"
+msgstr "Approuvé"
+
+msgid "Frist abgelaufen"
+msgstr "Délai expiré"
+
+msgid "Übersprungen"
+msgstr "Ignoré"
