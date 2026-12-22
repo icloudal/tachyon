@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 17:56+0100\n"
+"POT-Creation-Date: 2026-12-22 18:58+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: ja\n"
@@ -2690,6 +2690,26 @@ msgstr "フィールドはちょうど 5 つ: 分 時 日 月 曜日"
 msgid "kein passender Zeitpunkt in den nächsten Jahren"
 msgstr "今後数年間に一致する日時がありません"
 
+#, python-format
+msgid "alle %(n)s Minuten"
+msgstr "%(n)s 分ごと"
+
+#, python-format
+msgid "jede Stunde um :%(m)02d"
+msgstr "毎時 :%(m)02d"
+
+#, python-format
+msgid "täglich um %(time)s"
+msgstr "毎日 %(time)s"
+
+#, python-format
+msgid "%(days)s um %(time)s"
+msgstr "%(days)s %(time)s"
+
+#, python-format
+msgid "am %(day)s. jedes Monats um %(time)s"
+msgstr "毎月 %(day)s 日 %(time)s"
+
 msgid "Wochentage"
 msgstr "曜日"
 
@@ -3704,6 +3724,9 @@ msgstr "ナビゲーションを折りたたむ／展開する（Ctrl+B）"
 msgid "Navigation (Strg+B)"
 msgstr "ナビゲーション（Ctrl+B）"
 
+msgid "Suche"
+msgstr "検索"
+
 msgid "Suchen"
 msgstr "検索"
 
@@ -4214,6 +4237,12 @@ msgid ""
 "Zum Beispiel «Test» und «Produktion» mit je eigenem Proxy oder eigenen NTP-"
 "Servern"
 msgstr "例: 「テスト」と「本番」で、それぞれ専用のプロキシや NTP サーバーを使う"
+
+msgid "Zur Startseite"
+msgstr "スタートページへ"
+
+msgid "Noch einmal versuchen"
+msgstr "もう一度試す"
 
 #, python-format
 msgid "Die ersten %(n)s Ergebnisse dieses Hosts in dieser Sortierung"
@@ -5459,6 +5488,9 @@ msgstr "ジョブテンプレートをチェックモードで開始すると、
 msgid "Zu den Job-Templates"
 msgstr "ジョブテンプレートへ"
 
+msgid "Nächste Termine"
+msgstr "次回の実行"
+
 msgid "Passt der Zustand der Hosts noch zum Playbook?"
 msgstr "ホストの状態は今も Playbook と一致していますか？"
 
@@ -5588,24 +5620,6 @@ msgstr "時間帯「%(name)s」を削除しますか？"
 
 msgid "Keine Zeitfenster: Apply ist jederzeit erlaubt"
 msgstr "時間帯の設定なし：Apply はいつでも可能"
-
-#, python-format
-msgid ""
-"Fünf Felder: Minute, Stunde, Tag, Monat, Wochentag (0 oder 7 = Sonntag). "
-"Zeitzone: %(tz)s"
-msgstr "5 つのフィールド: 分、時、日、月、曜日（0 または 7 = 日曜日）。タイムゾーン: %(tz)s"
-
-msgid "täglich um 03:00"
-msgstr "毎日 03:00"
-
-msgid "Montag bis Freitag um 06:30"
-msgstr "月曜〜金曜の 06:30"
-
-msgid "alle 15 Minuten"
-msgstr "15 分ごと"
-
-msgid "sonntags um 22:00"
-msgstr "毎週日曜 22:00"
 
 msgid "Zeitfenster"
 msgstr "時間帯"
@@ -5835,6 +5849,9 @@ msgstr "Ansible がホストで収集するシステム情報（OS、IP、メモ
 msgid "Rollen im Projekt"
 msgstr "プロジェクト内のロール"
 
+msgid "Recht"
+msgstr "権限"
+
 msgid "Jobs, Hosts und Output ansehen"
 msgstr "ジョブ、ホスト、出力を表示"
 
@@ -5988,8 +6005,8 @@ msgid ""
 "Projekt"
 msgstr "Ansible は Red Hat, Inc. の商標です。%(APP_NAME)s は独立したプロジェクトです"
 
-msgid "Suche"
-msgstr "検索"
+msgid "Suchergebnisse"
+msgstr "検索結果"
 
 msgid "Name eines Templates, Hosts, Inventories … oder #Jobnummer"
 msgstr "テンプレート、ホスト、インベントリの名前…または #ジョブ番号"
@@ -6223,6 +6240,38 @@ msgstr "ジョブがあるのは 1 日だけです（%(rate)s%%）。推移の�
 msgid "Nur in einer Woche Jobs (%(rate)s%%), ein Verlauf entsteht ab zwei"
 msgstr "ジョブがあるのは 1 週間だけです（%(rate)s%%）。推移の表示には 2 つ以上必要です"
 
+msgid "Ungültige Anfrage"
+msgstr "無効なリクエストです"
+
+msgid "Der Browser hat etwas geschickt, das Tachyon nicht versteht"
+msgstr "ブラウザーが Tachyon で解釈できない内容を送信しました"
+
+msgid "Kein Zugriff"
+msgstr "アクセスできません"
+
+msgid ""
+"Dein Konto darf das nicht. Frage eine Person mit Admin-Rechten oder den "
+"Owner"
+msgstr "このアカウントでは実行できません。管理者またはオーナーに依頼してください"
+
+msgid "Die Seite gibt es nicht mehr, oder du bist nicht Mitglied des Projekts"
+msgstr "ページが存在しないか、プロジェクトのメンバーではありません"
+
+msgid ""
+"Tachyon hat einen Fehler gemacht. Einzelheiten stehen im Log des Servers"
+msgstr "Tachyon でエラーが発生しました。詳細はサーバーのログにあります"
+
+msgid "Etwas ist schiefgelaufen"
+msgstr "問題が発生しました"
+
+msgid ""
+"Das Formular war zu lange offen, oder du hast dich in einem anderen Tab neu "
+"angemeldet. Lade die Seite neu"
+msgstr "フォームを開いたまま時間が経過したか、別のタブで再ログインしました。ページを再読み込みしてください"
+
+msgid "Seite abgelaufen"
+msgstr "ページの有効期限切れ"
+
 #, python-format
 msgid "%(n)s fehlgeschlagener Job in 24 h"
 msgid_plural "%(n)s fehlgeschlagene Jobs in 24 h"
@@ -6411,9 +6460,6 @@ msgstr "未インストール"
 
 msgid "Text zu lang"
 msgstr "テキストが長すぎます"
-
-msgid "Ungültige Anfrage"
-msgstr "無効なリクエストです"
 
 msgid "Einrückung mit Tabulator, YAML erlaubt nur Leerzeichen"
 msgstr "タブでインデントされています。YAML ではスペースのみ使用できます"

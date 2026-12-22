@@ -1093,6 +1093,15 @@
     e.target.scrollIntoView({ block: "nearest" });
   });
 
+  // Zeitplan: Vorschlag ins Feld übernehmen
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-cron]"), field = b && document.getElementById("id_cron");
+    if (!field) { return; }
+    field.value = b.getAttribute("data-cron");
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+    field.focus();
+  });
+
   // YAML-Felder: Prüfung während der Eingabe, gleiche Regeln wie beim Speichern
   function setupYamlCheck() {
     var url = document.body.getAttribute("data-yaml-check");

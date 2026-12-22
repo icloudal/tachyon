@@ -300,7 +300,7 @@ sudo k3s kubectl -n tachyon-runs run nettest --rm -it --restart=Never \
   stopped when a blocked period begins. In an emergency an owner can switch the window off; this is recorded in the audit log.
 - **Lost jobs:** a running job reports every 15 seconds. If a worker crashes, the job ends as an error after about three
   minutes and its pod is deleted; jobs that disappeared from the queue are queued again.
-- **Schedules:** the pod `tachyon-beat` (Celery Beat) checks every minute which schedules are due. It always runs
+- **Schedules:** the form suggests common times and shows the next three runs of a cron expression. The pod `tachyon-beat` (Celery Beat) checks every minute which schedules are due. It always runs
   exactly once (`replicas: 1`, `Recreate`); the workers can be scaled independently. Database backups stay with
   the CronJob (`TACHYON_BEAT_BACKUP=false` in the ConfigMap)
 

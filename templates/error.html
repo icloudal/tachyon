@@ -1,0 +1,18 @@
+{% load static i18n %}<!doctype html>
+<html lang="{% get_current_language as code %}{{ code }}"{% if theme %} data-theme="{{ theme }}"{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · Tachyon</title>
+  <link rel="icon" href="{% static 'brand/favicon.ico' %}">
+  <link rel="stylesheet" href="{% static 'css/tachyon.css' %}">
+</head>
+<body class="error-page">
+  <main class="error-box">
+    <div class="error-brand"><img src="{% static 'brand/logo.svg' %}" alt="" width="28" height="28">Tachyon<span class="error-code">{{ code_number }}</span></div>
+    <h1>{{ title }}</h1>
+    <p>{{ text }}</p>
+    <div class="error-actions"><a class="btn btn-primary" href="/">{% translate "Zur Startseite" %}</a>{% if retry %}<a class="btn" href="{{ retry }}">{% translate "Noch einmal versuchen" %}</a>{% endif %}</div>
+  </main>
+</body>
+</html>

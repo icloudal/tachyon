@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 17:56+0100\n"
+"POT-Creation-Date: 2026-12-22 18:58+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: en\n"
@@ -2764,6 +2764,26 @@ msgstr "exactly 5 fields: minute hour day month weekday"
 msgid "kein passender Zeitpunkt in den nächsten Jahren"
 msgstr "no matching time in the coming years"
 
+#, python-format
+msgid "alle %(n)s Minuten"
+msgstr "every %(n)s minutes"
+
+#, python-format
+msgid "jede Stunde um :%(m)02d"
+msgstr "every hour at :%(m)02d"
+
+#, python-format
+msgid "täglich um %(time)s"
+msgstr "daily at %(time)s"
+
+#, python-format
+msgid "%(days)s um %(time)s"
+msgstr "%(days)s at %(time)s"
+
+#, python-format
+msgid "am %(day)s. jedes Monats um %(time)s"
+msgstr "day %(day)s of every month at %(time)s"
+
 msgid "Wochentage"
 msgstr "Weekdays"
 
@@ -3864,6 +3884,9 @@ msgstr "Collapse or expand navigation (Ctrl+B)"
 msgid "Navigation (Strg+B)"
 msgstr "Navigation (Ctrl+B)"
 
+msgid "Suche"
+msgstr "Search"
+
 msgid "Suchen"
 msgstr "Search"
 
@@ -4395,6 +4418,12 @@ msgid ""
 "Servern"
 msgstr ""
 "For example «Test» and «Production», each with its own proxy or NTP servers"
+
+msgid "Zur Startseite"
+msgstr "Go to start page"
+
+msgid "Noch einmal versuchen"
+msgstr "Try again"
 
 #, python-format
 msgid "Die ersten %(n)s Ergebnisse dieses Hosts in dieser Sortierung"
@@ -5745,6 +5774,9 @@ msgstr ""
 msgid "Zu den Job-Templates"
 msgstr "Go to job templates"
 
+msgid "Nächste Termine"
+msgstr "Next runs"
+
 msgid "Passt der Zustand der Hosts noch zum Playbook?"
 msgstr "Do the hosts still match the playbook?"
 
@@ -5888,26 +5920,6 @@ msgstr "Delete time window “%(name)s”?"
 
 msgid "Keine Zeitfenster: Apply ist jederzeit erlaubt"
 msgstr "No time windows: Apply is allowed at any time"
-
-#, python-format
-msgid ""
-"Fünf Felder: Minute, Stunde, Tag, Monat, Wochentag (0 oder 7 = Sonntag). "
-"Zeitzone: %(tz)s"
-msgstr ""
-"Five fields: minute, hour, day, month, weekday (0 or 7 = Sunday). Time zone:"
-" %(tz)s"
-
-msgid "täglich um 03:00"
-msgstr "daily at 03:00"
-
-msgid "Montag bis Freitag um 06:30"
-msgstr "Monday to Friday at 06:30"
-
-msgid "alle 15 Minuten"
-msgstr "every 15 minutes"
-
-msgid "sonntags um 22:00"
-msgstr "Sundays at 22:00"
 
 msgid "Zeitfenster"
 msgstr "Time window"
@@ -6153,6 +6165,9 @@ msgstr ""
 msgid "Rollen im Projekt"
 msgstr "Roles in the project"
 
+msgid "Recht"
+msgstr "Permission"
+
 msgid "Jobs, Hosts und Output ansehen"
 msgstr "View jobs, hosts and output"
 
@@ -6317,8 +6332,8 @@ msgstr ""
 "Ansible is a trademark of Red Hat, Inc. %(APP_NAME)s is an independent "
 "project"
 
-msgid "Suche"
-msgstr "Search"
+msgid "Suchergebnisse"
+msgstr "Search results"
 
 msgid "Name eines Templates, Hosts, Inventories … oder #Jobnummer"
 msgstr "Name of a template, host, inventory … or #job number"
@@ -6568,6 +6583,41 @@ msgstr "Jobs on only one day (%(rate)s%%), a trend needs at least two"
 msgid "Nur in einer Woche Jobs (%(rate)s%%), ein Verlauf entsteht ab zwei"
 msgstr "Jobs in only one week (%(rate)s%%), a trend needs at least two"
 
+msgid "Ungültige Anfrage"
+msgstr "Invalid request"
+
+msgid "Der Browser hat etwas geschickt, das Tachyon nicht versteht"
+msgstr "The browser sent something Tachyon does not understand"
+
+msgid "Kein Zugriff"
+msgstr "No access"
+
+msgid ""
+"Dein Konto darf das nicht. Frage eine Person mit Admin-Rechten oder den "
+"Owner"
+msgstr ""
+"Your account is not allowed to do this. Ask an administrator or the owner"
+
+msgid "Die Seite gibt es nicht mehr, oder du bist nicht Mitglied des Projekts"
+msgstr "This page no longer exists, or you are not a member of the project"
+
+msgid ""
+"Tachyon hat einen Fehler gemacht. Einzelheiten stehen im Log des Servers"
+msgstr "Tachyon ran into an error. Details are in the log of the server"
+
+msgid "Etwas ist schiefgelaufen"
+msgstr "Something went wrong"
+
+msgid ""
+"Das Formular war zu lange offen, oder du hast dich in einem anderen Tab neu "
+"angemeldet. Lade die Seite neu"
+msgstr ""
+"The form was open for too long, or you signed in again in another tab. "
+"Reload the page"
+
+msgid "Seite abgelaufen"
+msgstr "Page expired"
+
 #, python-format
 msgid "%(n)s fehlgeschlagener Job in 24 h"
 msgid_plural "%(n)s fehlgeschlagene Jobs in 24 h"
@@ -6767,9 +6817,6 @@ msgstr "not installed"
 
 msgid "Text zu lang"
 msgstr "Text too long"
-
-msgid "Ungültige Anfrage"
-msgstr "Invalid request"
 
 msgid "Einrückung mit Tabulator, YAML erlaubt nur Leerzeichen"
 msgstr "Indented with a tab, YAML only allows spaces"

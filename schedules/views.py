@@ -2,11 +2,12 @@ from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from audit.record import record
 from projects.permissions import can, get_project_or_404
 from runs.models import Run
+from schedules.cron import Cron, CronError, describe
 from schedules.forms import ScheduleForm, WindowForm
 from schedules.models import Schedule, Window
 
@@ -22,7 +23,6 @@ def schedule_list(request, slug):
             "project": project,
             "schedules": schedules,
             "may_edit": can(request.user, project, "edit"),
-            "time_zone": settings.TIME_ZONE,
             "windows": _window_rows(project),
             "may_manage": can(request.user, project, "manage_members"),
         },
@@ -107,7 +107,33 @@ def schedule_edit(request, slug, pk=None):
             request=request,
         )
         return redirect("schedules:list", slug=slug)
-    return render(request, "schedules/edit.html", {"project": project, "form": form})
+    return render(
+        request,
+        "schedules/edit.html",
+        {"project": project, "form": form, "presets": [(p, describe(p)) for p in PRESETS]},
+    )
+
+
+PRESETS = ("0 3 * * *", "0 3 * * 1-5", "0 22 * * 0", "0 4 1 * *", "0 * * * *", "*/15 * * * *")
+
+
+@login_required
+@require_GET
+def cron_preview(request, slug):
+    """Die nächsten drei Termine zu einem Ausdruck, während man ihn eintippt"""
+    get_project_or_404(request.user, slug, "edit")
+    expr = " ".join(request.GET.get("cron", "")[:100].split())
+    times, error, at = [], "", timezone.now()
+    if expr:
+        try:
+            cron = Cron.parse(expr)
+            for _n in range(3):
+                at = cron.next_after(at)
+                times.append(at)
+        except CronError as exc:
+            error = str(exc)
+    context = {"times": times, "error": error, "words": describe(expr), "time_zone": settings.TIME_ZONE}
+    return render(request, "schedules/_next.html", context)
 
 
 @login_required

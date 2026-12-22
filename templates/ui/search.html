@@ -2,7 +2,7 @@
 {% block title %}{% translate "Suche" %}{% endblock %}
 {% block content %}
 <div class="page-title"><a class="crumb" href="{% url 'home' %}">{% translate "Start" %}</a><span class="sep">›</span><h1>{% translate "Suche" %}</h1></div>
-<form class="search-page" method="get" action="{% url 'search' %}" role="search">
+<form class="search-page" method="get" action="{% url 'search' %}" role="search" aria-label="{% translate "Suchergebnisse" %}">
   <input type="search" name="q" value="{{ query }}" placeholder="{% translate "Name eines Templates, Hosts, Inventories … oder #Jobnummer" %}" aria-label="{% translate "Suchbegriff" %}" autofocus>
   <button type="submit" class="btn btn-primary">{% icon "search" %}{% translate "Suchen" %}</button>
 </form>

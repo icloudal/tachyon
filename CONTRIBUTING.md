@@ -51,7 +51,8 @@ python manage.py migrate
 
 ## Pull requests
 
-1. Fork the repository and create a branch from `main`.
+1. Fork the repository and create a branch from `main` (`feature/<topic>` or `fix/<topic>`). Nobody works on `main`
+   directly, see [docs/operations/releasing.md](docs/operations/releasing.md).
 2. Keep pull requests small and focused on one topic.
 3. Fill in the pull request template: what changes, why, and how you tested it.
 4. Add a line to the **Unreleased** section of [CHANGELOG.md](CHANGELOG.md) for every change users will notice.

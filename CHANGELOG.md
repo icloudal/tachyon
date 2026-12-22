@@ -3,84 +3,17 @@
 All notable changes to Tachyon are documented in this file.
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project follows
-[Semantic Versioning](https://semver.org/). Tachyon has no published release yet; everything below is in
-**Unreleased** until the first tag (`v0.1.0`) is pushed.
+[Semantic Versioning](https://semver.org/). How a release is made:
+[docs/operations/releasing.md](docs/operations/releasing.md).
 
 ## [Unreleased]
 
-### Fixed
-
-- «Hosts affected» in the overview counted every host with a job instead of the hosts with errors.
-- Workflow editor: labels of the new step were centred above their fields.
-- «never» in the user list was not translated.
-- Repository page: the structure showed the entries of the navigation.
-- Rankings with more groups than shown displayed only the first row.
-- The job page shows status, inventory, commit and the other facts on one common line, however long the texts are.
-- Downloads, exports and static files are sent in pieces under ASGI instead of being read into memory first (Django warned
-  «must consume synchronous iterators»).
-- Invisible tooltips made many cards and phone pages scroll sideways.
-- Lists in widgets show as many rows as fit instead of scrolling inside the widget.
-- Dragging widgets on large, scaled screens did not follow the mouse, and the resize corner was invisible.
-- Charts per host or job template load only the groups shown (tested with 5000 hosts and 400 job templates).
-- Overview and dashboards with many stored jobs: with 100 000 jobs, 40 widgets over 90 days took 61 s, now 7 s.
-- Job page on phones: the buttons in the header wrap instead of being cut off, and the result per host is compact.
-- Drift: an Apply without errors after the check now clears the drift of those hosts; the page explains drift in three steps
-  and has buttons for check mode and Apply.
-- The note about vulnerable components disappears once read and only comes back for new vulnerabilities.
-- Job page: the «Hosts» field showed the sum of tasks and repeated the table below; it now shows the duration. Notifications
-  and the JSON webhook now report the number of hosts per state instead of the number of tasks.
-- Jobs without output show a note instead of a large empty area; job list and filters are compact on phones.
-- The selection «More credentials» (custom types) of a job template was never saved from the form.
-- Copying a job template lost its custom credentials and failed if the provisioning callback was switched on.
-- Restoring an older backup left newer tables behind, so the following migrations failed; the restore now replaces
-  everything in one transaction and runs the migrations.
-- Job output in Kubernetes: if the connection to the log breaks while the pod is running, Tachyon reconnects instead of
-  ending the job as an error.
-- The job page shows at most 500 hosts, problems first (large inventories).
-- Restore page and several messages (users, backups, secret stores, YAML limits) were not translated.
-- Long tooltips wrap instead of growing beyond the window.
-- Host key scan: weaker entries of a known host can be removed (they stayed, because known hosts had no checkbox); the
-  message shows the number of hosts trusted instead of the difference in lines.
-- Job template form: a playbook pushed a moment ago is no longer rejected because of the five-minute cache, and very
-  large repositories (more than 5000 files) no longer lead to wrong rejections.
-- No more coloured side stripes on boxes (host key steps, changed hosts, notes, sign-in errors); square corners.
-- Tooltips are no longer cut off: below the element when there is no room above (e.g. enlarged job output),
-  aligned to the free side near edges, table cards no longer clip them, card view aligns action tooltips.
-- Task file suggestions now only list files of the selected role (a task file of another role could be chosen).
-- Job templates with launch questions show the same buttons as all others; the mode chosen with the button is not asked again in the launch form.
-- Job detail shows the status with icon and text; the error icon was replaced.
-- Confirm dialog: the red confirm button became unreadable on hover; buttons in dark mode had too little contrast.
-- Confirm messages (delete, apply, reset) were not translated.
-- Text areas could be dragged wider than the card; they now grow with the content up to a limit and then scroll.
-- Forms and the content area use the full width on large screens.
-
-### Security
-
-- Passwords containing `"`, `\` or non-ASCII characters are now also masked inside Ansible's JSON output; before, they were
-  readable there.
-- The Git token is only sent to the Git server of the repository, not to a server it redirects to.
-- Credentials used as additional keys or custom credentials of a job template can no longer be deleted silently.
-- Host key scan: another key type for an already known host is now shown as **Changed** and not preselected. Before, it
-  counted as new, was preselected and replaced the stored key.
-- Launch variables (form and API) are passed as `!unsafe` like survey answers; operators cannot set `ansible_*`
-  variables at launch. Before, Jinja in launch variables could run code in the job and read its credentials.
-- Apply after check mode is bound to the checked values (inventory, environment, limit, tags, variables, options) and
-  runs only on the checked commit; a check started before the last template change no longer counts.
-- Requirements cache: checksums are accepted only before the playbook starts, and each job pod mounts only the cache
-  folder of its own project.
-- Password answers of surveys are masked in the output; facts are masked before JSON escaping.
-- Environments can no longer set `ANSIBLE_SSH_HOST_KEY_CHECKING`, `ANSIBLE_PARAMIKO_HOST_KEY_CHECKING` or other SSH
-  and connection settings; SSH argument variables with Jinja are rejected.
-- YAML input is limited in size, depth and nodes after alias expansion (no "billion laughs").
-- Login and second factor: attempts are counted before they are checked (no parallel bypass); the second factor has
-  its own counter that a new password login does not reset.
-- Workflows started by a webhook record the pushing user when the name or e-mail matches an account, so that person
-  cannot approve their own push. Parallel provisioning callbacks for the same host start only one job.
-- OpenID Connect: the user name counts as proof of an allowed domain only for Entra ID.
-- Long job output: the job page shows the last 5000 lines; the download contains everything.
-
 ### Added
 
+- Releases: `scripts/release.py` sets the version everywhere and closes the changelog; a tag creates the images and the
+  GitHub release. Branches, pull requests and tags are described in `docs/operations/releasing.md`.
+- Schedules: suggestions for the cron expression, the next three runs while typing, and the expression in words in the list.
+- Error pages in the design of the app (not found, no access, expired form, server error), in all languages.
 - Live demo on GitHub Pages: the real pages with sample data, without a server, rebuilt on every push.
 - Job page: «What went wrong» right at the top, with the failed task, its hosts, the message and a hint; a click jumps to
   the line in the output.
@@ -286,6 +219,8 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ### Changed
 
+- Accessibility: small grey text has enough contrast in light and dark mode, links inside text are underlined, info buttons
+  are larger. Checked on 47 pages with axe-core.
 - ansible-lint: the job page lists the findings and says that nothing ran on the hosts; a click opens the file with the line
   marked. The repository page shows file and line without opening the rule first.
 - Forms: groups of checkboxes are clickable fields over the full width, single checkboxes line up with the field beside them.
@@ -342,6 +277,50 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ### Fixed
 
+- The start page asked the database five times per project for the first steps; now once for all projects.
+- «Hosts affected» in the overview counted every host with a job instead of the hosts with errors.
+- Workflow editor: labels of the new step were centred above their fields.
+- «never» in the user list was not translated.
+- Repository page: the structure showed the entries of the navigation.
+- Rankings with more groups than shown displayed only the first row.
+- The job page shows status, inventory, commit and the other facts on one common line, however long the texts are.
+- Downloads, exports and static files are sent in pieces under ASGI instead of being read into memory first (Django warned
+  «must consume synchronous iterators»).
+- Invisible tooltips made many cards and phone pages scroll sideways.
+- Lists in widgets show as many rows as fit instead of scrolling inside the widget.
+- Dragging widgets on large, scaled screens did not follow the mouse, and the resize corner was invisible.
+- Charts per host or job template load only the groups shown (tested with 5000 hosts and 400 job templates).
+- Overview and dashboards with many stored jobs: with 100 000 jobs, 40 widgets over 90 days took 61 s, now 7 s.
+- Job page on phones: the buttons in the header wrap instead of being cut off, and the result per host is compact.
+- Drift: an Apply without errors after the check now clears the drift of those hosts; the page explains drift in three steps
+  and has buttons for check mode and Apply.
+- The note about vulnerable components disappears once read and only comes back for new vulnerabilities.
+- Job page: the «Hosts» field showed the sum of tasks and repeated the table below; it now shows the duration. Notifications
+  and the JSON webhook now report the number of hosts per state instead of the number of tasks.
+- Jobs without output show a note instead of a large empty area; job list and filters are compact on phones.
+- The selection «More credentials» (custom types) of a job template was never saved from the form.
+- Copying a job template lost its custom credentials and failed if the provisioning callback was switched on.
+- Restoring an older backup left newer tables behind, so the following migrations failed; the restore now replaces
+  everything in one transaction and runs the migrations.
+- Job output in Kubernetes: if the connection to the log breaks while the pod is running, Tachyon reconnects instead of
+  ending the job as an error.
+- The job page shows at most 500 hosts, problems first (large inventories).
+- Restore page and several messages (users, backups, secret stores, YAML limits) were not translated.
+- Long tooltips wrap instead of growing beyond the window.
+- Host key scan: weaker entries of a known host can be removed (they stayed, because known hosts had no checkbox); the
+  message shows the number of hosts trusted instead of the difference in lines.
+- Job template form: a playbook pushed a moment ago is no longer rejected because of the five-minute cache, and very
+  large repositories (more than 5000 files) no longer lead to wrong rejections.
+- No more coloured side stripes on boxes (host key steps, changed hosts, notes, sign-in errors); square corners.
+- Tooltips are no longer cut off: below the element when there is no room above (e.g. enlarged job output),
+  aligned to the free side near edges, table cards no longer clip them, card view aligns action tooltips.
+- Task file suggestions now only list files of the selected role (a task file of another role could be chosen).
+- Job templates with launch questions show the same buttons as all others; the mode chosen with the button is not asked again in the launch form.
+- Job detail shows the status with icon and text; the error icon was replaced.
+- Confirm dialog: the red confirm button became unreadable on hover; buttons in dark mode had too little contrast.
+- Confirm messages (delete, apply, reset) were not translated.
+- Text areas could be dragged wider than the card; they now grow with the content up to a limit and then scroll.
+- Forms and the content area use the full width on large screens.
 - Job templates from older versions whose playbook was a task file of a role (`roles/<name>/tasks/<file>.yml`) are
   switched to "Run role" by a migration. Ansible read such a file as a playbook and stopped with "… is not a valid
   attribute for a Play".
@@ -353,6 +332,28 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ### Security
 
+- Passwords containing `"`, `\` or non-ASCII characters are now also masked inside Ansible's JSON output; before, they were
+  readable there.
+- The Git token is only sent to the Git server of the repository, not to a server it redirects to.
+- Credentials used as additional keys or custom credentials of a job template can no longer be deleted silently.
+- Host key scan: another key type for an already known host is now shown as **Changed** and not preselected. Before, it
+  counted as new, was preselected and replaced the stored key.
+- Launch variables (form and API) are passed as `!unsafe` like survey answers; operators cannot set `ansible_*`
+  variables at launch. Before, Jinja in launch variables could run code in the job and read its credentials.
+- Apply after check mode is bound to the checked values (inventory, environment, limit, tags, variables, options) and
+  runs only on the checked commit; a check started before the last template change no longer counts.
+- Requirements cache: checksums are accepted only before the playbook starts, and each job pod mounts only the cache
+  folder of its own project.
+- Password answers of surveys are masked in the output; facts are masked before JSON escaping.
+- Environments can no longer set `ANSIBLE_SSH_HOST_KEY_CHECKING`, `ANSIBLE_PARAMIKO_HOST_KEY_CHECKING` or other SSH
+  and connection settings; SSH argument variables with Jinja are rejected.
+- YAML input is limited in size, depth and nodes after alias expansion (no "billion laughs").
+- Login and second factor: attempts are counted before they are checked (no parallel bypass); the second factor has
+  its own counter that a new password login does not reset.
+- Workflows started by a webhook record the pushing user when the name or e-mail matches an account, so that person
+  cannot approve their own push. Parallel provisioning callbacks for the same host start only one job.
+- OpenID Connect: the user name counts as proof of an allowed domain only for Entra ID.
+- Long job output: the job page shows the last 5000 lines; the download contains everything.
 - Webhook URLs, vault tokens and client secrets are stored encrypted (AES-256-GCM) and never written to the
   audit log.
 - Teams webhooks only go to Microsoft Power Automate hosts by default (`TACHYON_NOTIFY_ALLOWED_HOSTS`), without
