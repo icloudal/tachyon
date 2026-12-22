@@ -212,3 +212,32 @@ def test_manage_ui_secret_shown_once(client, env):
     assert not w.check_secret(secret) and w.check_secret(r.context["secret"])
     client.login(username="op", password=PW)
     assert client.get(reverse("webhooks:list", args=["web"])).status_code == 403
+
+
+def test_too_many_wrong_secrets_blocked(client, env, monkeypatch):
+    from django.core.cache import cache
+
+    from accounts import throttle
+
+    cache.clear()
+    monkeypatch.setattr(throttle, "MAX_KEY_FAILURES", 2)
+    project, t = env
+    w, raw = hook(project, t, kind="azure_devops", branch="main")
+    push = {"eventType": "git.push", "resource": {"refUpdates": [{"name": "refs/heads/main", "newObjectId": "f00"}]}}
+    assert azure(client, w, push, password="falsch").status_code == 401
+    assert azure(client, w, push, password="falsch").status_code == 401
+    assert azure(client, w, push, password=raw).status_code == 429
+    cache.clear()
+
+
+def test_pusher_may_not_approve_own_workflow(client, env, make_user):
+    """Vier-Augen-Prinzip auch bei Webhooks: das Konto des Absenders wird als Auslöser eingetragen"""
+    project, t = env
+    alex = make_user("alex")
+    wf = Workflow.objects.create(project=project, name="Patchday")
+    Step.objects.create(workflow=wf, position=1, kind="approval")
+    w = Webhook(project=project, name="WF", kind="gitlab", workflow=wf, branch="main")
+    raw = w.new_secret()
+    w.save()
+    assert gitlab_push(client, w, raw).status_code == 202
+    assert WorkflowRun.objects.get().created_by == alex

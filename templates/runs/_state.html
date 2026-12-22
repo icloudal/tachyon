@@ -1,1 +1,1 @@
-{% load ui %}<span id="run-state" class="run-state"{% if oob %} hx-swap-oob="true"{% endif %}>{% status_icon run.status run.get_status_display %}</span>
+{% load ui %}<span id="run-state" class="run-state"{% if oob %} hx-swap-oob="true"{% endif %}>{% status_badge run.status run.get_status_display %}</span>

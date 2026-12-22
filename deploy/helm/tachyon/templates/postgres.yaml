@@ -96,7 +96,7 @@ spec:
             - name: backup
               image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
               imagePullPolicy: {{ .Values.image.pullPolicy }}
-              command: ["python", "manage.py", "tachyon_backup"]
+              command: ["python", "manage.py", "tachyon_backup", "--if-due"]
               envFrom: [{configMapRef: {name: tachyon-config}}]
               env: {{- include "tachyon.appEnv" . | nindent 16 }}
               securityContext: {{- include "tachyon.containerSecurity" . | nindent 16 }}

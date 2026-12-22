@@ -223,6 +223,32 @@ def _metrics_token(env: Mapping[str, str]) -> str:
 CACHE_HOURS_MAX = 720
 
 
+def _backup_time(env: Mapping[str, str]) -> str:
+    """Uhrzeit des täglichen Backups, HH:MM in der Zeitzone von Tachyon"""
+    import re
+
+    raw = (env.get("TACHYON_BACKUP_TIME") or "02:17").strip()
+    m = re.fullmatch(r"([01]?\d|2[0-3]):([0-5]\d)", raw)
+    if not m:
+        raise ImproperlyConfigured("TACHYON_BACKUP_TIME im Format HH:MM, z. B. 02:17")
+    return f"{int(m.group(1)):02d}:{m.group(2)}"
+
+
+KEEP_DAYS_MAX = 3650
+
+
+def _keep_days(env: Mapping[str, str], name: str) -> int:
+    """Aufbewahrung in Tagen; 0 = nie löschen (Standard)"""
+    raw = (env.get(name) or "0").strip()
+    try:
+        days = int(raw)
+    except ValueError as exc:
+        raise ImproperlyConfigured(f"{name} muss eine Zahl sein") from exc
+    if not 0 <= days <= KEEP_DAYS_MAX:
+        raise ImproperlyConfigured(f"{name} muss zwischen 0 und {KEEP_DAYS_MAX} liegen")
+    return days
+
+
 def _cache_hours(env: Mapping[str, str]) -> int:
     """Wie lange installierte Collections und Rollen wiederverwendet werden; 0 = jedes Mal neu installieren"""
     raw = (env.get("TACHYON_REQUIREMENTS_CACHE_HOURS") or "24").strip()
@@ -288,6 +314,7 @@ def load(env: Mapping[str, str]) -> dict:
         "TACHYON_BACKUP_KEEP": _backup_keep(env),
         # Backup über Celery Beat; in Kubernetes übernimmt das ein CronJob mit eigenem Volume (dort false)
         "TACHYON_BEAT_BACKUP": _flag(env, "TACHYON_BEAT_BACKUP", True),
+        "TACHYON_BACKUP_TIME": _backup_time(env),
         # Für Links in Benachrichtigungen, z. B. https://tachyon.firma.ch (Standard: erster vertrauter Origin)
         "TACHYON_BASE_URL": (env.get("TACHYON_BASE_URL", "").strip() or (origins[0] if origins else "")).rstrip("/"),
         # Erlaubte Ziele für Webhook-Benachrichtigungen (Domain und Subdomains), schützt vor Anfragen ins interne Netz
@@ -304,6 +331,9 @@ def load(env: Mapping[str, str]) -> dict:
         "TACHYON_REQUIREMENTS_CACHE_DIR": _state_dir(env, "TACHYON_REQUIREMENTS_CACHE_DIR", "requirements-cache", mode),
         "TACHYON_RUNNER_CACHE_CLAIM": env.get("TACHYON_RUNNER_CACHE_CLAIM", "").strip(),
         "TACHYON_REQUIREMENTS_CACHE_HOURS": _cache_hours(env),
+        # Aufbewahrung in Tagen, 0 = nie löschen
+        "TACHYON_OUTPUT_KEEP_DAYS": _keep_days(env, "TACHYON_OUTPUT_KEEP_DAYS"),
+        "TACHYON_JOB_KEEP_DAYS": _keep_days(env, "TACHYON_JOB_KEEP_DAYS"),
         # Bearer-Token für /metrics (Prometheus); leer = Endpunkt aus
         "TACHYON_METRICS_TOKEN": _metrics_token(env),
         "DATABASES": {

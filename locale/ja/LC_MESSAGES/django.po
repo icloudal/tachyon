@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 22:42+0100\n"
+"POT-Creation-Date: 2026-12-22 17:56+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: ja\n"
@@ -13,6 +13,14 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
+
+#, python-format
+msgid "Benutzer %(name)s angelegt"
+msgstr "ユーザー %(name)s を作成しました"
+
+#, python-format
+msgid "Benutzer %(name)s gespeichert"
+msgstr "ユーザー %(name)s を保存しました"
 
 #, python-format
 msgid ""
@@ -193,6 +201,10 @@ msgid "Backup beschädigt oder mit anderem Schlüssel erstellt"
 msgstr "バックアップが破損しているか、別のキーで作成されています"
 
 #, python-format
+msgid "Backup %(name)s erstellt"
+msgstr "バックアップ %(name)s を作成しました"
+
+#, python-format
 msgid "Backup %(name)s gelöscht"
 msgstr "バックアップ %(name)s を削除しました"
 
@@ -252,6 +264,73 @@ msgstr[0] "チェック完了: 脆弱性 %(n)s 件"
 msgid "Prüfung fehlgeschlagen: %(error)s"
 msgstr "チェックに失敗しました: %(error)s"
 
+#, python-format
+msgid "Schlüssel %(kid)s fehlt in TACHYON_ENCRYPTION_KEYS"
+msgstr "TACHYON_ENCRYPTION_KEYS に鍵 %(kid)s がありません"
+
+#, python-format
+msgid "%(what)s: kein gültiges YAML"
+msgstr "%(what)s: 有効な YAML ではありません"
+
+msgid "Felder"
+msgstr "フィールド"
+
+msgid "Felder: Liste mit mindestens einem Feld, z. B. «- id: token»"
+msgstr "フィールド: 1 つ以上のリスト。例:「- id: token」"
+
+#, python-format
+msgid "Felder: höchstens %(n)s"
+msgstr "フィールド: 最大 %(n)s"
+
+msgid "Felder: erlaubt sind id, label, secret, required, help"
+msgstr "フィールド: 使用できるのは id、label、secret、required、help"
+
+#, python-format
+msgid "Feld-ID «%(id)s»: Kleinbuchstaben, Ziffern und _"
+msgstr "フィールド ID「%(id)s」: 小文字、数字、_"
+
+#, python-format
+msgid "Feld-ID «%(id)s» doppelt"
+msgstr "フィールド ID「%(id)s」が重複しています"
+
+#, python-format
+msgid "Feld «%(id)s»: %(key)s ist true oder false"
+msgstr "フィールド「%(id)s」: %(key)s は true または false"
+
+msgid "Injektoren"
+msgstr "インジェクター"
+
+msgid "Injektoren: «env» und/oder «extra_vars» mit Namen und Vorlage"
+msgstr "インジェクター:「env」または「extra_vars」に名前とテンプレート"
+
+#, python-format
+msgid "Injektoren: %(s)s ist eine Zuordnung Name: Vorlage"
+msgstr "インジェクター: %(s)s は「名前: テンプレート」の対応表です"
+
+#, python-format
+msgid "Umgebungsvariable %(n)s: %(p)s"
+msgstr "環境変数 %(n)s: %(p)s"
+
+#, python-format
+msgid "Umgebungsvariable %(n)s: ANSIBLE_* ist Tachyon vorbehalten"
+msgstr "環境変数 %(n)s: ANSIBLE_* は Tachyon 専用です"
+
+#, python-format
+msgid "Variable «%(n)s» ist nicht erlaubt"
+msgstr "変数「%(n)s」は使用できません"
+
+#, python-format
+msgid "%(n)s: Vorlage als Text, höchstens 500 Zeichen"
+msgstr "%(n)s: テンプレートはテキストで最大 500 文字"
+
+#, python-format
+msgid "%(n)s: unbekanntes Feld %(f)s"
+msgstr "%(n)s: 不明なフィールド %(f)s"
+
+#, python-format
+msgid "%(n)s: nur Platzhalter der Form {{ feld }}"
+msgstr "%(n)s: {{ フィールド }} 形式のプレースホルダーのみ"
+
 msgid "Geheimnis"
 msgstr "シークレット"
 
@@ -278,6 +357,28 @@ msgstr "シークレットを入力してください"
 msgid "Ungültiger Wert"
 msgstr "無効な値"
 
+msgid "Liste der Felder: id, label, secret (geheim), required, help"
+msgstr "フィールドの一覧: id、label、secret（秘密）、required、help"
+
+msgid ""
+"Wie die Werte in den Job kommen: env (Umgebungsvariablen) und extra_vars, "
+"Platzhalter {{ id }}"
+msgstr "値をジョブに渡す方法: env（環境変数）と extra_vars、プレースホルダー {{ id }}"
+
+msgid ""
+"Ein Feld kann nicht von geheim auf offen wechseln, solange Credentials den "
+"Typ nutzen"
+msgstr "この型を使う認証情報がある間は、フィールドの秘密/公開を切り替えられません"
+
+msgid "Beschreibung"
+msgstr "説明"
+
+msgid "Beim Bearbeiten leer lassen, um den Wert zu behalten"
+msgstr "編集時に空欄のままにすると値を保持します"
+
+msgid "Pflichtfeld"
+msgstr "必須項目"
+
 msgid "Kein gültiger privater SSH-Key"
 msgstr "有効な SSH 秘密鍵ではありません"
 
@@ -303,6 +404,9 @@ msgstr "Azure サービス プリンシパル"
 
 msgid "Galaxy / Automation Hub-Token"
 msgstr "Galaxy / Automation Hub トークン"
+
+msgid "Eigener Typ"
+msgstr "カスタム型"
 
 msgid "API-Benutzer"
 msgstr "API ユーザー"
@@ -354,6 +458,12 @@ msgstr "無効なユーザー名: 英字、数字、_ . @ - が使用可能、- 
 msgid "kein OpenSSH-Schlüssel"
 msgstr "OpenSSH 鍵ではありません"
 
+msgid "Felder (YAML)"
+msgstr "フィールド (YAML)"
+
+msgid "Injektoren (YAML)"
+msgstr "インジェクター (YAML)"
+
 msgid "Art"
 msgstr "種類"
 
@@ -364,9 +474,6 @@ msgid ""
 "Benutzer auf den Hosts, z. B. root. Hat Vorrang vor ansible_user im "
 "Inventory. Leer: Wert aus dem Inventory"
 msgstr "ホスト上のユーザー（例: root）。インベントリの ansible_user より優先されます。空欄: インベントリの値"
-
-msgid "Beschreibung"
-msgstr "説明"
 
 msgid "Quelle"
 msgstr "ソース"
@@ -379,9 +486,785 @@ msgid ""
 msgstr "Vault/OpenBao: パス/の/secret#キー。Azure Key Vault: シークレット名"
 
 #, python-format
+msgid "Secret-Store %(name)s ist für dieses Projekt nicht freigegeben"
+msgstr "シークレットストア %(name)s はこのプロジェクトで許可されていません"
+
+#, python-format
 msgid ""
 "Credential «%(name)s» wird noch verwendet (Job-Template oder Repository)"
 msgstr "認証情報「%(name)s」はまだ使用中です（ジョブテンプレートまたはリポジトリ）"
+
+#, python-format
+msgid "Typ «%(name)s» wird noch von Credentials verwendet"
+msgstr "型「%(name)s」はまだ認証情報で使用されています"
+
+#, python-format
+msgid "Alarm: %(name)s"
+msgstr "アラート：%(name)s"
+
+#, python-format
+msgid "Wieder in Ordnung: %(name)s"
+msgstr "復旧：%(name)s"
+
+msgid "Projekt"
+msgstr "プロジェクト"
+
+msgid "Grenze"
+msgstr "しきい値"
+
+msgid "Zeitraum"
+msgstr "期間"
+
+msgid "Messwert"
+msgstr "指標"
+
+msgid "Fehler"
+msgstr "エラー"
+
+msgid "Was geht schief, und wo zuerst hinschauen?"
+msgstr "何が失敗し、まずどこを見るべき？"
+
+msgid "Erfolg und Status"
+msgstr "成功と状態"
+
+msgid "Laufen die Jobs zuverlässig?"
+msgstr "ジョブは安定して動いている？"
+
+msgid "Dauer und Wartezeit"
+msgstr "所要時間と待ち時間"
+
+msgid "Was ist langsam, und wird es langsamer?"
+msgstr "何が遅く、さらに遅くなっている？"
+
+msgid "Hosts"
+msgstr "ホスト"
+
+msgid "Welche Server fallen auf?"
+msgstr "気になるサーバーは？"
+
+msgid "Aktivität"
+msgstr "アクティビティ"
+
+msgid "Wie viel läuft, wann und von wem?"
+msgstr "どれだけ、いつ、誰が実行？"
+
+msgid "Kontrolle"
+msgstr "管理"
+
+msgid "Was steht an, was weicht ab, was wartet auf dich?"
+msgstr "次の予定、差異、あなた待ちの項目は？"
+
+msgid "Text und Projekte"
+msgstr "テキストとプロジェクト"
+
+msgid "Eigene Hinweise und Überblick"
+msgstr "自分のメモと概要"
+
+msgid "Zahl: Fehler"
+msgstr "数値：エラー"
+
+msgid "Wie viele Jobs sind fehlgeschlagen?"
+msgstr "失敗したジョブは何件？"
+
+msgid "Fehler im Verlauf"
+msgstr "エラーの推移"
+
+msgid "Werden es mehr oder weniger?"
+msgstr "増えている？減っている？"
+
+msgid "Fehler pro Job-Template"
+msgstr "テンプレート別エラー"
+
+msgid "Welches Playbook macht am meisten Probleme?"
+msgstr "最も問題の多い playbook は？"
+
+msgid "Fehler pro Inventory"
+msgstr "インベントリ別エラー"
+
+msgid "In welcher Umgebung geht am meisten schief?"
+msgstr "最も失敗が多い環境は？"
+
+msgid "Fehler pro Projekt"
+msgstr "プロジェクト別エラー"
+
+msgid "Welches Team braucht Hilfe?"
+msgstr "支援が必要なチームは？"
+
+msgid "Fehler nach Person"
+msgstr "担当者別エラー"
+
+msgid "Bei wem schlagen Jobs fehl? «Automatisch» sind Zeitpläne und Webhooks"
+msgstr "誰のジョブが失敗？「自動」はスケジュールと Webhook"
+
+msgid "Anteil an den Fehlern"
+msgstr "エラーの割合"
+
+msgid "Wie verteilen sich die Fehler auf die Job-Templates?"
+msgstr "エラーはテンプレート間でどう分布？"
+
+msgid "Wann schlagen Jobs fehl"
+msgstr "ジョブの失敗時間帯"
+
+msgid "Häufen sich Fehler zu einer Uhrzeit, etwa während Backups?"
+msgstr "バックアップ中など特定の時間にエラーが集中？"
+
+msgid "Tacho: Erfolgsquote"
+msgstr "ゲージ：成功率"
+
+msgid "Auf einen Blick: gut, mittel oder schlecht"
+msgstr "ひと目で：良い・普通・悪い"
+
+msgid "Zahl: Erfolgsquote"
+msgstr "数値：成功率"
+
+msgid "Quote mit Vergleich zum Vorzeitraum"
+msgstr "前期間と比較した率"
+
+msgid "Jobs nach Status"
+msgstr "状態別のジョブ"
+
+msgid "Erfolgreich, fehlgeschlagen und abgebrochen pro Tag"
+msgstr "1 日ごとの成功・失敗・キャンセル"
+
+msgid "Status als Ring"
+msgstr "状態のリング"
+
+msgid "Anteil der Status im Zeitraum"
+msgstr "期間内の各状態の割合"
+
+msgid "Status-Verlauf pro Job-Template"
+msgstr "テンプレート別の状態履歴"
+
+msgid "Seit wann ist ein Template rot?"
+msgstr "テンプレートはいつから赤？"
+
+msgid "Erfolgsquote pro Job-Template"
+msgstr "テンプレート別成功率"
+
+msgid "Auf welche Playbooks ist Verlass?"
+msgstr "信頼できる playbook は？"
+
+msgid "Erfolgsquote pro Inventory"
+msgstr "インベントリ別成功率"
+
+msgid "Ist Produktion so stabil wie Test?"
+msgstr "本番はテストと同じくらい安定？"
+
+msgid "Erfolgsquote pro Projekt im Verlauf"
+msgstr "プロジェクト別成功率の推移"
+
+msgid "Projekte über die Zeit vergleichen"
+msgstr "プロジェクトを時系列で比較"
+
+msgid "Kennzahlen pro Job-Template"
+msgstr "テンプレート別の主要指標"
+
+msgid "Tabelle mit Jobs, Fehlern, Quote und Dauer"
+msgstr "ジョブ・エラー・率・時間の表"
+
+msgid "Zahl: mittlere Dauer"
+msgstr "数値：平均所要時間"
+
+msgid "Wie lange dauert ein Job im Durchschnitt?"
+msgstr "ジョブの平均時間は？"
+
+msgid "Mittlere Dauer im Verlauf"
+msgstr "平均所要時間の推移"
+
+msgid "Werden Jobs mit der Zeit langsamer?"
+msgstr "ジョブは遅くなっている？"
+
+msgid "Dauer pro Job-Template im Verlauf"
+msgstr "テンプレート別所要時間の推移"
+
+msgid "Welches Template wird langsamer?"
+msgstr "遅くなっているテンプレートは？"
+
+msgid "Längster Job pro Job-Template"
+msgstr "テンプレート別の最長ジョブ"
+
+msgid "Ausreisser finden, etwa hängende Hosts"
+msgstr "停止したホストなどの外れ値を発見"
+
+msgid "Laufzeit pro Inventory"
+msgstr "インベントリ別実行時間"
+
+msgid "Wo geht die Rechenzeit hin?"
+msgstr "実行時間はどこに使われている？"
+
+msgid "Wartezeit im Verlauf"
+msgstr "待ち時間の推移"
+
+msgid "Stauen sich Jobs? Dann helfen mehr Worker"
+msgstr "ジョブが溜まる？worker を増やすと改善します"
+
+msgid "Zahl: Wartezeit"
+msgstr "数値：待ち時間"
+
+msgid "Wie lange wartet ein Job, bis er startet?"
+msgstr "ジョブは開始までどれだけ待つ？"
+
+msgid "Fehler pro Host"
+msgstr "ホスト別エラー"
+
+msgid "Welche Server machen am häufigsten Probleme?"
+msgstr "最も問題が多いサーバーは？"
+
+msgid "Änderungen pro Host"
+msgstr "ホスト別の変更"
+
+msgid "Wo ändert Ansible am meisten?"
+msgstr "Ansible の変更が最も多いのは？"
+
+msgid "Änderungen im Verlauf"
+msgstr "変更の推移"
+
+msgid "An welchen Tagen wurde viel geändert?"
+msgstr "変更が多かった日は？"
+
+msgid "Status-Verlauf pro Host"
+msgstr "ホスト別の状態履歴"
+
+msgid "Seit wann hat ein Server Probleme?"
+msgstr "サーバーの問題はいつから？"
+
+msgid "Erfolgsquote pro Host"
+msgstr "ホスト別成功率"
+
+msgid "Wie zuverlässig ist jeder Server?"
+msgstr "各サーバーの信頼性は？"
+
+msgid "Kennzahlen pro Host"
+msgstr "ホスト別の主要指標"
+
+msgid "Zahl: Jobs"
+msgstr "数値：ジョブ"
+
+msgid "Wie viele Jobs liefen, mit Vergleich zum Vorzeitraum"
+msgstr "実行ジョブ数と前期間との比較"
+
+msgid "Jobs pro Projekt im Verlauf"
+msgstr "プロジェクト別ジョブの推移"
+
+msgid "Wer nutzt Tachyon wie stark?"
+msgstr "誰がどれだけ Tachyon を使っている？"
+
+msgid "Meistbenutzte Job-Templates"
+msgstr "最も使われるテンプレート"
+
+msgid "Was wird wirklich gebraucht?"
+msgstr "本当に使われているものは？"
+
+msgid "Anteil pro Projekt"
+msgstr "プロジェクト別の割合"
+
+msgid "Verteilung der Jobs auf die Projekte"
+msgstr "プロジェクト間のジョブ分布"
+
+msgid "Wer startet Jobs"
+msgstr "ジョブの開始者"
+
+msgid "Personen, Zeitpläne und Webhooks"
+msgstr "人・スケジュール・Webhook"
+
+msgid "Wann laufen Jobs"
+msgstr "ジョブの実行時間帯"
+
+msgid "Ruhige Zeiten für Wartungen finden"
+msgstr "メンテナンスに適した時間を見つける"
+
+msgid "Check-Mode und Apply"
+msgstr "チェックモードと Apply"
+
+msgid "Wird vor dem Ändern geprüft?"
+msgstr "変更前に確認している？"
+
+msgid "Check-Mode und Apply im Verlauf"
+msgstr "チェックモードと Apply の推移"
+
+msgid "Apply ändert Server, Check-Mode zeigt nur, was sich ändern würde"
+msgstr "Apply はサーバーを変更、チェックモードは変更予定を表示するだけ"
+
+msgid "Apply pro Person"
+msgstr "担当者別 Apply"
+
+msgid "Wer hat Server geändert?"
+msgstr "サーバーを変更したのは誰？"
+
+msgid "Übersicht"
+msgstr "概要"
+
+msgid "Das Wichtigste in einem Bild, für jeden Tag"
+msgstr "毎日の要点をひと目で"
+
+msgid "Für die Fehlersuche: was, wo und seit wann"
+msgstr "障害調査用：何が・どこで・いつから"
+
+msgid "Für den Serverbetrieb: Zustand und Änderungen pro Server"
+msgstr "サーバー運用用：サーバーごとの状態と変更"
+
+msgid "Für die Optimierung: was langsam ist und ob die Worker reichen"
+msgstr "最適化用：何が遅いか、worker は足りているか"
+
+msgid "Für Verantwortliche: Drift, Freigaben und wer was ändert"
+msgstr "責任者用：ドリフト、承認、誰が何を変更したか"
+
+msgid "Wandbildschirm"
+msgstr "壁面ディスプレイ"
+
+msgid "Grosse Zahlen, passt im Vollbild ohne Scrollen"
+msgstr "大きな数字、全画面でスクロール不要"
+
+msgid "Leer"
+msgstr "空"
+
+msgid "Selbst zusammenstellen"
+msgstr "自分で組み立てる"
+
+msgid "Status"
+msgstr "状態"
+
+msgid "Modus"
+msgstr "モード"
+
+msgid "Job-Template"
+msgstr "ジョブテンプレート"
+
+msgid "Inventory"
+msgstr "インベントリ"
+
+msgid "Host"
+msgstr "ホスト"
+
+msgid "Gestartet von"
+msgstr "開始者"
+
+msgid "Job-Template enthält"
+msgstr "テンプレート名に含む"
+
+msgid "Inventory enthält"
+msgstr "インベントリ名に含む"
+
+msgid "Host enthält"
+msgstr "ホスト名に含む"
+
+msgid "Wochentag"
+msgstr "曜日"
+
+msgid "Stunde"
+msgstr "時刻"
+
+msgid "Automatisch"
+msgstr "自動"
+
+msgid "Nur mit Fehlern"
+msgstr "エラーのみ"
+
+msgid "Nur mit Änderungen"
+msgstr "変更のみ"
+
+msgid "Job"
+msgstr "ジョブ"
+
+msgid "Gestartet"
+msgstr "開始日時"
+
+msgid "Von"
+msgstr "開始"
+
+msgid "Dauer"
+msgstr "所要時間"
+
+msgid "Zuletzt gewählt"
+msgstr "前回の選択"
+
+msgid "24 Std."
+msgstr "24 時間"
+
+msgid "14 Tage"
+msgstr "14 日"
+
+msgid "Aus"
+msgstr "オフ"
+
+msgid "30 Sekunden"
+msgstr "30 秒"
+
+msgid "1 Minute"
+msgstr "1 分"
+
+msgid "5 Minuten"
+msgstr "5 分"
+
+msgid "Nicht zeigen"
+msgstr "表示しない"
+
+msgid "10 Sekunden"
+msgstr "10 秒"
+
+msgid "Automatisch aktualisieren"
+msgstr "自動更新"
+
+msgid "Petrol"
+msgstr "ティール"
+
+msgid "Orange"
+msgstr "オレンジ"
+
+msgid "Blau"
+msgstr "青"
+
+msgid "Gelb"
+msgstr "黄"
+
+msgid "Pink"
+msgstr "ピンク"
+
+msgid "Violett"
+msgstr "紫"
+
+msgid "Grün"
+msgstr "緑"
+
+msgid "Farbe"
+msgstr "色"
+
+msgid "In der Diashow"
+msgstr "スライドショー"
+
+msgid "Mit Projekt teilen"
+msgstr "プロジェクトと共有"
+
+msgid "Mit Team teilen"
+msgstr "チームと共有"
+
+msgid "Andere dürfen bearbeiten"
+msgstr "他の人も編集可"
+
+msgid "In Ordnung"
+msgstr "問題なし"
+
+msgid "Ausgelöst"
+msgstr "発生中"
+
+msgid "letzte Stunde"
+msgstr "過去 1 時間"
+
+msgid "letzte 6 Stunden"
+msgstr "過去 6 時間"
+
+msgid "letzte 24 Std."
+msgstr "過去 24 時間"
+
+msgid "letzte 7 Tage"
+msgstr "過去 7 日"
+
+msgid "über"
+msgstr "上回る"
+
+msgid "unter"
+msgstr "下回る"
+
+msgid "Meldung, wenn der Wert"
+msgstr "通知する条件"
+
+msgid "Quote in Prozent, Dauer in Minuten, sonst eine Anzahl"
+msgstr "率はパーセント、時間は分、それ以外は件数"
+
+msgid "Erst ab so vielen Jobs"
+msgstr "最低ジョブ数"
+
+msgid "Für Quote und Dauer: verhindert Meldungen wegen eines einzelnen Jobs"
+msgstr "率と時間用：1 件だけのジョブによる通知を防ぎます"
+
+msgid "Linie"
+msgstr "折れ線"
+
+msgid "Fläche"
+msgstr "面グラフ"
+
+msgid "Balken über die Zeit"
+msgstr "時系列の棒グラフ"
+
+msgid "Rangliste"
+msgstr "ランキング"
+
+msgid "Ring"
+msgstr "リング"
+
+msgid "Einzelne Zahl"
+msgstr "数値"
+
+msgid "Tacho"
+msgstr "ゲージ"
+
+msgid "Heatmap (Wochentag und Stunde)"
+msgstr "ヒートマップ（曜日と時刻）"
+
+msgid "Status-Verlauf"
+msgstr "状態の履歴"
+
+msgid "Tabelle"
+msgstr "表"
+
+msgid "Jobs"
+msgstr "ジョブ"
+
+msgid "Fehlgeschlagen"
+msgstr "失敗"
+
+msgid "Hosts mit Änderungen"
+msgstr "変更のあったホスト"
+
+msgid "Erfolgsquote"
+msgstr "成功率"
+
+msgid "Dauer (Durchschnitt)"
+msgstr "所要時間（平均）"
+
+msgid "Dauer (Maximum)"
+msgstr "所要時間（最大）"
+
+msgid "Laufzeit (Summe)"
+msgstr "実行時間（合計）"
+
+msgid "Wartezeit bis zum Start"
+msgstr "開始までの待ち時間"
+
+msgid "Wie Dashboard"
+msgstr "ダッシュボードと同じ"
+
+msgid "Weich"
+msgstr "なめらか"
+
+msgid "Gerade"
+msgstr "直線"
+
+msgid "Stufen"
+msgstr "階段"
+
+msgid "Durchgezogen"
+msgstr "実線"
+
+msgid "Gestrichelt"
+msgstr "破線"
+
+msgid "Gepunktet"
+msgstr "点線"
+
+msgid "Immer"
+msgstr "全期間"
+
+msgid "Nie"
+msgstr "なし"
+
+msgid "Unten"
+msgstr "下"
+
+msgid "Rechts"
+msgstr "右"
+
+msgid "Ausblenden"
+msgstr "非表示"
+
+msgid "Kennzahlen"
+msgstr "主要指標"
+
+msgid "Wochentag und Stunde"
+msgstr "曜日と時刻"
+
+msgid "Jetzt"
+msgstr "現在"
+
+msgid "Heute"
+msgstr "今日"
+
+msgid "Weitere"
+msgstr "その他"
+
+msgid "Summe"
+msgstr "合計"
+
+msgid "keine Jobs"
+msgstr "ジョブなし"
+
+msgid "Beginn"
+msgstr "開始"
+
+msgid "Anteil"
+msgstr "割合"
+
+msgid "Warnung ab"
+msgstr "警告のしきい値"
+
+msgid "Kritisch ab"
+msgstr "重大のしきい値"
+
+#, python-format
+msgid "%(ok)s erfolgreich, %(bad)s fehlgeschlagen"
+msgstr "成功 %(ok)s、失敗 %(bad)s"
+
+msgid "erfolgreich"
+msgstr "成功"
+
+msgid "fehlgeschlagen"
+msgstr "失敗"
+
+msgid "Dauer Ø"
+msgstr "平均時間"
+
+msgid "Dauer max."
+msgstr "最大時間"
+
+msgid "Bitte eine Datei wählen"
+msgstr "ファイルを選択してください"
+
+msgid "Die Datei ist zu gross (höchstens 256 KB)"
+msgstr "ファイルが大きすぎます（最大 256 KB）"
+
+msgid "Die Datei ist kein gültiges JSON"
+msgstr "有効な JSON ではありません"
+
+msgid "Die Datei enthält kein Tachyon-Dashboard"
+msgstr "Tachyon のダッシュボードが含まれていません"
+
+msgid "Die Datei stammt aus einer neueren Version von Tachyon"
+msgstr "より新しいバージョンの Tachyon のファイルです"
+
+msgid "Als Startseite verwenden"
+msgstr "ホームページにする"
+
+msgid "Nicht geteilt"
+msgstr "共有しない"
+
+msgid "Bitte einen Namen eingeben"
+msgstr "名前を入力してください"
+
+msgid "Ein Dashboard mit diesem Namen gibt es schon"
+msgstr "同じ名前のダッシュボードがあります"
+
+#, python-format
+msgid ""
+"Widgets mit einem hier unbekannten Projekt: %(n)s. Sie zeigen jetzt alle "
+"deine Projekte"
+msgstr "ここに存在しないプロジェクトのウィジェット：%(n)s。現在はすべてのプロジェクトを表示します"
+
+#, python-format
+msgid "Höchstens %(n)s Dashboards pro Person"
+msgstr "ダッシュボードは 1 人 %(n)s 個まで"
+
+#, python-format
+msgid "Dashboard «%(name)s» gespeichert"
+msgstr "ダッシュボード「%(name)s」を保存しました"
+
+msgid "Erfolgsquote und Zähler"
+msgstr "成功率と件数"
+
+msgid "Ring, Jobs pro Status und Vergleich mit dem Vorzeitraum"
+msgstr "リング、状態別ジョブ数、前期間との比較"
+
+msgid "Nur der Ring"
+msgstr "リングのみ"
+
+msgid "Jobs pro Status"
+msgstr "状態別ジョブ数"
+
+msgid "Sechs Zähler"
+msgstr "6 つのカウンター"
+
+msgid "Verlauf der Erfolgsquote"
+msgstr "成功率の推移"
+
+msgid "Kurve über den Zeitraum"
+msgstr "期間内の曲線"
+
+msgid "Anzahl Jobs"
+msgstr "ジョブ数"
+
+msgid "Balken: erfolgreich und fehlgeschlagen"
+msgstr "棒グラフ：成功と失敗"
+
+msgid "Zuerst beheben"
+msgstr "優先して修正"
+
+msgid "Job-Templates, deren letzter Job fehlgeschlagen ist"
+msgstr "最後のジョブが失敗したテンプレート"
+
+msgid "Hosts mit den meisten Fehlern"
+msgstr "エラーが多いホスト"
+
+msgid "Rangliste im Zeitraum"
+msgstr "期間内のランキング"
+
+msgid "Letzte Jobs"
+msgstr "最近のジョブ"
+
+msgid "Die neuesten Jobs mit Status"
+msgstr "最新のジョブと状態"
+
+msgid "Laufende Jobs"
+msgstr "実行中のジョブ"
+
+msgid "Was gerade läuft oder wartet"
+msgstr "実行中または待機中のもの"
+
+msgid "Schnellstart"
+msgstr "クイックスタート"
+
+msgid "Die meistbenutzten Job-Templates mit Check-Mode und Apply"
+msgstr "よく使うテンプレート（チェックモードと Apply 付き）"
+
+msgid "Längste Jobs"
+msgstr "時間のかかるジョブ"
+
+msgid "Durchschnittliche Dauer pro Job-Template"
+msgstr "テンプレートごとの平均時間"
+
+msgid "Drift"
+msgstr "ドリフト"
+
+msgid "Hosts, die vom Playbook abweichen"
+msgstr "Playbook と異なるホスト"
+
+msgid "Nächste Zeitpläne"
+msgstr "次のスケジュール"
+
+msgid "Welche Jobs als Nächstes starten"
+msgstr "次に開始するジョブ"
+
+msgid "Offene Freigaben"
+msgstr "承認待ち"
+
+msgid "Workflows, die auf eine Entscheidung warten"
+msgstr "判断を待っているワークフロー"
+
+msgid "Deine Projekte"
+msgstr "あなたのプロジェクト"
+
+msgid "Liste mit Beschreibung"
+msgstr "説明付きの一覧"
+
+msgid "Notiz"
+msgstr "メモ"
+
+msgid "Eigener Text, zum Beispiel Links oder Regeln"
+msgstr "リンクやルールなど自由な文章"
+
+msgid "Eigenes Diagramm"
+msgstr "カスタムグラフ"
+
+msgid "Messwert, Gruppierung und Darstellung frei wählen"
+msgstr "指標・グループ・表示方法を自由に選択"
+
+msgid "Unbekanntes Widget"
+msgstr "不明なウィジェット"
+
+msgid "Die Anordnung konnte nicht gelesen werden"
+msgstr "レイアウトを読み込めませんでした"
+
+#, python-format
+msgid "Höchstens %(n)s Widgets pro Dashboard"
+msgstr "ウィジェットは 1 ダッシュボード %(n)s 個まで"
 
 msgid "Name ungültig (Buchstaben, Ziffern, _; nicht mit Ziffer beginnen)"
 msgstr "無効な名前（英字、数字、_。数字で始めない）"
@@ -443,9 +1326,6 @@ msgstr "1 行に 1 つ、NAME=値 の形式（例: HTTPS_PROXY=http://proxy:3128
 msgid "Environment «%(name)s» wird noch von Job-Templates verwendet: %(used)s"
 msgstr "環境「%(name)s」はまだジョブテンプレートで使われています: %(used)s"
 
-msgid "Host"
-msgstr "ホスト"
-
 msgid "System"
 msgstr "システム"
 
@@ -466,6 +1346,9 @@ msgstr "メモリ"
 
 msgid "Python"
 msgstr "Python"
+
+msgid "Zeitplan"
+msgstr "スケジュール"
 
 msgid "Unbekannte Quelle"
 msgstr "不明なソース"
@@ -507,8 +1390,14 @@ msgid ""
 "die Verbindung"
 msgstr "known_hosts 形式の行。一致するエントリがないと Ansible は接続を拒否します"
 
+msgid "Statische und dynamische Inventories dieses Projekts"
+msgstr "このプロジェクトの静的および動的インベントリ"
+
 msgid "Bitte ein Repository wählen"
 msgstr "リポジトリを選択してください"
+
+msgid "Bitte mindestens eine Quelle wählen"
+msgstr "ソースを1つ以上選択してください"
 
 msgid "Bitte eine Quelle wählen"
 msgstr "ソースを選択してください"
@@ -555,6 +1444,9 @@ msgstr "リポジトリ内のファイル"
 msgid "Dynamisch (Proxmox VE, Azure)"
 msgstr "動的（Proxmox VE、Azure）"
 
+msgid "Kombiniert (mehrere Inventories)"
+msgstr "結合（複数のインベントリ）"
+
 msgid "Proxmox VE"
 msgstr "Proxmox VE"
 
@@ -581,6 +1473,17 @@ msgstr "リポジトリ内のパス"
 
 msgid "Credential für die Quelle"
 msgstr "ソース用の Credential"
+
+msgid "Quellen"
+msgstr "ソース"
+
+msgid "Filter"
+msgstr "フィルター"
+
+msgid ""
+"Ansible-Muster, z. B. «webserver:&prod» oder «all:!test». Leer: alle Hosts "
+"der Quellen"
+msgstr "Ansible パターン（例：「webserver:&prod」「all:!test」）。空欄：ソースのすべてのホスト"
 
 msgid "SSH-Host-Keys (known_hosts)"
 msgstr "SSH ホスト鍵（known_hosts）"
@@ -623,6 +1526,9 @@ msgstr "リポジトリ %(repo)s（ブランチ %(branch)s）に %(path)s が見
 msgid "%(path)s ist größer als 1 MB"
 msgstr "%(path)s は 1 MB を超えています"
 
+msgid "Host-Keys bitte in den einzelnen Quellen scannen"
+msgstr "ホストキーは各ソースでスキャンしてください"
+
 msgid ""
 "Bei dynamischen Inventories die Host-Keys bitte unter «Bearbeiten» eintragen"
 msgstr "動的インベントリでは「編集」でホストキーを入力してください"
@@ -632,6 +1538,9 @@ msgstr "SSH ホスト鍵のスキャン中にタイムアウトしました"
 
 msgid "Keine gescannten Host-Keys vorhanden, bitte erneut scannen"
 msgstr "スキャン済みのホスト鍵がありません。もう一度スキャンしてください"
+
+msgid "Kein Host ausgewählt, nichts übernommen. Bitte erneut scannen"
+msgstr "ホストが選択されていないため、何も保存されませんでした。もう一度スキャンしてください"
 
 #, python-format
 msgid "%(n)s SSH-Host-Key übernommen"
@@ -644,6 +1553,11 @@ msgstr "1 アカウントあたりセキュリティキーは最大 %(n)s 個で
 
 msgid "Security-Key konnte nicht registriert werden"
 msgstr "セキュリティキーを登録できませんでした"
+
+msgid ""
+"Das war Windows Hello oder ein eingebauter Schlüssel. Bitte einen externen "
+"Security-Key verwenden"
+msgstr "Windows Hello または内蔵キーでした。外部のセキュリティキーを使ってください"
 
 msgid "Dieser Security-Key ist bereits registriert"
 msgstr "このセキュリティキーは既に登録されています"
@@ -788,6 +1702,9 @@ msgstr "ジョブ開始"
 msgid "Freigabe nötig"
 msgstr "承認が必要"
 
+msgid "Alarm ausgelöst"
+msgstr "アラート"
+
 #, python-format
 msgid "Job #%(n)s %(name)s fehlgeschlagen"
 msgstr "ジョブ #%(n)s %(name)s 失敗"
@@ -800,30 +1717,6 @@ msgstr[0] "ドリフト: %(name)s は %(count)s 台のホストで差異があ�
 #, python-format
 msgid "Job #%(n)s %(name)s erfolgreich"
 msgstr "ジョブ #%(n)s %(name)s 成功"
-
-msgid "Zeitplan"
-msgstr "スケジュール"
-
-msgid "Projekt"
-msgstr "プロジェクト"
-
-msgid "Job"
-msgstr "ジョブ"
-
-msgid "Modus"
-msgstr "モード"
-
-msgid "Status"
-msgstr "状態"
-
-msgid "Inventory"
-msgstr "インベントリ"
-
-msgid "Hosts"
-msgstr "ホスト"
-
-msgid "Gestartet von"
-msgstr "開始者"
 
 msgid "Hosts mit Abweichung"
 msgstr "差異のあるホスト"
@@ -870,13 +1763,12 @@ msgid ""
 " im Repository"
 msgstr "「ロールを実行」はロールのタスクファイルを実行します。リポジトリに専用の playbook は不要です"
 
-msgid "Pfad im Repository, z. B. playbooks/zertifikate.yml"
-msgstr "リポジトリ内のパス（例: playbooks/certificates.yml）"
-
 msgid ""
-"Pfad zur Rolle, z. B. roles/firewall. «Rollen laden» liest die Rollen aus "
-"dem Repository"
-msgstr "ロールへのパス（例: roles/firewall）。「ロールを読み込む」でリポジトリからロールを読み取ります"
+"Pfad im Repository. Die Liste zeigt die Playbooks des gewählten Repositorys"
+msgstr "リポジトリ内のパス。一覧には選択したリポジトリの Playbook が表示されます"
+
+msgid "Pfad zur Rolle. Die Liste zeigt die Rollen des gewählten Repositorys"
+msgstr "ロールへのパス。一覧には選択したリポジトリのロールが表示されます"
 
 msgid ""
 "Datei aus tasks/ ohne .yml, z. B. audit. Leer: main. defaults und vars der "
@@ -908,9 +1800,6 @@ msgstr "このテンプレートのすべてのジョブで使う変数と環境
 msgid "Bei gleichem Namen gilt der Wert hier vor dem aus dem Environment"
 msgstr "同じ名前がある場合、環境の値よりここの値が優先されます"
 
-msgid "Allgemein"
-msgstr "全般"
-
 msgid "Was ausführen"
 msgstr "実行内容"
 
@@ -922,6 +1811,9 @@ msgstr "対象と認証"
 
 msgid "Hosts aus dem Inventory, Anmeldung per Credential"
 msgstr "インベントリのホスト、認証情報でログイン"
+
+msgid "Rechte und weitere Credentials"
+msgstr "権限とその他の認証情報"
 
 msgid "Variablen"
 msgstr "変数"
@@ -939,14 +1831,61 @@ msgstr "起動時に入力"
 msgid "Was hier angehakt ist, kann beim Start pro Job geändert werden"
 msgstr "ここでチェックした項目は起動時にジョブごとに変更できます"
 
+msgid "Labels und Beschreibung"
+msgstr "ラベルと説明"
+
+msgid "Standardwerte"
+msgstr "既定値"
+
+msgid "Nichts, der Job startet direkt"
+msgstr "なし（ジョブはすぐに開始）"
+
+msgid "Zusätzliche Variablen"
+msgstr "追加の変数"
+
+msgid "Limit"
+msgstr "リミット"
+
+msgid "Tags"
+msgstr "タグ"
+
+msgid "Environment"
+msgstr "環境"
+
+msgid "Ausführungsoptionen"
+msgstr "実行オプション"
+
+msgid "Survey"
+msgstr "サーベイ"
+
 msgid "Keines"
 msgstr "なし"
+
+msgid "Bitte zuerst den SSH-Key für die Hosts wählen"
+msgstr "先にホスト用の SSH 鍵を選択してください"
+
+#, python-format
+msgid ""
+"Höchstens %(n)s weitere SSH-Keys: Server brechen nach zu vielen Versuchen ab"
+msgstr "SSH 鍵の追加は最大 %(n)s 個です。試行が多すぎるとサーバーが切断します"
 
 msgid "Bitte die Rolle angeben, z. B. roles/firewall"
 msgstr "ロールを指定してください（例: roles/firewall）"
 
 msgid "Bitte den Pfad zum Playbook angeben"
 msgstr "playbook のパスを指定してください"
+
+#, python-format
+msgid "Rolle nicht im Repository gefunden (Branch %(branch)s)"
+msgstr "リポジトリにロールがありません（ブランチ %(branch)s）"
+
+#, python-format
+msgid "Task-Datei %(file)s nicht in dieser Rolle gefunden (Branch %(branch)s)"
+msgstr "このロールにタスクファイル %(file)s がありません（ブランチ %(branch)s）"
+
+#, python-format
+msgid "Playbook nicht im Repository gefunden (Branch %(branch)s)"
+msgstr "リポジトリに Playbook がありません（ブランチ %(branch)s）"
 
 msgid "Zwischen 60 Sekunden und 6 Stunden"
 msgstr "60 秒から 6 時間の間で指定してください"
@@ -1022,6 +1961,17 @@ msgstr "ロールのタスクファイル"
 msgid "SSH-Key für die Hosts"
 msgstr "ホスト用の SSH 鍵"
 
+msgid "Weitere SSH-Keys"
+msgstr "追加の SSH 鍵"
+
+msgid ""
+"Für Hosts mit anderem Schlüssel, höchstens 4. SSH probiert alle Schlüssel "
+"der Reihe nach. Der Benutzer dieser Credentials zählt nicht: bei "
+"verschiedenen Benutzern ansible_user im Inventory setzen"
+msgstr ""
+"別の鍵を使うホスト用、最大 4 個。SSH はすべての鍵を順に試します。これらの認証情報のユーザーは使われません。ユーザーが異なる場合はインベントリで "
+"ansible_user を設定してください"
+
 msgid "become-Passwort"
 msgstr "become パスワード"
 
@@ -1033,23 +1983,22 @@ msgid ""
 "Server"
 msgstr "Automation Hub または独自の Galaxy サーバーから requirements.yml を取得するためのトークン"
 
+msgid "Weitere Credentials"
+msgstr "その他の認証情報"
+
+msgid ""
+"Credentials eigener Typen, z. B. für eine API; ihre Werte kommen als "
+"Variablen in den Job"
+msgstr "カスタム型の認証情報（例: API 用）。値は変数としてジョブに渡されます"
+
 msgid "Labels"
 msgstr "ラベル"
 
 msgid "Zum Filtern in der Liste, durch Komma getrennt, z. B. linux, wartung"
 msgstr "一覧の絞り込み用、カンマ区切り（例：linux, maintenance）"
 
-msgid "Environment"
-msgstr "環境"
-
 msgid "Zusätzliche Variablen (YAML)"
 msgstr "追加変数（YAML）"
-
-msgid "Limit"
-msgstr "リミット"
-
-msgid "Tags"
-msgstr "タグ"
 
 msgid "Skip-Tags"
 msgstr "スキップするタグ"
@@ -1094,6 +2043,14 @@ msgstr ""
 "playbook の前に、リポジトリの "
 "collections/requirements.yml、roles/requirements.yml、requirements.yml を "
 "ansible-galaxy でインストールします"
+
+msgid "Apply erst nach Check-Mode (Stunden)"
+msgstr "チェックモード後のみ Apply（時間）"
+
+msgid ""
+"Apply nur, wenn ein Check-Mode-Lauf seit der letzten Änderung am Template "
+"und innerhalb dieser Zeit ohne Fehler durchlief. 0: aus"
+msgstr "テンプレートの最終変更後、この時間内にチェックモードが失敗なく完了した場合のみ Apply。0: オフ"
 
 msgid "Gleichzeitige Jobs erlauben"
 msgstr "同時実行を許可"
@@ -1229,6 +2186,14 @@ msgstr "%(n)s 文字以上"
 msgid "%(name)s: Zahl von %(lo)s bis %(hi)s"
 msgstr "%(name)s: %(lo)s から %(hi)s までの数値"
 
+#, python-format
+msgid "Ungültiger Variablenname: %(n)s"
+msgstr "無効な変数名：%(n)s"
+
+#, python-format
+msgid "Variablen «ansible_…» dürfen beim Start nur Bearbeiter setzen: %(n)s"
+msgstr "「ansible_…」変数を起動時に設定できるのは編集者のみです：%(n)s"
+
 msgid "Environment nicht gefunden"
 msgstr "Environment が見つかりません"
 
@@ -1260,6 +2225,9 @@ msgstr "Environment なし"
 
 msgid "Nur für diesen Job; überschreiben gleichnamige Variablen des Templates"
 msgstr "このジョブのみ。テンプレートの同名変数を上書きします"
+
+msgid "Wie im Template"
+msgstr "テンプレートどおり"
 
 msgid "Fragen"
 msgstr "質問"
@@ -1295,11 +2263,138 @@ msgstr "Viewer"
 msgid "Kurzname"
 msgstr "短縮名"
 
+msgid "Wird als Pod-Label gesetzt"
+msgstr "Pod のラベルとして設定されます"
+
+msgid "nodeSelector (YAML)"
+msgstr "nodeSelector（YAML）"
+
+msgid "Tolerations (YAML)"
+msgstr "Tolerations（YAML）"
+
+msgid "CPU pro Job-Pod"
+msgstr "ジョブ Pod あたりの CPU"
+
+msgid "Arbeitsspeicher pro Job-Pod"
+msgstr "ジョブ Pod あたりのメモリ"
+
 msgid "Projekt nicht gefunden"
 msgstr "プロジェクトが見つかりません"
 
+msgid "Kein gültiges YAML"
+msgstr "有効な YAML ではありません"
+
+msgid "Zuordnung Label: Wert, z. B. «tachyon/zone: dmz»"
+msgstr "ラベル: 値 のマッピング（例：「tachyon/zone: dmz」）"
+
+#, python-format
+msgid "Ungültiges Label %(k)s=%(v)s"
+msgstr "無効なラベル %(k)s=%(v)s"
+
+msgid ""
+"Liste von Tolerations, z. B. «- key: dmz, operator: Exists, effect: "
+"NoSchedule»"
+msgstr ""
+"Tolerations のリスト（例：「- key: dmz, operator: Exists, effect: NoSchedule」）"
+
+msgid "Erlaubt sind key, operator, value, effect, tolerationSeconds"
+msgstr "使用可能：key、operator、value、effect、tolerationSeconds"
+
+msgid "operator ist Equal oder Exists"
+msgstr "operator は Equal または Exists です"
+
+#, python-format
+msgid "Ungültiger key %(k)s"
+msgstr "無効な key %(k)s"
+
+msgid "value nur mit operator Equal und als gültiger Label-Wert"
+msgstr "value は operator Equal の場合のみ、有効なラベル値として指定します"
+
+msgid "effect ist NoSchedule, PreferNoSchedule oder NoExecute"
+msgstr "effect は NoSchedule、PreferNoSchedule、NoExecute のいずれかです"
+
+msgid "tolerationSeconds ist eine ganze Zahl ab 0"
+msgstr "tolerationSeconds は 0 以上の整数です"
+
+msgid "Projekte"
+msgstr "プロジェクト"
+
+msgid "Jobs dieser Projekte laufen mit diesem Profil"
+msgstr "これらのプロジェクトのジョブはこのプロファイルで実行されます"
+
+msgid "Nur Knoten mit diesen Labels; leer: alle Knoten"
+msgstr "これらのラベルを持つノードのみ。空欄：すべてのノード"
+
+msgid "Erlaubt Knoten mit diesen Taints, z. B. reservierte DMZ-Knoten"
+msgstr "これらの taint を持つノードを許可します（例：予約済みの DMZ ノード）"
+
+msgid "Leer: Wert aus den Einstellungen"
+msgstr "空欄：設定の値"
+
+msgid "z. B. 1, 2 oder 500m"
+msgstr "例：1、2、500m"
+
+msgid "z. B. 512Mi oder 2Gi"
+msgstr "例：512Mi、2Gi"
+
 msgid "Das Projekt braucht mindestens einen Owner"
 msgstr "プロジェクトには owner が 1 人以上必要です"
+
+#, python-format
+msgid "ansible.cfg ist ungültig: %(e)s"
+msgstr "ansible.cfg が無効です：%(e)s"
+
+#, python-format
+msgid ""
+"Pfad %(p)s in ansible.cfg liegt ausserhalb des Repositorys und wird "
+"ignoriert"
+msgstr "ansible.cfg のパス %(p)s はリポジトリ外のため無視されます"
+
+#, python-format
+msgid "Diese Einstellungen in ansible.cfg legt Tachyon selbst fest: %(k)s"
+msgstr "ansible.cfg のこれらの設定は Tachyon が自ら設定します：%(k)s"
+
+#, python-format
+msgid "%(p)s wird nicht gelesen: nur die ansible.cfg im Hauptordner gilt"
+msgstr "%(p)s は読み込まれません。有効なのは最上位フォルダーの ansible.cfg のみです"
+
+#, python-format
+msgid ""
+"Git-Submodule werden nicht geladen (beim Repository einschalten): %(m)s"
+msgstr "Git サブモジュールは読み込まれません（リポジトリで有効にしてください）: %(m)s"
+
+msgid "Git-LFS-Dateien werden nicht geladen (beim Repository einschalten)"
+msgstr "Git LFS ファイルは読み込まれません（リポジトリで有効にしてください）"
+
+#, python-format
+msgid "%(p)s ist kein gültiges YAML"
+msgstr "%(p)s は有効な YAML ではありません"
+
+msgid "Rollen aus requirements.yml"
+msgstr "requirements.yml のロール"
+
+msgid "Collections aus requirements.yml"
+msgstr "requirements.yml のコレクション"
+
+msgid "Collections des Runner-Images"
+msgstr "ランナーイメージのコレクション"
+
+#, python-format
+msgid "Rolle %(r)s aus %(p)s wird beim Job nicht gefunden"
+msgstr "%(p)s のロール %(r)s はジョブ実行時に見つかりません"
+
+#, python-format
+msgid ""
+"Collection für %(r)s steht nicht in requirements.yml: muss im Runner-Image "
+"sein"
+msgstr "%(r)s のコレクションは requirements.yml にありません。ランナーイメージに含まれている必要があります"
+
+msgid ""
+"Kein Playbook gefunden (YAML-Datei mit einer Liste von Plays mit hosts:)"
+msgstr "プレイブックが見つかりません（hosts: を含むプレイのリストを持つ YAML ファイル）"
+
+msgid "Alles gefunden: jede Rolle, die ein Playbook verwendet, ist erreichbar"
+msgstr "すべて見つかりました。プレイブックが使う各ロールに到達できます"
 
 msgid ""
 "Nur bei SSH: die Zeile(n) aus known_hosts des Git-Servers, z. B. mit ssh-"
@@ -1345,6 +2440,18 @@ msgstr "認証情報"
 msgid "SSH-Host-Key (known_hosts)"
 msgstr "SSH ホスト鍵（known_hosts）"
 
+msgid "Git-Submodule laden"
+msgstr "Git サブモジュールを読み込む"
+
+msgid "Nur vom gleichen Git-Server, mit demselben Credential"
+msgstr "同じ Git サーバーから、同じ認証情報でのみ"
+
+msgid "Git-LFS-Dateien laden"
+msgstr "Git LFS ファイルを読み込む"
+
+msgid "Grosse Dateien, die mit Git LFS gespeichert sind"
+msgstr "Git LFS で保存された大きなファイル"
+
 msgid "Ungültige Git-Adresse"
 msgstr "無効な Git アドレスです"
 
@@ -1380,6 +2487,48 @@ msgstr "接続に成功しましたが、ブランチ %(branch)s が見つかり
 msgid "Verbindung fehlgeschlagen: %(error)s"
 msgstr "接続に失敗しました: %(error)s"
 
+msgid "Collection"
+msgstr "コレクション"
+
+msgid "Rollen"
+msgstr "ロール"
+
+msgid "neben dem Playbook (roles/)"
+msgstr "プレイブックの隣（roles/）"
+
+msgid "Collections"
+msgstr "コレクション"
+
+msgid "Abhängigkeiten"
+msgstr "依存関係"
+
+msgid "keine requirements.yml"
+msgstr "requirements.yml なし"
+
+msgid "Rollen im Repository"
+msgstr "リポジトリ内のロール"
+
+msgid "keine"
+msgstr "なし"
+
+msgid "Collections im Repository"
+msgstr "リポジトリ内のコレクション"
+
+msgid "Inventories"
+msgstr "インベントリ"
+
+msgid "keine ansible.cfg im Hauptordner"
+msgstr "最上位フォルダーに ansible.cfg なし"
+
+msgid "Suchpfade beim Job"
+msgstr "ジョブ実行時の検索パス"
+
+msgid "Vault-Dateien"
+msgstr "Vault ファイル"
+
+msgid "Verbindung erfolgreich"
+msgstr "接続に成功しました"
+
 msgid "Host-Muster, z. B. all, webserver oder web01:web02"
 msgstr "ホストパターン（例: all、webserver、web01:web02）"
 
@@ -1400,6 +2549,15 @@ msgstr "無効なホストパターンです"
 
 msgid "Lege zuerst ein Inventory an"
 msgstr "先にインベントリを作成してください"
+
+msgid "Commit"
+msgstr "コミット"
+
+msgid "Tags überspringen"
+msgstr "スキップするタグ"
+
+msgid "Optionen"
+msgstr "オプション"
 
 msgid ""
 "Host key verification failed: der SSH-Host-Key fehlt in known_hosts oder hat"
@@ -1429,6 +2587,28 @@ msgid ""
 "FQDN angeben"
 msgstr "DNS の名前解決に失敗しました: インベントリで ansible_host を IP アドレスまたは FQDN にしてください"
 
+msgctxt "job output"
+msgid "Fehler"
+msgstr "エラー"
+
+#, python-format
+msgid "Der Runner wurde ohne Ergebnis beendet (Exit-Code %(code)s)."
+msgstr "Runner が結果なしで終了しました（終了コード %(code)s）。"
+
+msgid ""
+"Der Lauf-Pod ist nicht gestartet (Image, Ressourcen oder Richtlinien prüfen)"
+msgstr "ジョブの Pod が起動しませんでした（イメージ、リソース、ポリシーを確認してください）"
+
+msgid "Laufend"
+msgstr "実行中"
+
+msgid "Erfolgreich"
+msgstr "成功"
+
+#, python-format
+msgid "Höchstens %(n)s gespeicherte Filter pro Projekt"
+msgstr "プロジェクトごとに保存できるフィルターは最大 %(n)s 件です"
+
 msgid "Check-Mode"
 msgstr "チェックモード"
 
@@ -1441,29 +2621,40 @@ msgstr "待機中"
 msgid "Läuft"
 msgstr "実行中"
 
-msgid "Erfolgreich"
-msgstr "成功"
-
-msgid "Fehlgeschlagen"
-msgstr "失敗"
-
 msgid "Abgebrochen"
 msgstr "中止"
 
 msgid "Runner-Fehler"
 msgstr "Runner エラー"
 
-msgid "Laufend"
-msgstr "実行中"
+#, python-format
+msgid ""
+"Apply ist gesperrt: zuerst im Check-Mode starten, mit denselben Werten "
+"(Inventory, Limit, Tags, Variablen). Ein erfolgreicher Check-Mode-Lauf seit "
+"der letzten Änderung und in den letzten %(h)s Stunden gibt Apply frei"
+msgstr ""
+"Apply はロックされています：まず同じ値（インベントリ、制限、タグ、変数）でチェックモードで実行してください。最後の変更以降かつ直近 %(h)s "
+"時間以内に成功したチェックモード実行で Apply が解除されます"
 
-msgid "Fehler"
-msgstr "エラー"
+#, python-format
+msgid "Dynamisches Inventory %(name)s: kein Credential für die Quelle gewählt"
+msgstr "動的インベントリ %(name)s: ソースの認証情報が選択されていません"
 
-msgid "Heute"
-msgstr "今日"
+msgid "Inventory des Ad-hoc-Befehls wurde gelöscht"
+msgstr "アドホックコマンドのインベントリは削除されました"
 
-msgid "Immer"
-msgstr "全期間"
+msgid "Das Repository wurde gelöscht"
+msgstr "リポジトリは削除されました"
+
+msgid ""
+"Das Template wurde nach dem Start geändert; Apply bitte nach einem neuen "
+"Check-Mode-Lauf"
+msgstr "開始後にテンプレートが変更されました。新しいチェックモードの後に Apply してください"
+
+msgid ""
+"Der Worker hat sich während des Jobs beendet. Bitte den Zustand der Hosts "
+"prüfen"
+msgstr "ジョブの実行中に Worker が停止しました。ホストの状態を確認してください"
 
 msgid "Der Job ist noch nicht beendet"
 msgstr "ジョブはまだ終了していません"
@@ -1499,15 +2690,21 @@ msgstr "フィールドはちょうど 5 つ: 分 時 日 月 曜日"
 msgid "kein passender Zeitpunkt in den nächsten Jahren"
 msgstr "今後数年間に一致する日時がありません"
 
+msgid "Wochentage"
+msgstr "曜日"
+
+msgid "Das Ende muss nach dem Beginn liegen"
+msgstr "終了は開始より後にしてください"
+
+msgid "Mindestens einen Wochentag wählen"
+msgstr "曜日を 1 つ以上選んでください"
+
 #, python-format
 msgid "Ungültiger Cron-Ausdruck: %(err)s"
 msgstr "無効な cron 式です: %(err)s"
 
 msgid "Check-Mode (Drift-Erkennung)"
 msgstr "チェックモード（ドリフト検出）"
-
-msgid "Job-Template"
-msgstr "ジョブテンプレート"
 
 msgid "Cron-Ausdruck"
 msgstr "cron 式"
@@ -1518,6 +2715,48 @@ msgstr "分 時 日 月 曜日（例:「0 3 * * 1-5」= 月〜金の 03:00）"
 
 msgid "Inaktive Zeitpläne starten keine Jobs"
 msgstr "無効なスケジュールはジョブを開始しません"
+
+msgid "Sperrzeit: kein Apply in dieser Zeit"
+msgstr "禁止時間帯：この間は Apply 不可"
+
+msgid "Wartungsfenster: Apply nur in dieser Zeit"
+msgstr "メンテナンス時間帯：この間だけ Apply 可"
+
+msgid "Jede Woche"
+msgstr "毎週"
+
+msgid "Einmalig"
+msgstr "1 回"
+
+msgid "Ohne Auswahl gilt es für alle Inventories des Projekts"
+msgstr "選択しない場合はプロジェクトのすべてのインベントリに適用"
+
+msgid "Wiederholung"
+msgstr "繰り返し"
+
+msgid "Startzeit"
+msgstr "開始時刻"
+
+msgid "Endzeit"
+msgstr "終了時刻"
+
+msgid "Früher oder gleich wie die Startzeit: endet am nächsten Tag"
+msgstr "開始時刻以前の場合は翌日に終了"
+
+msgid "Ende"
+msgstr "終了"
+
+#, python-format
+msgid "Apply ist gesperrt durch die Sperrzeit «%(name)s»"
+msgstr "Apply は禁止時間帯「%(name)s」によりブロックされています"
+
+#, python-format
+msgid "Apply ist nur im Wartungsfenster «%(name)s» erlaubt"
+msgstr "Apply はメンテナンス時間帯「%(name)s」でのみ許可されています"
+
+#, python-format
+msgid "Wieder möglich ab %(when)s"
+msgstr "%(when)s から再び可能"
 
 msgid "Format: pfad/zum/secret#schlüssel, z. B. tachyon/web/ssh#private_key"
 msgstr "形式: パス/の/secret#キー（例: tachyon/web/ssh#private_key）"
@@ -1532,6 +2771,14 @@ msgstr "%(what)s: 権限がありません（HTTP %(code)s）"
 #, python-format
 msgid "%(what)s: nicht gefunden"
 msgstr "%(what)s: 見つかりません"
+
+#, python-format
+msgid "%(what)s: keine gültige JSON-Antwort"
+msgstr "%(what)s: 有効な JSON 応答がありません"
+
+#, python-format
+msgid "%(what)s: kein Token erhalten"
+msgstr "%(what)s: トークンを受け取れませんでした"
 
 #, python-format
 msgid "Schlüssel %(key)s fehlt in %(path)s"
@@ -1604,9 +2851,6 @@ msgstr "Vault Enterprise / OpenBao のみ"
 msgid "Role-ID"
 msgstr "Role ID"
 
-msgid "Projekte"
-msgstr "プロジェクト"
-
 #, python-format
 msgid "«%(name)s» wird noch von Credentials verwendet"
 msgstr "「%(name)s」はまだ認証情報で使われています"
@@ -1659,7 +2903,7 @@ msgid "gespeichert, leer lassen = unverändert"
 msgstr "保存済み、空欄 = 変更なし"
 
 msgid "Standard"
-msgstr "既定"
+msgstr "標準"
 
 msgid "Ja"
 msgstr "はい"
@@ -1767,9 +3011,6 @@ msgstr "サービスアカウントのパスワード"
 msgid "Suchbasis für Benutzer"
 msgstr "ユーザー検索ベース"
 
-msgid "Filter"
-msgstr "フィルター"
-
 #, python-brace-format
 msgid "Leer: Standard der Art, braucht {username}"
 msgstr "空欄：種類の既定値、{username} が必要"
@@ -1783,9 +3024,6 @@ msgstr "固定 ID の属性"
 msgid "Nur Mitglieder dieser Gruppe (DN)"
 msgstr "このグループのメンバーのみ（DN）"
 
-msgid "Jobs"
-msgstr "ジョブ"
-
 msgid "Grenzen für Jobs und Ad-hoc-Befehle."
 msgstr "ジョブとアドホックコマンドの制限。"
 
@@ -1795,14 +3033,8 @@ msgstr "許可するアドホックモジュール"
 msgid "Durch Komma getrennt"
 msgstr "カンマ区切り"
 
-msgid "CPU pro Job-Pod"
-msgstr "ジョブ Pod あたりの CPU"
-
 msgid "Kubernetes-Angabe, z. B. 1 oder 500m"
 msgstr "Kubernetes の表記（例：1 または 500m）"
-
-msgid "Arbeitsspeicher pro Job-Pod"
-msgstr "ジョブ Pod あたりのメモリ"
 
 msgid "Kubernetes-Angabe, z. B. 1Gi"
 msgstr "Kubernetes の表記（例：1Gi）"
@@ -1815,17 +3047,37 @@ msgid ""
 "Job neu installieren"
 msgstr "インストール済みのコレクションとロールをこの期間再利用します。0: ジョブごとに再インストール"
 
+msgid "Job-Output löschen nach (Tage)"
+msgstr "ジョブ出力を削除するまでの日数"
+
+msgid "0: nie löschen"
+msgstr "0：削除しない"
+
+msgid "Jobs löschen nach (Tage)"
+msgstr "ジョブを削除するまでの日数"
+
 msgid "Backups"
 msgstr "バックアップ"
+
+msgid "Tägliches Backup"
+msgstr "毎日のバックアップ"
+
+msgid ""
+"Automatisch einmal pro Tag. In Kubernetes startet es der CronJob des Helm-"
+"Charts"
+msgstr "1 日 1 回自動で実行。Kubernetes では Helm チャートの CronJob が起動します"
+
+msgid "Uhrzeit des Backups"
+msgstr "バックアップの時刻"
+
+msgid "Zeitzone von Tachyon. Das Backup startet spätestens 15 Minuten danach"
+msgstr "Tachyon のタイムゾーン。バックアップは最大 15 分後に開始します"
 
 msgid "Anzahl aufbewahrter Backups"
 msgstr "保持するバックアップ数"
 
-msgid "Tägliches Backup um 02:17"
-msgstr "毎日 02:17 にバックアップ"
-
-msgid "In Kubernetes macht das der CronJob des Helm-Charts"
-msgstr "Kubernetes では Helm チャートの CronJob が実行します"
+msgid "1 bis 10; ältere werden gelöscht"
+msgstr "1〜10。古いものは削除されます"
 
 msgid "Monitoring"
 msgstr "モニタリング"
@@ -1857,6 +3109,223 @@ msgid "Domains durch Komma getrennt"
 msgstr "ドメイン（カンマ区切り）"
 
 msgid ""
+"Name oder IP des Mailservers, über den Tachyon E-Mails verschickt, z. B. "
+"smtp.office365.com oder der interne Relay-Server"
+msgstr "Tachyon がメールを送信するメールサーバーの名前または IP（例：smtp.office365.com、社内リレーサーバー）"
+
+msgid ""
+"Port des Mailservers. Üblich: 587 mit STARTTLS, 465 mit SSL, 25 für ein "
+"internes Relay ohne Anmeldung"
+msgstr "メールサーバーのポート。一般的に STARTTLS は 587、SSL は 465、認証なしの社内リレーは 25"
+
+msgid ""
+"starttls: Verbindung wird nach dem Start verschlüsselt (Port 587). ssl: von "
+"Anfang an verschlüsselt (Port 465). none: unverschlüsselt, nur im internen "
+"Netz"
+msgstr ""
+"starttls：接続開始後に暗号化（ポート 587）。ssl：最初から暗号化（ポート 465）。none：暗号化なし、社内ネットワークのみ"
+
+msgid ""
+"Konto für die Anmeldung am Mailserver, oft die Absenderadresse. Leer, wenn "
+"der Server keine Anmeldung verlangt"
+msgstr "メールサーバーにログインするアカウント（多くは送信元アドレス）。ログイン不要なら空欄"
+
+msgid ""
+"Passwort des Mailkontos. Wird verschlüsselt gespeichert und nie wieder "
+"angezeigt"
+msgstr "メールアカウントのパスワード。暗号化して保存され、再表示されません"
+
+msgid ""
+"Adresse, die als Absender in den E-Mails steht. Der Mailserver muss diese "
+"Adresse erlauben"
+msgstr "メールの送信元として表示されるアドレス。メールサーバーで許可されている必要があります"
+
+msgid ""
+"Text auf dem Knopf der Anmeldeseite, z. B. «Microsoft» oder «Firmenkonto»"
+msgstr "サインインページのボタンの文字（例：「Microsoft」「会社のアカウント」）"
+
+msgid ""
+"Adresse des Anmeldedienstes. Entra ID: "
+"https://login.microsoftonline.com/<Tenant-ID>/v2.0, Keycloak: "
+"https://<server>/realms/<realm>, GitLab: https://<gitlab-server>"
+msgstr ""
+"サインインサービスのアドレス。Entra ID：https://login.microsoftonline.com/<テナント "
+"ID>/v2.0、Keycloak：https://<サーバー>/realms/<realm>、GitLab：https://<GitLab サーバー>"
+
+msgid ""
+"Nur ausfüllen, wenn die Metadaten nicht unter <Issuer>/.well-known/openid-"
+"configuration liegen"
+msgstr "メタデータが <issuer>/.well-known/openid-configuration にない場合のみ入力"
+
+msgid ""
+"Kennung der App-Registrierung beim Anmeldedienst (Entra ID: «Anwendungs-ID "
+"(Client)»)"
+msgstr "サインインサービスでのアプリ登録の ID（Entra ID：「アプリケーション (クライアント) ID」）"
+
+msgid ""
+"Geheimer Schlüssel der App-Registrierung. Als Weiterleitungs-URL dort "
+"<Tachyon-Adresse>/anmelden/oidc/callback eintragen"
+msgstr ""
+"アプリ登録のシークレット。リダイレクト URL として <Tachyon のアドレス>/anmelden/oidc/callback を登録してください"
+
+msgid "Welche Angaben Tachyon anfragt. Meist reicht «openid email profile»"
+msgstr "Tachyon が要求する情報。通常は「openid email profile」で十分です"
+
+msgid ""
+"Feld im Token, das zum Benutzernamen in Tachyon wird. Leer: "
+"preferred_username (Entra ID: UPN)"
+msgstr "Tachyon のユーザー名になるトークンのフィールド。空欄：preferred_username（Entra ID：UPN）"
+
+msgid ""
+"Feld im Token mit den Gruppen der Person. Damit ordnet Tachyon sie "
+"automatisch Teams zu. Leer: groups"
+msgstr "本人のグループを含むトークンのフィールド。Tachyon はこれでチームに自動で割り当てます。空欄：groups"
+
+msgid ""
+"Nur Konten dieser Domains dürfen sich anmelden, z. B. «firma.ch». Mehrere "
+"durch Komma trennen"
+msgstr "これらのドメインのアカウントのみサインインできます（例：「firma.ch」）。複数はカンマ区切り"
+
+msgid ""
+"Ja: Wer sich zum ersten Mal anmeldet, bekommt automatisch ein Konto (ohne "
+"Projekte). Nein: Konten legt die Administration vorher an"
+msgstr "はい：初めてサインインした人にアカウントを自動作成（プロジェクトなし）。いいえ：管理者が事前に作成"
+
+msgid "Text auf der Anmeldeseite, z. B. «Active Directory» oder «Firmenkonto»"
+msgstr "サインインページの文字（例：「Active Directory」「会社のアカウント」）"
+
+msgid ""
+"ad: Microsoft Active Directory (Benutzername sAMAccountName, verschachtelte "
+"Gruppen). generic: OpenLDAP, 389 DS, FreeIPA (Benutzername uid)"
+msgstr ""
+"ad：Microsoft Active Directory（ユーザー名 "
+"sAMAccountName、入れ子グループ対応）。generic：OpenLDAP、389 DS、FreeIPA（ユーザー名 uid）"
+
+msgid ""
+"Adresse des Domänencontrollers. Empfohlen ldaps://dc01.firma.local (Port "
+"636, verschlüsselt)"
+msgstr "ドメインコントローラーのアドレス。推奨：ldaps://dc01.firma.local（ポート 636、暗号化）"
+
+msgid ""
+"Nur bei einer Adresse mit ldap:// (Port 389): Ja verschlüsselt die "
+"Verbindung nach dem Start. Bei ldaps:// nicht nötig"
+msgstr "ldap:// のアドレス（ポート 389）の場合のみ：「はい」で接続開始後に暗号化します。ldaps:// では不要"
+
+msgid ""
+"Zertifikat der internen Zertifizierungsstelle im PEM-Format (beginnt mit "
+"-----BEGIN CERTIFICATE-----). Ohne passendes Zertifikat lehnt Tachyon die "
+"Verbindung ab"
+msgstr ""
+"社内認証局の PEM 形式の証明書（-----BEGIN CERTIFICATE----- で始まる）。合う証明書がないと Tachyon "
+"は接続を拒否します"
+
+msgid ""
+"Dienstkonto, mit dem Tachyon Benutzer sucht, z. B. CN=svc-"
+"tachyon,OU=Dienstkonten,DC=firma,DC=local. Leserechte reichen"
+msgstr ""
+"Tachyon がユーザー検索に使うサービスアカウント（例：CN=svc-"
+"tachyon,OU=サービスアカウント,DC=firma,DC=local）。読み取り権限で十分です"
+
+msgid ""
+"Passwort des Dienstkontos. Wird verschlüsselt gespeichert und nie wieder "
+"angezeigt"
+msgstr "サービスアカウントのパスワード。暗号化して保存され、再表示されません"
+
+msgid ""
+"Ab dieser OU sucht Tachyon nach Benutzern (inkl. Unter-OUs), z. B. "
+"OU=Benutzer,DC=firma,DC=local"
+msgstr "Tachyon はこの OU（下位 OU を含む）からユーザーを検索します（例：OU=Users,DC=firma,DC=local）"
+
+#, python-brace-format
+msgid ""
+"Leer lassen passt meistens. AD-Standard: "
+"(&(objectClass=user)(sAMAccountName={username})). {username} ist der "
+"eingegebene Name"
+msgstr ""
+"通常は空欄で問題ありません。AD "
+"の既定値：(&(objectClass=user)(sAMAccountName={username}))。{username} は入力された名前です"
+
+msgid ""
+"Leer lassen passt meistens. Standard: sAMAccountName (AD) oder uid (generic)"
+msgstr "通常は空欄で問題ありません。既定値：sAMAccountName（AD）または uid（generic）"
+
+msgid ""
+"Feste ID, die sich bei Umbenennungen nicht ändert. Leer lassen: objectGUID "
+"(AD) oder entryUUID (generic)"
+msgstr "名前を変えても変わらない固定 ID。空欄：objectGUID（AD）または entryUUID（generic）"
+
+msgid ""
+"Nur Mitglieder dieser Gruppe dürfen sich anmelden (auch verschachtelt in "
+"AD), z. B. CN=Tachyon-Benutzer,OU=Gruppen,DC=firma,DC=local. Leer: alle "
+"Benutzer der Suchbasis"
+msgstr ""
+"このグループのメンバーのみサインイン可能（AD では入れ子も含む）。例：CN=Tachyon-"
+"Users,OU=Groups,DC=firma,DC=local。空欄：検索ベースの全ユーザー"
+
+msgid ""
+"Ansible-Module, die bei Ad-hoc-Befehlen erlaubt sind, z. B. ping, setup, "
+"service, shell. Leer: sichere Standardliste"
+msgstr "アドホックコマンドで許可する Ansible モジュール（例：ping、setup、service、shell）。空欄：安全な既定リスト"
+
+msgid ""
+"Höchstens so viel CPU darf ein Job verbrauchen. 1 = ein Kern, 500m = ein "
+"halber Kern"
+msgstr "ジョブが使える CPU の上限。1 = 1 コア、500m = 0.5 コア"
+
+msgid ""
+"Höchstens so viel Arbeitsspeicher darf ein Job verbrauchen, z. B. 512Mi oder"
+" 2Gi. Bei zu wenig bricht Kubernetes den Job ab"
+msgstr "ジョブが使えるメモリの上限（例：512Mi、2Gi）。少なすぎると Kubernetes がジョブを停止します"
+
+msgid ""
+"Collections und Rollen aus requirements.yml werden so lange wiederverwendet "
+"statt bei jedem Job neu geladen. 0 schaltet den Cache aus"
+msgstr "requirements.yml のコレクションとロールを、ジョブごとに取得せずこの時間だけ再利用します。0 でキャッシュをオフ"
+
+msgid ""
+"Löscht jede Nacht den Output älterer Jobs. Der Job selbst bleibt mit Status,"
+" Dauer und Ergebnis pro Host erhalten. Gelöschter Output lässt sich nur aus "
+"einem Backup zurückholen"
+msgstr ""
+"毎晩、古いジョブの出力を削除します。ジョブ自体は状態・所要時間・ホストごとの結果とともに残ります。削除した出力はバックアップからのみ復元できます"
+
+msgid ""
+"Löscht jede Nacht ältere Jobs ganz, auch aus dem Verlauf der Hosts und der "
+"Übersicht. Der letzte Check-Mode- und Apply-Job jedes Templates und das "
+"Prüfprotokoll bleiben erhalten"
+msgstr ""
+"毎晩、古いジョブをホスト履歴と概要からも含めて完全に削除します。各テンプレートの最新のチェックモードと Apply のジョブ、および監査ログは残ります"
+
+msgid ""
+"Ja: Tachyon erstellt einmal pro Tag ein verschlüsseltes Backup der "
+"Datenbank. Nein: nur noch Backups von Hand"
+msgstr "はい：Tachyon が 1 日 1 回データベースの暗号化バックアップを作成します。いいえ：手動のみ"
+
+msgid ""
+"Uhrzeit für das tägliche Backup, am besten nachts, wenn keine Jobs laufen"
+msgstr "毎日のバックアップの時刻。ジョブが動いていない夜間がおすすめです"
+
+msgid ""
+"So viele Backups bleiben gespeichert (1 bis 10). Beim nächsten Backup wird "
+"das älteste gelöscht"
+msgstr "保持するバックアップの数（1〜10）。次のバックアップで最も古いものが削除されます"
+
+msgid ""
+"Prometheus schickt dieses Token als «Authorization: Bearer …». Leer: "
+"/metrics ist ausgeschaltet"
+msgstr "Prometheus はこのトークンを「Authorization: Bearer …」として送ります。空欄：/metrics はオフ"
+
+msgid ""
+"Nur von diesen Servern dürfen Repositories geklont werden, z. B. "
+"gitlab.firma.ch, github.com. Leer: alle"
+msgstr "リポジトリはこれらのサーバーからのみクローンできます（例：gitlab.firma.ch、github.com）。空欄：すべて"
+
+msgid ""
+"Nur an diese Domains darf Tachyon Benachrichtigungen schicken (Teams, Slack,"
+" Webhooks). Schützt davor, Daten an fremde Server zu senden"
+msgstr "Tachyon が通知を送れるのはこれらのドメインのみです（Teams、Slack、Webhook）。外部サーバーへのデータ送信を防ぎます"
+
+msgid ""
 "Bitte zuerst neu anmelden: Einstellungen lassen sich nur bis 15 Minuten nach"
 " der Anmeldung ändern"
 msgstr "先にサインインし直してください。設定はサインイン後 15 分以内のみ変更できます"
@@ -1881,6 +3350,17 @@ msgstr "メール送信は正しく設定されています。"
 msgid "Test-Mail an %(to)s gesendet"
 msgstr "%(to)s にテストメールを送信しました"
 
+#, python-format
+msgid "YAML zu gross: mehr als %(n)s Werte (auch über Aliase)"
+msgstr "YAML が大きすぎます: 値が %(n)s を超えています（エイリアス含む）"
+
+#, python-format
+msgid "YAML zu tief verschachtelt: mehr als %(n)s Ebenen"
+msgstr "YAML の入れ子が深すぎます: %(n)s 階層を超えています"
+
+msgid "YAML zu gross: höchstens 1 MB"
+msgstr "YAML が大きすぎます: 最大 1 MB"
+
 msgid "Gruppe im Identity Provider"
 msgstr "ID プロバイダーのグループ"
 
@@ -1897,41 +3377,33 @@ msgstr "手動"
 msgid "aus der Gruppe"
 msgstr "グループから"
 
+msgid "Schneller als das Licht."
+msgstr "光より速く。"
+
+msgid "Sicherer als von Hand."
+msgstr "手作業より安全に。"
+
+msgid "Jeder Job isoliert in Kubernetes"
+msgstr "ジョブごとに Kubernetes で隔離"
+
+msgid "Zugangsdaten verschlüsselt, zweiter Faktor Pflicht"
+msgstr "認証情報は暗号化、2 要素認証は必須"
+
 msgid "Anmelden"
 msgstr "サインイン"
 
-msgid "tachyon anmelden"
-msgstr "tachyon login"
+msgid "Benutzername"
+msgstr "ユーザー名"
 
-#, python-format
-msgid "PLAY [Anmeldung bei %(APP_NAME)s]"
-msgstr "PLAY [%(APP_NAME)s にサインイン]"
-
-msgid "TASK [Verbindung prüfen]"
-msgstr "TASK [接続を確認]"
-
-msgid "TASK [Benutzername]"
-msgstr "TASK [ユーザー名]"
-
-msgid "TASK [Passwort]"
-msgstr "TASK [パスワード]"
-
-#, python-format
-msgid "# Lokales Konto oder %(name)s-Konto"
-msgstr "# ローカルアカウントまたは %(name)s アカウント"
-
-msgid "anmeldung"
-msgstr "login"
-
-msgid "oder Enter drücken"
-msgstr "または Enter キーを押す"
+msgid "oder"
+msgstr "または"
 
 #, python-format
 msgid "Mit %(name)s anmelden"
 msgstr "%(name)s でサインイン"
 
-msgid "Ansible ist eine Marke von Red Hat"
-msgstr "Ansible は Red Hat の商標です"
+msgid "Verbindung"
+msgstr "接続"
 
 msgctxt "Mehrzahl"
 msgid "Benutzer"
@@ -1967,6 +3439,12 @@ msgstr "パスワードを再設定"
 msgid "Passwort setzen"
 msgstr "パスワードを設定"
 
+#, python-format
+msgid ""
+"Das Passwort von %(username)s wird ersetzt. Bestehende Sitzungen dieses "
+"Benutzers werden beendet"
+msgstr "%(username)s のパスワードを置き換えます。このユーザーの既存のセッションは終了します"
+
 msgid "TOTP aktiv"
 msgstr "TOTP 有効"
 
@@ -1978,6 +3456,12 @@ msgid ""
 "Recovery-Codes übrig: %(left)s. Zurücksetzen bei verlorenem Gerät, die "
 "Person registriert bei der nächsten Anmeldung neu"
 msgstr "残りのリカバリーコード: %(left)s。端末を紛失した場合はリセットしてください。次回サインイン時に再登録します"
+
+#, python-format
+msgid ""
+"MFA von %(username)s zurücksetzen? Die Person registriert bei der nächsten "
+"Anmeldung neu"
+msgstr "%(username)s の MFA をリセットしますか？次回のサインイン時に再登録します"
 
 msgid "MFA zurücksetzen"
 msgstr "MFA をリセット"
@@ -2016,6 +3500,9 @@ msgstr "OIDC でサインインします。2 つ目の認証要素はサイン�
 
 msgid "Fehlt"
 msgstr "なし"
+
+msgid "noch nie"
+msgstr "未ログイン"
 
 msgid "Gesperrt"
 msgstr "ロック中"
@@ -2075,9 +3562,6 @@ msgstr "読み取りと開始"
 msgid "Widerrufen"
 msgstr "無効化済み"
 
-msgid "Nie"
-msgstr "なし"
-
 msgid "Noch nie verwendet"
 msgstr "未使用"
 
@@ -2099,14 +3583,17 @@ msgstr "1 エントリにつき 1 行の JSON（SIEM 向けなど）"
 msgid "Filtern"
 msgstr "絞り込み"
 
-msgid "Zeitraum"
-msgstr "期間"
-
 msgid "Zeitpunkt"
 msgstr "日時"
 
 msgid "Details"
 msgstr "詳細"
+
+#, python-format
+msgid ""
+"Die ersten %(n)s Einträge in dieser Sortierung. Für mehr den Filter "
+"eingrenzen oder exportieren"
+msgstr "この並び順で最初の %(n)s 件。さらに見るにはフィルターを絞り込むかエクスポートしてください"
 
 #, python-format
 msgid ""
@@ -2122,16 +3609,30 @@ msgstr "バックアップ中 …"
 msgid "Backup erstellen"
 msgstr "バックアップを作成"
 
+msgid "Automatisches Backup"
+msgstr "自動バックアップ"
+
+#, python-format
+msgid "Täglich um %(time)s, höchstens %(keep)s Backups"
+msgstr "毎日 %(time)s、最大 %(keep)s 件"
+
+msgid "Ausgeschaltet"
+msgstr "オフ"
+
+#, python-format
+msgid "Ändern ist nur bis %(m)s Minuten nach der Anmeldung möglich."
+msgstr "変更はサインイン後 %(m)s 分以内のみ可能です。"
+
 msgid "Gespeicherte Backups"
 msgstr "保存済みのバックアップ"
 
 msgid ""
 "Vollständige Datenbank (pg_dump), verschlüsselt mit AES-256-GCM. "
-"Wiederherstellen nur mit demselben TACHYON_ENCRYPTION_KEYS. Automatisch "
-"täglich um 02:17, die ältesten werden gelöscht"
+"Wiederherstellen nur mit demselben TACHYON_ENCRYPTION_KEYS. Die ältesten "
+"werden gelöscht"
 msgstr ""
-"データベース全体（pg_dump）、AES-256-GCM で暗号化。同じ TACHYON_ENCRYPTION_KEYS でのみ復元できます。毎日 "
-"02:17 に自動実行され、古いものから削除されます"
+"データベース全体（pg_dump）、AES-256-GCM で暗号化。復元には同じ TACHYON_ENCRYPTION_KEYS "
+"が必要です。古いものから削除されます"
 
 #, python-format
 msgid "%(n)s von max. %(keep)s"
@@ -2149,6 +3650,10 @@ msgstr "バージョン"
 msgid "Größe"
 msgstr "サイズ"
 
+#, python-format
+msgid "von %(u)s"
+msgstr "%(u)s による"
+
 msgid "Herunterladen"
 msgstr "ダウンロード"
 
@@ -2157,6 +3662,10 @@ msgstr "ダウンロード（暗号化済み）"
 
 msgid "Wiederherstellen"
 msgstr "復元"
+
+#, python-format
+msgid "Backup %(name)s endgültig löschen?"
+msgstr "バックアップ %(name)s を完全に削除しますか？"
 
 msgid "Löschen"
 msgstr "削除"
@@ -2169,6 +3678,15 @@ msgstr "フォルダー"
 
 msgid "Backup wiederherstellen"
 msgstr "バックアップを復元"
+
+#, python-format
+msgid ""
+"<b>%(name)s</b> vom %(date)s ersetzt den kompletten aktuellen Stand der "
+"Datenbank. Vorher wird automatisch ein Sicherheits-Backup erstellt. Danach "
+"melden sich alle neu an"
+msgstr ""
+"%(date)s の <b>%(name)s</b> "
+"が現在のデータベース全体を置き換えます。事前に安全バックアップが自動作成されます。その後、全員が再度サインインします"
 
 msgid "Dein Passwort"
 msgstr "あなたのパスワード"
@@ -2186,97 +3704,26 @@ msgstr "ナビゲーションを折りたたむ／展開する（Ctrl+B）"
 msgid "Navigation (Strg+B)"
 msgstr "ナビゲーション（Ctrl+B）"
 
+msgid "Suchen"
+msgstr "検索"
+
+msgid "Suchen (Taste /)"
+msgstr "検索（/ キー）"
+
 msgid "Aktives Projekt"
 msgstr "アクティブなプロジェクト"
+
+msgid "Helles oder dunkles Design"
+msgstr "ライトまたはダークテーマ"
+
+msgid "Konto und Sicherheit"
+msgstr "アカウントとセキュリティ"
 
 msgid "Abmelden"
 msgstr "サインアウト"
 
 msgid "Hauptnavigation"
 msgstr "メインナビゲーション"
-
-msgid "Start"
-msgstr "スタート"
-
-msgid "Übersicht"
-msgstr "概要"
-
-msgid "Mitglieder"
-msgstr "メンバー"
-
-msgid "Job-Templates"
-msgstr "ジョブテンプレート"
-
-#, python-format
-msgid "%(n)s fehlgeschlagener Job in 24 h"
-msgid_plural "%(n)s fehlgeschlagene Jobs in 24 h"
-msgstr[0] "24 時間以内に失敗したジョブ %(n)s 件"
-
-msgid "Ad-hoc"
-msgstr "アドホック"
-
-msgid "Workflows"
-msgstr "ワークフロー"
-
-#, python-format
-msgid "%(n)s offene Freigabe"
-msgid_plural "%(n)s offene Freigaben"
-msgstr[0] "承認待ち %(n)s 件"
-
-msgid "Webhooks"
-msgstr "Webhook"
-
-msgid "Zeitpläne"
-msgstr "スケジュール"
-
-msgid "Drift"
-msgstr "ドリフト"
-
-#, python-format
-msgid "%(n)s Job-Template mit Drift"
-msgid_plural "%(n)s Job-Templates mit Drift"
-msgstr[0] "ドリフトのあるジョブテンプレート %(n)s 件"
-
-msgid "Benachrichtigungen"
-msgstr "通知"
-
-msgid "Repositories"
-msgstr "リポジトリ"
-
-msgid "Inventories"
-msgstr "インベントリ"
-
-msgid "Environments"
-msgstr "環境"
-
-msgid "Credentials"
-msgstr "認証情報"
-
-msgid "Teams"
-msgstr "チーム"
-
-msgid "Secret-Stores"
-msgstr "シークレットストア"
-
-msgid "Einstellungen"
-msgstr "設定"
-
-msgid "Komponenten"
-msgstr "コンポーネント"
-
-#, python-format
-msgid "%(n)s Schwachstelle"
-msgid_plural "%(n)s Schwachstellen"
-msgstr[0] "脆弱性 %(n)s 件"
-
-msgid "Sicherheit"
-msgstr "セキュリティ"
-
-msgid "Hilfe"
-msgstr "ヘルプ"
-
-msgid "Info"
-msgstr "情報"
 
 msgid "Bestätigen"
 msgstr "確認"
@@ -2288,6 +3735,9 @@ msgstr "%(user)s としてサインイン中"
 #, python-format
 msgid "behoben in %(v)s"
 msgstr "%(v)s で修正済み"
+
+msgid "Komponenten"
+msgstr "コンポーネント"
 
 msgid "Prüfe …"
 msgstr "確認中 …"
@@ -2363,9 +3813,19 @@ msgstr "既知の脆弱性はありません"
 msgid "Alles aktuell"
 msgstr "すべて最新です"
 
+msgid "Credentials"
+msgstr "認証情報"
+
 #, python-format
 msgid "Projekt %(name)s"
 msgstr "プロジェクト %(name)s"
+
+#, python-format
+msgid "Typ %(t)s"
+msgstr "型 %(t)s"
+
+msgid "Eigene Typen"
+msgstr "カスタム型"
 
 msgid "Geheimnisse werden verschlüsselt gespeichert und nie wieder angezeigt"
 msgstr "シークレットは暗号化して保存され、二度と表示されません"
@@ -2379,8 +3839,358 @@ msgstr "更新日時"
 msgid "ansible_user aus dem Inventory oder Standard"
 msgstr "インベントリの ansible_user または既定値"
 
+#, python-format
+msgid ""
+"Credential «%(name)s» löschen? Job-Templates, die es nutzen, funktionieren "
+"danach nicht mehr"
+msgstr "認証情報「%(name)s」を削除しますか？これを使うジョブテンプレートは動作しなくなります"
+
 msgid "Noch keine Credentials"
 msgstr "認証情報はまだありません"
+
+msgid ""
+"Meist beginnt es mit einem SSH-Key für die Hosts und einem Token für das "
+"Git-Repository"
+msgstr "通常はホスト用の SSH キーと Git リポジトリ用のトークンから始めます"
+
+msgid "Credential-Typ"
+msgstr "認証情報の型"
+
+msgid "Credential-Typen"
+msgstr "認証情報の型"
+
+msgid ""
+"Platzhalter {{ id }} werden durch die Werte des Credentials ersetzt; Jinja "
+"wird nicht ausgewertet. Geheime Felder sind im Output maskiert. "
+"Umgebungsvariablen wie PATH, LD_* oder ANSIBLE_* sind gesperrt"
+msgstr ""
+"プレースホルダー {{ id }} は認証情報の値に置き換えられます。Jinja "
+"は評価されません。秘密フィールドは出力でマスクされます。PATH、LD_*、ANSIBLE_* などの環境変数は使用できません"
+
+msgid ""
+"Eigene Arten von Zugangsdaten, z. B. für eine Firewall-API. In allen "
+"Projekten verfügbar"
+msgstr "独自の認証情報の種類（例: ファイアウォール API 用）。全プロジェクトで利用できます"
+
+msgid "Neuer Typ"
+msgstr "新しい型"
+
+#, python-format
+msgid "Typ «%(name)s» löschen?"
+msgstr "型「%(name)s」を削除しますか？"
+
+msgid "Noch keine eigenen Typen"
+msgstr "カスタム型はまだありません"
+
+msgid ""
+"Ein Typ legt Felder fest (z. B. URL und Token) und wie die Werte in den Job "
+"kommen: als Umgebungsvariablen oder Variablen"
+msgstr "型はフィールド（例: URL とトークン）と、値をジョブに渡す方法（環境変数または変数）を定義します"
+
+msgid "Nicht gespeicherte Änderungen verwerfen?"
+msgstr "保存していない変更を破棄しますか？"
+
+msgid "Das Widget konnte nicht geladen werden. Bitte noch einmal versuchen"
+msgstr "ウィジェットを読み込めませんでした。もう一度お試しください"
+
+msgid "Einstellungen"
+msgstr "設定"
+
+msgid "Rückgängig (Strg+Z)"
+msgstr "元に戻す（Ctrl+Z）"
+
+msgid "Wiederholen (Strg+Y)"
+msgstr "やり直す（Ctrl+Y）"
+
+msgid "Widget hinzufügen"
+msgstr "ウィジェットを追加"
+
+msgid "Als Kopie speichern"
+msgstr "コピーとして保存"
+
+msgid ""
+"Titel ziehen zum Verschieben, rechten oder unteren Rand oder die Ecke ziehen"
+" für die Grösse"
+msgstr "タイトルをドラッグで移動、右端・下端・角をドラッグでサイズ変更"
+
+msgid "Vergrössert Widgets, neben oder unter denen nichts steht"
+msgstr "横や下が空いているウィジェットを拡大"
+
+msgid "Lücken füllen"
+msgstr "隙間を埋める"
+
+msgid "Dashboard löschen"
+msgstr "ダッシュボードを削除"
+
+#, python-format
+msgid "Dashboard «%(name)s» löschen?"
+msgstr "ダッシュボード「%(name)s」を削除しますか？"
+
+msgid "Filtern …"
+msgstr "絞り込み …"
+
+msgid "Thema"
+msgstr "テーマ"
+
+msgid "Kein Treffer"
+msgstr "一致なし"
+
+msgid "Schliessen"
+msgstr "閉じる"
+
+msgid "Darstellung"
+msgstr "表示方法"
+
+msgid "Titel"
+msgstr "タイトル"
+
+msgid "Diagrammtyp"
+msgstr "グラフの種類"
+
+msgid "Alle Projekte"
+msgstr "すべてのプロジェクト"
+
+msgid "Text"
+msgstr "テキスト"
+
+msgid "Daten"
+msgstr "データ"
+
+msgid "Gruppieren nach"
+msgstr "グループ化"
+
+msgid "Anzahl Gruppen"
+msgstr "グループ数"
+
+msgid "Dauer in Minuten"
+msgstr "所要時間は分単位"
+
+msgid "Nur Status"
+msgstr "状態で絞り込み"
+
+msgid "Nur Modus"
+msgstr "モードで絞り込み"
+
+msgid "Aussehen"
+msgstr "スタイル"
+
+msgid "Leitfarbe"
+msgstr "メインカラー"
+
+msgid "Linienform"
+msgstr "線の形"
+
+msgid "Linienbreite"
+msgstr "線の太さ"
+
+msgid "Linienart"
+msgstr "線の種類"
+
+msgid "Füllung"
+msgstr "塗りつぶし"
+
+msgid "Punkte"
+msgstr "点"
+
+msgid "Legende"
+msgstr "凡例"
+
+msgid "Vorschau"
+msgstr "プレビュー"
+
+msgid "Übernehmen"
+msgstr "保存"
+
+msgid "Verschieben mit den Pfeiltasten, Grösse mit Umschalt und Pfeiltasten"
+msgstr "矢印キーで移動、Shift + 矢印キーでサイズ変更"
+
+msgid "Ziehen zum Verschieben"
+msgstr "ドラッグで移動"
+
+msgid ""
+"Jeder Punkt ist ein Abschnitt mit abgeschlossenen Jobs. Abschnitte ohne Jobs"
+" werden übersprungen. Grün ab 80 Prozent, gelb ab 50 Prozent, rot darunter"
+msgstr "各点は完了したジョブがある区間を表します。ジョブのない区間は省略されます。80 パーセント以上は緑、50 パーセント以上は黄、それ未満は赤"
+
+msgid ""
+"Job-Templates, deren letzter abgeschlossener Job im Zeitraum fehlgeschlagen "
+"ist, neueste zuerst"
+msgstr "期間内の最後に完了したジョブが失敗したジョブテンプレート（新しい順）"
+
+msgid "Daten als CSV herunterladen"
+msgstr "データを CSV でダウンロード"
+
+msgid "Widget einstellen"
+msgstr "ウィジェットの設定"
+
+msgid "Einstellen"
+msgstr "設定"
+
+msgid "Widget duplizieren"
+msgstr "ウィジェットを複製"
+
+msgid "Duplizieren"
+msgstr "複製"
+
+msgid "Widget entfernen"
+msgstr "ウィジェットを外す"
+
+msgid "Ziehen für die Grösse"
+msgstr "ドラッグでサイズ変更"
+
+msgid "Alarm"
+msgstr "アラート"
+
+msgid "Benachrichtigungen"
+msgstr "通知"
+
+msgid "Neuer Alarm"
+msgstr "新しいアラート"
+
+msgid "Neues Dashboard"
+msgstr "新しいダッシュボード"
+
+msgid "Dashboards"
+msgstr "ダッシュボード"
+
+msgid "Womit möchtest du beginnen? Danach lässt sich alles ändern"
+msgstr "何から始めますか？後ですべて変更できます"
+
+msgid "Datei wählen"
+msgstr "ファイルを選択"
+
+msgid "Aus Datei laden"
+msgstr "ファイルから読み込む"
+
+msgid ""
+"Ein exportiertes Dashboard (JSON) öffnen, prüfen und als eigenes speichern"
+msgstr "書き出したダッシュボード（JSON）を開き、確認して自分用に保存"
+
+msgid "Laden"
+msgstr "読み込む"
+
+msgid "Filter entfernen"
+msgstr "フィルターを外す"
+
+#, python-format
+msgid ""
+"Gezeigt werden die ersten %(n)s Jobs in dieser Sortierung. Mehr stehen in "
+"der CSV-Datei (höchstens 50’000)"
+msgstr "この並び順で最初の %(n)s 件のジョブを表示しています。CSV ファイルにはさらに含まれます（最大 50,000 件）"
+
+#, python-format
+msgid ""
+"Gezeigt werden die neuesten %(n)s Jobs. Mehr stehen in der CSV-Datei "
+"(höchstens 50’000)"
+msgstr "最新の %(n)s 件を表示。CSV にはさらに含まれます（最大 50,000 件）"
+
+msgid "Keine Jobs für diesen Filter"
+msgstr "このフィルターに該当するジョブはありません"
+
+msgid "Kein Zugriff auf das Projekt dieses Widgets, oder es wurde gelöscht"
+msgstr "このウィジェットのプロジェクトにアクセスできないか、削除されています"
+
+msgid "Wartet seit"
+msgstr "待機開始"
+
+msgid "Keine offenen Freigaben"
+msgstr "承認待ちはありません"
+
+msgid "Keine Daten im Zeitraum"
+msgstr "この期間のデータはありません"
+
+#, python-format
+msgid "und %(n)s weiterer"
+msgid_plural "und %(n)s weitere"
+msgstr[0] "ほか %(n)s 件"
+
+msgid "zum Vorzeitraum"
+msgstr "前期間比"
+
+msgid "alle erfolgreich"
+msgstr "すべて成功"
+
+msgid "teilweise fehlgeschlagen"
+msgstr "一部失敗"
+
+msgid "alle fehlgeschlagen"
+msgstr "すべて失敗"
+
+msgid "Wartend"
+msgstr "待機中"
+
+msgid "Alles in Ordnung"
+msgstr "問題なし"
+
+msgid "Kein Drift"
+msgstr "ドリフトなし"
+
+msgid "Keine fehlgeschlagenen Job-Templates im Zeitraum"
+msgstr "この期間に失敗したジョブテンプレートはありません"
+
+msgid "Letzter Job"
+msgstr "前回のジョブ"
+
+msgid "Keine Fehler im Zeitraum"
+msgstr "この期間のエラーはありません"
+
+msgid "Noch leer"
+msgstr "まだ空です"
+
+msgid "Keine abgeschlossenen Jobs"
+msgstr "完了したジョブはありません"
+
+#, python-format
+msgid "Erfolgsquote %(rate)s Prozent"
+msgstr "成功率 %(rate)s パーセント"
+
+msgid "Noch keine abgeschlossenen Jobs"
+msgstr "完了したジョブはまだありません"
+
+msgid "Fehler mehr als im Vorzeitraum"
+msgstr "件、前の期間よりエラーが増加"
+
+msgid "Fehler weniger als im Vorzeitraum"
+msgstr "件、前の期間よりエラーが減少"
+
+msgid "Fehler wie im Vorzeitraum"
+msgstr "件、前の期間と同じエラー数"
+
+msgid "behoben"
+msgstr "件修正済み"
+
+#, python-format
+msgid "<b>%(n)s</b> Host betroffen"
+msgid_plural "<b>%(n)s</b> Hosts betroffen"
+msgstr[0] "影響を受けたホスト <b>%(n)s</b> 台"
+
+#, python-format
+msgid "%(ok)s von %(total)s Jobs"
+msgstr "%(total)s 件中 %(ok)s 件"
+
+msgid "Noch keine Jobs"
+msgstr "ジョブはまだありません"
+
+msgid "Gerade läuft kein Job"
+msgstr "実行中のジョブはありません"
+
+msgid "Nächster Start"
+msgstr "次回開始"
+
+msgid "Noch keine Zeitpläne"
+msgstr "スケジュールはまだありません"
+
+msgid "Keine abgeschlossenen Jobs im Zeitraum"
+msgstr "この期間に完了したジョブはありません"
+
+msgid "Noch keine Job-Templates"
+msgstr "ジョブテンプレートはまだありません"
+
+msgid "Stündlich ansehen"
+msgstr "1 時間ごとに表示"
+
+msgid "Environments"
+msgstr "環境"
 
 msgid ""
 "Gemeinsame Variablen und Umgebungsvariablen, z. B. pro Stage. Secrets "
@@ -2390,8 +4200,24 @@ msgstr "共有の変数と環境変数（ステージごとなど）。シーク
 msgid "Neues Environment"
 msgstr "新しい環境"
 
+msgid "Job-Templates"
+msgstr "ジョブテンプレート"
+
+#, python-format
+msgid "Environment «%(name)s» löschen?"
+msgstr "環境「%(name)s」を削除しますか？"
+
 msgid "Noch keine Environments"
 msgstr "環境はまだありません"
+
+msgid ""
+"Zum Beispiel «Test» und «Produktion» mit je eigenem Proxy oder eigenen NTP-"
+"Servern"
+msgstr "例: 「テスト」と「本番」で、それぞれ専用のプロキシや NTP サーバーを使う"
+
+#, python-format
+msgid "Die ersten %(n)s Ergebnisse dieses Hosts in dieser Sortierung"
+msgstr "このホストの、この並び順で最初の %(n)s 件の結果"
 
 #, python-format
 msgid "Ergebnis dieses Hosts im letzten Job"
@@ -2418,9 +4244,6 @@ msgstr "コピー"
 msgid "Beendet"
 msgstr "終了"
 
-msgid "Von"
-msgstr "開始"
-
 msgid "Ergebnis"
 msgstr "結果"
 
@@ -2430,16 +4253,20 @@ msgstr "直近の結果"
 msgid "Host suchen"
 msgstr "ホストを検索"
 
-msgid "Letzter Job"
-msgstr "前回のジョブ"
-
 msgid "Keine Hosts für diesen Filter"
 msgstr "このフィルターに該当するホストはありません"
 
+msgid "Noch keine Hosts"
+msgstr "ホストはまだありません"
+
 msgid ""
-"Noch keine Ergebnisse. Hosts erscheinen hier, sobald ein Job auf ihnen "
-"gelaufen ist"
-msgstr "まだ結果はありません。ジョブが実行されるとホストがここに表示されます"
+"Hosts erscheinen hier von selbst, sobald ein Job auf ihnen gelaufen ist"
+msgstr "ジョブが実行されると、そのホストがここに自動で表示されます"
+
+#, python-format
+msgid "%(n)s Quelle"
+msgid_plural "%(n)s Quellen"
+msgstr[0] "%(n)s 件のソース"
 
 msgid "Scanne Hosts …"
 msgstr "ホストをスキャン中 …"
@@ -2452,11 +4279,28 @@ msgstr "すべてのホストの SSH ホスト鍵を取得します（ssh-keysca
 msgid "Host-Keys scannen"
 msgstr "ホスト鍵をスキャン"
 
+#, python-format
+msgid "Inventory «%(name)s» löschen?"
+msgstr "インベントリ「%(name)s」を削除しますか？"
+
 msgid "Plugin-Konfiguration"
 msgstr "プラグイン設定"
 
 msgid "Die Hosts werden bei jedem Job neu abgefragt"
 msgstr "ジョブごとにホストを再取得します"
+
+msgid "Alle Hosts der Quellen"
+msgstr "ソースのすべてのホスト"
+
+#, python-format
+msgid "%(n)s Host"
+msgid_plural "%(n)s Hosts"
+msgstr[0] "ホスト %(n)s 台"
+
+msgid ""
+"Ansible liest alle Quellen bei jedem Job zusammen; gleichnamige Gruppen "
+"werden vereint"
+msgstr "Ansible はジョブごとにすべてのソースをまとめて読み込みます。同名のグループは統合されます"
 
 msgid "Dieses Inventory wird bei jedem Job frisch aus dem Repository gelesen"
 msgstr "このインベントリはジョブのたびにリポジトリから読み込まれます"
@@ -2464,19 +4308,14 @@ msgstr "このインベントリはジョブのたびにリポジトリから読
 msgid "Gruppen und Hosts"
 msgstr "グループとホスト"
 
-#, python-format
-msgid "%(n)s Host"
-msgid_plural "%(n)s Hosts"
-msgstr[0] "ホスト %(n)s 台"
-
 msgid "Gruppe"
 msgstr "グループ"
 
+msgid "Anzahl"
+msgstr "件数"
+
 msgid "Untergruppen"
 msgstr "サブグループ"
-
-msgid "keine"
-msgstr "なし"
 
 #, python-format
 msgid "Beim Speichern prüft %(APP_NAME)s das Inventory mit ansible-inventory"
@@ -2514,9 +4353,6 @@ msgstr "フィンガープリントを照合"
 msgid "Auf dem Server ausführen und mit der Liste unten vergleichen"
 msgstr "サーバー上で実行し、下の一覧と照合してください"
 
-msgid "Übernehmen"
-msgstr "保存"
-
 msgid "In known_hosts des Inventars speichern"
 msgstr "インベントリの known_hosts に保存"
 
@@ -2553,6 +4389,20 @@ msgstr "検出"
 msgid "%(k)s Schlüssel"
 msgid_plural "%(k)s Schlüssel"
 msgstr[0] "鍵 %(k)s 個"
+
+#, python-format
+msgid ""
+"%(n)s weiteren Eintrag dieses Hosts entfernen, nur diesen Schlüssel behalten"
+msgid_plural ""
+"%(n)s weitere Einträge dieses Hosts entfernen, nur diesen Schlüssel behalten"
+msgstr[0] "このホストの他の %(n)s 件のエントリを削除し、この鍵だけを残す"
+
+msgid "Diesen Host übernehmen"
+msgstr "このホストを信頼"
+
+#, python-format
+msgid "%(name)s übernehmen"
+msgstr "%(name)s を信頼"
 
 msgid "Anderer Schlüssel als bisher hinterlegt"
 msgstr "これまで保存されていた鍵と異なります"
@@ -2597,15 +4447,15 @@ msgid_plural ""
 msgstr[0] "注意: 鍵が変更されたホストが %(n)s 台あります。古い鍵は置き換えられます。サーバー上でフィンガープリントを確認しましたか？"
 
 msgid ""
-"Tachyon vertraut danach diesen Hosts. Hast du die Fingerprints mit den "
-"Servern verglichen?"
-msgstr "保存後、Tachyon はこれらのホストを信頼します。サーバーとフィンガープリントを照合しましたか？"
+"Tachyon vertraut danach den ausgewählten Hosts. Hast du ihre Fingerprints "
+"mit den Servern verglichen?"
+msgstr "この後 Tachyon は選択したホストを信頼します。フィンガープリントをサーバーと照合しましたか？"
 
 msgid "Wird übernommen …"
 msgstr "保存中 …"
 
-msgid "Fingerprints stimmen, übernehmen"
-msgstr "フィンガープリントが一致しています。保存"
+msgid "Ausgewählte übernehmen"
+msgstr "選択したものを信頼"
 
 msgid ""
 "Ziel-Hosts der Jobs. Statisch hier gepflegt oder als Datei aus einem "
@@ -2621,8 +4471,16 @@ msgstr "実行時"
 msgid "Noch keine Inventories"
 msgstr "インベントリはまだありません"
 
+msgid ""
+"Trage zuerst ein, zwei Testserver ein. Weitere Quellen wie Proxmox oder "
+"Azure gehen später"
+msgstr "まずテストサーバーを 1、2 台登録します。Proxmox や Azure などは後から追加できます"
+
 msgid "Recovery-Codes"
 msgstr "リカバリーコード"
+
+msgid "Sicherheit"
+msgstr "セキュリティ"
 
 msgid ""
 "Lade die Codes herunter oder drucke sie aus, erst dann geht es weiter. Sie "
@@ -2696,6 +4554,10 @@ msgstr "%(n)s 個有効"
 msgid "Registriert am %(d)s"
 msgstr "%(d)s に登録"
 
+#, python-format
+msgid "Security-Key «%(name)s» entfernen?"
+msgstr "セキュリティキー「%(name)s」を削除しますか？"
+
 msgid "Security-Key entfernen"
 msgstr "セキュリティキーを削除"
 
@@ -2744,14 +4606,12 @@ msgstr "TOTP コード"
 msgid "Anmeldung bestätigen"
 msgstr "サインインを確認"
 
-msgid "tachyon anmelden --mfa"
-msgstr "tachyon login --mfa"
+msgid "Zweiter Faktor"
+msgstr "2 要素目"
 
-msgid "Passwort geprüft"
-msgstr "パスワード確認済み"
-
-msgid "TASK [Security-Key]"
-msgstr "TASK [セキュリティキー]"
+#, python-format
+msgid "Passwort für %(username)s geprüft. Bestätige jetzt die Anmeldung"
+msgstr "%(username)s のパスワードを確認しました。サインインを確定してください"
 
 msgid "Security-Key verwenden"
 msgstr "セキュリティキーを使用"
@@ -2759,20 +4619,20 @@ msgstr "セキュリティキーを使用"
 msgid "Key einstecken und berühren, wenn er blinkt"
 msgstr "キーを差し込み、点滅したらタッチしてください"
 
-msgid "TASK [TOTP-Code]"
-msgstr "TASK [TOTP コード]"
+msgid "oder mit Code"
+msgstr "またはコードで"
 
-msgid "TASK [Recovery-Code]"
-msgstr "TASK [リカバリーコード]"
+msgid "Code aus der Authenticator-App"
+msgstr "認証アプリのコード"
 
-msgid "6-stelliger TOTP-Code oder Recovery-Code (XXXXX-XXXXX)"
-msgstr "6 桁の TOTP コードまたはリカバリーコード（XXXXX-XXXXX）"
-
-msgid "Recovery-Code (XXXXX-XXXXX), falls der Security-Key fehlt"
-msgstr "セキュリティキーがない場合のリカバリーコード（XXXXX-XXXXX）"
+msgid "Recovery-Code"
+msgstr "リカバリーコード"
 
 msgid "Code bestätigen"
 msgstr "コードを確認"
+
+msgid "Abbrechen und neu anmelden"
+msgstr "キャンセルしてサインインし直す"
 
 msgid "Benachrichtigung"
 msgstr "通知"
@@ -2784,17 +4644,18 @@ msgid "Ereignisse"
 msgstr "イベント"
 
 msgid ""
-"Meldungen per E-Mail oder in einen Microsoft-Teams-Kanal, wenn Jobs "
-"fehlschlagen, Drift finden oder erfolgreich sind"
-msgstr "ジョブの失敗、ドリフト検出、成功時にメールまたは Microsoft Teams のチャネルへ通知します"
+"Meldungen per E-Mail, Teams, Slack, Mattermost oder Webhook: bei Fehlern, "
+"Drift, Erfolg, Start oder offener Freigabe"
+msgstr "メール、Teams、Slack、Mattermost、Webhook で通知：失敗、ドリフト、成功、開始、承認待ちのとき"
 
 msgid "Neuer Kanal"
 msgstr "新しいチャネル"
 
-msgid ""
-"E-Mail ist nicht eingerichtet. Die Administration setzt dafür "
-"TACHYON_SMTP_HOST und die weiteren SMTP-Einstellungen"
-msgstr "メールは設定されていません。管理者が TACHYON_SMTP_HOST とその他の SMTP 設定で有効にします"
+msgid "E-Mail ist noch nicht eingerichtet"
+msgstr "メールはまだ設定されていません"
+
+msgid "Einstellungen öffnen"
+msgstr "設定を開く"
 
 msgid "Zuletzt gesendet"
 msgstr "最終送信"
@@ -2805,6 +4666,12 @@ msgstr "無効"
 msgid "Webhook-URL (verschlüsselt)"
 msgstr "Webhook URL（暗号化）"
 
+msgid "Start"
+msgstr "スタート"
+
+msgid "Freigabe"
+msgstr "承認"
+
 msgid "Testnachricht senden"
 msgstr "テストメッセージを送信"
 
@@ -2814,17 +4681,176 @@ msgstr "チャネルを削除しますか？"
 msgid "Noch keine Kanäle"
 msgstr "チャネルはまだありません"
 
+msgid ""
+"Beginne mit einem Kanal nur für Fehler, sonst liest bald niemand mehr mit"
+msgstr "まずはエラー専用のチャンネルから。多すぎるとすぐに誰も読まなくなります"
+
+msgid "Alarme"
+msgstr "アラート"
+
+msgid ""
+"Tachyon prüft alle 5 Minuten und meldet nur den Wechsel: wenn der Alarm "
+"auslöst und wenn der Wert wieder in Ordnung ist"
+msgstr "Tachyon は 5 分ごとに確認し、変化したときだけ通知します：アラート発生時と復旧時"
+
+msgid "Bedingung"
+msgstr "条件"
+
+msgid "Aktueller Wert"
+msgstr "現在の値"
+
 #, python-format
-msgid "Rollen konnten nicht geladen werden: %(error)s"
-msgstr "ロールを読み込めませんでした: %(error)s"
+msgid "Alarm «%(name)s» löschen?"
+msgstr "アラート「%(name)s」を削除しますか？"
+
+msgid "Ohne Kanal wird nichts gesendet, der Status ist nur hier sichtbar"
+msgstr "チャネルがない場合は送信されず、状態はここでのみ確認できます"
+
+msgid "Noch keine Alarme"
+msgstr "アラートはまだありません"
+
+#, python-format
+msgid "Repository konnte nicht gelesen werden: %(error)s"
+msgstr "リポジトリを読み取れませんでした: %(error)s"
+
+#, python-format
+msgid "%(n)s Playbook"
+msgid_plural "%(n)s Playbooks"
+msgstr[0] "%(n)s 件の Playbook"
+
+#, python-format
+msgid "%(n)s Rolle"
+msgid_plural "%(n)s Rollen"
+msgstr[0] "%(n)s 件のロール"
+
+#, python-format
+msgid "%(n)s Tag"
+msgid_plural "%(n)s Tags"
+msgstr[0] "%(n)s 件のタグ"
+
+#, python-format
+msgid "%(n)s fehlende Rolle"
+msgid_plural "%(n)s fehlende Rollen"
+msgstr[0] "%(n)s 件の不足ロール"
+
+msgid "Struktur"
+msgstr "構成"
+
+msgid "Neu lesen"
+msgstr "再読み込み"
 
 #, python-format
 msgid "%(n)s Rolle in %(name)s (Branch %(branch)s)"
 msgid_plural "%(n)s Rollen in %(name)s (Branch %(branch)s)"
 msgstr[0] "%(name)s（ブランチ %(branch)s）のロール %(n)s 個"
 
-msgid "Rollen laden"
-msgstr "ロールを読み込む"
+msgid "Klick auf eine Task-Datei übernimmt Rolle und Datei"
+msgstr "タスクファイルをクリックすると、そのロールとファイルを設定します"
+
+msgid "Tags im Repository"
+msgstr "リポジトリ内のタグ"
+
+msgid "Aus Repository wählen"
+msgstr "リポジトリから選択"
+
+msgid "Nicht im Repository gefunden"
+msgstr "リポジトリに見つかりません"
+
+#, python-format
+msgid "Gruppen und Hosts in %(name)s"
+msgstr "%(name)s のグループとホスト"
+
+msgid "Aus Inventory wählen"
+msgstr "インベントリから選択"
+
+msgid "Gruppen"
+msgstr "グループ"
+
+msgid ""
+"Check-Mode (--check --diff), ändert nichts. Zuerst die Fragen beantworten"
+msgstr "チェックモード（--check --diff）、何も変更しません。先に質問に答えてください"
+
+msgid "Apply gesperrt"
+msgstr "Apply ロック中"
+
+msgid ""
+"Zuerst im Check-Mode starten: Apply ist erst nach einem erfolgreichen Check-"
+"Mode-Lauf frei"
+msgstr "まずチェックモードで実行してください。チェックモードが成功すると Apply が解除されます"
+
+msgid "Apply: Job ausführen. Zuerst die Fragen beantworten"
+msgstr "Apply: ジョブを実行。先に質問に答えてください"
+
+msgid "Check-Mode (--check --diff), ändert nichts"
+msgstr "チェックモード（--check --diff）、何も変更しません"
+
+msgid "Apply ausführen"
+msgstr "適用で実行"
+
+#, python-format
+msgid ""
+"«%(name)s» wird mit Apply auf dem Inventory «%(t_inventory_name)s» "
+"ausgeführt. Die Änderungen werden auf den Hosts wirklich durchgeführt"
+msgstr ""
+"「%(name)s」をインベントリ「%(t_inventory_name)s」に Apply で実行します。変更はホストに実際に適用されます"
+
+msgid "Apply: Job ausführen"
+msgstr "適用: ジョブを実行"
+
+msgid "Provisioning-Callback"
+msgstr "プロビジョニング コールバック"
+
+msgid ""
+"Der Schlüssel wird nur jetzt angezeigt. Tachyon speichert nur einen Hash "
+"davon"
+msgstr "キーは今だけ表示されます。Tachyon はそのハッシュのみを保存します"
+
+msgid "Schlüssel"
+msgstr "キー"
+
+msgid "Auf dem neuen Host, z. B. am Ende von cloud-init:"
+msgstr "新しいホストで（例: cloud-init の最後に）:"
+
+#, python-format
+msgid ""
+"Tachyon sucht die IP-Adresse des Aufrufers im Inventory «%(inv)s» (Hostname "
+"oder ansible_host) und startet das Template mit Apply nur für diesen Host. "
+"Funktioniert mit statischen Inventories"
+msgstr ""
+"Tachyon は呼び出し元の IP アドレスをインベントリ「%(inv)s」（ホスト名または ansible_host）で探し、そのホストだけに "
+"Apply でテンプレートを実行します。静的インベントリで動作します"
+
+msgid "Fertig"
+msgstr "完了"
+
+msgid "Alle sichtbaren"
+msgstr "表示中をすべて"
+
+#, python-format
+msgid "Job-Template «%(name)s» löschen?"
+msgstr "ジョブテンプレート「%(name)s」を削除しますか？"
+
+msgid ""
+"Ein neuer Host ruft eine URL auf und bekommt diesen Job, nur für sich selbst"
+" (z. B. am Ende von cloud-init)"
+msgstr "新しいホストが URL を呼び出し、自分だけを対象にこのジョブを受け取ります（例: cloud-init の最後）"
+
+msgid ""
+"Callback ausschalten? Hosts mit dem alten Schlüssel bekommen danach keinen "
+"Job mehr"
+msgstr "コールバックをオフにしますか？古いキーのホストはジョブを受け取れなくなります"
+
+msgid "Ausschalten"
+msgstr "オフにする"
+
+msgid "Neuen Schlüssel erzeugen? Der alte gilt danach nicht mehr"
+msgstr "新しいキーを作成しますか？古いキーは使えなくなります"
+
+msgid "Neuer Schlüssel"
+msgstr "新しいキー"
+
+msgid "Callback einschalten"
+msgstr "コールバックをオンにする"
 
 msgid ""
 "Ein Job-Template verbindet Playbook, Inventory und Credentials. Von hier "
@@ -2840,20 +4866,8 @@ msgstr "ラベル"
 msgid "Playbook / Rolle"
 msgstr "Playbook / ロール"
 
-msgid "Check-Mode mit Start-Formular"
-msgstr "開始フォームでチェックモード"
-
-msgid "Apply mit Start-Formular"
-msgstr "開始フォームで適用"
-
-msgid "Check-Mode (--check --diff), ändert nichts"
-msgstr "チェックモード（--check --diff）、何も変更しません"
-
-msgid "Apply ausführen"
-msgstr "適用で実行"
-
-msgid "Apply: Job ausführen"
-msgstr "適用: ジョブを実行"
+msgid "alle"
+msgstr "すべて"
 
 msgid "Mit Optionen starten"
 msgstr "オプションを指定して起動"
@@ -2867,14 +4881,23 @@ msgstr "すべての設定を含むコピーを作成"
 msgid "Keine Job-Templates mit diesem Label"
 msgstr "このラベルのジョブテンプレートはありません"
 
-msgid "Noch keine Job-Templates"
-msgstr "ジョブテンプレートはまだありません"
+msgid ""
+"Es braucht ein Repository, ein Inventory und einen SSH-Key. Dann genügt ein "
+"Klick zum Starten"
+msgstr "リポジトリ、インベントリ、SSH キーが必要です。あとはワンクリックで開始できます"
 
 msgid "Neues Projekt"
 msgstr "新しいプロジェクト"
 
 msgid "Du wirst automatisch Owner des Projekts"
 msgstr "あなたは自動的にこのプロジェクトの owner になります"
+
+msgid "Mitglieder"
+msgstr "メンバー"
+
+#, python-format
+msgid "%(username)s aus dem Projekt entfernen?"
+msgstr "%(username)s をプロジェクトから外しますか？"
 
 msgid "Mitglied speichern"
 msgstr "メンバーを保存"
@@ -2891,8 +4914,8 @@ msgstr "<a href=\"%(users_url)s\">管理 › ユーザー</a> でその人を作
 msgid "Eine Person mit Admin-Rechten legt neue Benutzer an"
 msgstr "新しいユーザーは管理者権限を持つ人が作成します"
 
-msgid "Rollen"
-msgstr "ロール"
+msgid "Teams"
+msgstr "チーム"
 
 msgid "Berechtigungen"
 msgstr "権限"
@@ -2916,6 +4939,182 @@ msgid "Noch keine Projekte"
 msgstr "プロジェクトはまだありません"
 
 msgid ""
+"Ein Projekt pro Team oder Kunde. Wer nicht Mitglied ist, sieht nichts davon"
+msgstr "チームまたは顧客ごとに 1 プロジェクト。メンバー以外には何も見えません"
+
+msgid "Runner-Profil"
+msgstr "ランナープロファイル"
+
+msgid "Runner-Profile"
+msgstr "ランナープロファイル"
+
+msgid ""
+"Job-Pods tragen die Labels tachyon/project und tachyon/runner-profile. Damit"
+" lassen sich eigene NetworkPolicies pro Projekt oder Profil schreiben, z. B."
+" Zugriff nur auf das DMZ-Netz"
+msgstr ""
+"ジョブの Pod には tachyon/project と tachyon/runner-profile "
+"のラベルが付きます。これにより、プロジェクトやプロファイルごとに独自の NetworkPolicy を書けます（例：DMZ "
+"ネットワークへのアクセスのみ）"
+
+msgid ""
+"Wo die Jobs eines Projekts in Kubernetes laufen: eigene Knoten, z. B. in der"
+" DMZ, und eigene Grenzen"
+msgstr "プロジェクトのジョブを Kubernetes のどこで実行するか：専用ノード（例：DMZ）と専用の制限"
+
+msgid "Neues Profil"
+msgstr "新しいプロファイル"
+
+msgid "Knoten"
+msgstr "ノード"
+
+msgid "Grenzen"
+msgstr "制限"
+
+#, python-format
+msgid "%(n)s Toleration"
+msgid_plural "%(n)s Tolerations"
+msgstr[0] "%(n)s 件の toleration"
+
+#, python-format
+msgid ""
+"Profil «%(name)s» löschen? Die Projekte laufen danach wieder auf allen "
+"Knoten"
+msgstr "プロファイル「%(name)s」を削除しますか？プロジェクトは再びすべてのノードで実行されます"
+
+msgid "Noch keine Runner-Profile"
+msgstr "ランナープロファイルはまだありません"
+
+msgid ""
+"Ohne Profil laufen Jobs auf allen Knoten mit den Grenzen aus den "
+"Einstellungen. Ein Profil legt Knoten (nodeSelector, Tolerations) und "
+"Grenzen für ausgewählte Projekte fest"
+msgstr ""
+"プロファイルがない場合、ジョブは設定の制限ですべてのノードで実行されます。プロファイルは選択したプロジェクトのノード（nodeSelector、tolerations）と制限を指定します"
+
+#, python-format
+msgid "%(n)s Zeile"
+msgid_plural "%(n)s Zeilen"
+msgstr[0] "%(n)s 行"
+
+msgid "aus requirements.yml"
+msgstr "requirements.yml から"
+
+msgid "Collection im Repository"
+msgstr "リポジトリ内のコレクション"
+
+msgid "muss im Runner-Image sein"
+msgstr "ランナーイメージに必要です"
+
+msgid "Name mit Variable, erst beim Job bekannt"
+msgstr "変数を含む名前。ジョブ実行時に決まります"
+
+msgid "wird nicht gefunden"
+msgstr "見つかりません"
+
+msgid ""
+"Mit Ansible Vault verschlüsselt. Für Jobs braucht das Template ein Vault-"
+"Credential; der Inhalt wird hier nicht angezeigt"
+msgstr "Ansible Vault で暗号化されています。ジョブにはテンプレートに Vault 認証情報が必要です。内容はここには表示されません"
+
+msgid "Binärdatei oder zu gross für die Vorschau"
+msgstr "バイナリファイルまたはプレビューには大きすぎます"
+
+msgid ""
+"Prüft Playbooks und Rollen auf Fehler und bewährte Regeln. Läuft als eigener"
+" Job ohne Zugang zu den Hosts. Eine Datei .ansible-lint im Repository wird "
+"berücksichtigt"
+msgstr ""
+"Playbook とロールのエラーやベストプラクティスを確認します。ホストにアクセスしない独立したジョブとして実行され、リポジトリの .ansible-"
+"lint ファイルが反映されます"
+
+msgid "Geprüft wurde ein früherer Commit"
+msgstr "以前のコミットを確認した結果です"
+
+msgid "älterer Stand"
+msgstr "以前のコミット"
+
+#, python-format
+msgid "%(n)s Befund"
+msgid_plural "%(n)s Befunde"
+msgstr[0] "%(n)s 件の指摘"
+
+msgid "Keine Befunde"
+msgstr "指摘なし"
+
+msgid "Prüfung läuft"
+msgstr "確認中"
+
+msgid "Neu prüfen"
+msgstr "再確認"
+
+msgid "Prüfen"
+msgstr "確認"
+
+msgid "Regel in der Dokumentation"
+msgstr "ドキュメントのルール"
+
+#, python-format
+msgid "Gezeigt werden %(n)s von %(total)s Befunden."
+msgstr "%(total)s 件中 %(n)s 件を表示。"
+
+msgid "Erreichbar"
+msgstr "到達可能"
+
+msgid "Nicht geprüft"
+msgstr "未確認"
+
+msgid "Repositories"
+msgstr "リポジトリ"
+
+#, python-format
+msgid "%(n)s Datei"
+msgid_plural "%(n)s Dateien"
+msgstr[0] "%(n)s 個のファイル"
+
+msgid "Neu laden"
+msgstr "再読み込み"
+
+msgid "Repository nicht erreichbar"
+msgstr "リポジトリに到達できません"
+
+msgid "Dateien"
+msgstr "ファイル"
+
+msgid "gekürzt"
+msgstr "一部のみ"
+
+msgid "Prüfung"
+msgstr "チェック"
+
+msgid ""
+"Tachyon prüft mit denselben Suchpfaden wie beim Job, ob jede Rolle gefunden "
+"wird, die ein Playbook verwendet. Nichts aus dem Repository wird dabei "
+"ausgeführt"
+msgstr "Tachyon はジョブと同じ検索パスで、プレイブックが使う各ロールが見つかるかを確認します。リポジトリの内容は何も実行されません"
+
+#, python-format
+msgid "%(n)s Hinweis"
+msgid_plural "%(n)s Hinweise"
+msgstr[0] "%(n)s 件の注意"
+
+#, python-format
+msgid "%(n)s weiterer"
+msgid_plural "%(n)s weitere"
+msgstr[0] "ほか %(n)s 件"
+
+msgid "Links eine Datei anklicken, um sie anzusehen"
+msgstr "左のファイルをクリックすると表示されます"
+
+msgid ""
+"Was Tachyon im Repository erkennt. Gelb markierte Einstellungen in "
+"ansible.cfg legt Tachyon selbst fest. Suchpfade: in dieser Reihenfolge sucht"
+" Ansible beim Job; Pfade ausserhalb des Repositorys werden ignoriert"
+msgstr ""
+"Tachyon がリポジトリで検出した内容。黄色で示した ansible.cfg の設定は Tachyon が自ら設定します。検索パス：ジョブ実行時に "
+"Ansible はこの順で検索し、リポジトリ外のパスは無視されます"
+
+msgid ""
 "Git-Repositories mit den Playbooks. Jeder Job klont sie frisch auf einen "
 "festen Commit"
 msgstr "playbook を含む Git リポジトリ。ジョブのたびに固定のコミットで新たにクローンします"
@@ -2923,11 +5122,45 @@ msgstr "playbook を含む Git リポジトリ。ジョブのたびに固定の�
 msgid "Neues Repository"
 msgstr "新しいリポジトリ"
 
+msgid "Inhalt und Struktur"
+msgstr "内容と構成"
+
 msgid "Verbindung testen"
 msgstr "接続をテスト"
 
+#, python-format
+msgid "Repository «%(name)s» löschen?"
+msgstr "リポジトリ「%(name)s」を削除しますか？"
+
 msgid "Noch keine Repositories"
 msgstr "リポジトリはまだありません"
+
+msgid ""
+"Verbinde das Git-Repository mit deinen Playbooks. Danach stehen Playbooks "
+"und Rollen zur Auswahl"
+msgstr "Playbook のある Git リポジトリを接続すると、Playbook とロールを選べるようになります"
+
+msgid "Was ist schiefgelaufen"
+msgstr "失敗の内容"
+
+msgid ""
+"Ein Klick auf einen Eintrag zeigt die Stelle im Job-Output. Fehler, die das "
+"Playbook ignoriert oder abfängt, fehlen hier"
+msgstr "項目をクリックするとジョブ出力の該当箇所を表示します。Playbook が無視または rescue したエラーは含まれません"
+
+msgid "Keine lesbare Meldung, Details im Job-Output"
+msgstr "読み取れるメッセージがありません。詳細はジョブ出力を参照"
+
+msgid "Ganze Meldung"
+msgstr "メッセージ全文"
+
+msgid "Weniger"
+msgstr "折りたたむ"
+
+#, python-format
+msgid "%(n)s weitere Fehlermeldung im Job-Output"
+msgid_plural "%(n)s weitere Fehlermeldungen im Job-Output"
+msgstr[0] "ジョブ出力にさらに %(n)s 件のエラーメッセージ"
 
 #, python-format
 msgid ""
@@ -2944,11 +5177,32 @@ msgstr "診断"
 msgid "Ergebnis pro Host"
 msgstr "ホストごとの結果"
 
+msgid ""
+"Die Zahlen sind Tasks: wie viele auf dem Host ohne Änderung liefen, etwas "
+"geändert haben oder fehlgeschlagen sind"
+msgstr "数字はタスク数です：ホスト上で変更なし・変更あり・失敗となったタスクの数"
+
 msgid "Alle Hosts"
 msgstr "すべてのホスト"
 
 msgid "Verlauf dieses Hosts"
 msgstr "このホストの履歴"
+
+#, python-format
+msgid "Gezeigt werden %(n)s von %(total)s Hosts, Probleme zuerst"
+msgstr "%(total)s 台中 %(n)s 台のホストを表示、問題のあるものが先頭"
+
+msgid "Befunde im Repository ansehen"
+msgstr "リポジトリで指摘を見る"
+
+msgid "ansible-lint prüft nur den Code, auf den Hosts lief nichts"
+msgstr "ansible-lint はコードのみを確認し、ホスト上では何も実行していません"
+
+msgid "Mit dem letzten erfolgreichen Job davor vergleichen"
+msgstr "直前の成功したジョブと比較"
+
+msgid "Vergleichen"
+msgstr "比較"
 
 msgid "Job stoppen"
 msgstr "ジョブを停止"
@@ -3031,8 +5285,55 @@ msgstr "コマンドは実際にホスト上で実行されます"
 msgid "Befehl starten"
 msgstr "コマンドを実行"
 
-msgid "Gestartet"
-msgstr "開始日時"
+msgid "Jobs vergleichen"
+msgstr "ジョブを比較"
+
+msgid "Vergleich"
+msgstr "比較"
+
+msgid "Vergleichen mit"
+msgstr "比較対象"
+
+msgid "Anzeigen"
+msgstr "表示"
+
+msgid "Noch kein erfolgreicher Job zum Vergleichen"
+msgstr "比較できる成功ジョブがまだありません"
+
+msgid "Einstellung"
+msgstr "設定"
+
+msgid "Hosts mit anderem Ergebnis"
+msgstr "結果が異なるホスト"
+
+#, python-format
+msgid "%(n)s Host gleich"
+msgid_plural "%(n)s Hosts gleich"
+msgstr[0] "%(n)s 台は同じ"
+
+msgid "Gleich"
+msgstr "同じ"
+
+msgid "Alle Hosts haben dasselbe Ergebnis"
+msgstr "すべてのホストで同じ結果です"
+
+msgid "Tasks"
+msgstr "タスク"
+
+msgid "Unterschiede"
+msgstr "差分"
+
+msgid "Task"
+msgstr "タスク"
+
+msgid "Der Output wurde nach Ablauf der Aufbewahrungsfrist gelöscht"
+msgstr "出力は保存期間の経過後に削除されました"
+
+msgid "Alle Tasks haben dasselbe Ergebnis"
+msgstr "すべてのタスクで同じ結果です"
+
+msgid "Keine Tasks im Output"
+msgstr "出力にタスクがありません"
 
 #, python-format
 msgid "Rerun von Job #%(n)s"
@@ -3051,6 +5352,12 @@ msgstr "ジョブ出力"
 msgid "Output durchsuchen"
 msgstr "出力を検索"
 
+msgid "Tasks zuklappen"
+msgstr "タスクを折りたたむ"
+
+msgid "Tasks aufklappen"
+msgstr "タスクを展開"
+
 msgid "Nur changed und failed"
 msgstr "changed と failed のみ"
 
@@ -3060,8 +5367,27 @@ msgstr "自動スクロール"
 msgid "Ganzen Output kopieren"
 msgstr "出力をすべてコピー"
 
+msgid "Vergrössern (Esc schliesst)"
+msgstr "拡大（Esc で閉じる）"
+
+msgid "Output vergrössern"
+msgstr "出力を拡大"
+
 msgid "Output als Textdatei herunterladen"
 msgstr "出力をテキストファイルでダウンロード"
+
+#, python-format
+msgid "Gezeigt werden die letzten %(n)s Zeilen."
+msgstr "最後の %(n)s 行を表示しています。"
+
+msgid "Ganzen Output herunterladen"
+msgstr "出力全体をダウンロード"
+
+msgid "Dieser Job hat keinen Output"
+msgstr "このジョブには出力がありません"
+
+msgid "Warte auf Output"
+msgstr "出力を待っています"
 
 #, python-format
 msgid "%(name)s starten"
@@ -3079,8 +5405,17 @@ msgstr "編集者として、このジョブのすべての値を変更できま
 msgid "--check --diff, ändert nichts"
 msgstr "--check --diff、何も変更しません"
 
+msgid "Erst nach einem erfolgreichen Check-Mode mit denselben Werten"
+msgstr "同じ値でチェックモードが成功した後のみ"
+
 msgid "Änderungen werden auf den Hosts durchgeführt"
 msgstr "ホストで変更が実行されます"
+
+msgid "Im Check-Mode starten"
+msgstr "チェックモードで開始"
+
+msgid "Mit Apply starten"
+msgstr "Apply で開始"
 
 msgid "Job starten"
 msgstr "ジョブを開始"
@@ -3090,16 +5425,85 @@ msgid "%(n)s Fehler als gelesen markieren"
 msgid_plural "%(n)s Fehler als gelesen markieren"
 msgstr[0] "%(n)s 件の失敗を既読にする"
 
-msgid "Dauer"
-msgstr "所要時間"
+msgid "Alle Modi"
+msgstr "すべてのモード"
 
-msgid "Keine Jobs für diesen Filter"
-msgstr "このフィルターに該当するジョブはありません"
+msgid "Suche leeren"
+msgstr "検索をクリア"
+
+msgid "Filter löschen"
+msgstr "フィルターを削除"
+
+msgid "Diesen Filter speichern als …"
+msgstr "このフィルターの保存名…"
+
+msgid "Name des Filters"
+msgstr "フィルター名"
+
+msgid "Filter speichern"
+msgstr "フィルターを保存"
+
+#, python-format
+msgid "Gezeigt werden die ersten %(n)s Jobs in dieser Sortierung"
+msgstr "この並び順で最初の %(n)s 件のジョブを表示しています"
+
+#, python-format
+msgid "Gezeigt werden die neuesten %(n)s Jobs"
+msgstr "最新の %(n)s 件を表示"
 
 msgid ""
-"Letzter Check-Mode-Lauf pro Job-Template. Hosts mit «changed» weichen vom "
-"Playbook ab"
-msgstr "ジョブテンプレートごとの最新のチェックモード実行。「changed」のホストは Playbook と異なります"
+"Starte ein Job-Template im Check-Mode: Du siehst, was passieren würde, ohne "
+"etwas zu ändern"
+msgstr "ジョブテンプレートをチェックモードで開始すると、何も変更せずに何が起こるかを確認できます"
+
+msgid "Zu den Job-Templates"
+msgstr "ジョブテンプレートへ"
+
+msgid "Passt der Zustand der Hosts noch zum Playbook?"
+msgstr "ホストの状態は今も Playbook と一致していますか？"
+
+msgid "Zeitpläne"
+msgstr "スケジュール"
+
+msgid "Was ist Drift?"
+msgstr "ドリフトとは？"
+
+msgid ""
+"Ein Playbook beschreibt, wie ein Host aussehen soll. Drift bedeutet: Der "
+"Host sieht inzwischen anders aus, zum Beispiel weil jemand von Hand etwas "
+"geändert hat oder weil es neue Updates gibt."
+msgstr ""
+"Playbook "
+"はホストのあるべき姿を記述します。ドリフトとは、誰かが手作業で変更した、新しい更新があるなどの理由で、ホストの状態が変わっていることです。"
+
+msgid ""
+"Der Check-Mode vergleicht jeden Host mit dem Playbook. Auf den Hosts wird "
+"dabei nichts geändert."
+msgstr "チェックモードは各ホストを Playbook と比較します。ホスト上では何も変更されません。"
+
+msgid "Ansehen"
+msgstr "確認する"
+
+msgid ""
+"«changed» heisst: Apply würde hier etwas ändern. Der Job zeigt, welcher Task"
+" und welche Zeilen abweichen."
+msgstr "「changed」は、Apply を実行するとここで何かが変わるという意味です。どのタスクのどの行が違うかはジョブで確認できます。"
+
+msgid "Beheben"
+msgstr "修正する"
+
+msgid ""
+"Apply bringt die Hosts auf den Stand des Playbooks. War die Änderung "
+"gewollt, passt man das Playbook an."
+msgstr "Apply はホストを Playbook の状態に戻します。意図した変更であれば、Playbook の方を直します。"
+
+msgid ""
+"Ein Zeitplan im Check-Mode prüft zum Beispiel jede Nacht automatisch. Tasks "
+"mit command oder shell überspringt der Check-Mode meistens, dort bleibt "
+"Drift unsichtbar."
+msgstr ""
+"チェックモードのスケジュールを使うと、毎晩などに自動で確認できます。command や shell "
+"を使うタスクは通常スキップされるため、そこでのドリフトは見えません。"
 
 msgid "Letzte Prüfung"
 msgstr "最終チェック"
@@ -3109,14 +5513,23 @@ msgid "Drift auf %(n)s Host"
 msgid_plural "Drift auf %(n)s Hosts"
 msgstr[0] "%(n)s 台のホストでドリフト"
 
-msgid "Kein Drift"
-msgstr "ドリフトなし"
+msgid ""
+"Nach der Prüfung lief Apply ohne Fehler auf diesen Hosts. Eine neue Prüfung "
+"bestätigt es"
+msgstr "確認後、これらのホストで Apply がエラーなく実行されました。再確認すると確定します"
+
+#, python-format
+msgid "Apply danach, Job #%(n)s"
+msgstr "その後 Apply 済み、ジョブ #%(n)s"
 
 msgid "Prüfung fehlgeschlagen"
 msgstr "チェック失敗"
 
 msgid "Noch nie im Check-Mode geprüft"
 msgstr "チェックモードで未チェック"
+
+msgid "Drift braucht ein Job-Template, das regelmässig im Check-Mode läuft"
+msgstr "ドリフト検出には、チェックモードで定期的に実行するジョブテンプレートが必要です"
 
 msgid ""
 "Job-Templates automatisch starten. Im Check-Mode erkennt Tachyon Drift: "
@@ -3127,14 +5540,54 @@ msgstr ""
 msgid "Neuer Zeitplan"
 msgstr "新しいスケジュール"
 
-msgid "Nächster Start"
-msgstr "次回開始"
-
 msgid "Zeitplan löschen?"
 msgstr "スケジュールを削除しますか？"
 
-msgid "Noch keine Zeitpläne"
-msgstr "スケジュールはまだありません"
+msgid ""
+"Guter Anfang: jede Nacht ein Job im Check-Mode. Er ändert nichts und zeigt "
+"am Morgen, wo etwas abweicht"
+msgstr "おすすめの始め方: 毎晩チェックモードでジョブを 1 つ。何も変更せず、朝には差異がわかります"
+
+msgid "Sperrzeiten und Wartungsfenster"
+msgstr "禁止時間帯とメンテナンス時間帯"
+
+msgid ""
+"Legt fest, wann Apply starten darf, egal ob von Hand, per API, Zeitplan, "
+"Workflow oder Webhook. Der Check-Mode ist immer erlaubt. Bearbeiten dürfen "
+"es nur Owner"
+msgstr ""
+"手動・API・スケジュール・ワークフロー・Webhook を問わず、Apply を開始できる時間を定めます。チェックモードは常に可能です。編集できるのは"
+" Owner だけです"
+
+msgid "Neues Zeitfenster"
+msgstr "新しい時間帯"
+
+msgid "Zeit"
+msgstr "時間"
+
+msgid "Sperrzeit"
+msgstr "禁止時間帯"
+
+msgid "Wartungsfenster"
+msgstr "メンテナンス時間帯"
+
+#, python-format
+msgid "Aktiv bis %(t)s"
+msgstr "%(t)s まで有効"
+
+#, python-format
+msgid "Ab %(t)s"
+msgstr "%(t)s から"
+
+msgid "Abgelaufen"
+msgstr "期限切れ"
+
+#, python-format
+msgid "Zeitfenster «%(name)s» löschen?"
+msgstr "時間帯「%(name)s」を削除しますか？"
+
+msgid "Keine Zeitfenster: Apply ist jederzeit erlaubt"
+msgstr "時間帯の設定なし：Apply はいつでも可能"
 
 #, python-format
 msgid ""
@@ -3154,7 +5607,13 @@ msgstr "15 分ごと"
 msgid "sonntags um 22:00"
 msgstr "毎週日曜 22:00"
 
+msgid "Zeitfenster"
+msgstr "時間帯"
+
 msgid "Secret-Store"
+msgstr "シークレットストア"
+
+msgid "Secret-Stores"
 msgstr "シークレットストア"
 
 msgid ""
@@ -3186,27 +5645,25 @@ msgstr "シークレットストアを削除しますか？"
 msgid "Noch keine Secret-Stores"
 msgstr "シークレットストアはまだありません"
 
-msgid "Eine Variable auf dem Server hat Vorrang und sperrt das Feld"
-msgstr "サーバーの変数が優先され、項目はロックされます"
-
-#, python-format
-msgid "Ändern ist nur bis %(m)s Minuten nach der Anmeldung möglich."
-msgstr "変更はサインイン後 %(m)s 分以内のみ可能です。"
-
-msgid "Neu anmelden"
-msgstr "サインインし直す"
+msgid ""
+"Nur nötig, wenn deine Passwörter schon in Vault, OpenBao oder Azure liegen. "
+"Sonst genügen Credentials"
+msgstr "パスワードがすでに Vault、OpenBao、Azure にある場合のみ必要です。それ以外は認証情報で十分です"
 
 msgid "Test-Mail an mich"
 msgstr "自分にテストメール"
+
+msgid "Eine Variable auf dem Server hat Vorrang und sperrt das Feld"
+msgstr "サーバーの変数が優先され、項目はロックされます"
+
+msgid "Neu anmelden"
+msgstr "サインインし直す"
 
 msgid "Team"
 msgstr "チーム"
 
 msgid "Team löschen? Die Mitglieder verlieren den Zugriff über dieses Team"
 msgstr "チームを削除しますか？メンバーはこのチームによるアクセス権を失います"
-
-msgid "Fertig"
-msgstr "完了"
 
 msgid "Projekte und Rollen"
 msgstr "プロジェクトとロール"
@@ -3220,6 +5677,20 @@ msgstr "新しいチーム"
 msgid "Noch keine Teams"
 msgstr "チームはまだありません"
 
+msgid ""
+"Ein Team gibt allen Mitgliedern eine Rolle in Projekten. Mitglieder von Hand"
+" eintragen oder bei der Anmeldung aus einer Gruppe in Entra ID, Keycloak "
+"oder Active Directory übernehmen"
+msgstr ""
+"チームはメンバー全員にプロジェクトのロールを付与します。メンバーは手動で追加するか、ログイン時に Entra ID、Keycloak、Active "
+"Directory のグループから取り込みます"
+
+msgid "aus"
+msgstr "オフ"
+
+msgid "Nächster Fehler"
+msgstr "次のエラー"
+
 msgid "Anfrage fehlgeschlagen"
 msgstr "リクエストに失敗しました"
 
@@ -3229,6 +5700,15 @@ msgstr "キャンセル、タイムアウト、またはキーが未登録です
 
 msgid "Adresse passt nicht zur Konfiguration (TACHYON_WEBAUTHN_ORIGINS)"
 msgstr "アドレスが設定と一致しません（TACHYON_WEBAUTHN_ORIGINS）"
+
+msgid "Bestätigt"
+msgstr "確認しました"
+
+msgid ""
+"Security-Keys funktionieren nicht mit einer IP-Adresse. Tachyon über den "
+"Namen öffnen, lokal: http://localhost:8000"
+msgstr ""
+"セキュリティキーは IP アドレスでは使えません。名前で Tachyon を開いてください。ローカル：http://localhost:8000"
 
 msgid ""
 "Dieser Browser unterstützt keine Security-Keys. Nutze einen aktuellen "
@@ -3253,6 +5733,12 @@ msgstr "チェックに接続できません"
 msgid "Wechseln"
 msgstr "切り替え"
 
+msgid "Oben anheften"
+msgstr "上部に固定"
+
+msgid "Oben anheften oder lösen"
+msgstr "上部に固定・解除"
+
 msgid "Eigenen Zeitraum wählen"
 msgstr "期間を指定"
 
@@ -3264,6 +5750,9 @@ msgstr "終了"
 
 msgid "Anwenden"
 msgstr "適用"
+
+msgid "Hilfe"
+msgstr "ヘルプ"
 
 msgid "Wie die Teile zusammenhängen und wer was darf"
 msgstr "各要素のつながりと権限"
@@ -3324,9 +5813,6 @@ msgstr "本番実行：ホストに変更を適用します"
 
 msgid "Ein geplanter Check-Mode meldet changed: der Host weicht vom Soll ab"
 msgstr "スケジュールされたチェックモードが changed を報告：ホストが期待状態から逸脱"
-
-msgid "Survey"
-msgstr "サーベイ"
 
 msgid "Fragen beim Start; die Antworten werden zu Variablen"
 msgstr "起動時の質問。回答は変数になります"
@@ -3389,8 +5875,55 @@ msgid ""
 "die Zeile"
 msgstr "YAML 欄は入力中にチェックされます。エラーをクリックすると該当行へ移動します"
 
+msgid "Zeitraum und Aktionen"
+msgstr "期間と操作"
+
+msgid "Startseite"
+msgstr "ホーム"
+
+msgid "Diashow: Dashboards nacheinander zeigen"
+msgstr "スライドショー: ダッシュボードを順番に表示"
+
+msgid "Vollbild für einen Wandbildschirm (Esc beendet)"
+msgstr "壁面ディスプレイ用の全画面（Esc で終了）"
+
+msgid "Dashboard als Datei herunterladen (JSON)"
+msgstr "ダッシュボードをファイルでダウンロード（JSON）"
+
+msgid "Anpassen"
+msgstr "カスタマイズ"
+
+msgid "Weitere Dashboards"
+msgstr "その他のダッシュボード"
+
+msgid "Klicken zum Umbenennen"
+msgstr "クリックして名前を変更"
+
+msgid "geteilt"
+msgstr "共有中"
+
+msgid "Dauer pro Dashboard"
+msgstr "ダッシュボードごとの表示時間"
+
+msgid "Wie eingestellt"
+msgstr "設定どおり"
+
+msgid "Diashow anhalten oder fortsetzen (Leertaste)"
+msgstr "スライドショーの一時停止・再開（スペースキー）"
+
+msgid "Vollbild beenden (Esc)"
+msgstr "全画面を終了（Esc）"
+
+#, python-format
+msgid "%(n)s neue Schwachstelle"
+msgid_plural "%(n)s neue Schwachstellen"
+msgstr[0] "新しい脆弱性 %(n)s 件"
+
 msgid "in installierten Komponenten. Details und verfügbare Fixes ansehen"
 msgstr "（インストール済みコンポーネント）。詳細と利用可能な修正を表示"
+
+msgid "Als gelesen markieren"
+msgstr "既読にする"
 
 msgid "Erste Schritte"
 msgstr "はじめに"
@@ -3406,9 +5939,6 @@ msgstr "%(total)s 件中 %(done)s 件完了"
 msgid "Wie hängt alles zusammen?"
 msgstr "全体のつながり"
 
-msgid "Ausblenden"
-msgstr "非表示"
-
 msgid "Fortschritt"
 msgstr "進捗"
 
@@ -3422,80 +5952,11 @@ msgid ""
 "Rechten, dich hinzuzufügen"
 msgstr "まだどのプロジェクトにも所属していません。管理者権限を持つ人に追加を依頼してください"
 
-msgid "Keine abgeschlossenen Jobs"
-msgstr "完了したジョブはありません"
+msgid "Noch keine Widgets"
+msgstr "ウィジェットはまだありません"
 
-#, python-format
-msgid "Erfolgsquote %(rate)s Prozent"
-msgstr "成功率 %(rate)s パーセント"
-
-msgid "Noch keine abgeschlossenen Jobs"
-msgstr "完了したジョブはまだありません"
-
-msgid "Erfolgsquote"
-msgstr "成功率"
-
-#, python-format
-msgid "%(ok)s von %(total)s Jobs"
-msgstr "%(total)s 件中 %(ok)s 件"
-
-msgid "Wartend"
-msgstr "待機中"
-
-msgid "Fehler mehr als im Vorzeitraum"
-msgstr "件、前の期間よりエラーが増加"
-
-msgid "Fehler weniger als im Vorzeitraum"
-msgstr "件、前の期間よりエラーが減少"
-
-msgid "Fehler wie im Vorzeitraum"
-msgstr "件、前の期間と同じエラー数"
-
-msgid "behoben"
-msgstr "件修正済み"
-
-#, python-format
-msgid "<b>%(n)s</b> Host betroffen"
-msgid_plural "<b>%(n)s</b> Hosts betroffen"
-msgstr[0] "影響を受けたホスト <b>%(n)s</b> 台"
-
-msgid ""
-"Jeder Punkt ist ein Abschnitt mit abgeschlossenen Jobs. Abschnitte ohne Jobs"
-" werden übersprungen. Grün ab 80 Prozent, gelb ab 50 Prozent, rot darunter"
-msgstr "各点は完了したジョブがある区間を表します。ジョブのない区間は省略されます。80 パーセント以上は緑、50 パーセント以上は黄、それ未満は赤"
-
-#, python-format
-msgid "%(delta)s Punkte seit %(since)s"
-msgstr "%(since)s から %(delta)s ポイント"
-
-msgid "Keine abgeschlossenen Jobs im Zeitraum"
-msgstr "この期間に完了したジョブはありません"
-
-msgid "Stündlich ansehen"
-msgstr "1 時間ごとに表示"
-
-msgid "Zuerst beheben"
-msgstr "優先して修正"
-
-msgid ""
-"Job-Templates, deren letzter abgeschlossener Job im Zeitraum fehlgeschlagen "
-"ist, neueste zuerst"
-msgstr "期間内の最後に完了したジョブが失敗したジョブテンプレート（新しい順）"
-
-msgid "Alles in Ordnung"
-msgstr "問題なし"
-
-msgid "Keine fehlgeschlagenen Job-Templates im Zeitraum"
-msgstr "この期間に失敗したジョブテンプレートはありません"
-
-msgid "Letzte Jobs"
-msgstr "最近のジョブ"
-
-msgid "Noch keine Jobs"
-msgstr "ジョブはまだありません"
-
-msgid "Deine Projekte"
-msgstr "あなたのプロジェクト"
+msgid "Info"
+msgstr "情報"
 
 msgid "Anwendung"
 msgstr "アプリケーション"
@@ -3527,7 +5988,39 @@ msgid ""
 "Projekt"
 msgstr "Ansible は Red Hat, Inc. の商標です。%(APP_NAME)s は独立したプロジェクトです"
 
+msgid "Suche"
+msgstr "検索"
+
+msgid "Name eines Templates, Hosts, Inventories … oder #Jobnummer"
+msgstr "テンプレート、ホスト、インベントリの名前…または #ジョブ番号"
+
+msgid "Suchbegriff"
+msgstr "検索語"
+
+#, python-format
+msgid "Bitte mindestens %(min_length)s Zeichen eingeben"
+msgstr "%(min_length)s 文字以上入力してください"
+
+#, python-format
+msgid "Nichts gefunden für «%(query)s»"
+msgstr "「%(query)s」に一致するものはありません"
+
+#, python-format
+msgid "erste %(n)s"
+msgid_plural "erste %(n)s"
+msgstr[0] "最初の %(n)s 件"
+
+msgid ""
+"Sucht in Namen von Projekten, Job-Templates, Workflows, Hosts, Inventories, "
+"Repositories und Environments aller Projekte, die du sehen darfst. Inhalte "
+"und Secrets werden nicht durchsucht"
+msgstr ""
+"閲覧可能なすべてのプロジェクトで、プロジェクト、ジョブテンプレート、ワークフロー、ホスト、インベントリ、リポジトリ、環境の名前を検索します。内容とシークレットは検索しません"
+
 msgid "Webhook"
+msgstr "Webhook"
+
+msgid "Webhooks"
 msgstr "Webhook"
 
 msgid "Neuer Webhook"
@@ -3538,9 +6031,6 @@ msgstr "開始する対象"
 
 msgid "Letzter Aufruf"
 msgstr "最終呼び出し"
-
-msgid "aus"
-msgstr "オフ"
 
 msgid "URL kopieren"
 msgstr "URL をコピー"
@@ -3556,6 +6046,11 @@ msgstr "Webhook を削除しますか？"
 
 msgid "Noch keine Webhooks"
 msgstr "Webhook はまだありません"
+
+msgid ""
+"Ein Push in GitLab oder Azure DevOps startet dann ein Job-Template oder "
+"einen Workflow"
+msgstr "GitLab または Azure DevOps へのプッシュで、ジョブテンプレートやワークフローが開始されます"
 
 msgid ""
 "Das Secret wird nur jetzt angezeigt. Trage URL und Secret in GitLab oder "
@@ -3591,9 +6086,6 @@ msgstr "実行中のジョブは停止され、残りのステップは実行さ
 msgid "Schritte"
 msgstr "ステップ"
 
-msgid "Freigabe"
-msgstr "承認"
-
 #, python-format
 msgid "Frist bis %(d)s"
 msgstr "期限 %(d)s"
@@ -3621,6 +6113,9 @@ msgid ""
 "Freigeben dürfen Maintainer und Owner, aber nicht die Person, die den "
 "Workflow gestartet hat"
 msgstr "Maintainer と Owner が承認できます。ただし、ワークフローを開始した本人は承認できません"
+
+msgid "Workflows"
+msgstr "ワークフロー"
 
 msgid ""
 "Laufen nacheinander. Nach einem Fehler mit «Workflow stoppen» laufen nur "
@@ -3681,6 +6176,11 @@ msgstr "ワークフローを削除しますか？履歴は残ります"
 msgid "Noch keine Workflows"
 msgstr "ワークフローはまだありません"
 
+msgid ""
+"Typisch sind drei Schritte: zuerst prüfen, dann gibt jemand frei, dann "
+"ändern"
+msgstr "典型的な 3 ステップ: まず確認、次に誰かが承認、最後に変更"
+
 msgid "Verlauf"
 msgstr "履歴"
 
@@ -3693,12 +6193,6 @@ msgstr "まだワークフローは開始されていません"
 #, python-format
 msgid "%(von)s bis %(bis)s"
 msgstr "%(von)s 〜 %(bis)s"
-
-msgid "Jetzt"
-msgstr "現在"
-
-msgid "keine Jobs"
-msgstr "ジョブなし"
 
 #, python-format
 msgid "%(rate)s%% von %(total)s Job"
@@ -3729,6 +6223,39 @@ msgstr "ジョブがあるのは 1 日だけです（%(rate)s%%）。推移の�
 msgid "Nur in einer Woche Jobs (%(rate)s%%), ein Verlauf entsteht ab zwei"
 msgstr "ジョブがあるのは 1 週間だけです（%(rate)s%%）。推移の表示には 2 つ以上必要です"
 
+#, python-format
+msgid "%(n)s fehlgeschlagener Job in 24 h"
+msgid_plural "%(n)s fehlgeschlagene Jobs in 24 h"
+msgstr[0] "24 時間以内に失敗したジョブ %(n)s 件"
+
+#, python-format
+msgid "%(n)s offene Freigabe"
+msgid_plural "%(n)s offene Freigaben"
+msgstr[0] "承認待ち %(n)s 件"
+
+#, python-format
+msgid "%(n)s Job-Template mit Drift"
+msgid_plural "%(n)s Job-Templates mit Drift"
+msgstr[0] "ドリフトのあるジョブテンプレート %(n)s 件"
+
+msgid "Ad-hoc"
+msgstr "アドホック"
+
+msgid "Ressourcen"
+msgstr "リソース"
+
+#, python-format
+msgid "%(n)s Schwachstelle"
+msgid_plural "%(n)s Schwachstellen"
+msgstr[0] "脆弱性 %(n)s 件"
+
+msgid "Angeheftet"
+msgstr "固定済み"
+
+#, python-format
+msgid "Höchstens %(n)s angeheftete Seiten"
+msgstr "固定できるページは最大 %(n)s 件です"
+
 msgid "Konto absichern"
 msgstr "アカウントを保護"
 
@@ -3757,9 +6284,6 @@ msgid ""
 "Unter Job-Templates einen Job im Check-Mode starten: zeigt Änderungen, "
 "ändert nichts"
 msgstr "ジョブテンプレートからチェックモードで起動：変更点を表示し、何も変更しません"
-
-msgid "Zu den Job-Templates"
-msgstr "ジョブテンプレートへ"
 
 msgid "Repository verbinden"
 msgstr "リポジトリを接続"
@@ -3814,18 +6338,6 @@ msgstr "%(n)s 時間前"
 msgid "vor %(n)s Tag"
 msgid_plural "vor %(n)s Tagen"
 msgstr[0] "%(n)s 日前"
-
-msgid "24 Std."
-msgstr "24 時間"
-
-msgid "14 Tage"
-msgstr "14 日"
-
-msgid "letzte 24 Std."
-msgstr "過去 24 時間"
-
-msgid "letzte 7 Tage"
-msgstr "過去 7 日"
 
 msgid "letzte 14 Tage"
 msgstr "過去 14 日"

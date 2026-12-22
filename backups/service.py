@@ -188,6 +188,19 @@ def get(name: str) -> BackupInfo:
     )
 
 
+def due(now: datetime | None = None) -> bool:
+    """Ist das tägliche Backup fällig? Ab der eingestellten Uhrzeit, wenn heute seither keines automatisch lief.
+    Prüft alle 15 Minuten (Celery Beat oder CronJob), deshalb gilt eine neue Uhrzeit ohne Neustart"""
+    from systemconfig import runtime
+
+    now = timezone.localtime(now or timezone.now())
+    hour, minute = (int(p) for p in runtime.get().backup_time.split(":"))
+    slot = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
+    if now < slot:
+        return False
+    return not any(b.reason == "automatisch" and b.created_at >= slot for b in list_backups())
+
+
 def list_backups() -> list[BackupInfo]:
     out = []
     for path in backup_dir().iterdir():
@@ -226,24 +239,67 @@ def decrypt_to(info: BackupInfo, dest: Path) -> None:
         fh.write(plain)
 
 
+def from_file(path: Path) -> BackupInfo:
+    """Backup-Datei ausserhalb des Backup-Ordners, z. B. von einem anderen Server kopiert"""
+    if not path.is_file():
+        raise BackupError(_("Backup nicht gefunden"))
+    meta, _raw, _offset = _read_header(path)
+    try:
+        created = datetime.fromisoformat(meta["created_at"])
+    except (KeyError, ValueError) as exc:
+        raise BackupError(_("Backup-Kopf ungültig")) from exc
+    return BackupInfo(
+        name=path.name, path=path, size=path.stat().st_size, created_at=created, reason=str(meta.get("reason", "")),
+        created_by=str(meta.get("created_by", "")), version=str(meta.get("version", "")),
+        key_id=str(meta.get("key_id", "")),
+    )  # fmt: skip
+
+
+# Alles im Schema public entfernen, auch Tabellen, die das Backup noch nicht kennt. «pg_restore --clean» löscht nur,
+# was im Backup steht: nach dem Einspielen eines älteren Standes blieben neue Tabellen stehen, und die Migrationen
+# danach scheiterten daran. Läuft in derselben Transaktion wie das Einspielen
+CLEAR_SQL = """
+DO $$
+DECLARE r record;
+BEGIN
+  FOR r IN SELECT viewname FROM pg_views WHERE schemaname = 'public' LOOP
+    EXECUTE format('DROP VIEW IF EXISTS public.%I CASCADE', r.viewname);
+  END LOOP;
+  FOR r IN SELECT tablename FROM pg_tables WHERE schemaname = 'public' LOOP
+    EXECUTE format('DROP TABLE IF EXISTS public.%I CASCADE', r.tablename);
+  END LOOP;
+  FOR r IN SELECT sequencename FROM pg_sequences WHERE schemaname = 'public' LOOP
+    EXECUTE format('DROP SEQUENCE IF EXISTS public.%I CASCADE', r.sequencename);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS sig FROM pg_proc p
+           WHERE p.pronamespace = 'public'::regnamespace AND p.prokind = 'f'
+             AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = p.oid AND d.deptype = 'e') LOOP
+    EXECUTE format('DROP FUNCTION IF EXISTS %s CASCADE', r.sig);
+  END LOOP;
+END $$;
+"""
+
+
 def restore(info: BackupInfo, *, database: str | None = None, safety_backup: bool = True, user: str = "") -> None:
-    """Spielt ein Backup ein. Vorher wird der aktuelle Stand gesichert (Sicherheits-Backup)"""
+    """Spielt ein Backup ein. Vorher wird der aktuelle Stand gesichert (Sicherheits-Backup), danach laufen die
+    Migrationen, damit auch ein Backup einer älteren Version zur laufenden passt"""
     with tempfile.TemporaryDirectory(prefix="tachyon-restore-") as tmp:
-        dump = Path(tmp) / "db.dump"
+        dump, clear, script = (Path(tmp) / n for n in ("db.dump", "clear.sql", "restore.sql"))
         decrypt_to(info, dump)  # zuerst prüfen: ein beschädigtes Backup ändert nichts
+        clear.write_text(CLEAR_SQL, encoding="utf-8")
+        _run([_tool("pg_restore"), "--no-owner", "--no-privileges", "-f", str(script), str(dump)])
         if safety_backup:
             create(f"vor Wiederherstellung von {info.name}", user=user)
         target = database or settings.DATABASES["default"]["NAME"]
         _run(
             [
-                _tool("pg_restore"),
-                "--clean",
-                "--if-exists",
-                "--no-owner",
-                "--no-privileges",
-                "--single-transaction",
-                "-d",
-                target,
-                str(dump),
+                _tool("psql"), "--no-psqlrc", "--quiet", "--single-transaction", "-v", "ON_ERROR_STOP=1",
+                "-d", target, "-f", str(clear), "-f", str(script),
             ]
-        )
+        )  # fmt: skip
+    if database is None:
+        from django.core.management import call_command
+        from django.db import connection
+
+        connection.close()  # alte Verbindung kennt noch die vorherigen Tabellen
+        call_command("migrate", interactive=False, verbosity=0)

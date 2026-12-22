@@ -60,7 +60,7 @@ def _call(session, method: str, url: str, what: str, **kw) -> dict:
     try:
         return r.json() if r.content else {}
     except ValueError as exc:
-        raise SecretStoreError(f"{what}: keine gültige JSON-Antwort") from exc
+        raise SecretStoreError(_("%(what)s: keine gültige JSON-Antwort") % {"what": what}) from exc
 
 
 # --- Vault / OpenBao -------------------------------------------------------------------------------------------
@@ -89,7 +89,7 @@ def _vault_login(session, store: SecretStore) -> tuple[str, bool]:
     )
     token = (data.get("auth") or {}).get("client_token")
     if not token:
-        raise SecretStoreError("Vault-Login: kein Token erhalten")
+        raise SecretStoreError(_("%(what)s: kein Token erhalten") % {"what": "Vault"})
     return token, True
 
 
@@ -151,7 +151,7 @@ def _azure_token(session, store: SecretStore) -> str:
     )
     token = data.get("access_token")
     if not token:
-        raise SecretStoreError("Entra-ID-Login: kein Token erhalten")
+        raise SecretStoreError(_("%(what)s: kein Token erhalten") % {"what": "Entra ID"})
     return token
 
 

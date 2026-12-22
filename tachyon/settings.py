@@ -10,6 +10,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 globals().update(load(os.environ))
 
 INSTALLED_APPS = [
+    "django.forms",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
@@ -37,6 +38,7 @@ INSTALLED_APPS = [
     "teams",
     "backups",
     "components",
+    "dashboards",
     "ui",
 ]
 
@@ -46,6 +48,7 @@ LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "login"
 
 MIDDLEWARE = [
+    "tachyon.streaming.AsyncStreamingMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "csp.middleware.CSPMiddleware",
@@ -64,6 +67,8 @@ MIDDLEWARE = [
 ROOT_URLCONF = "tachyon.urls"
 WSGI_APPLICATION = "tachyon.wsgi.application"
 ASGI_APPLICATION = "tachyon.asgi.application"
+
+FORM_RENDERER = "tachyon.forms_renderer.TachyonFormRenderer"
 
 TEMPLATES = [
     {
@@ -190,7 +195,21 @@ CELERY_BEAT_SCHEDULE = {
     "zeitplaene-jede-minute": {"task": "schedules.tick", "schedule": crontab(), "options": {"expires": 50}},
     # Freigaben in Workflows nach Ablauf der Frist ablehnen
     "freigaben-jede-minute": {"task": "workflows.expire", "schedule": crontab(), "options": {"expires": 50}},
+    # Jobs ohne Lebenszeichen beenden, verlorene Einträge neu einreihen
+    "verlorene-jobs-jede-minute": {"task": "runs.reap", "schedule": crontab(), "options": {"expires": 50}},
+    "alarme-alle-5-minuten": {
+        "task": "dashboards.alerts",
+        "schedule": crontab(minute="*/5"),
+        "options": {"expires": 240},
+    },
+    # Alte Jobs und Outputs löschen (Einstellungen › Jobs, Standard: nie)
+    "alte-jobs-taeglich": {"task": "runs.cleanup", "schedule": crontab(hour=3, minute=37)},
     "komponenten-taeglich": {"task": "components.scan", "schedule": crontab(hour=6, minute=41)},
 }
 # Ob das tägliche Backup läuft, entscheidet der Task selbst (Einstellung «Tägliches Backup»)
-CELERY_BEAT_SCHEDULE["backup-taeglich"] = {"task": "backups.scheduled", "schedule": crontab(hour=2, minute=17)}
+# Prüft alle 15 Minuten, ob die eingestellte Uhrzeit erreicht ist (Einstellungen › Backups)
+CELERY_BEAT_SCHEDULE["backup-taeglich"] = {
+    "task": "backups.scheduled",
+    "schedule": crontab(minute="*/15"),
+    "options": {"expires": 600},
+}

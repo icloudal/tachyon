@@ -21,7 +21,7 @@ PY="${PYTHON:-python3}"
 echo "1/6 Pakete prüfen"
 need=()
 # gcc, python3-dev, libldap-dev und libsasl2-dev: python-ldap wird beim Installieren kompiliert
-for pkg in python3 python3-venv python3-dev gcc libldap-dev libsasl2-dev postgresql redis-server git openssh-client; do
+for pkg in python3 python3-venv python3-dev gcc libldap-dev libsasl2-dev postgresql redis-server git git-lfs openssh-client; do
   dpkg -s "$pkg" >/dev/null 2>&1 || need+=("$pkg")
 done
 if [ ${#need[@]} -gt 0 ]; then

@@ -4,7 +4,9 @@ Ein Eintrag gehört zu einem Projekt und zu genau einem Inhalt der Requirements-
 Projekt, Dateien, Galaxy-Server und ansible-core-Version). Tachyon kennt für jeden Eintrag die Prüfsumme, die der
 Runner nach der frischen Installation gemeldet hat. Verwendet wird nur eine Kopie mit genau dieser Prüfsumme:
 die Kopie wird beim Kopieren geprüft, nicht das Original, damit es zwischen Prüfen und Verwenden nicht mehr
-verändert werden kann. Symlinks im Cache gelten als ungültig.
+verändert werden kann. Collections enthalten oft relative Symlinks (z. B. community.general): erlaubt sind nur
+relative Ziele innerhalb desselben Ordners collections/ bzw. roles/; absolute oder hinausführende gelten als
+ungültig, Sonderdateien ebenso.
 """
 
 import hashlib
@@ -30,18 +32,34 @@ def cache_key(scope: str, repo_dir: Path, rels: list[str], galaxy_url: str = "")
     return h.hexdigest()
 
 
-def _files(root: Path):
-    """Alle Dateien unter root, sortiert; ValueError bei Symlinks oder Sonderdateien"""
+def _link_target(path: Path, part_root: Path) -> str:
+    """Ziel eines Symlinks, nur relativ und innerhalb von part_root; sonst ValueError"""
+    target = os.readlink(path)
+    if os.path.isabs(target):
+        raise ValueError("Symlink mit absolutem Ziel im Cache")
+    rel_dir = os.path.relpath(path.parent, part_root)
+    resolved = os.path.normpath(os.path.join(rel_dir, target))
+    if resolved == ".." or resolved.startswith(".." + os.sep) or os.path.isabs(resolved):
+        raise ValueError("Symlink zeigt aus dem Cache hinaus")
+    return target
+
+
+def _entries(root: Path):
+    """Alle Dateien und Symlinks unter root, sortiert: (Pfad, None) für Dateien, (Pfad, Ziel) für Symlinks.
+    ValueError bei Sonderdateien oder unsicheren Symlinks"""
     for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
         dirnames.sort()
-        for d in dirnames:
-            if os.path.islink(os.path.join(dirpath, d)):
-                raise ValueError("Symlink im Cache")
-        for name in sorted(filenames):
+        links = [d for d in dirnames if os.path.islink(os.path.join(dirpath, d))]
+        for d in links:
+            dirnames.remove(d)
+        for name in sorted(filenames + links):
             path = Path(dirpath) / name
-            if path.is_symlink() or not path.is_file():
-                raise ValueError("Symlink oder Sonderdatei im Cache")
-            yield path
+            if path.is_symlink():
+                yield path, _link_target(path, root)
+            elif path.is_file():
+                yield path, None
+            else:
+                raise ValueError("Sonderdatei im Cache")
 
 
 def copy_tree(src_root: Path, dst_root: Path) -> str:
@@ -49,12 +67,16 @@ def copy_tree(src_root: Path, dst_root: Path) -> str:
     h = hashlib.sha256()
     for part in PARTS:
         src = src_root / part
-        if not src.is_dir():
+        if not src.is_dir() or src.is_symlink():
             continue
-        for path in _files(src):
+        for path, link in _entries(src):
             rel = path.relative_to(src_root)
             target = dst_root / rel
             target.parent.mkdir(parents=True, exist_ok=True)
+            if link is not None:
+                os.symlink(link, target)
+                h.update(f"{rel.as_posix()}\0L\0{link}\0".encode())
+                continue
             with open(path, "rb") as fin, open(target, "wb") as fout:
                 fh = hashlib.sha256()
                 while chunk := fin.read(1 << 20):
@@ -89,7 +111,11 @@ def store(work: Path, cache_dir: Path, key: str) -> str:
     """Legt die frisch installierten Abhängigkeiten als neuen Eintrag ab und gibt die Prüfsumme zurück"""
     cache_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
     tmp = cache_dir / f".tmp-{uuid.uuid4().hex}"
-    digest = copy_tree(work, tmp)
+    try:
+        digest = copy_tree(work, tmp)
+    except (OSError, ValueError):
+        shutil.rmtree(tmp, ignore_errors=True)
+        raise
     entry = cache_dir / key
     if entry.exists() or entry.is_symlink():
         old = cache_dir / f".old-{uuid.uuid4().hex}"

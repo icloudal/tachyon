@@ -25,6 +25,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
 from playbooks.models import validate_limit, validate_tags
+from tachyon import safeyaml
 
 TYPES = ("text", "textarea", "integer", "float", "choice", "multichoice", "password", "boolean")
 VAR = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,63}$")
@@ -38,7 +39,7 @@ def parse_survey(text: str) -> list[dict]:
     if not (text or "").strip():
         return []
     try:
-        data = yaml.safe_load(text)
+        data = safeyaml.safe_load(text)
     except yaml.YAMLError as exc:
         raise ValidationError(_("Survey: ungültiges YAML (%(err)s)") % {"err": str(exc).splitlines()[0]}) from exc
     if not isinstance(data, list):
@@ -197,7 +198,21 @@ def _int_option(name, value, errors):
     return number
 
 
-def _resolve_options(template, answers: dict, allowed: dict, launch, errors) -> None:
+def _launch_var_names(data: dict) -> None:
+    """Ohne Bearbeiterrechte: nur gewöhnliche Variablennamen, keine Verbindungs- oder Ansible-Variablen"""
+    import re
+
+    for key in data:
+        name = str(key)
+        if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,63}", name):
+            raise ValidationError(_("Ungültiger Variablenname: %(n)s") % {"n": name[:64]})
+        if name.lower().startswith("ansible_"):
+            raise ValidationError(
+                _("Variablen «ansible_…» dürfen beim Start nur Bearbeiter setzen: %(n)s") % {"n": name}
+            )
+
+
+def _resolve_options(template, answers: dict, allowed: dict, launch, errors, full: bool = False) -> None:
     """Ausführungsoptionen, Environment und freie Variablen; nur was erlaubt ist und vom Template abweicht"""
     import json
 
@@ -238,6 +253,8 @@ def _resolve_options(template, answers: dict, allowed: dict, launch, errors) -> 
             if len(json.dumps(data, default=str)) > EXTRA_VARS_MAX:
                 raise ValidationError(_("Zusätzliche Variablen: höchstens 64 KB"))
             check_vars(data)
+            if not full:
+                _launch_var_names(data)
         except ValidationError as exc:
             errors.extend(exc.messages)
         else:
@@ -264,7 +281,7 @@ def resolve(template, answers: dict | None = None, *, replay: bool = False, full
         "environment": template.ask_environment or replay,
         "variables": template.ask_variables or replay,
     }
-    _resolve_options(template, answers, allowed, launch, errors)
+    _resolve_options(template, answers, allowed, launch, errors, full)
     if (template.ask_limit or replay) and "limit" in answers:
         value = str(answers.get("limit") or "").strip()
         try:
@@ -397,14 +414,27 @@ class LaunchForm(forms.Form):
 
     def sections(self):
         """[(Schlüssel, Titel, [BoundField])] für die Vorlage; die Survey-Fragen kommen als eigener Abschnitt"""
+        # Was das Template nicht abfragt, sehen nur Bearbeiter, zugeklappt mit «wie im Template»
+        t = self.template
+        asked = {
+            "target": t.ask_inventory or t.ask_limit,
+            "tags": t.ask_tags,
+            "vars": t.ask_variables or t.ask_environment,
+            "options": t.ask_options,
+        }
         out = []
         for key, title, names in self.SECTIONS:
             fields = [self[n] for n in names if n in self.fields]
-            if fields:
-                out.append((key, title, "", fields))
+            if not fields:
+                continue
+            if self.full and not asked[key]:
+                collapsed = not any(f.errors for f in fields)
+                out.append((key, title, "", fields, str(gettext_lazy("Wie im Template")), collapsed))
+            else:
+                out.append((key, title, "", fields, "", False))
         survey = [self[n] for n in self.fields if n.startswith("v_")]
         if survey:
-            out.append(("survey", gettext_lazy("Fragen"), "", survey))
+            out.append(("survey", gettext_lazy("Fragen"), "", survey, "", False))
         return out
 
     def answers(self) -> dict:

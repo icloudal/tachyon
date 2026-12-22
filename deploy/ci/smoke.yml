@@ -1,0 +1,14 @@
+# Playbook für den k3s-Test in GitHub Actions (.github/workflows/k3s.yml): läuft im Job-Pod gegen sich selbst
+- name: Smoke test
+  hosts: all
+  gather_facts: true
+  tasks:
+    - name: Pod runs without root
+      ansible.builtin.assert:
+        that: ansible_facts.user_uid != 0
+    - name: Marker
+      ansible.builtin.debug:
+        msg: "tachyon-smoke {{ smoke_value }}"
+    - name: Wait, so the log is followed live
+      ansible.builtin.pause:
+        seconds: 5

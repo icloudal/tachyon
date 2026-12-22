@@ -17,7 +17,7 @@ KNOWN_HOSTS_HELP = _(
 class RepositoryForm(forms.ModelForm):
     class Meta:
         model = Repository
-        fields = ["name", "description", "url", "branch", "credential", "ssh_known_hosts"]
+        fields = ["name", "description", "url", "branch", "credential", "ssh_known_hosts", "submodules", "lfs"]
         widgets = {
             "ssh_known_hosts": forms.Textarea(attrs={"rows": 3, "spellcheck": "false"}),
             "description": forms.Textarea(attrs={"rows": 2}),

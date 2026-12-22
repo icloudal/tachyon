@@ -1,17 +1,36 @@
 {% extends "base.html" %}{% load ui i18n %}
 {% block title %}{% translate "Job-Template" %}{% endblock %}
 {% block content %}
-<div class="page-title"><span class="crumb">{% translate "Job-Templates" %}</span><span class="sep">›</span><h1>{% if form.instance.pk %}{{ form.instance.name }}{% else %}{% translate "Neu" %}{% endif %}</h1></div>
+<div class="page-title"><a class="crumb" href="{% url 'playbooks:list' project.slug %}">{% translate "Job-Templates" %}</a><span class="sep">›</span><h1>{% if form.instance.pk %}{{ form.instance.name }}{% else %}{% translate "Neu" %}{% endif %}</h1></div>
 <p class="lead">{% blocktranslate with name=project.name %}Projekt {{ name }}{% endblocktranslate %}</p>
 <section class="card form-card">
   <form method="post" class="form sectioned" autocomplete="off">{% csrf_token %}
     {% if form.non_field_errors %}<div class="alert wide" role="alert">{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
     {% include "ui/_form_sections.html" with sections=form.sections %}
-    <div id="role-loader" class="role-loader"><button type="button" class="btn btn-small" hx-get="{% url 'playbooks:roles' project.slug %}" hx-include="#id_repository" hx-target="#role-lists" hx-indicator="#role-lists">{% icon "rotate" %}{% translate "Rollen laden" %}</button>
-      <div id="role-lists" aria-live="polite">{% include "playbooks/_roles.html" with roles=None tasks=None error="" repo=None only %}</div></div>
+    <div id="role-loader" class="role-loader"><div id="role-lists" aria-live="polite"></div></div>
+    <dialog id="pick-dialog" class="pick-dialog" aria-labelledby="pick-title">
+      <div class="pick-dialog-head"><h2 id="pick-title"></h2><span class="pick-dialog-count muted"></span></div>
+      <div class="pick-dialog-tools"><input type="search" class="pick-filter" placeholder="{% translate "Filtern …" %}" aria-label="{% translate "Filtern" %}" form="repo-none"><button type="button" class="btn btn-small pick-all">{% translate "Alle sichtbaren" %}</button><button type="button" class="btn btn-small pick-none">{% translate "Keine" %}</button></div>
+      <div class="pick-list" role="group"></div>
+      <div class="actions"><button type="button" class="btn btn-act pick-cancel" aria-label="{% translate "Abbrechen" %}" data-tip="{% translate "Abbrechen" %}">{% icon "x" %}</button><button type="button" class="btn btn-act btn-primary pick-apply" aria-label="{% translate "Übernehmen" %}" data-tip="{% translate "Übernehmen" %}">{% icon "check" %}</button></div>
+    </dialog>
+    <input type="hidden" id="repo-refresh" name="neu" value="" form="repo-none">
+    <div id="repo-options" hidden hx-get="{% url 'playbooks:roles' project.slug %}" hx-trigger="load, change from:#id_repository, change from:#id_inventory, repo-reload" hx-include="#id_repository, #id_inventory, #repo-refresh" hx-sync="this:replace">{% include "playbooks/_roles.html" with roles=None tasks=None error="" repo=None only %}</div>
     <div class="actions">
-      {% if form.instance.pk %}<button type="submit" class="btn btn-danger push-left" formaction="{% url 'playbooks:delete' project.slug form.instance.pk %}" data-confirm="Job-Template «{{ form.instance.name }}» löschen?">{% icon "trash" %}{% translate "Löschen" %}</button>{% endif %}
-      <a class="btn" href="{% url 'playbooks:list' project.slug %}">{% translate "Abbrechen" %}</a><button type="submit" class="btn btn-primary">{% icon "check" %}{% translate "Speichern" %}</button></div>
+      {% if form.instance.pk %}<button type="submit" class="btn btn-act btn-danger push-left" formaction="{% url 'playbooks:delete' project.slug form.instance.pk %}" data-confirm="{% blocktranslate with name=form.instance.name %}Job-Template «{{ name }}» löschen?{% endblocktranslate %}" aria-label="{% translate "Löschen" %}" data-tip="{% translate "Löschen" %}">{% icon "trash" %}</button>{% endif %}
+      <a class="btn btn-act" href="{% url 'playbooks:list' project.slug %}" aria-label="{% translate "Abbrechen" %}" data-tip="{% translate "Abbrechen" %}">{% icon "x" %}</a><button type="submit" class="btn btn-act btn-primary" aria-label="{% translate "Speichern" %}" data-tip="{% translate "Speichern" %}">{% icon "save" %}</button></div>
   </form>
 </section>
+{% if form.instance.pk %}<section class="card form-card callback-card"><div class="form sectioned"><details class="form-fold"{% if form.instance.callback_key_hash %} open{% endif %}>
+  <summary><span class="fold-title">{% translate "Provisioning-Callback" %}{% info _("Ein neuer Host ruft eine URL auf und bekommt diesen Job, nur für sich selbst (z. B. am Ende von cloud-init)") %}</span><span class="fold-summary{% if form.instance.callback_key_hash %} is-changed{% endif %}">{% if form.instance.callback_key_hash %}{% translate "Aktiv" %}{% else %}{% translate "Aus" %}{% endif %}</span></summary>
+  {% if form.instance.callback_key_hash %}<p class="mono callback-url">{{ request.scheme }}://{{ request.get_host }}{% url 'callback' form.instance.callback_uid %}</p>{% endif %}
+  <div class="actions">
+    {% if form.instance.callback_key_hash %}
+    <form method="post" action="{% url 'playbooks:callback' project.slug form.instance.pk %}" data-confirm="{% translate "Callback ausschalten? Hosts mit dem alten Schlüssel bekommen danach keinen Job mehr" %}">{% csrf_token %}<input type="hidden" name="action" value="disable"><button type="submit" class="btn">{% translate "Ausschalten" %}</button></form>
+    <form method="post" action="{% url 'playbooks:callback' project.slug form.instance.pk %}" data-confirm="{% translate "Neuen Schlüssel erzeugen? Der alte gilt danach nicht mehr" %}">{% csrf_token %}<input type="hidden" name="action" value="rotate"><button type="submit" class="btn">{% icon "rotate" %}{% translate "Neuer Schlüssel" %}</button></form>
+    {% else %}
+    <form method="post" action="{% url 'playbooks:callback' project.slug form.instance.pk %}">{% csrf_token %}<input type="hidden" name="action" value="enable"><button type="submit" class="btn btn-primary">{% icon "plug" %}{% translate "Callback einschalten" %}</button></form>
+    {% endif %}
+  </div>
+</details></div></section>{% endif %}
 {% endblock %}

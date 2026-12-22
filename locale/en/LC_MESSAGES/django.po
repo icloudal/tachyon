@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 22:42+0100\n"
+"POT-Creation-Date: 2026-12-22 17:56+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: en\n"
@@ -13,6 +13,14 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#, python-format
+msgid "Benutzer %(name)s angelegt"
+msgstr "User %(name)s created"
+
+#, python-format
+msgid "Benutzer %(name)s gespeichert"
+msgstr "User %(name)s saved"
 
 #, python-format
 msgid ""
@@ -195,6 +203,10 @@ msgid "Backup beschädigt oder mit anderem Schlüssel erstellt"
 msgstr "Backup is damaged or was created with a different key"
 
 #, python-format
+msgid "Backup %(name)s erstellt"
+msgstr "Backup %(name)s created"
+
+#, python-format
 msgid "Backup %(name)s gelöscht"
 msgstr "Backup %(name)s deleted"
 
@@ -255,6 +267,73 @@ msgstr[1] "Check finished: %(n)s vulnerabilities"
 msgid "Prüfung fehlgeschlagen: %(error)s"
 msgstr "Check failed: %(error)s"
 
+#, python-format
+msgid "Schlüssel %(kid)s fehlt in TACHYON_ENCRYPTION_KEYS"
+msgstr "Key %(kid)s is missing in TACHYON_ENCRYPTION_KEYS"
+
+#, python-format
+msgid "%(what)s: kein gültiges YAML"
+msgstr "%(what)s: not valid YAML"
+
+msgid "Felder"
+msgstr "Fields"
+
+msgid "Felder: Liste mit mindestens einem Feld, z. B. «- id: token»"
+msgstr "Fields: a list with at least one field, e.g. “- id: token”"
+
+#, python-format
+msgid "Felder: höchstens %(n)s"
+msgstr "Fields: at most %(n)s"
+
+msgid "Felder: erlaubt sind id, label, secret, required, help"
+msgstr "Fields: allowed are id, label, secret, required, help"
+
+#, python-format
+msgid "Feld-ID «%(id)s»: Kleinbuchstaben, Ziffern und _"
+msgstr "Field ID “%(id)s”: lowercase letters, digits and _"
+
+#, python-format
+msgid "Feld-ID «%(id)s» doppelt"
+msgstr "Field ID “%(id)s” appears twice"
+
+#, python-format
+msgid "Feld «%(id)s»: %(key)s ist true oder false"
+msgstr "Field “%(id)s”: %(key)s is true or false"
+
+msgid "Injektoren"
+msgstr "Injectors"
+
+msgid "Injektoren: «env» und/oder «extra_vars» mit Namen und Vorlage"
+msgstr "Injectors: “env” and/or “extra_vars” with names and templates"
+
+#, python-format
+msgid "Injektoren: %(s)s ist eine Zuordnung Name: Vorlage"
+msgstr "Injectors: %(s)s is a mapping name: template"
+
+#, python-format
+msgid "Umgebungsvariable %(n)s: %(p)s"
+msgstr "Environment variable %(n)s: %(p)s"
+
+#, python-format
+msgid "Umgebungsvariable %(n)s: ANSIBLE_* ist Tachyon vorbehalten"
+msgstr "Environment variable %(n)s: ANSIBLE_* is reserved for Tachyon"
+
+#, python-format
+msgid "Variable «%(n)s» ist nicht erlaubt"
+msgstr "Variable “%(n)s” is not allowed"
+
+#, python-format
+msgid "%(n)s: Vorlage als Text, höchstens 500 Zeichen"
+msgstr "%(n)s: template as text, at most 500 characters"
+
+#, python-format
+msgid "%(n)s: unbekanntes Feld %(f)s"
+msgstr "%(n)s: unknown field %(f)s"
+
+#, python-format
+msgid "%(n)s: nur Platzhalter der Form {{ feld }}"
+msgstr "%(n)s: only placeholders of the form {{ field }}"
+
 msgid "Geheimnis"
 msgstr "Secret"
 
@@ -281,6 +360,32 @@ msgstr "Please enter the secret"
 
 msgid "Ungültiger Wert"
 msgstr "Invalid value"
+
+msgid "Liste der Felder: id, label, secret (geheim), required, help"
+msgstr "List of fields: id, label, secret, required, help"
+
+msgid ""
+"Wie die Werte in den Job kommen: env (Umgebungsvariablen) und extra_vars, "
+"Platzhalter {{ id }}"
+msgstr ""
+"How the values reach the job: env (environment variables) and extra_vars, "
+"placeholder {{ id }}"
+
+msgid ""
+"Ein Feld kann nicht von geheim auf offen wechseln, solange Credentials den "
+"Typ nutzen"
+msgstr ""
+"A field cannot switch between secret and plain while credentials use the "
+"type"
+
+msgid "Beschreibung"
+msgstr "Description"
+
+msgid "Beim Bearbeiten leer lassen, um den Wert zu behalten"
+msgstr "Leave empty when editing to keep the value"
+
+msgid "Pflichtfeld"
+msgstr "Required field"
 
 msgid "Kein gültiger privater SSH-Key"
 msgstr "Not a valid private SSH key"
@@ -309,6 +414,9 @@ msgstr "Azure service principal"
 
 msgid "Galaxy / Automation Hub-Token"
 msgstr "Galaxy / Automation Hub token"
+
+msgid "Eigener Typ"
+msgstr "Custom type"
 
 msgid "API-Benutzer"
 msgstr "API user"
@@ -362,6 +470,12 @@ msgstr ""
 msgid "kein OpenSSH-Schlüssel"
 msgstr "not an OpenSSH key"
 
+msgid "Felder (YAML)"
+msgstr "Fields (YAML)"
+
+msgid "Injektoren (YAML)"
+msgstr "Injectors (YAML)"
+
 msgid "Art"
 msgstr "Type"
 
@@ -375,9 +489,6 @@ msgstr ""
 "User on the hosts, e.g. root. Takes precedence over ansible_user in the "
 "inventory. Empty: value from the inventory"
 
-msgid "Beschreibung"
-msgstr "Description"
-
 msgid "Quelle"
 msgstr "Source"
 
@@ -390,9 +501,786 @@ msgstr ""
 "Vault/OpenBao: path/to/secret#key. Azure Key Vault: name of the secret"
 
 #, python-format
+msgid "Secret-Store %(name)s ist für dieses Projekt nicht freigegeben"
+msgstr "Secret store %(name)s is not enabled for this project"
+
+#, python-format
 msgid ""
 "Credential «%(name)s» wird noch verwendet (Job-Template oder Repository)"
 msgstr "Credential “%(name)s” is still in use (job template or repository)"
+
+#, python-format
+msgid "Typ «%(name)s» wird noch von Credentials verwendet"
+msgstr "Type “%(name)s” is still used by credentials"
+
+#, python-format
+msgid "Alarm: %(name)s"
+msgstr "Alert: %(name)s"
+
+#, python-format
+msgid "Wieder in Ordnung: %(name)s"
+msgstr "Resolved: %(name)s"
+
+msgid "Projekt"
+msgstr "Project"
+
+msgid "Grenze"
+msgstr "Limit"
+
+msgid "Zeitraum"
+msgstr "Period"
+
+msgid "Messwert"
+msgstr "Metric"
+
+msgid "Fehler"
+msgstr "Errors"
+
+msgid "Was geht schief, und wo zuerst hinschauen?"
+msgstr "What goes wrong, and where to look first?"
+
+msgid "Erfolg und Status"
+msgstr "Success and status"
+
+msgid "Laufen die Jobs zuverlässig?"
+msgstr "Do jobs run reliably?"
+
+msgid "Dauer und Wartezeit"
+msgstr "Duration and waiting time"
+
+msgid "Was ist langsam, und wird es langsamer?"
+msgstr "What is slow, and is it getting slower?"
+
+msgid "Hosts"
+msgstr "Hosts"
+
+msgid "Welche Server fallen auf?"
+msgstr "Which servers stand out?"
+
+msgid "Aktivität"
+msgstr "Activity"
+
+msgid "Wie viel läuft, wann und von wem?"
+msgstr "How much runs, when and by whom?"
+
+msgid "Kontrolle"
+msgstr "Control"
+
+msgid "Was steht an, was weicht ab, was wartet auf dich?"
+msgstr "What is next, what differs, what is waiting for you?"
+
+msgid "Text und Projekte"
+msgstr "Text and projects"
+
+msgid "Eigene Hinweise und Überblick"
+msgstr "Your own notes and an overview"
+
+msgid "Zahl: Fehler"
+msgstr "Number: errors"
+
+msgid "Wie viele Jobs sind fehlgeschlagen?"
+msgstr "How many jobs failed?"
+
+msgid "Fehler im Verlauf"
+msgstr "Errors over time"
+
+msgid "Werden es mehr oder weniger?"
+msgstr "Is it getting more or less?"
+
+msgid "Fehler pro Job-Template"
+msgstr "Errors per job template"
+
+msgid "Welches Playbook macht am meisten Probleme?"
+msgstr "Which playbook causes the most problems?"
+
+msgid "Fehler pro Inventory"
+msgstr "Errors per inventory"
+
+msgid "In welcher Umgebung geht am meisten schief?"
+msgstr "In which environment does most go wrong?"
+
+msgid "Fehler pro Projekt"
+msgstr "Errors per project"
+
+msgid "Welches Team braucht Hilfe?"
+msgstr "Which team needs help?"
+
+msgid "Fehler nach Person"
+msgstr "Errors by person"
+
+msgid "Bei wem schlagen Jobs fehl? «Automatisch» sind Zeitpläne und Webhooks"
+msgstr "Whose jobs fail? “Automatic” means schedules and webhooks"
+
+msgid "Anteil an den Fehlern"
+msgstr "Share of errors"
+
+msgid "Wie verteilen sich die Fehler auf die Job-Templates?"
+msgstr "How are errors spread across job templates?"
+
+msgid "Wann schlagen Jobs fehl"
+msgstr "When jobs fail"
+
+msgid "Häufen sich Fehler zu einer Uhrzeit, etwa während Backups?"
+msgstr "Do errors pile up at a certain time, for example during backups?"
+
+msgid "Tacho: Erfolgsquote"
+msgstr "Gauge: success rate"
+
+msgid "Auf einen Blick: gut, mittel oder schlecht"
+msgstr "At a glance: good, medium or bad"
+
+msgid "Zahl: Erfolgsquote"
+msgstr "Number: success rate"
+
+msgid "Quote mit Vergleich zum Vorzeitraum"
+msgstr "Rate compared with the previous period"
+
+msgid "Jobs nach Status"
+msgstr "Jobs by status"
+
+msgid "Erfolgreich, fehlgeschlagen und abgebrochen pro Tag"
+msgstr "Successful, failed and canceled per day"
+
+msgid "Status als Ring"
+msgstr "Status as a ring"
+
+msgid "Anteil der Status im Zeitraum"
+msgstr "Share of each status in the period"
+
+msgid "Status-Verlauf pro Job-Template"
+msgstr "Status history per job template"
+
+msgid "Seit wann ist ein Template rot?"
+msgstr "Since when has a template been red?"
+
+msgid "Erfolgsquote pro Job-Template"
+msgstr "Success rate per job template"
+
+msgid "Auf welche Playbooks ist Verlass?"
+msgstr "Which playbooks can you rely on?"
+
+msgid "Erfolgsquote pro Inventory"
+msgstr "Success rate per inventory"
+
+msgid "Ist Produktion so stabil wie Test?"
+msgstr "Is production as stable as test?"
+
+msgid "Erfolgsquote pro Projekt im Verlauf"
+msgstr "Success rate per project over time"
+
+msgid "Projekte über die Zeit vergleichen"
+msgstr "Compare projects over time"
+
+msgid "Kennzahlen pro Job-Template"
+msgstr "Key figures per job template"
+
+msgid "Tabelle mit Jobs, Fehlern, Quote und Dauer"
+msgstr "Table with jobs, errors, rate and duration"
+
+msgid "Zahl: mittlere Dauer"
+msgstr "Number: average duration"
+
+msgid "Wie lange dauert ein Job im Durchschnitt?"
+msgstr "How long does a job take on average?"
+
+msgid "Mittlere Dauer im Verlauf"
+msgstr "Average duration over time"
+
+msgid "Werden Jobs mit der Zeit langsamer?"
+msgstr "Are jobs getting slower over time?"
+
+msgid "Dauer pro Job-Template im Verlauf"
+msgstr "Duration per job template over time"
+
+msgid "Welches Template wird langsamer?"
+msgstr "Which template is getting slower?"
+
+msgid "Längster Job pro Job-Template"
+msgstr "Longest job per job template"
+
+msgid "Ausreisser finden, etwa hängende Hosts"
+msgstr "Find outliers, such as hanging hosts"
+
+msgid "Laufzeit pro Inventory"
+msgstr "Run time per inventory"
+
+msgid "Wo geht die Rechenzeit hin?"
+msgstr "Where does the run time go?"
+
+msgid "Wartezeit im Verlauf"
+msgstr "Waiting time over time"
+
+msgid "Stauen sich Jobs? Dann helfen mehr Worker"
+msgstr "Do jobs pile up? Then more workers help"
+
+msgid "Zahl: Wartezeit"
+msgstr "Number: waiting time"
+
+msgid "Wie lange wartet ein Job, bis er startet?"
+msgstr "How long does a job wait before it starts?"
+
+msgid "Fehler pro Host"
+msgstr "Errors per host"
+
+msgid "Welche Server machen am häufigsten Probleme?"
+msgstr "Which servers cause problems most often?"
+
+msgid "Änderungen pro Host"
+msgstr "Changes per host"
+
+msgid "Wo ändert Ansible am meisten?"
+msgstr "Where does Ansible change the most?"
+
+msgid "Änderungen im Verlauf"
+msgstr "Changes over time"
+
+msgid "An welchen Tagen wurde viel geändert?"
+msgstr "On which days was a lot changed?"
+
+msgid "Status-Verlauf pro Host"
+msgstr "Status history per host"
+
+msgid "Seit wann hat ein Server Probleme?"
+msgstr "Since when has a server had problems?"
+
+msgid "Erfolgsquote pro Host"
+msgstr "Success rate per host"
+
+msgid "Wie zuverlässig ist jeder Server?"
+msgstr "How reliable is each server?"
+
+msgid "Kennzahlen pro Host"
+msgstr "Key figures per host"
+
+msgid "Zahl: Jobs"
+msgstr "Number: jobs"
+
+msgid "Wie viele Jobs liefen, mit Vergleich zum Vorzeitraum"
+msgstr "How many jobs ran, compared with the previous period"
+
+msgid "Jobs pro Projekt im Verlauf"
+msgstr "Jobs per project over time"
+
+msgid "Wer nutzt Tachyon wie stark?"
+msgstr "Who uses Tachyon how much?"
+
+msgid "Meistbenutzte Job-Templates"
+msgstr "Most used job templates"
+
+msgid "Was wird wirklich gebraucht?"
+msgstr "What is really needed?"
+
+msgid "Anteil pro Projekt"
+msgstr "Share per project"
+
+msgid "Verteilung der Jobs auf die Projekte"
+msgstr "How jobs are spread across projects"
+
+msgid "Wer startet Jobs"
+msgstr "Who starts jobs"
+
+msgid "Personen, Zeitpläne und Webhooks"
+msgstr "People, schedules and webhooks"
+
+msgid "Wann laufen Jobs"
+msgstr "When jobs run"
+
+msgid "Ruhige Zeiten für Wartungen finden"
+msgstr "Find quiet times for maintenance"
+
+msgid "Check-Mode und Apply"
+msgstr "Check mode and Apply"
+
+msgid "Wird vor dem Ändern geprüft?"
+msgstr "Is there a check before changes?"
+
+msgid "Check-Mode und Apply im Verlauf"
+msgstr "Check mode and Apply over time"
+
+msgid "Apply ändert Server, Check-Mode zeigt nur, was sich ändern würde"
+msgstr "Apply changes servers, check mode only shows what would change"
+
+msgid "Apply pro Person"
+msgstr "Apply per person"
+
+msgid "Wer hat Server geändert?"
+msgstr "Who changed servers?"
+
+msgid "Übersicht"
+msgstr "Overview"
+
+msgid "Das Wichtigste in einem Bild, für jeden Tag"
+msgstr "The essentials in one picture, for every day"
+
+msgid "Für die Fehlersuche: was, wo und seit wann"
+msgstr "For troubleshooting: what, where and since when"
+
+msgid "Für den Serverbetrieb: Zustand und Änderungen pro Server"
+msgstr "For server operations: state and changes per server"
+
+msgid "Für die Optimierung: was langsam ist und ob die Worker reichen"
+msgstr "For tuning: what is slow and whether there are enough workers"
+
+msgid "Für Verantwortliche: Drift, Freigaben und wer was ändert"
+msgstr "For those responsible: drift, approvals and who changes what"
+
+msgid "Wandbildschirm"
+msgstr "Wall screen"
+
+msgid "Grosse Zahlen, passt im Vollbild ohne Scrollen"
+msgstr "Large numbers, fits full screen without scrolling"
+
+msgid "Leer"
+msgstr "Empty"
+
+msgid "Selbst zusammenstellen"
+msgstr "Put it together yourself"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Modus"
+msgstr "Mode"
+
+msgid "Job-Template"
+msgstr "Job template"
+
+msgid "Inventory"
+msgstr "Inventory"
+
+msgid "Host"
+msgstr "Host"
+
+msgid "Gestartet von"
+msgstr "Started by"
+
+msgid "Job-Template enthält"
+msgstr "Job template contains"
+
+msgid "Inventory enthält"
+msgstr "Inventory contains"
+
+msgid "Host enthält"
+msgstr "Host contains"
+
+msgid "Wochentag"
+msgstr "Weekday"
+
+msgid "Stunde"
+msgstr "Hour"
+
+msgid "Automatisch"
+msgstr "Automatic"
+
+msgid "Nur mit Fehlern"
+msgstr "Only with errors"
+
+msgid "Nur mit Änderungen"
+msgstr "Only with changes"
+
+msgid "Job"
+msgstr "Job"
+
+msgid "Gestartet"
+msgstr "Started"
+
+msgid "Von"
+msgstr "From"
+
+msgid "Dauer"
+msgstr "Duration"
+
+msgid "Zuletzt gewählt"
+msgstr "Last selected"
+
+msgid "24 Std."
+msgstr "24 h"
+
+msgid "14 Tage"
+msgstr "14 days"
+
+msgid "Aus"
+msgstr "Off"
+
+msgid "30 Sekunden"
+msgstr "30 seconds"
+
+msgid "1 Minute"
+msgstr "1 minute"
+
+msgid "5 Minuten"
+msgstr "5 minutes"
+
+msgid "Nicht zeigen"
+msgstr "Do not show"
+
+msgid "10 Sekunden"
+msgstr "10 seconds"
+
+msgid "Automatisch aktualisieren"
+msgstr "Refresh automatically"
+
+msgid "Petrol"
+msgstr "Teal"
+
+msgid "Orange"
+msgstr "Orange"
+
+msgid "Blau"
+msgstr "Blue"
+
+msgid "Gelb"
+msgstr "Yellow"
+
+msgid "Pink"
+msgstr "Pink"
+
+msgid "Violett"
+msgstr "Violet"
+
+msgid "Grün"
+msgstr "Green"
+
+msgid "Farbe"
+msgstr "Colour"
+
+msgid "In der Diashow"
+msgstr "In the slideshow"
+
+msgid "Mit Projekt teilen"
+msgstr "Share with project"
+
+msgid "Mit Team teilen"
+msgstr "Share with team"
+
+msgid "Andere dürfen bearbeiten"
+msgstr "Others may edit"
+
+msgid "In Ordnung"
+msgstr "OK"
+
+msgid "Ausgelöst"
+msgstr "Firing"
+
+msgid "letzte Stunde"
+msgstr "last hour"
+
+msgid "letzte 6 Stunden"
+msgstr "last 6 hours"
+
+msgid "letzte 24 Std."
+msgstr "last 24 h"
+
+msgid "letzte 7 Tage"
+msgstr "last 7 days"
+
+msgid "über"
+msgstr "above"
+
+msgid "unter"
+msgstr "below"
+
+msgid "Meldung, wenn der Wert"
+msgstr "Notify when the value is"
+
+msgid "Quote in Prozent, Dauer in Minuten, sonst eine Anzahl"
+msgstr "Rate in percent, duration in minutes, otherwise a count"
+
+msgid "Erst ab so vielen Jobs"
+msgstr "Only from this many jobs"
+
+msgid "Für Quote und Dauer: verhindert Meldungen wegen eines einzelnen Jobs"
+msgstr "For rate and duration: prevents notifications because of a single job"
+
+msgid "Linie"
+msgstr "Line"
+
+msgid "Fläche"
+msgstr "Area"
+
+msgid "Balken über die Zeit"
+msgstr "Bars over time"
+
+msgid "Rangliste"
+msgstr "Ranking"
+
+msgid "Ring"
+msgstr "Donut"
+
+msgid "Einzelne Zahl"
+msgstr "Single number"
+
+msgid "Tacho"
+msgstr "Gauge"
+
+msgid "Heatmap (Wochentag und Stunde)"
+msgstr "Heatmap (weekday and hour)"
+
+msgid "Status-Verlauf"
+msgstr "Status history"
+
+msgid "Tabelle"
+msgstr "Table"
+
+msgid "Jobs"
+msgstr "Jobs"
+
+msgid "Fehlgeschlagen"
+msgstr "Failed"
+
+msgid "Hosts mit Änderungen"
+msgstr "Hosts with changes"
+
+msgid "Erfolgsquote"
+msgstr "Success rate"
+
+msgid "Dauer (Durchschnitt)"
+msgstr "Duration (average)"
+
+msgid "Dauer (Maximum)"
+msgstr "Duration (maximum)"
+
+msgid "Laufzeit (Summe)"
+msgstr "Run time (total)"
+
+msgid "Wartezeit bis zum Start"
+msgstr "Waiting time before start"
+
+msgid "Wie Dashboard"
+msgstr "Same as dashboard"
+
+msgid "Weich"
+msgstr "Smooth"
+
+msgid "Gerade"
+msgstr "Straight"
+
+msgid "Stufen"
+msgstr "Steps"
+
+msgid "Durchgezogen"
+msgstr "Solid"
+
+msgid "Gestrichelt"
+msgstr "Dashed"
+
+msgid "Gepunktet"
+msgstr "Dotted"
+
+msgid "Immer"
+msgstr "Always"
+
+msgid "Nie"
+msgstr "Never"
+
+msgid "Unten"
+msgstr "Bottom"
+
+msgid "Rechts"
+msgstr "Right"
+
+msgid "Ausblenden"
+msgstr "Hide"
+
+msgid "Kennzahlen"
+msgstr "Key figures"
+
+msgid "Wochentag und Stunde"
+msgstr "Weekday and hour"
+
+msgid "Jetzt"
+msgstr "Now"
+
+msgid "Heute"
+msgstr "Today"
+
+msgid "Weitere"
+msgstr "Others"
+
+msgid "Summe"
+msgstr "Total"
+
+msgid "keine Jobs"
+msgstr "no jobs"
+
+msgid "Beginn"
+msgstr "Start"
+
+msgid "Anteil"
+msgstr "Share"
+
+msgid "Warnung ab"
+msgstr "Warning at"
+
+msgid "Kritisch ab"
+msgstr "Critical at"
+
+#, python-format
+msgid "%(ok)s erfolgreich, %(bad)s fehlgeschlagen"
+msgstr "%(ok)s successful, %(bad)s failed"
+
+msgid "erfolgreich"
+msgstr "successful"
+
+msgid "fehlgeschlagen"
+msgstr "failed"
+
+msgid "Dauer Ø"
+msgstr "Avg. duration"
+
+msgid "Dauer max."
+msgstr "Max. duration"
+
+msgid "Bitte eine Datei wählen"
+msgstr "Please choose a file"
+
+msgid "Die Datei ist zu gross (höchstens 256 KB)"
+msgstr "The file is too large (at most 256 KB)"
+
+msgid "Die Datei ist kein gültiges JSON"
+msgstr "The file is not valid JSON"
+
+msgid "Die Datei enthält kein Tachyon-Dashboard"
+msgstr "The file does not contain a Tachyon dashboard"
+
+msgid "Die Datei stammt aus einer neueren Version von Tachyon"
+msgstr "The file comes from a newer version of Tachyon"
+
+msgid "Als Startseite verwenden"
+msgstr "Use as home page"
+
+msgid "Nicht geteilt"
+msgstr "Not shared"
+
+msgid "Bitte einen Namen eingeben"
+msgstr "Please enter a name"
+
+msgid "Ein Dashboard mit diesem Namen gibt es schon"
+msgstr "A dashboard with this name already exists"
+
+#, python-format
+msgid ""
+"Widgets mit einem hier unbekannten Projekt: %(n)s. Sie zeigen jetzt alle "
+"deine Projekte"
+msgstr ""
+"Widgets with a project unknown here: %(n)s. They now show all your projects"
+
+#, python-format
+msgid "Höchstens %(n)s Dashboards pro Person"
+msgstr "At most %(n)s dashboards per person"
+
+#, python-format
+msgid "Dashboard «%(name)s» gespeichert"
+msgstr "Dashboard “%(name)s” saved"
+
+msgid "Erfolgsquote und Zähler"
+msgstr "Success rate and counts"
+
+msgid "Ring, Jobs pro Status und Vergleich mit dem Vorzeitraum"
+msgstr "Ring, jobs per status and comparison with the previous period"
+
+msgid "Nur der Ring"
+msgstr "Only the ring"
+
+msgid "Jobs pro Status"
+msgstr "Jobs per status"
+
+msgid "Sechs Zähler"
+msgstr "Six counters"
+
+msgid "Verlauf der Erfolgsquote"
+msgstr "Success rate over time"
+
+msgid "Kurve über den Zeitraum"
+msgstr "Curve over the period"
+
+msgid "Anzahl Jobs"
+msgstr "Number of jobs"
+
+msgid "Balken: erfolgreich und fehlgeschlagen"
+msgstr "Bars: successful and failed"
+
+msgid "Zuerst beheben"
+msgstr "Fix first"
+
+msgid "Job-Templates, deren letzter Job fehlgeschlagen ist"
+msgstr "Job templates whose last job failed"
+
+msgid "Hosts mit den meisten Fehlern"
+msgstr "Hosts with the most errors"
+
+msgid "Rangliste im Zeitraum"
+msgstr "Ranking for the period"
+
+msgid "Letzte Jobs"
+msgstr "Latest jobs"
+
+msgid "Die neuesten Jobs mit Status"
+msgstr "The newest jobs with status"
+
+msgid "Laufende Jobs"
+msgstr "Running jobs"
+
+msgid "Was gerade läuft oder wartet"
+msgstr "What is running or waiting now"
+
+msgid "Schnellstart"
+msgstr "Quick start"
+
+msgid "Die meistbenutzten Job-Templates mit Check-Mode und Apply"
+msgstr "The most used job templates with check mode and Apply"
+
+msgid "Längste Jobs"
+msgstr "Longest jobs"
+
+msgid "Durchschnittliche Dauer pro Job-Template"
+msgstr "Average duration per job template"
+
+msgid "Drift"
+msgstr "Drift"
+
+msgid "Hosts, die vom Playbook abweichen"
+msgstr "Hosts that differ from the playbook"
+
+msgid "Nächste Zeitpläne"
+msgstr "Next schedules"
+
+msgid "Welche Jobs als Nächstes starten"
+msgstr "Which jobs start next"
+
+msgid "Offene Freigaben"
+msgstr "Open approvals"
+
+msgid "Workflows, die auf eine Entscheidung warten"
+msgstr "Workflows waiting for a decision"
+
+msgid "Deine Projekte"
+msgstr "Your projects"
+
+msgid "Liste mit Beschreibung"
+msgstr "List with description"
+
+msgid "Notiz"
+msgstr "Note"
+
+msgid "Eigener Text, zum Beispiel Links oder Regeln"
+msgstr "Your own text, for example links or rules"
+
+msgid "Eigenes Diagramm"
+msgstr "Custom chart"
+
+msgid "Messwert, Gruppierung und Darstellung frei wählen"
+msgstr "Choose metric, grouping and display freely"
+
+msgid "Unbekanntes Widget"
+msgstr "Unknown widget"
+
+msgid "Die Anordnung konnte nicht gelesen werden"
+msgstr "The layout could not be read"
+
+#, python-format
+msgid "Höchstens %(n)s Widgets pro Dashboard"
+msgstr "At most %(n)s widgets per dashboard"
 
 msgid "Name ungültig (Buchstaben, Ziffern, _; nicht mit Ziffer beginnen)"
 msgstr "Invalid name (letters, digits, _; must not start with a digit)"
@@ -459,9 +1347,6 @@ msgstr ""
 msgid "Environment «%(name)s» wird noch von Job-Templates verwendet: %(used)s"
 msgstr "Environment “%(name)s” is still used by job templates: %(used)s"
 
-msgid "Host"
-msgstr "Host"
-
 msgid "System"
 msgstr "System"
 
@@ -482,6 +1367,9 @@ msgstr "Memory"
 
 msgid "Python"
 msgstr "Python"
+
+msgid "Zeitplan"
+msgstr "Schedule"
 
 msgid "Unbekannte Quelle"
 msgstr "Unknown source"
@@ -527,8 +1415,14 @@ msgstr ""
 "Lines in known_hosts format. Without a matching entry, Ansible refuses the "
 "connection"
 
+msgid "Statische und dynamische Inventories dieses Projekts"
+msgstr "Static and dynamic inventories of this project"
+
 msgid "Bitte ein Repository wählen"
 msgstr "Please choose a repository"
+
+msgid "Bitte mindestens eine Quelle wählen"
+msgstr "Please select at least one source"
 
 msgid "Bitte eine Quelle wählen"
 msgstr "Please choose a source"
@@ -576,6 +1470,9 @@ msgstr "File in the repository"
 msgid "Dynamisch (Proxmox VE, Azure)"
 msgstr "Dynamic (Proxmox VE, Azure)"
 
+msgid "Kombiniert (mehrere Inventories)"
+msgstr "Combined (several inventories)"
+
 msgid "Proxmox VE"
 msgstr "Proxmox VE"
 
@@ -602,6 +1499,19 @@ msgstr "Path in the repository"
 
 msgid "Credential für die Quelle"
 msgstr "Credential for the source"
+
+msgid "Quellen"
+msgstr "Sources"
+
+msgid "Filter"
+msgstr "Filter"
+
+msgid ""
+"Ansible-Muster, z. B. «webserver:&prod» oder «all:!test». Leer: alle Hosts "
+"der Quellen"
+msgstr ""
+"Ansible pattern, e.g. “webserver:&prod” or “all:!test”. Empty: all hosts of "
+"the sources"
 
 msgid "SSH-Host-Keys (known_hosts)"
 msgstr "SSH host keys (known_hosts)"
@@ -644,6 +1554,9 @@ msgstr "%(path)s not found in repository %(repo)s (branch %(branch)s)"
 msgid "%(path)s ist größer als 1 MB"
 msgstr "%(path)s is larger than 1 MB"
 
+msgid "Host-Keys bitte in den einzelnen Quellen scannen"
+msgstr "Please scan host keys in the individual sources"
+
 msgid ""
 "Bei dynamischen Inventories die Host-Keys bitte unter «Bearbeiten» eintragen"
 msgstr "For dynamic inventories, please enter the host keys under “Edit”"
@@ -653,6 +1566,9 @@ msgstr "Timeout while scanning the SSH host keys"
 
 msgid "Keine gescannten Host-Keys vorhanden, bitte erneut scannen"
 msgstr "No scanned host keys available, please scan again"
+
+msgid "Kein Host ausgewählt, nichts übernommen. Bitte erneut scannen"
+msgstr "No host selected, nothing was saved. Please scan again"
 
 #, python-format
 msgid "%(n)s SSH-Host-Key übernommen"
@@ -666,6 +1582,13 @@ msgstr "At most %(n)s security keys per account"
 
 msgid "Security-Key konnte nicht registriert werden"
 msgstr "Security key could not be registered"
+
+msgid ""
+"Das war Windows Hello oder ein eingebauter Schlüssel. Bitte einen externen "
+"Security-Key verwenden"
+msgstr ""
+"That was Windows Hello or a built-in key. Please use an external security "
+"key"
 
 msgid "Dieser Security-Key ist bereits registriert"
 msgstr "This security key is already registered"
@@ -813,6 +1736,9 @@ msgstr "Job started"
 msgid "Freigabe nötig"
 msgstr "Approval needed"
 
+msgid "Alarm ausgelöst"
+msgstr "Alert"
+
 #, python-format
 msgid "Job #%(n)s %(name)s fehlgeschlagen"
 msgstr "Job #%(n)s %(name)s failed"
@@ -826,30 +1752,6 @@ msgstr[1] "Drift: %(name)s differs on %(count)s hosts"
 #, python-format
 msgid "Job #%(n)s %(name)s erfolgreich"
 msgstr "Job #%(n)s %(name)s succeeded"
-
-msgid "Zeitplan"
-msgstr "Schedule"
-
-msgid "Projekt"
-msgstr "Project"
-
-msgid "Job"
-msgstr "Job"
-
-msgid "Modus"
-msgstr "Mode"
-
-msgid "Status"
-msgstr "Status"
-
-msgid "Inventory"
-msgstr "Inventory"
-
-msgid "Hosts"
-msgstr "Hosts"
-
-msgid "Gestartet von"
-msgstr "Started by"
 
 msgid "Hosts mit Abweichung"
 msgstr "Hosts with deviation"
@@ -898,15 +1800,14 @@ msgstr ""
 "“Run a role” starts a task file of a role, without a playbook of its own in "
 "the repository"
 
-msgid "Pfad im Repository, z. B. playbooks/zertifikate.yml"
-msgstr "Path in the repository, e.g. playbooks/certificates.yml"
-
 msgid ""
-"Pfad zur Rolle, z. B. roles/firewall. «Rollen laden» liest die Rollen aus "
-"dem Repository"
+"Pfad im Repository. Die Liste zeigt die Playbooks des gewählten Repositorys"
 msgstr ""
-"Path to the role, e.g. roles/firewall. “Load roles” reads the roles from the"
-" repository"
+"Path in the repository. The list shows the playbooks of the selected "
+"repository"
+
+msgid "Pfad zur Rolle. Die Liste zeigt die Rollen des gewählten Repositorys"
+msgstr "Path to the role. The list shows the roles of the selected repository"
 
 msgid ""
 "Datei aus tasks/ ohne .yml, z. B. audit. Leer: main. defaults und vars der "
@@ -941,9 +1842,6 @@ msgstr ""
 "If a name exists in both, the value here wins over the one from the "
 "environment"
 
-msgid "Allgemein"
-msgstr "General"
-
 msgid "Was ausführen"
 msgstr "What to run"
 
@@ -955,6 +1853,9 @@ msgstr "Where and with which sign-in"
 
 msgid "Hosts aus dem Inventory, Anmeldung per Credential"
 msgstr "Hosts from the inventory, sign-in via credential"
+
+msgid "Rechte und weitere Credentials"
+msgstr "Privileges and more credentials"
 
 msgid "Variablen"
 msgstr "Variables"
@@ -974,14 +1875,62 @@ msgstr "Prompt on launch"
 msgid "Was hier angehakt ist, kann beim Start pro Job geändert werden"
 msgstr "What is ticked here can be changed per job on launch"
 
+msgid "Labels und Beschreibung"
+msgstr "Labels and description"
+
+msgid "Standardwerte"
+msgstr "Defaults"
+
+msgid "Nichts, der Job startet direkt"
+msgstr "Nothing, the job starts right away"
+
+msgid "Zusätzliche Variablen"
+msgstr "Extra variables"
+
+msgid "Limit"
+msgstr "Limit"
+
+msgid "Tags"
+msgstr "Tags"
+
+msgid "Environment"
+msgstr "Environment"
+
+msgid "Ausführungsoptionen"
+msgstr "Execution options"
+
+msgid "Survey"
+msgstr "Survey"
+
 msgid "Keines"
 msgstr "None"
+
+msgid "Bitte zuerst den SSH-Key für die Hosts wählen"
+msgstr "Please choose the SSH key for the hosts first"
+
+#, python-format
+msgid ""
+"Höchstens %(n)s weitere SSH-Keys: Server brechen nach zu vielen Versuchen ab"
+msgstr ""
+"At most %(n)s more SSH keys: servers disconnect after too many attempts"
 
 msgid "Bitte die Rolle angeben, z. B. roles/firewall"
 msgstr "Please enter the role, e.g. roles/firewall"
 
 msgid "Bitte den Pfad zum Playbook angeben"
 msgstr "Please enter the path to the playbook"
+
+#, python-format
+msgid "Rolle nicht im Repository gefunden (Branch %(branch)s)"
+msgstr "Role not found in the repository (branch %(branch)s)"
+
+#, python-format
+msgid "Task-Datei %(file)s nicht in dieser Rolle gefunden (Branch %(branch)s)"
+msgstr "Task file %(file)s not found in this role (branch %(branch)s)"
+
+#, python-format
+msgid "Playbook nicht im Repository gefunden (Branch %(branch)s)"
+msgstr "Playbook not found in the repository (branch %(branch)s)"
 
 msgid "Zwischen 60 Sekunden und 6 Stunden"
 msgstr "Between 60 seconds and 6 hours"
@@ -1064,6 +2013,18 @@ msgstr "Task file of the role"
 msgid "SSH-Key für die Hosts"
 msgstr "SSH key for the hosts"
 
+msgid "Weitere SSH-Keys"
+msgstr "More SSH keys"
+
+msgid ""
+"Für Hosts mit anderem Schlüssel, höchstens 4. SSH probiert alle Schlüssel "
+"der Reihe nach. Der Benutzer dieser Credentials zählt nicht: bei "
+"verschiedenen Benutzern ansible_user im Inventory setzen"
+msgstr ""
+"For hosts with a different key, at most 4. SSH tries all keys in turn. The "
+"user of these credentials is not used: for different users set ansible_user "
+"in the inventory"
+
 msgid "become-Passwort"
 msgstr "become password"
 
@@ -1076,23 +2037,24 @@ msgid ""
 msgstr ""
 "Token for requirements.yml from Automation Hub or your own Galaxy server"
 
+msgid "Weitere Credentials"
+msgstr "Other credentials"
+
+msgid ""
+"Credentials eigener Typen, z. B. für eine API; ihre Werte kommen als "
+"Variablen in den Job"
+msgstr ""
+"Credentials of custom types, e.g. for an API; their values reach the job as "
+"variables"
+
 msgid "Labels"
 msgstr "Labels"
 
 msgid "Zum Filtern in der Liste, durch Komma getrennt, z. B. linux, wartung"
 msgstr "For filtering the list, separated by commas, e.g. linux, maintenance"
 
-msgid "Environment"
-msgstr "Environment"
-
 msgid "Zusätzliche Variablen (YAML)"
 msgstr "Extra variables (YAML)"
-
-msgid "Limit"
-msgstr "Limit"
-
-msgid "Tags"
-msgstr "Tags"
 
 msgid "Skip-Tags"
 msgstr "Skip tags"
@@ -1136,6 +2098,16 @@ msgid ""
 msgstr ""
 "Install collections/requirements.yml, roles/requirements.yml and "
 "requirements.yml from the repository with ansible-galaxy before the playbook"
+
+msgid "Apply erst nach Check-Mode (Stunden)"
+msgstr "Apply only after check mode (hours)"
+
+msgid ""
+"Apply nur, wenn ein Check-Mode-Lauf seit der letzten Änderung am Template "
+"und innerhalb dieser Zeit ohne Fehler durchlief. 0: aus"
+msgstr ""
+"Apply only if a check mode run finished without failures after the last "
+"change to the template and within this time. 0: off"
 
 msgid "Gleichzeitige Jobs erlauben"
 msgstr "Allow concurrent jobs"
@@ -1275,6 +2247,14 @@ msgstr "At least %(n)s characters"
 msgid "%(name)s: Zahl von %(lo)s bis %(hi)s"
 msgstr "%(name)s: number from %(lo)s to %(hi)s"
 
+#, python-format
+msgid "Ungültiger Variablenname: %(n)s"
+msgstr "Invalid variable name: %(n)s"
+
+#, python-format
+msgid "Variablen «ansible_…» dürfen beim Start nur Bearbeiter setzen: %(n)s"
+msgstr "Only editors may set “ansible_…” variables at launch: %(n)s"
+
 msgid "Environment nicht gefunden"
 msgstr "Environment not found"
 
@@ -1307,6 +2287,9 @@ msgstr "No environment"
 msgid "Nur für diesen Job; überschreiben gleichnamige Variablen des Templates"
 msgstr ""
 "Only for this job; they override template variables with the same name"
+
+msgid "Wie im Template"
+msgstr "As in the template"
 
 msgid "Fragen"
 msgstr "Questions"
@@ -1342,11 +2325,140 @@ msgstr "Viewer"
 msgid "Kurzname"
 msgstr "Short name"
 
+msgid "Wird als Pod-Label gesetzt"
+msgstr "Set as a pod label"
+
+msgid "nodeSelector (YAML)"
+msgstr "nodeSelector (YAML)"
+
+msgid "Tolerations (YAML)"
+msgstr "Tolerations (YAML)"
+
+msgid "CPU pro Job-Pod"
+msgstr "CPU per job pod"
+
+msgid "Arbeitsspeicher pro Job-Pod"
+msgstr "Memory per job pod"
+
 msgid "Projekt nicht gefunden"
 msgstr "Project not found"
 
+msgid "Kein gültiges YAML"
+msgstr "Not valid YAML"
+
+msgid "Zuordnung Label: Wert, z. B. «tachyon/zone: dmz»"
+msgstr "Mapping label: value, e.g. “tachyon/zone: dmz”"
+
+#, python-format
+msgid "Ungültiges Label %(k)s=%(v)s"
+msgstr "Invalid label %(k)s=%(v)s"
+
+msgid ""
+"Liste von Tolerations, z. B. «- key: dmz, operator: Exists, effect: "
+"NoSchedule»"
+msgstr ""
+"List of tolerations, e.g. “- key: dmz, operator: Exists, effect: NoSchedule”"
+
+msgid "Erlaubt sind key, operator, value, effect, tolerationSeconds"
+msgstr "Allowed: key, operator, value, effect, tolerationSeconds"
+
+msgid "operator ist Equal oder Exists"
+msgstr "operator is Equal or Exists"
+
+#, python-format
+msgid "Ungültiger key %(k)s"
+msgstr "Invalid key %(k)s"
+
+msgid "value nur mit operator Equal und als gültiger Label-Wert"
+msgstr "value only with operator Equal and as a valid label value"
+
+msgid "effect ist NoSchedule, PreferNoSchedule oder NoExecute"
+msgstr "effect is NoSchedule, PreferNoSchedule or NoExecute"
+
+msgid "tolerationSeconds ist eine ganze Zahl ab 0"
+msgstr "tolerationSeconds is a whole number from 0"
+
+msgid "Projekte"
+msgstr "Projects"
+
+msgid "Jobs dieser Projekte laufen mit diesem Profil"
+msgstr "Jobs of these projects run with this profile"
+
+msgid "Nur Knoten mit diesen Labels; leer: alle Knoten"
+msgstr "Only nodes with these labels; empty: all nodes"
+
+msgid "Erlaubt Knoten mit diesen Taints, z. B. reservierte DMZ-Knoten"
+msgstr "Allows nodes with these taints, e.g. reserved DMZ nodes"
+
+msgid "Leer: Wert aus den Einstellungen"
+msgstr "Empty: value from the settings"
+
+msgid "z. B. 1, 2 oder 500m"
+msgstr "e.g. 1, 2 or 500m"
+
+msgid "z. B. 512Mi oder 2Gi"
+msgstr "e.g. 512Mi or 2Gi"
+
 msgid "Das Projekt braucht mindestens einen Owner"
 msgstr "The project needs at least one owner"
+
+#, python-format
+msgid "ansible.cfg ist ungültig: %(e)s"
+msgstr "ansible.cfg is invalid: %(e)s"
+
+#, python-format
+msgid ""
+"Pfad %(p)s in ansible.cfg liegt ausserhalb des Repositorys und wird "
+"ignoriert"
+msgstr "Path %(p)s in ansible.cfg is outside the repository and is ignored"
+
+#, python-format
+msgid "Diese Einstellungen in ansible.cfg legt Tachyon selbst fest: %(k)s"
+msgstr "Tachyon sets these ansible.cfg settings itself: %(k)s"
+
+#, python-format
+msgid "%(p)s wird nicht gelesen: nur die ansible.cfg im Hauptordner gilt"
+msgstr "%(p)s is not read: only the ansible.cfg in the top folder applies"
+
+#, python-format
+msgid ""
+"Git-Submodule werden nicht geladen (beim Repository einschalten): %(m)s"
+msgstr "Git submodules are not loaded (enable them in the repository): %(m)s"
+
+msgid "Git-LFS-Dateien werden nicht geladen (beim Repository einschalten)"
+msgstr "Git LFS files are not loaded (enable them in the repository)"
+
+#, python-format
+msgid "%(p)s ist kein gültiges YAML"
+msgstr "%(p)s is not valid YAML"
+
+msgid "Rollen aus requirements.yml"
+msgstr "Roles from requirements.yml"
+
+msgid "Collections aus requirements.yml"
+msgstr "Collections from requirements.yml"
+
+msgid "Collections des Runner-Images"
+msgstr "Collections of the runner image"
+
+#, python-format
+msgid "Rolle %(r)s aus %(p)s wird beim Job nicht gefunden"
+msgstr "Role %(r)s from %(p)s is not found during the job"
+
+#, python-format
+msgid ""
+"Collection für %(r)s steht nicht in requirements.yml: muss im Runner-Image "
+"sein"
+msgstr ""
+"The collection for %(r)s is not in requirements.yml: it must be in the "
+"runner image"
+
+msgid ""
+"Kein Playbook gefunden (YAML-Datei mit einer Liste von Plays mit hosts:)"
+msgstr "No playbook found (YAML file with a list of plays with hosts:)"
+
+msgid "Alles gefunden: jede Rolle, die ein Playbook verwendet, ist erreichbar"
+msgstr "Everything found: every role used by a playbook can be reached"
 
 msgid ""
 "Nur bei SSH: die Zeile(n) aus known_hosts des Git-Servers, z. B. mit ssh-"
@@ -1393,6 +2505,18 @@ msgstr "Credential"
 msgid "SSH-Host-Key (known_hosts)"
 msgstr "SSH host key (known_hosts)"
 
+msgid "Git-Submodule laden"
+msgstr "Load Git submodules"
+
+msgid "Nur vom gleichen Git-Server, mit demselben Credential"
+msgstr "Only from the same Git server, with the same credential"
+
+msgid "Git-LFS-Dateien laden"
+msgstr "Load Git LFS files"
+
+msgid "Grosse Dateien, die mit Git LFS gespeichert sind"
+msgstr "Large files stored with Git LFS"
+
 msgid "Ungültige Git-Adresse"
 msgstr "Invalid Git address"
 
@@ -1429,6 +2553,48 @@ msgstr "Connection successful, but branch %(branch)s not found"
 msgid "Verbindung fehlgeschlagen: %(error)s"
 msgstr "Connection failed: %(error)s"
 
+msgid "Collection"
+msgstr "Collection"
+
+msgid "Rollen"
+msgstr "Roles"
+
+msgid "neben dem Playbook (roles/)"
+msgstr "next to the playbook (roles/)"
+
+msgid "Collections"
+msgstr "Collections"
+
+msgid "Abhängigkeiten"
+msgstr "Dependencies"
+
+msgid "keine requirements.yml"
+msgstr "no requirements.yml"
+
+msgid "Rollen im Repository"
+msgstr "Roles in the repository"
+
+msgid "keine"
+msgstr "none"
+
+msgid "Collections im Repository"
+msgstr "Collections in the repository"
+
+msgid "Inventories"
+msgstr "Inventories"
+
+msgid "keine ansible.cfg im Hauptordner"
+msgstr "no ansible.cfg in the top folder"
+
+msgid "Suchpfade beim Job"
+msgstr "Search paths during the job"
+
+msgid "Vault-Dateien"
+msgstr "Vault files"
+
+msgid "Verbindung erfolgreich"
+msgstr "Connection successful"
+
 msgid "Host-Muster, z. B. all, webserver oder web01:web02"
 msgstr "Host pattern, e.g. all, webserver or web01:web02"
 
@@ -1449,6 +2615,15 @@ msgstr "Invalid host pattern"
 
 msgid "Lege zuerst ein Inventory an"
 msgstr "Create an inventory first"
+
+msgid "Commit"
+msgstr "Commit"
+
+msgid "Tags überspringen"
+msgstr "Skip tags"
+
+msgid "Optionen"
+msgstr "Options"
 
 msgid ""
 "Host key verification failed: der SSH-Host-Key fehlt in known_hosts oder hat"
@@ -1482,6 +2657,28 @@ msgstr ""
 "DNS resolution failed: set ansible_host in the inventory to an IP address or"
 " FQDN"
 
+msgctxt "job output"
+msgid "Fehler"
+msgstr "Error"
+
+#, python-format
+msgid "Der Runner wurde ohne Ergebnis beendet (Exit-Code %(code)s)."
+msgstr "The runner ended without a result (exit code %(code)s)."
+
+msgid ""
+"Der Lauf-Pod ist nicht gestartet (Image, Ressourcen oder Richtlinien prüfen)"
+msgstr "The job pod did not start (check image, resources or policies)"
+
+msgid "Laufend"
+msgstr "Running"
+
+msgid "Erfolgreich"
+msgstr "Successful"
+
+#, python-format
+msgid "Höchstens %(n)s gespeicherte Filter pro Projekt"
+msgstr "At most %(n)s saved filters per project"
+
 msgid "Check-Mode"
 msgstr "Check mode"
 
@@ -1494,29 +2691,44 @@ msgstr "Queued"
 msgid "Läuft"
 msgstr "Running"
 
-msgid "Erfolgreich"
-msgstr "Successful"
-
-msgid "Fehlgeschlagen"
-msgstr "Failed"
-
 msgid "Abgebrochen"
 msgstr "Canceled"
 
 msgid "Runner-Fehler"
 msgstr "Runner error"
 
-msgid "Laufend"
-msgstr "Running"
+#, python-format
+msgid ""
+"Apply ist gesperrt: zuerst im Check-Mode starten, mit denselben Werten "
+"(Inventory, Limit, Tags, Variablen). Ein erfolgreicher Check-Mode-Lauf seit "
+"der letzten Änderung und in den letzten %(h)s Stunden gibt Apply frei"
+msgstr ""
+"Apply is locked: first run in check mode with the same values (inventory, "
+"limit, tags, variables). A successful check-mode run since the last change "
+"and within the last %(h)s hours unlocks apply"
 
-msgid "Fehler"
-msgstr "Errors"
+#, python-format
+msgid "Dynamisches Inventory %(name)s: kein Credential für die Quelle gewählt"
+msgstr "Dynamic inventory %(name)s: no credential chosen for the source"
 
-msgid "Heute"
-msgstr "Today"
+msgid "Inventory des Ad-hoc-Befehls wurde gelöscht"
+msgstr "The inventory of the ad hoc command was deleted"
 
-msgid "Immer"
-msgstr "Always"
+msgid "Das Repository wurde gelöscht"
+msgstr "The repository was deleted"
+
+msgid ""
+"Das Template wurde nach dem Start geändert; Apply bitte nach einem neuen "
+"Check-Mode-Lauf"
+msgstr ""
+"The template was changed after the start; please apply after a new check "
+"mode run"
+
+msgid ""
+"Der Worker hat sich während des Jobs beendet. Bitte den Zustand der Hosts "
+"prüfen"
+msgstr ""
+"The worker stopped during the job. Please check the state of the hosts"
 
 msgid "Der Job ist noch nicht beendet"
 msgstr "The job has not finished yet"
@@ -1552,15 +2764,21 @@ msgstr "exactly 5 fields: minute hour day month weekday"
 msgid "kein passender Zeitpunkt in den nächsten Jahren"
 msgstr "no matching time in the coming years"
 
+msgid "Wochentage"
+msgstr "Weekdays"
+
+msgid "Das Ende muss nach dem Beginn liegen"
+msgstr "The end must be after the start"
+
+msgid "Mindestens einen Wochentag wählen"
+msgstr "Choose at least one weekday"
+
 #, python-format
 msgid "Ungültiger Cron-Ausdruck: %(err)s"
 msgstr "Invalid cron expression: %(err)s"
 
 msgid "Check-Mode (Drift-Erkennung)"
 msgstr "Check mode (drift detection)"
-
-msgid "Job-Template"
-msgstr "Job template"
 
 msgid "Cron-Ausdruck"
 msgstr "Cron expression"
@@ -1571,6 +2789,48 @@ msgstr "Minute hour day month weekday, e.g. “0 3 * * 1-5” = Mon–Fri at 03:
 
 msgid "Inaktive Zeitpläne starten keine Jobs"
 msgstr "Inactive schedules do not start jobs"
+
+msgid "Sperrzeit: kein Apply in dieser Zeit"
+msgstr "Blocked period: no Apply during this time"
+
+msgid "Wartungsfenster: Apply nur in dieser Zeit"
+msgstr "Maintenance window: Apply only during this time"
+
+msgid "Jede Woche"
+msgstr "Every week"
+
+msgid "Einmalig"
+msgstr "Once"
+
+msgid "Ohne Auswahl gilt es für alle Inventories des Projekts"
+msgstr "Without a selection it applies to all inventories of the project"
+
+msgid "Wiederholung"
+msgstr "Repeat"
+
+msgid "Startzeit"
+msgstr "Start time"
+
+msgid "Endzeit"
+msgstr "End time"
+
+msgid "Früher oder gleich wie die Startzeit: endet am nächsten Tag"
+msgstr "Earlier than or equal to the start time: ends on the next day"
+
+msgid "Ende"
+msgstr "End"
+
+#, python-format
+msgid "Apply ist gesperrt durch die Sperrzeit «%(name)s»"
+msgstr "Apply is blocked by the blocked period “%(name)s”"
+
+#, python-format
+msgid "Apply ist nur im Wartungsfenster «%(name)s» erlaubt"
+msgstr "Apply is only allowed in the maintenance window “%(name)s”"
+
+#, python-format
+msgid "Wieder möglich ab %(when)s"
+msgstr "Possible again from %(when)s"
 
 msgid "Format: pfad/zum/secret#schlüssel, z. B. tachyon/web/ssh#private_key"
 msgstr "Format: path/to/secret#key, e.g. tachyon/web/ssh#private_key"
@@ -1585,6 +2845,14 @@ msgstr "%(what)s: permission denied (HTTP %(code)s)"
 #, python-format
 msgid "%(what)s: nicht gefunden"
 msgstr "%(what)s: not found"
+
+#, python-format
+msgid "%(what)s: keine gültige JSON-Antwort"
+msgstr "%(what)s: no valid JSON response"
+
+#, python-format
+msgid "%(what)s: kein Token erhalten"
+msgstr "%(what)s: no token received"
 
 #, python-format
 msgid "Schlüssel %(key)s fehlt in %(path)s"
@@ -1657,9 +2925,6 @@ msgstr "Vault Enterprise / OpenBao only"
 msgid "Role-ID"
 msgstr "Role ID"
 
-msgid "Projekte"
-msgstr "Projects"
-
 #, python-format
 msgid "«%(name)s» wird noch von Credentials verwendet"
 msgstr "“%(name)s” is still used by credentials"
@@ -1714,7 +2979,7 @@ msgid "gespeichert, leer lassen = unverändert"
 msgstr "saved, leave empty to keep"
 
 msgid "Standard"
-msgstr "Default"
+msgstr "Standard"
 
 msgid "Ja"
 msgstr "Yes"
@@ -1824,9 +3089,6 @@ msgstr "Service account password"
 msgid "Suchbasis für Benutzer"
 msgstr "User search base"
 
-msgid "Filter"
-msgstr "Filter"
-
 #, python-brace-format
 msgid "Leer: Standard der Art, braucht {username}"
 msgstr "Empty: default for the kind, needs {username}"
@@ -1840,9 +3102,6 @@ msgstr "Attribute for the permanent ID"
 msgid "Nur Mitglieder dieser Gruppe (DN)"
 msgstr "Only members of this group (DN)"
 
-msgid "Jobs"
-msgstr "Jobs"
-
 msgid "Grenzen für Jobs und Ad-hoc-Befehle."
 msgstr "Limits for jobs and ad hoc commands."
 
@@ -1852,14 +3111,8 @@ msgstr "Allowed ad hoc modules"
 msgid "Durch Komma getrennt"
 msgstr "Comma-separated"
 
-msgid "CPU pro Job-Pod"
-msgstr "CPU per job pod"
-
 msgid "Kubernetes-Angabe, z. B. 1 oder 500m"
 msgstr "Kubernetes notation, e.g. 1 or 500m"
-
-msgid "Arbeitsspeicher pro Job-Pod"
-msgstr "Memory per job pod"
 
 msgid "Kubernetes-Angabe, z. B. 1Gi"
 msgstr "Kubernetes notation, e.g. 1Gi"
@@ -1874,17 +3127,38 @@ msgstr ""
 "Reuse installed collections and roles for this long. 0: install again for "
 "every job"
 
+msgid "Job-Output löschen nach (Tage)"
+msgstr "Delete job output after (days)"
+
+msgid "0: nie löschen"
+msgstr "0: never delete"
+
+msgid "Jobs löschen nach (Tage)"
+msgstr "Delete jobs after (days)"
+
 msgid "Backups"
 msgstr "Backups"
+
+msgid "Tägliches Backup"
+msgstr "Daily backup"
+
+msgid ""
+"Automatisch einmal pro Tag. In Kubernetes startet es der CronJob des Helm-"
+"Charts"
+msgstr ""
+"Automatically once a day. In Kubernetes, the Helm chart’s CronJob starts it"
+
+msgid "Uhrzeit des Backups"
+msgstr "Backup time"
+
+msgid "Zeitzone von Tachyon. Das Backup startet spätestens 15 Minuten danach"
+msgstr "Tachyon’s time zone. The backup starts at most 15 minutes later"
 
 msgid "Anzahl aufbewahrter Backups"
 msgstr "Number of backups kept"
 
-msgid "Tägliches Backup um 02:17"
-msgstr "Daily backup at 02:17"
-
-msgid "In Kubernetes macht das der CronJob des Helm-Charts"
-msgstr "In Kubernetes, the Helm chart's CronJob does this"
+msgid "1 bis 10; ältere werden gelöscht"
+msgstr "1 to 10; older ones are deleted"
 
 msgid "Monitoring"
 msgstr "Monitoring"
@@ -1918,6 +3192,284 @@ msgid "Domains durch Komma getrennt"
 msgstr "Domains, comma-separated"
 
 msgid ""
+"Name oder IP des Mailservers, über den Tachyon E-Mails verschickt, z. B. "
+"smtp.office365.com oder der interne Relay-Server"
+msgstr ""
+"Name or IP of the mail server Tachyon sends e-mail through, e.g. "
+"smtp.office365.com or the internal relay server"
+
+msgid ""
+"Port des Mailservers. Üblich: 587 mit STARTTLS, 465 mit SSL, 25 für ein "
+"internes Relay ohne Anmeldung"
+msgstr ""
+"Port of the mail server. Usual: 587 with STARTTLS, 465 with SSL, 25 for an "
+"internal relay without sign-in"
+
+msgid ""
+"starttls: Verbindung wird nach dem Start verschlüsselt (Port 587). ssl: von "
+"Anfang an verschlüsselt (Port 465). none: unverschlüsselt, nur im internen "
+"Netz"
+msgstr ""
+"starttls: the connection is encrypted after it starts (port 587). ssl: "
+"encrypted from the start (port 465). none: unencrypted, internal network "
+"only"
+
+msgid ""
+"Konto für die Anmeldung am Mailserver, oft die Absenderadresse. Leer, wenn "
+"der Server keine Anmeldung verlangt"
+msgstr ""
+"Account for signing in to the mail server, often the sender address. Empty "
+"if the server needs no sign-in"
+
+msgid ""
+"Passwort des Mailkontos. Wird verschlüsselt gespeichert und nie wieder "
+"angezeigt"
+msgstr "Password of the mail account. Stored encrypted and never shown again"
+
+msgid ""
+"Adresse, die als Absender in den E-Mails steht. Der Mailserver muss diese "
+"Adresse erlauben"
+msgstr ""
+"Address shown as sender in the e-mails. The mail server must allow this "
+"address"
+
+msgid ""
+"Text auf dem Knopf der Anmeldeseite, z. B. «Microsoft» oder «Firmenkonto»"
+msgstr ""
+"Text on the button of the sign-in page, e.g. “Microsoft” or “Company "
+"account”"
+
+msgid ""
+"Adresse des Anmeldedienstes. Entra ID: "
+"https://login.microsoftonline.com/<Tenant-ID>/v2.0, Keycloak: "
+"https://<server>/realms/<realm>, GitLab: https://<gitlab-server>"
+msgstr ""
+"Address of the sign-in service. Entra ID: "
+"https://login.microsoftonline.com/<tenant ID>/v2.0, Keycloak: "
+"https://<server>/realms/<realm>, GitLab: https://<gitlab server>"
+
+msgid ""
+"Nur ausfüllen, wenn die Metadaten nicht unter <Issuer>/.well-known/openid-"
+"configuration liegen"
+msgstr ""
+"Only fill in if the metadata is not at <issuer>/.well-known/openid-"
+"configuration"
+
+msgid ""
+"Kennung der App-Registrierung beim Anmeldedienst (Entra ID: «Anwendungs-ID "
+"(Client)»)"
+msgstr ""
+"ID of the app registration at the sign-in service (Entra ID: “Application "
+"(client) ID”)"
+
+msgid ""
+"Geheimer Schlüssel der App-Registrierung. Als Weiterleitungs-URL dort "
+"<Tachyon-Adresse>/anmelden/oidc/callback eintragen"
+msgstr ""
+"Secret key of the app registration. Enter <Tachyon "
+"address>/anmelden/oidc/callback there as the redirect URL"
+
+msgid "Welche Angaben Tachyon anfragt. Meist reicht «openid email profile»"
+msgstr ""
+"Which details Tachyon requests. “openid email profile” is usually enough"
+
+msgid ""
+"Feld im Token, das zum Benutzernamen in Tachyon wird. Leer: "
+"preferred_username (Entra ID: UPN)"
+msgstr ""
+"Field in the token that becomes the user name in Tachyon. Empty: "
+"preferred_username (Entra ID: UPN)"
+
+msgid ""
+"Feld im Token mit den Gruppen der Person. Damit ordnet Tachyon sie "
+"automatisch Teams zu. Leer: groups"
+msgstr ""
+"Field in the token with the person’s groups. Tachyon uses it to assign them "
+"to teams automatically. Empty: groups"
+
+msgid ""
+"Nur Konten dieser Domains dürfen sich anmelden, z. B. «firma.ch». Mehrere "
+"durch Komma trennen"
+msgstr ""
+"Only accounts of these domains may sign in, e.g. “firma.ch”. Separate "
+"several with commas"
+
+msgid ""
+"Ja: Wer sich zum ersten Mal anmeldet, bekommt automatisch ein Konto (ohne "
+"Projekte). Nein: Konten legt die Administration vorher an"
+msgstr ""
+"Yes: anyone signing in for the first time gets an account automatically "
+"(without projects). No: administrators create accounts beforehand"
+
+msgid "Text auf der Anmeldeseite, z. B. «Active Directory» oder «Firmenkonto»"
+msgstr ""
+"Text on the sign-in page, e.g. “Active Directory” or “Company account”"
+
+msgid ""
+"ad: Microsoft Active Directory (Benutzername sAMAccountName, verschachtelte "
+"Gruppen). generic: OpenLDAP, 389 DS, FreeIPA (Benutzername uid)"
+msgstr ""
+"ad: Microsoft Active Directory (user name sAMAccountName, nested groups). "
+"generic: OpenLDAP, 389 DS, FreeIPA (user name uid)"
+
+msgid ""
+"Adresse des Domänencontrollers. Empfohlen ldaps://dc01.firma.local (Port "
+"636, verschlüsselt)"
+msgstr ""
+"Address of the domain controller. Recommended: ldaps://dc01.firma.local "
+"(port 636, encrypted)"
+
+msgid ""
+"Nur bei einer Adresse mit ldap:// (Port 389): Ja verschlüsselt die "
+"Verbindung nach dem Start. Bei ldaps:// nicht nötig"
+msgstr ""
+"Only with an ldap:// address (port 389): Yes encrypts the connection after "
+"it starts. Not needed with ldaps://"
+
+msgid ""
+"Zertifikat der internen Zertifizierungsstelle im PEM-Format (beginnt mit "
+"-----BEGIN CERTIFICATE-----). Ohne passendes Zertifikat lehnt Tachyon die "
+"Verbindung ab"
+msgstr ""
+"Certificate of the internal certificate authority in PEM format (starts with"
+" -----BEGIN CERTIFICATE-----). Without a matching certificate Tachyon "
+"refuses the connection"
+
+msgid ""
+"Dienstkonto, mit dem Tachyon Benutzer sucht, z. B. CN=svc-"
+"tachyon,OU=Dienstkonten,DC=firma,DC=local. Leserechte reichen"
+msgstr ""
+"Service account Tachyon uses to search for users, e.g. CN=svc-"
+"tachyon,OU=Service accounts,DC=firma,DC=local. Read rights are enough"
+
+msgid ""
+"Passwort des Dienstkontos. Wird verschlüsselt gespeichert und nie wieder "
+"angezeigt"
+msgstr ""
+"Password of the service account. Stored encrypted and never shown again"
+
+msgid ""
+"Ab dieser OU sucht Tachyon nach Benutzern (inkl. Unter-OUs), z. B. "
+"OU=Benutzer,DC=firma,DC=local"
+msgstr ""
+"Tachyon searches for users from this OU (including sub-OUs), e.g. "
+"OU=Users,DC=firma,DC=local"
+
+#, python-brace-format
+msgid ""
+"Leer lassen passt meistens. AD-Standard: "
+"(&(objectClass=user)(sAMAccountName={username})). {username} ist der "
+"eingegebene Name"
+msgstr ""
+"Leaving it empty usually works. AD default: "
+"(&(objectClass=user)(sAMAccountName={username})). {username} is the name "
+"entered"
+
+msgid ""
+"Leer lassen passt meistens. Standard: sAMAccountName (AD) oder uid (generic)"
+msgstr ""
+"Leaving it empty usually works. Default: sAMAccountName (AD) or uid "
+"(generic)"
+
+msgid ""
+"Feste ID, die sich bei Umbenennungen nicht ändert. Leer lassen: objectGUID "
+"(AD) oder entryUUID (generic)"
+msgstr ""
+"Fixed ID that does not change when an account is renamed. Leave empty: "
+"objectGUID (AD) or entryUUID (generic)"
+
+msgid ""
+"Nur Mitglieder dieser Gruppe dürfen sich anmelden (auch verschachtelt in "
+"AD), z. B. CN=Tachyon-Benutzer,OU=Gruppen,DC=firma,DC=local. Leer: alle "
+"Benutzer der Suchbasis"
+msgstr ""
+"Only members of this group may sign in (also nested in AD), e.g. CN=Tachyon-"
+"Users,OU=Groups,DC=firma,DC=local. Empty: all users of the search base"
+
+msgid ""
+"Ansible-Module, die bei Ad-hoc-Befehlen erlaubt sind, z. B. ping, setup, "
+"service, shell. Leer: sichere Standardliste"
+msgstr ""
+"Ansible modules allowed in ad hoc commands, e.g. ping, setup, service, "
+"shell. Empty: safe default list"
+
+msgid ""
+"Höchstens so viel CPU darf ein Job verbrauchen. 1 = ein Kern, 500m = ein "
+"halber Kern"
+msgstr "The most CPU a job may use. 1 = one core, 500m = half a core"
+
+msgid ""
+"Höchstens so viel Arbeitsspeicher darf ein Job verbrauchen, z. B. 512Mi oder"
+" 2Gi. Bei zu wenig bricht Kubernetes den Job ab"
+msgstr ""
+"The most memory a job may use, e.g. 512Mi or 2Gi. If it is too little, "
+"Kubernetes stops the job"
+
+msgid ""
+"Collections und Rollen aus requirements.yml werden so lange wiederverwendet "
+"statt bei jedem Job neu geladen. 0 schaltet den Cache aus"
+msgstr ""
+"Collections and roles from requirements.yml are reused for this long instead"
+" of being downloaded for every job. 0 turns the cache off"
+
+msgid ""
+"Löscht jede Nacht den Output älterer Jobs. Der Job selbst bleibt mit Status,"
+" Dauer und Ergebnis pro Host erhalten. Gelöschter Output lässt sich nur aus "
+"einem Backup zurückholen"
+msgstr ""
+"Deletes the output of older jobs every night. The job itself stays with "
+"status, duration and result per host. Deleted output can only be recovered "
+"from a backup"
+
+msgid ""
+"Löscht jede Nacht ältere Jobs ganz, auch aus dem Verlauf der Hosts und der "
+"Übersicht. Der letzte Check-Mode- und Apply-Job jedes Templates und das "
+"Prüfprotokoll bleiben erhalten"
+msgstr ""
+"Deletes older jobs completely every night, also from the host history and "
+"the overview. The latest check mode and Apply job of each template and the "
+"audit log are kept"
+
+msgid ""
+"Ja: Tachyon erstellt einmal pro Tag ein verschlüsseltes Backup der "
+"Datenbank. Nein: nur noch Backups von Hand"
+msgstr ""
+"Yes: Tachyon creates an encrypted backup of the database once a day. No: "
+"manual backups only"
+
+msgid ""
+"Uhrzeit für das tägliche Backup, am besten nachts, wenn keine Jobs laufen"
+msgstr "Time for the daily backup, ideally at night when no jobs are running"
+
+msgid ""
+"So viele Backups bleiben gespeichert (1 bis 10). Beim nächsten Backup wird "
+"das älteste gelöscht"
+msgstr ""
+"This many backups are kept (1 to 10). At the next backup the oldest one is "
+"deleted"
+
+msgid ""
+"Prometheus schickt dieses Token als «Authorization: Bearer …». Leer: "
+"/metrics ist ausgeschaltet"
+msgstr ""
+"Prometheus sends this token as “Authorization: Bearer …”. Empty: /metrics is"
+" off"
+
+msgid ""
+"Nur von diesen Servern dürfen Repositories geklont werden, z. B. "
+"gitlab.firma.ch, github.com. Leer: alle"
+msgstr ""
+"Repositories may only be cloned from these servers, e.g. gitlab.firma.ch, "
+"github.com. Empty: all"
+
+msgid ""
+"Nur an diese Domains darf Tachyon Benachrichtigungen schicken (Teams, Slack,"
+" Webhooks). Schützt davor, Daten an fremde Server zu senden"
+msgstr ""
+"Tachyon may only send notifications to these domains (Teams, Slack, "
+"webhooks). Protects against sending data to foreign servers"
+
+msgid ""
 "Bitte zuerst neu anmelden: Einstellungen lassen sich nur bis 15 Minuten nach"
 " der Anmeldung ändern"
 msgstr ""
@@ -1944,6 +3496,17 @@ msgstr "E-mail sending is set up correctly."
 msgid "Test-Mail an %(to)s gesendet"
 msgstr "Test e-mail sent to %(to)s"
 
+#, python-format
+msgid "YAML zu gross: mehr als %(n)s Werte (auch über Aliase)"
+msgstr "YAML too large: more than %(n)s values (including aliases)"
+
+#, python-format
+msgid "YAML zu tief verschachtelt: mehr als %(n)s Ebenen"
+msgstr "YAML nested too deeply: more than %(n)s levels"
+
+msgid "YAML zu gross: höchstens 1 MB"
+msgstr "YAML too large: at most 1 MB"
+
 msgid "Gruppe im Identity Provider"
 msgstr "Group in the identity provider"
 
@@ -1960,41 +3523,33 @@ msgstr "by hand"
 msgid "aus der Gruppe"
 msgstr "from the group"
 
+msgid "Schneller als das Licht."
+msgstr "Faster than light."
+
+msgid "Sicherer als von Hand."
+msgstr "Safer than by hand."
+
+msgid "Jeder Job isoliert in Kubernetes"
+msgstr "Every job isolated in Kubernetes"
+
+msgid "Zugangsdaten verschlüsselt, zweiter Faktor Pflicht"
+msgstr "Credentials encrypted, second factor required"
+
 msgid "Anmelden"
 msgstr "Sign in"
 
-msgid "tachyon anmelden"
-msgstr "tachyon login"
+msgid "Benutzername"
+msgstr "User name"
 
-#, python-format
-msgid "PLAY [Anmeldung bei %(APP_NAME)s]"
-msgstr "PLAY [Sign in to %(APP_NAME)s]"
-
-msgid "TASK [Verbindung prüfen]"
-msgstr "TASK [Check connection]"
-
-msgid "TASK [Benutzername]"
-msgstr "TASK [User name]"
-
-msgid "TASK [Passwort]"
-msgstr "TASK [Password]"
-
-#, python-format
-msgid "# Lokales Konto oder %(name)s-Konto"
-msgstr "# Local account or %(name)s account"
-
-msgid "anmeldung"
-msgstr "login"
-
-msgid "oder Enter drücken"
-msgstr "or press Enter"
+msgid "oder"
+msgstr "or"
 
 #, python-format
 msgid "Mit %(name)s anmelden"
 msgstr "Sign in with %(name)s"
 
-msgid "Ansible ist eine Marke von Red Hat"
-msgstr "Ansible is a trademark of Red Hat"
+msgid "Verbindung"
+msgstr "Connection"
 
 msgctxt "Mehrzahl"
 msgid "Benutzer"
@@ -2032,6 +3587,14 @@ msgstr "Reset password"
 msgid "Passwort setzen"
 msgstr "Set password"
 
+#, python-format
+msgid ""
+"Das Passwort von %(username)s wird ersetzt. Bestehende Sitzungen dieses "
+"Benutzers werden beendet"
+msgstr ""
+"The password of %(username)s will be replaced. Existing sessions of this "
+"user are ended"
+
 msgid "TOTP aktiv"
 msgstr "TOTP active"
 
@@ -2045,6 +3608,13 @@ msgid ""
 msgstr ""
 "Recovery codes left: %(left)s. Reset if the device is lost, the person "
 "registers again at the next sign-in"
+
+#, python-format
+msgid ""
+"MFA von %(username)s zurücksetzen? Die Person registriert bei der nächsten "
+"Anmeldung neu"
+msgstr ""
+"Reset MFA of %(username)s? The person registers again at the next sign-in"
 
 msgid "MFA zurücksetzen"
 msgstr "Reset MFA"
@@ -2085,6 +3655,9 @@ msgstr "Signs in via OIDC, the sign-in service checks the second factor"
 
 msgid "Fehlt"
 msgstr "Missing"
+
+msgid "noch nie"
+msgstr "never"
 
 msgid "Gesperrt"
 msgstr "Locked"
@@ -2148,9 +3721,6 @@ msgstr "Read and start"
 msgid "Widerrufen"
 msgstr "Revoked"
 
-msgid "Nie"
-msgstr "Never"
-
 msgid "Noch nie verwendet"
 msgstr "Never used"
 
@@ -2172,14 +3742,18 @@ msgstr "One JSON line per entry, e.g. for a SIEM"
 msgid "Filtern"
 msgstr "Filter"
 
-msgid "Zeitraum"
-msgstr "Period"
-
 msgid "Zeitpunkt"
 msgstr "Time"
 
 msgid "Details"
 msgstr "Details"
+
+#, python-format
+msgid ""
+"Die ersten %(n)s Einträge in dieser Sortierung. Für mehr den Filter "
+"eingrenzen oder exportieren"
+msgstr ""
+"The first %(n)s entries in this order. For more, narrow the filter or export"
 
 #, python-format
 msgid ""
@@ -2195,17 +3769,30 @@ msgstr "Backup running …"
 msgid "Backup erstellen"
 msgstr "Create backup"
 
+msgid "Automatisches Backup"
+msgstr "Automatic backup"
+
+#, python-format
+msgid "Täglich um %(time)s, höchstens %(keep)s Backups"
+msgstr "Daily at %(time)s, at most %(keep)s backups"
+
+msgid "Ausgeschaltet"
+msgstr "Off"
+
+#, python-format
+msgid "Ändern ist nur bis %(m)s Minuten nach der Anmeldung möglich."
+msgstr "Changes are only possible up to %(m)s minutes after signing in."
+
 msgid "Gespeicherte Backups"
 msgstr "Stored backups"
 
 msgid ""
 "Vollständige Datenbank (pg_dump), verschlüsselt mit AES-256-GCM. "
-"Wiederherstellen nur mit demselben TACHYON_ENCRYPTION_KEYS. Automatisch "
-"täglich um 02:17, die ältesten werden gelöscht"
+"Wiederherstellen nur mit demselben TACHYON_ENCRYPTION_KEYS. Die ältesten "
+"werden gelöscht"
 msgstr ""
-"Complete database (pg_dump), encrypted with AES-256-GCM. Restore only with "
-"the same TACHYON_ENCRYPTION_KEYS. Automatically every day at 02:17, the "
-"oldest are deleted"
+"Full database (pg_dump), encrypted with AES-256-GCM. Restore only with the "
+"same TACHYON_ENCRYPTION_KEYS. The oldest are deleted"
 
 #, python-format
 msgid "%(n)s von max. %(keep)s"
@@ -2223,6 +3810,10 @@ msgstr "Version"
 msgid "Größe"
 msgstr "Size"
 
+#, python-format
+msgid "von %(u)s"
+msgstr "by %(u)s"
+
 msgid "Herunterladen"
 msgstr "Download"
 
@@ -2231,6 +3822,10 @@ msgstr "Download (encrypted)"
 
 msgid "Wiederherstellen"
 msgstr "Restore"
+
+#, python-format
+msgid "Backup %(name)s endgültig löschen?"
+msgstr "Delete backup %(name)s permanently?"
 
 msgid "Löschen"
 msgstr "Delete"
@@ -2243,6 +3838,15 @@ msgstr "Folder"
 
 msgid "Backup wiederherstellen"
 msgstr "Restore backup"
+
+#, python-format
+msgid ""
+"<b>%(name)s</b> vom %(date)s ersetzt den kompletten aktuellen Stand der "
+"Datenbank. Vorher wird automatisch ein Sicherheits-Backup erstellt. Danach "
+"melden sich alle neu an"
+msgstr ""
+"<b>%(name)s</b> from %(date)s replaces the entire current database. A safety"
+" backup is created automatically first. Afterwards everyone signs in again"
 
 msgid "Dein Passwort"
 msgstr "Your password"
@@ -2260,101 +3864,26 @@ msgstr "Collapse or expand navigation (Ctrl+B)"
 msgid "Navigation (Strg+B)"
 msgstr "Navigation (Ctrl+B)"
 
+msgid "Suchen"
+msgstr "Search"
+
+msgid "Suchen (Taste /)"
+msgstr "Search (key /)"
+
 msgid "Aktives Projekt"
 msgstr "Active project"
+
+msgid "Helles oder dunkles Design"
+msgstr "Light or dark theme"
+
+msgid "Konto und Sicherheit"
+msgstr "Account and security"
 
 msgid "Abmelden"
 msgstr "Sign out"
 
 msgid "Hauptnavigation"
 msgstr "Main navigation"
-
-msgid "Start"
-msgstr "Start"
-
-msgid "Übersicht"
-msgstr "Overview"
-
-msgid "Mitglieder"
-msgstr "Members"
-
-msgid "Job-Templates"
-msgstr "Job templates"
-
-#, python-format
-msgid "%(n)s fehlgeschlagener Job in 24 h"
-msgid_plural "%(n)s fehlgeschlagene Jobs in 24 h"
-msgstr[0] "%(n)s failed job in 24 h"
-msgstr[1] "%(n)s failed jobs in 24 h"
-
-msgid "Ad-hoc"
-msgstr "Ad hoc"
-
-msgid "Workflows"
-msgstr "Workflows"
-
-#, python-format
-msgid "%(n)s offene Freigabe"
-msgid_plural "%(n)s offene Freigaben"
-msgstr[0] "%(n)s pending approval"
-msgstr[1] "%(n)s pending approvals"
-
-msgid "Webhooks"
-msgstr "Webhooks"
-
-msgid "Zeitpläne"
-msgstr "Schedules"
-
-msgid "Drift"
-msgstr "Drift"
-
-#, python-format
-msgid "%(n)s Job-Template mit Drift"
-msgid_plural "%(n)s Job-Templates mit Drift"
-msgstr[0] "%(n)s job template with drift"
-msgstr[1] "%(n)s job templates with drift"
-
-msgid "Benachrichtigungen"
-msgstr "Notifications"
-
-msgid "Repositories"
-msgstr "Repositories"
-
-msgid "Inventories"
-msgstr "Inventories"
-
-msgid "Environments"
-msgstr "Environments"
-
-msgid "Credentials"
-msgstr "Credentials"
-
-msgid "Teams"
-msgstr "Teams"
-
-msgid "Secret-Stores"
-msgstr "Secret stores"
-
-msgid "Einstellungen"
-msgstr "Settings"
-
-msgid "Komponenten"
-msgstr "Components"
-
-#, python-format
-msgid "%(n)s Schwachstelle"
-msgid_plural "%(n)s Schwachstellen"
-msgstr[0] "%(n)s vulnerability"
-msgstr[1] "%(n)s vulnerabilities"
-
-msgid "Sicherheit"
-msgstr "Security"
-
-msgid "Hilfe"
-msgstr "Help"
-
-msgid "Info"
-msgstr "Info"
 
 msgid "Bestätigen"
 msgstr "Confirm"
@@ -2366,6 +3895,9 @@ msgstr "Signed in as %(user)s"
 #, python-format
 msgid "behoben in %(v)s"
 msgstr "fixed in %(v)s"
+
+msgid "Komponenten"
+msgstr "Components"
 
 msgid "Prüfe …"
 msgstr "Checking …"
@@ -2442,9 +3974,19 @@ msgstr "No known vulnerabilities"
 msgid "Alles aktuell"
 msgstr "Everything up to date"
 
+msgid "Credentials"
+msgstr "Credentials"
+
 #, python-format
 msgid "Projekt %(name)s"
 msgstr "Project %(name)s"
+
+#, python-format
+msgid "Typ %(t)s"
+msgstr "Type %(t)s"
+
+msgid "Eigene Typen"
+msgstr "Custom types"
 
 msgid "Geheimnisse werden verschlüsselt gespeichert und nie wieder angezeigt"
 msgstr "Secrets are stored encrypted and never shown again"
@@ -2458,8 +4000,375 @@ msgstr "Changed"
 msgid "ansible_user aus dem Inventory oder Standard"
 msgstr "ansible_user from the inventory or default"
 
+#, python-format
+msgid ""
+"Credential «%(name)s» löschen? Job-Templates, die es nutzen, funktionieren "
+"danach nicht mehr"
+msgstr ""
+"Delete credential «%(name)s»? Job templates that use it will stop working"
+
 msgid "Noch keine Credentials"
 msgstr "No credentials yet"
+
+msgid ""
+"Meist beginnt es mit einem SSH-Key für die Hosts und einem Token für das "
+"Git-Repository"
+msgstr ""
+"Most people start with an SSH key for the hosts and a token for the Git "
+"repository"
+
+msgid "Credential-Typ"
+msgstr "Credential type"
+
+msgid "Credential-Typen"
+msgstr "Credential types"
+
+msgid ""
+"Platzhalter {{ id }} werden durch die Werte des Credentials ersetzt; Jinja "
+"wird nicht ausgewertet. Geheime Felder sind im Output maskiert. "
+"Umgebungsvariablen wie PATH, LD_* oder ANSIBLE_* sind gesperrt"
+msgstr ""
+"Placeholders {{ id }} are replaced by the credential's values; Jinja is not "
+"evaluated. Secret fields are masked in the output. Environment variables "
+"such as PATH, LD_* or ANSIBLE_* are blocked"
+
+msgid ""
+"Eigene Arten von Zugangsdaten, z. B. für eine Firewall-API. In allen "
+"Projekten verfügbar"
+msgstr ""
+"Your own kinds of credentials, e.g. for a firewall API. Available in all "
+"projects"
+
+msgid "Neuer Typ"
+msgstr "New type"
+
+#, python-format
+msgid "Typ «%(name)s» löschen?"
+msgstr "Delete type “%(name)s”?"
+
+msgid "Noch keine eigenen Typen"
+msgstr "No custom types yet"
+
+msgid ""
+"Ein Typ legt Felder fest (z. B. URL und Token) und wie die Werte in den Job "
+"kommen: als Umgebungsvariablen oder Variablen"
+msgstr ""
+"A type defines fields (e.g. URL and token) and how the values reach the job:"
+" as environment variables or variables"
+
+msgid "Nicht gespeicherte Änderungen verwerfen?"
+msgstr "Discard unsaved changes?"
+
+msgid "Das Widget konnte nicht geladen werden. Bitte noch einmal versuchen"
+msgstr "The widget could not be loaded. Please try again"
+
+msgid "Einstellungen"
+msgstr "Settings"
+
+msgid "Rückgängig (Strg+Z)"
+msgstr "Undo (Ctrl+Z)"
+
+msgid "Wiederholen (Strg+Y)"
+msgstr "Redo (Ctrl+Y)"
+
+msgid "Widget hinzufügen"
+msgstr "Add widget"
+
+msgid "Als Kopie speichern"
+msgstr "Save as copy"
+
+msgid ""
+"Titel ziehen zum Verschieben, rechten oder unteren Rand oder die Ecke ziehen"
+" für die Grösse"
+msgstr ""
+"Drag the title to move, drag the right or bottom edge or the corner to "
+"resize"
+
+msgid "Vergrössert Widgets, neben oder unter denen nichts steht"
+msgstr "Enlarges widgets that have empty space next to or below them"
+
+msgid "Lücken füllen"
+msgstr "Fill gaps"
+
+msgid "Dashboard löschen"
+msgstr "Delete dashboard"
+
+#, python-format
+msgid "Dashboard «%(name)s» löschen?"
+msgstr "Delete dashboard “%(name)s”?"
+
+msgid "Filtern …"
+msgstr "Filter …"
+
+msgid "Thema"
+msgstr "Topic"
+
+msgid "Kein Treffer"
+msgstr "No match"
+
+msgid "Schliessen"
+msgstr "Close"
+
+msgid "Darstellung"
+msgstr "Display"
+
+msgid "Titel"
+msgstr "Title"
+
+msgid "Diagrammtyp"
+msgstr "Chart type"
+
+msgid "Alle Projekte"
+msgstr "All projects"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "Daten"
+msgstr "Data"
+
+msgid "Gruppieren nach"
+msgstr "Group by"
+
+msgid "Anzahl Gruppen"
+msgstr "Number of groups"
+
+msgid "Dauer in Minuten"
+msgstr "Durations in minutes"
+
+msgid "Nur Status"
+msgstr "Only status"
+
+msgid "Nur Modus"
+msgstr "Only mode"
+
+msgid "Aussehen"
+msgstr "Style"
+
+msgid "Leitfarbe"
+msgstr "Main colour"
+
+msgid "Linienform"
+msgstr "Line shape"
+
+msgid "Linienbreite"
+msgstr "Line width"
+
+msgid "Linienart"
+msgstr "Line style"
+
+msgid "Füllung"
+msgstr "Fill"
+
+msgid "Punkte"
+msgstr "Points"
+
+msgid "Legende"
+msgstr "Legend"
+
+msgid "Vorschau"
+msgstr "Preview"
+
+msgid "Übernehmen"
+msgstr "Save"
+
+msgid "Verschieben mit den Pfeiltasten, Grösse mit Umschalt und Pfeiltasten"
+msgstr "Move with the arrow keys, resize with Shift and arrow keys"
+
+msgid "Ziehen zum Verschieben"
+msgstr "Drag to move"
+
+msgid ""
+"Jeder Punkt ist ein Abschnitt mit abgeschlossenen Jobs. Abschnitte ohne Jobs"
+" werden übersprungen. Grün ab 80 Prozent, gelb ab 50 Prozent, rot darunter"
+msgstr ""
+"Each point is a period with finished jobs. Periods without jobs are skipped."
+" Green from 80 percent, yellow from 50 percent, red below"
+
+msgid ""
+"Job-Templates, deren letzter abgeschlossener Job im Zeitraum fehlgeschlagen "
+"ist, neueste zuerst"
+msgstr ""
+"Job templates whose last finished job in the period failed, newest first"
+
+msgid "Daten als CSV herunterladen"
+msgstr "Download data as CSV"
+
+msgid "Widget einstellen"
+msgstr "Widget settings"
+
+msgid "Einstellen"
+msgstr "Settings"
+
+msgid "Widget duplizieren"
+msgstr "Duplicate widget"
+
+msgid "Duplizieren"
+msgstr "Duplicate"
+
+msgid "Widget entfernen"
+msgstr "Remove widget"
+
+msgid "Ziehen für die Grösse"
+msgstr "Drag to resize"
+
+msgid "Alarm"
+msgstr "Alert"
+
+msgid "Benachrichtigungen"
+msgstr "Notifications"
+
+msgid "Neuer Alarm"
+msgstr "New alert"
+
+msgid "Neues Dashboard"
+msgstr "New dashboard"
+
+msgid "Dashboards"
+msgstr "Dashboards"
+
+msgid "Womit möchtest du beginnen? Danach lässt sich alles ändern"
+msgstr "What do you want to start with? You can change everything afterwards"
+
+msgid "Datei wählen"
+msgstr "Choose file"
+
+msgid "Aus Datei laden"
+msgstr "Load from file"
+
+msgid ""
+"Ein exportiertes Dashboard (JSON) öffnen, prüfen und als eigenes speichern"
+msgstr "Open an exported dashboard (JSON), check it and save it as your own"
+
+msgid "Laden"
+msgstr "Load"
+
+msgid "Filter entfernen"
+msgstr "Remove filter"
+
+#, python-format
+msgid ""
+"Gezeigt werden die ersten %(n)s Jobs in dieser Sortierung. Mehr stehen in "
+"der CSV-Datei (höchstens 50’000)"
+msgstr ""
+"Showing the first %(n)s jobs in this order. The CSV file has more (up to "
+"50,000)"
+
+#, python-format
+msgid ""
+"Gezeigt werden die neuesten %(n)s Jobs. Mehr stehen in der CSV-Datei "
+"(höchstens 50’000)"
+msgstr "Showing the newest %(n)s jobs. The CSV file has more (at most 50,000)"
+
+msgid "Keine Jobs für diesen Filter"
+msgstr "No jobs for this filter"
+
+msgid "Kein Zugriff auf das Projekt dieses Widgets, oder es wurde gelöscht"
+msgstr "No access to the project of this widget, or it was deleted"
+
+msgid "Wartet seit"
+msgstr "Waiting since"
+
+msgid "Keine offenen Freigaben"
+msgstr "No open approvals"
+
+msgid "Keine Daten im Zeitraum"
+msgstr "No data in this period"
+
+#, python-format
+msgid "und %(n)s weiterer"
+msgid_plural "und %(n)s weitere"
+msgstr[0] "and %(n)s more"
+msgstr[1] "and %(n)s more"
+
+msgid "zum Vorzeitraum"
+msgstr "vs. previous period"
+
+msgid "alle erfolgreich"
+msgstr "all successful"
+
+msgid "teilweise fehlgeschlagen"
+msgstr "partly failed"
+
+msgid "alle fehlgeschlagen"
+msgstr "all failed"
+
+msgid "Wartend"
+msgstr "Queued"
+
+msgid "Alles in Ordnung"
+msgstr "All good"
+
+msgid "Kein Drift"
+msgstr "No drift"
+
+msgid "Keine fehlgeschlagenen Job-Templates im Zeitraum"
+msgstr "No failed job templates in this period"
+
+msgid "Letzter Job"
+msgstr "Last job"
+
+msgid "Keine Fehler im Zeitraum"
+msgstr "No errors in this period"
+
+msgid "Noch leer"
+msgstr "Still empty"
+
+msgid "Keine abgeschlossenen Jobs"
+msgstr "No finished jobs"
+
+#, python-format
+msgid "Erfolgsquote %(rate)s Prozent"
+msgstr "Success rate %(rate)s percent"
+
+msgid "Noch keine abgeschlossenen Jobs"
+msgstr "No finished jobs yet"
+
+msgid "Fehler mehr als im Vorzeitraum"
+msgstr "more errors than in the previous period"
+
+msgid "Fehler weniger als im Vorzeitraum"
+msgstr "fewer errors than in the previous period"
+
+msgid "Fehler wie im Vorzeitraum"
+msgstr "errors, same as in the previous period"
+
+msgid "behoben"
+msgstr "fixed"
+
+#, python-format
+msgid "<b>%(n)s</b> Host betroffen"
+msgid_plural "<b>%(n)s</b> Hosts betroffen"
+msgstr[0] "<b>%(n)s</b> host affected"
+msgstr[1] "<b>%(n)s</b> hosts affected"
+
+#, python-format
+msgid "%(ok)s von %(total)s Jobs"
+msgstr "%(ok)s of %(total)s jobs"
+
+msgid "Noch keine Jobs"
+msgstr "No jobs yet"
+
+msgid "Gerade läuft kein Job"
+msgstr "No job is running"
+
+msgid "Nächster Start"
+msgstr "Next start"
+
+msgid "Noch keine Zeitpläne"
+msgstr "No schedules yet"
+
+msgid "Keine abgeschlossenen Jobs im Zeitraum"
+msgstr "No finished jobs in this period"
+
+msgid "Noch keine Job-Templates"
+msgstr "No job templates yet"
+
+msgid "Stündlich ansehen"
+msgstr "View hourly"
+
+msgid "Environments"
+msgstr "Environments"
 
 msgid ""
 "Gemeinsame Variablen und Umgebungsvariablen, z. B. pro Stage. Secrets "
@@ -2471,8 +4380,25 @@ msgstr ""
 msgid "Neues Environment"
 msgstr "New environment"
 
+msgid "Job-Templates"
+msgstr "Job templates"
+
+#, python-format
+msgid "Environment «%(name)s» löschen?"
+msgstr "Delete environment «%(name)s»?"
+
 msgid "Noch keine Environments"
 msgstr "No environments yet"
+
+msgid ""
+"Zum Beispiel «Test» und «Produktion» mit je eigenem Proxy oder eigenen NTP-"
+"Servern"
+msgstr ""
+"For example «Test» and «Production», each with its own proxy or NTP servers"
+
+#, python-format
+msgid "Die ersten %(n)s Ergebnisse dieses Hosts in dieser Sortierung"
+msgstr "The first %(n)s results of this host in this order"
 
 #, python-format
 msgid "Ergebnis dieses Hosts im letzten Job"
@@ -2500,9 +4426,6 @@ msgstr "Copy"
 msgid "Beendet"
 msgstr "Finished"
 
-msgid "Von"
-msgstr "From"
-
 msgid "Ergebnis"
 msgstr "Result"
 
@@ -2512,16 +4435,21 @@ msgstr "Last result"
 msgid "Host suchen"
 msgstr "Search host"
 
-msgid "Letzter Job"
-msgstr "Last job"
-
 msgid "Keine Hosts für diesen Filter"
 msgstr "No hosts for this filter"
 
+msgid "Noch keine Hosts"
+msgstr "No hosts yet"
+
 msgid ""
-"Noch keine Ergebnisse. Hosts erscheinen hier, sobald ein Job auf ihnen "
-"gelaufen ist"
-msgstr "No results yet. Hosts appear here as soon as a job has run on them"
+"Hosts erscheinen hier von selbst, sobald ein Job auf ihnen gelaufen ist"
+msgstr "Hosts appear here by themselves once a job has run on them"
+
+#, python-format
+msgid "%(n)s Quelle"
+msgid_plural "%(n)s Quellen"
+msgstr[0] "%(n)s source"
+msgstr[1] "%(n)s sources"
 
 msgid "Scanne Hosts …"
 msgstr "Scanning hosts …"
@@ -2536,17 +4464,18 @@ msgstr ""
 msgid "Host-Keys scannen"
 msgstr "Scan host keys"
 
+#, python-format
+msgid "Inventory «%(name)s» löschen?"
+msgstr "Delete inventory «%(name)s»?"
+
 msgid "Plugin-Konfiguration"
 msgstr "Plugin configuration"
 
 msgid "Die Hosts werden bei jedem Job neu abgefragt"
 msgstr "The hosts are queried again for every job"
 
-msgid "Dieses Inventory wird bei jedem Job frisch aus dem Repository gelesen"
-msgstr "This inventory is read fresh from the repository for every job"
-
-msgid "Gruppen und Hosts"
-msgstr "Groups and hosts"
+msgid "Alle Hosts der Quellen"
+msgstr "All hosts of the sources"
 
 #, python-format
 msgid "%(n)s Host"
@@ -2554,14 +4483,27 @@ msgid_plural "%(n)s Hosts"
 msgstr[0] "%(n)s host"
 msgstr[1] "%(n)s hosts"
 
+msgid ""
+"Ansible liest alle Quellen bei jedem Job zusammen; gleichnamige Gruppen "
+"werden vereint"
+msgstr ""
+"Ansible reads all sources together for each job; groups with the same name "
+"are merged"
+
+msgid "Dieses Inventory wird bei jedem Job frisch aus dem Repository gelesen"
+msgstr "This inventory is read fresh from the repository for every job"
+
+msgid "Gruppen und Hosts"
+msgstr "Groups and hosts"
+
 msgid "Gruppe"
 msgstr "Group"
 
+msgid "Anzahl"
+msgstr "Number"
+
 msgid "Untergruppen"
 msgstr "Subgroups"
-
-msgid "keine"
-msgstr "none"
 
 #, python-format
 msgid "Beim Speichern prüft %(APP_NAME)s das Inventory mit ansible-inventory"
@@ -2598,9 +4540,6 @@ msgstr "Compare fingerprints"
 
 msgid "Auf dem Server ausführen und mit der Liste unten vergleichen"
 msgstr "Run on the server and compare with the list below"
-
-msgid "Übernehmen"
-msgstr "Save"
 
 msgid "In known_hosts des Inventars speichern"
 msgstr "Store in the inventory's known_hosts"
@@ -2644,6 +4583,21 @@ msgid "%(k)s Schlüssel"
 msgid_plural "%(k)s Schlüssel"
 msgstr[0] "%(k)s key"
 msgstr[1] "%(k)s keys"
+
+#, python-format
+msgid ""
+"%(n)s weiteren Eintrag dieses Hosts entfernen, nur diesen Schlüssel behalten"
+msgid_plural ""
+"%(n)s weitere Einträge dieses Hosts entfernen, nur diesen Schlüssel behalten"
+msgstr[0] "Remove %(n)s other entry of this host, keep only this key"
+msgstr[1] "Remove %(n)s other entries of this host, keep only this key"
+
+msgid "Diesen Host übernehmen"
+msgstr "Trust this host"
+
+#, python-format
+msgid "%(name)s übernehmen"
+msgstr "Trust %(name)s"
 
 msgid "Anderer Schlüssel als bisher hinterlegt"
 msgstr "Different key than the one stored so far"
@@ -2694,17 +4648,17 @@ msgstr[1] ""
 "you check the fingerprints on the servers?"
 
 msgid ""
-"Tachyon vertraut danach diesen Hosts. Hast du die Fingerprints mit den "
-"Servern verglichen?"
+"Tachyon vertraut danach den ausgewählten Hosts. Hast du ihre Fingerprints "
+"mit den Servern verglichen?"
 msgstr ""
-"Tachyon will then trust these hosts. Did you compare the fingerprints with "
-"the servers?"
+"Tachyon will then trust the selected hosts. Have you compared their "
+"fingerprints with the servers?"
 
 msgid "Wird übernommen …"
 msgstr "Saving …"
 
-msgid "Fingerprints stimmen, übernehmen"
-msgstr "Fingerprints match, save"
+msgid "Ausgewählte übernehmen"
+msgstr "Trust selected"
 
 msgid ""
 "Ziel-Hosts der Jobs. Statisch hier gepflegt oder als Datei aus einem "
@@ -2721,8 +4675,18 @@ msgstr "at run time"
 msgid "Noch keine Inventories"
 msgstr "No inventories yet"
 
+msgid ""
+"Trage zuerst ein, zwei Testserver ein. Weitere Quellen wie Proxmox oder "
+"Azure gehen später"
+msgstr ""
+"Start with one or two test servers. Other sources such as Proxmox or Azure "
+"can come later"
+
 msgid "Recovery-Codes"
 msgstr "Recovery codes"
+
+msgid "Sicherheit"
+msgstr "Security"
 
 msgid ""
 "Lade die Codes herunter oder drucke sie aus, erst dann geht es weiter. Sie "
@@ -2801,6 +4765,10 @@ msgstr "%(n)s active"
 msgid "Registriert am %(d)s"
 msgstr "Registered on %(d)s"
 
+#, python-format
+msgid "Security-Key «%(name)s» entfernen?"
+msgstr "Remove security key «%(name)s»?"
+
 msgid "Security-Key entfernen"
 msgstr "Remove security key"
 
@@ -2856,14 +4824,12 @@ msgstr "TOTP code"
 msgid "Anmeldung bestätigen"
 msgstr "Confirm sign-in"
 
-msgid "tachyon anmelden --mfa"
-msgstr "tachyon login --mfa"
+msgid "Zweiter Faktor"
+msgstr "Second factor"
 
-msgid "Passwort geprüft"
-msgstr "password checked"
-
-msgid "TASK [Security-Key]"
-msgstr "TASK [Security key]"
+#, python-format
+msgid "Passwort für %(username)s geprüft. Bestätige jetzt die Anmeldung"
+msgstr "Password for %(username)s checked. Now confirm the sign-in"
 
 msgid "Security-Key verwenden"
 msgstr "Use security key"
@@ -2871,20 +4837,20 @@ msgstr "Use security key"
 msgid "Key einstecken und berühren, wenn er blinkt"
 msgstr "Insert the key and touch it when it blinks"
 
-msgid "TASK [TOTP-Code]"
-msgstr "TASK [TOTP code]"
+msgid "oder mit Code"
+msgstr "or with a code"
 
-msgid "TASK [Recovery-Code]"
-msgstr "TASK [Recovery code]"
+msgid "Code aus der Authenticator-App"
+msgstr "Code from the authenticator app"
 
-msgid "6-stelliger TOTP-Code oder Recovery-Code (XXXXX-XXXXX)"
-msgstr "6-digit TOTP code or recovery code (XXXXX-XXXXX)"
-
-msgid "Recovery-Code (XXXXX-XXXXX), falls der Security-Key fehlt"
-msgstr "Recovery code (XXXXX-XXXXX), if the security key is missing"
+msgid "Recovery-Code"
+msgstr "Recovery code"
 
 msgid "Code bestätigen"
 msgstr "Confirm code"
+
+msgid "Abbrechen und neu anmelden"
+msgstr "Cancel and sign in again"
 
 msgid "Benachrichtigung"
 msgstr "Notification"
@@ -2896,21 +4862,20 @@ msgid "Ereignisse"
 msgstr "Events"
 
 msgid ""
-"Meldungen per E-Mail oder in einen Microsoft-Teams-Kanal, wenn Jobs "
-"fehlschlagen, Drift finden oder erfolgreich sind"
+"Meldungen per E-Mail, Teams, Slack, Mattermost oder Webhook: bei Fehlern, "
+"Drift, Erfolg, Start oder offener Freigabe"
 msgstr ""
-"Messages by e-mail or to a Microsoft Teams channel when jobs fail, find "
-"drift or succeed"
+"Messages by e-mail, Teams, Slack, Mattermost or webhook: on failures, drift,"
+" success, start or pending approval"
 
 msgid "Neuer Kanal"
 msgstr "New channel"
 
-msgid ""
-"E-Mail ist nicht eingerichtet. Die Administration setzt dafür "
-"TACHYON_SMTP_HOST und die weiteren SMTP-Einstellungen"
-msgstr ""
-"E-mail is not set up. Administrators enable it with TACHYON_SMTP_HOST and "
-"the other SMTP settings"
+msgid "E-Mail ist noch nicht eingerichtet"
+msgstr "E-mail is not set up yet"
+
+msgid "Einstellungen öffnen"
+msgstr "Open settings"
 
 msgid "Zuletzt gesendet"
 msgstr "Last sent"
@@ -2921,6 +4886,12 @@ msgstr "Inactive"
 msgid "Webhook-URL (verschlüsselt)"
 msgstr "Webhook URL (encrypted)"
 
+msgid "Start"
+msgstr "Start"
+
+msgid "Freigabe"
+msgstr "Approval"
+
 msgid "Testnachricht senden"
 msgstr "Send test message"
 
@@ -2930,9 +4901,71 @@ msgstr "Delete channel?"
 msgid "Noch keine Kanäle"
 msgstr "No channels yet"
 
+msgid ""
+"Beginne mit einem Kanal nur für Fehler, sonst liest bald niemand mehr mit"
+msgstr ""
+"Start with one channel for errors only, otherwise nobody will read along for"
+" long"
+
+msgid "Alarme"
+msgstr "Alerts"
+
+msgid ""
+"Tachyon prüft alle 5 Minuten und meldet nur den Wechsel: wenn der Alarm "
+"auslöst und wenn der Wert wieder in Ordnung ist"
+msgstr ""
+"Tachyon checks every 5 minutes and only reports a change: when the alert "
+"fires and when the value is fine again"
+
+msgid "Bedingung"
+msgstr "Condition"
+
+msgid "Aktueller Wert"
+msgstr "Current value"
+
 #, python-format
-msgid "Rollen konnten nicht geladen werden: %(error)s"
-msgstr "Roles could not be loaded: %(error)s"
+msgid "Alarm «%(name)s» löschen?"
+msgstr "Delete alert “%(name)s”?"
+
+msgid "Ohne Kanal wird nichts gesendet, der Status ist nur hier sichtbar"
+msgstr "Without a channel nothing is sent, the status is only visible here"
+
+msgid "Noch keine Alarme"
+msgstr "No alerts yet"
+
+#, python-format
+msgid "Repository konnte nicht gelesen werden: %(error)s"
+msgstr "Could not read the repository: %(error)s"
+
+#, python-format
+msgid "%(n)s Playbook"
+msgid_plural "%(n)s Playbooks"
+msgstr[0] "%(n)s playbook"
+msgstr[1] "%(n)s playbooks"
+
+#, python-format
+msgid "%(n)s Rolle"
+msgid_plural "%(n)s Rollen"
+msgstr[0] "%(n)s role"
+msgstr[1] "%(n)s roles"
+
+#, python-format
+msgid "%(n)s Tag"
+msgid_plural "%(n)s Tags"
+msgstr[0] "%(n)s tag"
+msgstr[1] "%(n)s tags"
+
+#, python-format
+msgid "%(n)s fehlende Rolle"
+msgid_plural "%(n)s fehlende Rollen"
+msgstr[0] "%(n)s missing role"
+msgstr[1] "%(n)s missing roles"
+
+msgid "Struktur"
+msgstr "Structure"
+
+msgid "Neu lesen"
+msgstr "Read again"
 
 #, python-format
 msgid "%(n)s Rolle in %(name)s (Branch %(branch)s)"
@@ -2940,8 +4973,121 @@ msgid_plural "%(n)s Rollen in %(name)s (Branch %(branch)s)"
 msgstr[0] "%(n)s role in %(name)s (branch %(branch)s)"
 msgstr[1] "%(n)s roles in %(name)s (branch %(branch)s)"
 
-msgid "Rollen laden"
-msgstr "Load roles"
+msgid "Klick auf eine Task-Datei übernimmt Rolle und Datei"
+msgstr "Click a task file to use that role and file"
+
+msgid "Tags im Repository"
+msgstr "Tags in the repository"
+
+msgid "Aus Repository wählen"
+msgstr "Choose from repository"
+
+msgid "Nicht im Repository gefunden"
+msgstr "Not found in the repository"
+
+#, python-format
+msgid "Gruppen und Hosts in %(name)s"
+msgstr "Groups and hosts in %(name)s"
+
+msgid "Aus Inventory wählen"
+msgstr "Choose from inventory"
+
+msgid "Gruppen"
+msgstr "Groups"
+
+msgid ""
+"Check-Mode (--check --diff), ändert nichts. Zuerst die Fragen beantworten"
+msgstr ""
+"Check mode (--check --diff), changes nothing. Answer the questions first"
+
+msgid "Apply gesperrt"
+msgstr "Apply locked"
+
+msgid ""
+"Zuerst im Check-Mode starten: Apply ist erst nach einem erfolgreichen Check-"
+"Mode-Lauf frei"
+msgstr ""
+"Start in check mode first: apply is unlocked after a successful check mode "
+"run"
+
+msgid "Apply: Job ausführen. Zuerst die Fragen beantworten"
+msgstr "Apply: run the job. Answer the questions first"
+
+msgid "Check-Mode (--check --diff), ändert nichts"
+msgstr "Check mode (--check --diff), changes nothing"
+
+msgid "Apply ausführen"
+msgstr "Run apply"
+
+#, python-format
+msgid ""
+"«%(name)s» wird mit Apply auf dem Inventory «%(t_inventory_name)s» "
+"ausgeführt. Die Änderungen werden auf den Hosts wirklich durchgeführt"
+msgstr ""
+"«%(name)s» runs with Apply on the inventory «%(t_inventory_name)s». The "
+"changes are really made on the hosts"
+
+msgid "Apply: Job ausführen"
+msgstr "Apply: run job"
+
+msgid "Provisioning-Callback"
+msgstr "Provisioning callback"
+
+msgid ""
+"Der Schlüssel wird nur jetzt angezeigt. Tachyon speichert nur einen Hash "
+"davon"
+msgstr "The key is shown only now. Tachyon stores only a hash of it"
+
+msgid "Schlüssel"
+msgstr "Key"
+
+msgid "Auf dem neuen Host, z. B. am Ende von cloud-init:"
+msgstr "On the new host, e.g. at the end of cloud-init:"
+
+#, python-format
+msgid ""
+"Tachyon sucht die IP-Adresse des Aufrufers im Inventory «%(inv)s» (Hostname "
+"oder ansible_host) und startet das Template mit Apply nur für diesen Host. "
+"Funktioniert mit statischen Inventories"
+msgstr ""
+"Tachyon looks up the caller's IP address in the inventory “%(inv)s” (host "
+"name or ansible_host) and starts the template with apply for that host only."
+" Works with static inventories"
+
+msgid "Fertig"
+msgstr "Done"
+
+msgid "Alle sichtbaren"
+msgstr "All visible"
+
+#, python-format
+msgid "Job-Template «%(name)s» löschen?"
+msgstr "Delete job template «%(name)s»?"
+
+msgid ""
+"Ein neuer Host ruft eine URL auf und bekommt diesen Job, nur für sich selbst"
+" (z. B. am Ende von cloud-init)"
+msgstr ""
+"A new host calls a URL and gets this job, for itself only (e.g. at the end "
+"of cloud-init)"
+
+msgid ""
+"Callback ausschalten? Hosts mit dem alten Schlüssel bekommen danach keinen "
+"Job mehr"
+msgstr ""
+"Switch off the callback? Hosts with the old key will no longer get a job"
+
+msgid "Ausschalten"
+msgstr "Switch off"
+
+msgid "Neuen Schlüssel erzeugen? Der alte gilt danach nicht mehr"
+msgstr "Create a new key? The old one will no longer work"
+
+msgid "Neuer Schlüssel"
+msgstr "New key"
+
+msgid "Callback einschalten"
+msgstr "Switch on callback"
 
 msgid ""
 "Ein Job-Template verbindet Playbook, Inventory und Credentials. Von hier "
@@ -2959,20 +5105,8 @@ msgstr "Label"
 msgid "Playbook / Rolle"
 msgstr "Playbook / role"
 
-msgid "Check-Mode mit Start-Formular"
-msgstr "Check mode with launch form"
-
-msgid "Apply mit Start-Formular"
-msgstr "Apply with launch form"
-
-msgid "Check-Mode (--check --diff), ändert nichts"
-msgstr "Check mode (--check --diff), changes nothing"
-
-msgid "Apply ausführen"
-msgstr "Run apply"
-
-msgid "Apply: Job ausführen"
-msgstr "Apply: run job"
+msgid "alle"
+msgstr "all"
 
 msgid "Mit Optionen starten"
 msgstr "Launch with options"
@@ -2986,14 +5120,25 @@ msgstr "Create a copy with all settings"
 msgid "Keine Job-Templates mit diesem Label"
 msgstr "No job templates with this label"
 
-msgid "Noch keine Job-Templates"
-msgstr "No job templates yet"
+msgid ""
+"Es braucht ein Repository, ein Inventory und einen SSH-Key. Dann genügt ein "
+"Klick zum Starten"
+msgstr ""
+"You need a repository, an inventory and an SSH key. After that, one click "
+"starts it"
 
 msgid "Neues Projekt"
 msgstr "New project"
 
 msgid "Du wirst automatisch Owner des Projekts"
 msgstr "You automatically become owner of the project"
+
+msgid "Mitglieder"
+msgstr "Members"
+
+#, python-format
+msgid "%(username)s aus dem Projekt entfernen?"
+msgstr "Remove %(username)s from the project?"
 
 msgid "Mitglied speichern"
 msgstr "Save member"
@@ -3011,8 +5156,8 @@ msgstr ""
 msgid "Eine Person mit Admin-Rechten legt neue Benutzer an"
 msgstr "A person with admin rights creates new users"
 
-msgid "Rollen"
-msgstr "Roles"
+msgid "Teams"
+msgstr "Teams"
 
 msgid "Berechtigungen"
 msgstr "Permissions"
@@ -3036,6 +5181,201 @@ msgid "Noch keine Projekte"
 msgstr "No projects yet"
 
 msgid ""
+"Ein Projekt pro Team oder Kunde. Wer nicht Mitglied ist, sieht nichts davon"
+msgstr ""
+"One project per team or customer. Anyone who is not a member sees nothing of"
+" it"
+
+msgid "Runner-Profil"
+msgstr "Runner profile"
+
+msgid "Runner-Profile"
+msgstr "Runner profiles"
+
+msgid ""
+"Job-Pods tragen die Labels tachyon/project und tachyon/runner-profile. Damit"
+" lassen sich eigene NetworkPolicies pro Projekt oder Profil schreiben, z. B."
+" Zugriff nur auf das DMZ-Netz"
+msgstr ""
+"Job pods carry the labels tachyon/project and tachyon/runner-profile. This "
+"lets you write your own NetworkPolicies per project or profile, e.g. access "
+"only to the DMZ network"
+
+msgid ""
+"Wo die Jobs eines Projekts in Kubernetes laufen: eigene Knoten, z. B. in der"
+" DMZ, und eigene Grenzen"
+msgstr ""
+"Where a project’s jobs run in Kubernetes: dedicated nodes, e.g. in the DMZ, "
+"and dedicated limits"
+
+msgid "Neues Profil"
+msgstr "New profile"
+
+msgid "Knoten"
+msgstr "Nodes"
+
+msgid "Grenzen"
+msgstr "Limits"
+
+#, python-format
+msgid "%(n)s Toleration"
+msgid_plural "%(n)s Tolerations"
+msgstr[0] "%(n)s toleration"
+msgstr[1] "%(n)s tolerations"
+
+#, python-format
+msgid ""
+"Profil «%(name)s» löschen? Die Projekte laufen danach wieder auf allen "
+"Knoten"
+msgstr ""
+"Delete profile “%(name)s”? The projects will then run on all nodes again"
+
+msgid "Noch keine Runner-Profile"
+msgstr "No runner profiles yet"
+
+msgid ""
+"Ohne Profil laufen Jobs auf allen Knoten mit den Grenzen aus den "
+"Einstellungen. Ein Profil legt Knoten (nodeSelector, Tolerations) und "
+"Grenzen für ausgewählte Projekte fest"
+msgstr ""
+"Without a profile, jobs run on all nodes with the limits from the settings. "
+"A profile sets nodes (nodeSelector, tolerations) and limits for selected "
+"projects"
+
+#, python-format
+msgid "%(n)s Zeile"
+msgid_plural "%(n)s Zeilen"
+msgstr[0] "%(n)s line"
+msgstr[1] "%(n)s lines"
+
+msgid "aus requirements.yml"
+msgstr "from requirements.yml"
+
+msgid "Collection im Repository"
+msgstr "Collection in the repository"
+
+msgid "muss im Runner-Image sein"
+msgstr "must be in the runner image"
+
+msgid "Name mit Variable, erst beim Job bekannt"
+msgstr "Name with a variable, only known during the job"
+
+msgid "wird nicht gefunden"
+msgstr "is not found"
+
+msgid ""
+"Mit Ansible Vault verschlüsselt. Für Jobs braucht das Template ein Vault-"
+"Credential; der Inhalt wird hier nicht angezeigt"
+msgstr ""
+"Encrypted with Ansible Vault. For jobs, the template needs a vault "
+"credential; the content is not shown here"
+
+msgid "Binärdatei oder zu gross für die Vorschau"
+msgstr "Binary file or too large for the preview"
+
+msgid ""
+"Prüft Playbooks und Rollen auf Fehler und bewährte Regeln. Läuft als eigener"
+" Job ohne Zugang zu den Hosts. Eine Datei .ansible-lint im Repository wird "
+"berücksichtigt"
+msgstr ""
+"Checks playbooks and roles for errors and best practices. Runs as its own "
+"job without access to the hosts. An .ansible-lint file in the repository is "
+"respected"
+
+msgid "Geprüft wurde ein früherer Commit"
+msgstr "An earlier commit was checked"
+
+msgid "älterer Stand"
+msgstr "older commit"
+
+#, python-format
+msgid "%(n)s Befund"
+msgid_plural "%(n)s Befunde"
+msgstr[0] "%(n)s finding"
+msgstr[1] "%(n)s findings"
+
+msgid "Keine Befunde"
+msgstr "No findings"
+
+msgid "Prüfung läuft"
+msgstr "Check running"
+
+msgid "Neu prüfen"
+msgstr "Check again"
+
+msgid "Prüfen"
+msgstr "Check"
+
+msgid "Regel in der Dokumentation"
+msgstr "Rule in the documentation"
+
+#, python-format
+msgid "Gezeigt werden %(n)s von %(total)s Befunden."
+msgstr "Showing %(n)s of %(total)s findings."
+
+msgid "Erreichbar"
+msgstr "Reachable"
+
+msgid "Nicht geprüft"
+msgstr "Not checked"
+
+msgid "Repositories"
+msgstr "Repositories"
+
+#, python-format
+msgid "%(n)s Datei"
+msgid_plural "%(n)s Dateien"
+msgstr[0] "%(n)s file"
+msgstr[1] "%(n)s files"
+
+msgid "Neu laden"
+msgstr "Reload"
+
+msgid "Repository nicht erreichbar"
+msgstr "Repository not reachable"
+
+msgid "Dateien"
+msgstr "Files"
+
+msgid "gekürzt"
+msgstr "truncated"
+
+msgid "Prüfung"
+msgstr "Check"
+
+msgid ""
+"Tachyon prüft mit denselben Suchpfaden wie beim Job, ob jede Rolle gefunden "
+"wird, die ein Playbook verwendet. Nichts aus dem Repository wird dabei "
+"ausgeführt"
+msgstr ""
+"Tachyon checks with the same search paths as in the job whether every role "
+"used by a playbook is found. Nothing from the repository is executed"
+
+#, python-format
+msgid "%(n)s Hinweis"
+msgid_plural "%(n)s Hinweise"
+msgstr[0] "%(n)s note"
+msgstr[1] "%(n)s notes"
+
+#, python-format
+msgid "%(n)s weiterer"
+msgid_plural "%(n)s weitere"
+msgstr[0] "%(n)s more"
+msgstr[1] "%(n)s more"
+
+msgid "Links eine Datei anklicken, um sie anzusehen"
+msgstr "Click a file on the left to view it"
+
+msgid ""
+"Was Tachyon im Repository erkennt. Gelb markierte Einstellungen in "
+"ansible.cfg legt Tachyon selbst fest. Suchpfade: in dieser Reihenfolge sucht"
+" Ansible beim Job; Pfade ausserhalb des Repositorys werden ignoriert"
+msgstr ""
+"What Tachyon detects in the repository. Settings in ansible.cfg marked in "
+"amber are set by Tachyon itself. Search paths: Ansible searches in this "
+"order during the job; paths outside the repository are ignored"
+
+msgid ""
 "Git-Repositories mit den Playbooks. Jeder Job klont sie frisch auf einen "
 "festen Commit"
 msgstr ""
@@ -3045,11 +5385,50 @@ msgstr ""
 msgid "Neues Repository"
 msgstr "New repository"
 
+msgid "Inhalt und Struktur"
+msgstr "Content and structure"
+
 msgid "Verbindung testen"
 msgstr "Test connection"
 
+#, python-format
+msgid "Repository «%(name)s» löschen?"
+msgstr "Delete repository «%(name)s»?"
+
 msgid "Noch keine Repositories"
 msgstr "No repositories yet"
+
+msgid ""
+"Verbinde das Git-Repository mit deinen Playbooks. Danach stehen Playbooks "
+"und Rollen zur Auswahl"
+msgstr ""
+"Connect the Git repository with your playbooks. Its playbooks and roles can "
+"then be selected"
+
+msgid "Was ist schiefgelaufen"
+msgstr "What went wrong"
+
+msgid ""
+"Ein Klick auf einen Eintrag zeigt die Stelle im Job-Output. Fehler, die das "
+"Playbook ignoriert oder abfängt, fehlen hier"
+msgstr ""
+"Click an entry to see its place in the job output. Errors that the playbook "
+"ignores or rescues are left out"
+
+msgid "Keine lesbare Meldung, Details im Job-Output"
+msgstr "No readable message, see the job output for details"
+
+msgid "Ganze Meldung"
+msgstr "Full message"
+
+msgid "Weniger"
+msgstr "Less"
+
+#, python-format
+msgid "%(n)s weitere Fehlermeldung im Job-Output"
+msgid_plural "%(n)s weitere Fehlermeldungen im Job-Output"
+msgstr[0] "%(n)s more error message in the job output"
+msgstr[1] "%(n)s more error messages in the job output"
 
 #, python-format
 msgid ""
@@ -3068,11 +5447,34 @@ msgstr "Diagnosis"
 msgid "Ergebnis pro Host"
 msgstr "Result per host"
 
+msgid ""
+"Die Zahlen sind Tasks: wie viele auf dem Host ohne Änderung liefen, etwas "
+"geändert haben oder fehlgeschlagen sind"
+msgstr ""
+"The numbers are tasks: how many ran on the host without a change, changed "
+"something or failed"
+
 msgid "Alle Hosts"
 msgstr "All hosts"
 
 msgid "Verlauf dieses Hosts"
 msgstr "History of this host"
+
+#, python-format
+msgid "Gezeigt werden %(n)s von %(total)s Hosts, Probleme zuerst"
+msgstr "Showing %(n)s of %(total)s hosts, problems first"
+
+msgid "Befunde im Repository ansehen"
+msgstr "View findings in the repository"
+
+msgid "ansible-lint prüft nur den Code, auf den Hosts lief nichts"
+msgstr "ansible-lint only checks the code, nothing ran on the hosts"
+
+msgid "Mit dem letzten erfolgreichen Job davor vergleichen"
+msgstr "Compare with the last successful job before it"
+
+msgid "Vergleichen"
+msgstr "Compare"
 
 msgid "Job stoppen"
 msgstr "Stop job"
@@ -3163,8 +5565,56 @@ msgstr "The command really runs on the hosts"
 msgid "Befehl starten"
 msgstr "Run command"
 
-msgid "Gestartet"
-msgstr "Started"
+msgid "Jobs vergleichen"
+msgstr "Compare jobs"
+
+msgid "Vergleich"
+msgstr "Comparison"
+
+msgid "Vergleichen mit"
+msgstr "Compare with"
+
+msgid "Anzeigen"
+msgstr "Show"
+
+msgid "Noch kein erfolgreicher Job zum Vergleichen"
+msgstr "No successful job to compare with yet"
+
+msgid "Einstellung"
+msgstr "Setting"
+
+msgid "Hosts mit anderem Ergebnis"
+msgstr "Hosts with a different result"
+
+#, python-format
+msgid "%(n)s Host gleich"
+msgid_plural "%(n)s Hosts gleich"
+msgstr[0] "%(n)s host the same"
+msgstr[1] "%(n)s hosts the same"
+
+msgid "Gleich"
+msgstr "Same"
+
+msgid "Alle Hosts haben dasselbe Ergebnis"
+msgstr "All hosts have the same result"
+
+msgid "Tasks"
+msgstr "Tasks"
+
+msgid "Unterschiede"
+msgstr "Differences"
+
+msgid "Task"
+msgstr "Task"
+
+msgid "Der Output wurde nach Ablauf der Aufbewahrungsfrist gelöscht"
+msgstr "The output was deleted after the retention period"
+
+msgid "Alle Tasks haben dasselbe Ergebnis"
+msgstr "All tasks have the same result"
+
+msgid "Keine Tasks im Output"
+msgstr "No tasks in the output"
 
 #, python-format
 msgid "Rerun von Job #%(n)s"
@@ -3183,6 +5633,12 @@ msgstr "Job output"
 msgid "Output durchsuchen"
 msgstr "Search output"
 
+msgid "Tasks zuklappen"
+msgstr "Collapse tasks"
+
+msgid "Tasks aufklappen"
+msgstr "Expand tasks"
+
 msgid "Nur changed und failed"
 msgstr "Only changed and failed"
 
@@ -3192,8 +5648,27 @@ msgstr "Auto-scroll"
 msgid "Ganzen Output kopieren"
 msgstr "Copy entire output"
 
+msgid "Vergrössern (Esc schliesst)"
+msgstr "Enlarge (Esc closes)"
+
+msgid "Output vergrössern"
+msgstr "Enlarge output"
+
 msgid "Output als Textdatei herunterladen"
 msgstr "Download output as text file"
+
+#, python-format
+msgid "Gezeigt werden die letzten %(n)s Zeilen."
+msgstr "Showing the last %(n)s lines."
+
+msgid "Ganzen Output herunterladen"
+msgstr "Download full output"
+
+msgid "Dieser Job hat keinen Output"
+msgstr "This job has no output"
+
+msgid "Warte auf Output"
+msgstr "Waiting for output"
 
 #, python-format
 msgid "%(name)s starten"
@@ -3213,8 +5688,17 @@ msgstr ""
 msgid "--check --diff, ändert nichts"
 msgstr "--check --diff, changes nothing"
 
+msgid "Erst nach einem erfolgreichen Check-Mode mit denselben Werten"
+msgstr "Only after a successful check mode run with the same values"
+
 msgid "Änderungen werden auf den Hosts durchgeführt"
 msgstr "Changes are made on the hosts"
+
+msgid "Im Check-Mode starten"
+msgstr "Start in check mode"
+
+msgid "Mit Apply starten"
+msgstr "Start with apply"
 
 msgid "Job starten"
 msgstr "Start job"
@@ -3225,18 +5709,95 @@ msgid_plural "%(n)s Fehler als gelesen markieren"
 msgstr[0] "Mark %(n)s failure as read"
 msgstr[1] "Mark %(n)s failures as read"
 
-msgid "Dauer"
-msgstr "Duration"
+msgid "Alle Modi"
+msgstr "All modes"
 
-msgid "Keine Jobs für diesen Filter"
-msgstr "No jobs for this filter"
+msgid "Suche leeren"
+msgstr "Clear search"
+
+msgid "Filter löschen"
+msgstr "Delete filter"
+
+msgid "Diesen Filter speichern als …"
+msgstr "Save this filter as …"
+
+msgid "Name des Filters"
+msgstr "Filter name"
+
+msgid "Filter speichern"
+msgstr "Save filter"
+
+#, python-format
+msgid "Gezeigt werden die ersten %(n)s Jobs in dieser Sortierung"
+msgstr "Showing the first %(n)s jobs in this order"
+
+#, python-format
+msgid "Gezeigt werden die neuesten %(n)s Jobs"
+msgstr "Showing the newest %(n)s jobs"
 
 msgid ""
-"Letzter Check-Mode-Lauf pro Job-Template. Hosts mit «changed» weichen vom "
-"Playbook ab"
+"Starte ein Job-Template im Check-Mode: Du siehst, was passieren würde, ohne "
+"etwas zu ändern"
 msgstr ""
-"Last check mode run per job template. Hosts with “changed” differ from the "
-"playbook"
+"Start a job template in check mode: you see what would happen without "
+"changing anything"
+
+msgid "Zu den Job-Templates"
+msgstr "Go to job templates"
+
+msgid "Passt der Zustand der Hosts noch zum Playbook?"
+msgstr "Do the hosts still match the playbook?"
+
+msgid "Zeitpläne"
+msgstr "Schedules"
+
+msgid "Was ist Drift?"
+msgstr "What is drift?"
+
+msgid ""
+"Ein Playbook beschreibt, wie ein Host aussehen soll. Drift bedeutet: Der "
+"Host sieht inzwischen anders aus, zum Beispiel weil jemand von Hand etwas "
+"geändert hat oder weil es neue Updates gibt."
+msgstr ""
+"A playbook describes how a host should look. Drift means the host looks "
+"different by now, for example because someone changed something by hand or "
+"because there are new updates."
+
+msgid ""
+"Der Check-Mode vergleicht jeden Host mit dem Playbook. Auf den Hosts wird "
+"dabei nichts geändert."
+msgstr ""
+"Check mode compares each host with the playbook. Nothing is changed on the "
+"hosts."
+
+msgid "Ansehen"
+msgstr "Review"
+
+msgid ""
+"«changed» heisst: Apply würde hier etwas ändern. Der Job zeigt, welcher Task"
+" und welche Zeilen abweichen."
+msgstr ""
+"“changed” means Apply would change something here. The job shows which task "
+"and which lines differ."
+
+msgid "Beheben"
+msgstr "Fix"
+
+msgid ""
+"Apply bringt die Hosts auf den Stand des Playbooks. War die Änderung "
+"gewollt, passt man das Playbook an."
+msgstr ""
+"Apply brings the hosts back to the state of the playbook. If the change was "
+"intended, adapt the playbook instead."
+
+msgid ""
+"Ein Zeitplan im Check-Mode prüft zum Beispiel jede Nacht automatisch. Tasks "
+"mit command oder shell überspringt der Check-Mode meistens, dort bleibt "
+"Drift unsichtbar."
+msgstr ""
+"A schedule in check mode checks automatically, for example every night. "
+"Check mode usually skips tasks with command or shell, so drift stays "
+"invisible there."
 
 msgid "Letzte Prüfung"
 msgstr "Last check"
@@ -3247,14 +5808,25 @@ msgid_plural "Drift auf %(n)s Hosts"
 msgstr[0] "Drift on %(n)s host"
 msgstr[1] "Drift on %(n)s hosts"
 
-msgid "Kein Drift"
-msgstr "No drift"
+msgid ""
+"Nach der Prüfung lief Apply ohne Fehler auf diesen Hosts. Eine neue Prüfung "
+"bestätigt es"
+msgstr ""
+"After the check, Apply ran without errors on these hosts. A new check "
+"confirms it"
+
+#, python-format
+msgid "Apply danach, Job #%(n)s"
+msgstr "Applied since, job #%(n)s"
 
 msgid "Prüfung fehlgeschlagen"
 msgstr "Check failed"
 
 msgid "Noch nie im Check-Mode geprüft"
 msgstr "Never checked in check mode"
+
+msgid "Drift braucht ein Job-Template, das regelmässig im Check-Mode läuft"
+msgstr "Drift needs a job template that runs regularly in check mode"
 
 msgid ""
 "Job-Templates automatisch starten. Im Check-Mode erkennt Tachyon Drift: "
@@ -3266,14 +5838,56 @@ msgstr ""
 msgid "Neuer Zeitplan"
 msgstr "New schedule"
 
-msgid "Nächster Start"
-msgstr "Next start"
-
 msgid "Zeitplan löschen?"
 msgstr "Delete schedule?"
 
-msgid "Noch keine Zeitpläne"
-msgstr "No schedules yet"
+msgid ""
+"Guter Anfang: jede Nacht ein Job im Check-Mode. Er ändert nichts und zeigt "
+"am Morgen, wo etwas abweicht"
+msgstr ""
+"A good start: one job in check mode every night. It changes nothing and "
+"shows in the morning what differs"
+
+msgid "Sperrzeiten und Wartungsfenster"
+msgstr "Blocked periods and maintenance windows"
+
+msgid ""
+"Legt fest, wann Apply starten darf, egal ob von Hand, per API, Zeitplan, "
+"Workflow oder Webhook. Der Check-Mode ist immer erlaubt. Bearbeiten dürfen "
+"es nur Owner"
+msgstr ""
+"Defines when Apply may start, whether by hand, API, schedule, workflow or "
+"webhook. Check mode is always allowed. Only owners can edit it"
+
+msgid "Neues Zeitfenster"
+msgstr "New time window"
+
+msgid "Zeit"
+msgstr "Time"
+
+msgid "Sperrzeit"
+msgstr "Blocked period"
+
+msgid "Wartungsfenster"
+msgstr "Maintenance window"
+
+#, python-format
+msgid "Aktiv bis %(t)s"
+msgstr "Active until %(t)s"
+
+#, python-format
+msgid "Ab %(t)s"
+msgstr "From %(t)s"
+
+msgid "Abgelaufen"
+msgstr "Expired"
+
+#, python-format
+msgid "Zeitfenster «%(name)s» löschen?"
+msgstr "Delete time window “%(name)s”?"
+
+msgid "Keine Zeitfenster: Apply ist jederzeit erlaubt"
+msgstr "No time windows: Apply is allowed at any time"
 
 #, python-format
 msgid ""
@@ -3295,8 +5909,14 @@ msgstr "every 15 minutes"
 msgid "sonntags um 22:00"
 msgstr "Sundays at 22:00"
 
+msgid "Zeitfenster"
+msgstr "Time window"
+
 msgid "Secret-Store"
 msgstr "Secret store"
+
+msgid "Secret-Stores"
+msgstr "Secret stores"
 
 msgid ""
 "Die Rechte im Tresor (Policy oder Zugriffsrichtlinie) sollen nur die Secrets"
@@ -3330,27 +5950,27 @@ msgstr "Delete secret store?"
 msgid "Noch keine Secret-Stores"
 msgstr "No secret stores yet"
 
-msgid "Eine Variable auf dem Server hat Vorrang und sperrt das Feld"
-msgstr "A variable on the server takes precedence and locks the field"
-
-#, python-format
-msgid "Ändern ist nur bis %(m)s Minuten nach der Anmeldung möglich."
-msgstr "Changes are only possible up to %(m)s minutes after signing in."
-
-msgid "Neu anmelden"
-msgstr "Sign in again"
+msgid ""
+"Nur nötig, wenn deine Passwörter schon in Vault, OpenBao oder Azure liegen. "
+"Sonst genügen Credentials"
+msgstr ""
+"Only needed if your passwords already live in Vault, OpenBao or Azure. "
+"Otherwise credentials are enough"
 
 msgid "Test-Mail an mich"
 msgstr "Test e-mail to me"
+
+msgid "Eine Variable auf dem Server hat Vorrang und sperrt das Feld"
+msgstr "A variable on the server takes precedence and locks the field"
+
+msgid "Neu anmelden"
+msgstr "Sign in again"
 
 msgid "Team"
 msgstr "Team"
 
 msgid "Team löschen? Die Mitglieder verlieren den Zugriff über dieses Team"
 msgstr "Delete team? Its members lose the access granted by this team"
-
-msgid "Fertig"
-msgstr "Done"
 
 msgid "Projekte und Rollen"
 msgstr "Projects and roles"
@@ -3364,6 +5984,20 @@ msgstr "New team"
 msgid "Noch keine Teams"
 msgstr "No teams yet"
 
+msgid ""
+"Ein Team gibt allen Mitgliedern eine Rolle in Projekten. Mitglieder von Hand"
+" eintragen oder bei der Anmeldung aus einer Gruppe in Entra ID, Keycloak "
+"oder Active Directory übernehmen"
+msgstr ""
+"A team gives all its members a role in projects. Add members by hand or take"
+" them from a group in Entra ID, Keycloak or Active Directory at sign-in"
+
+msgid "aus"
+msgstr "off"
+
+msgid "Nächster Fehler"
+msgstr "Next error"
+
 msgid "Anfrage fehlgeschlagen"
 msgstr "Request failed"
 
@@ -3373,6 +6007,16 @@ msgstr "Canceled, timed out or key not registered. Try again"
 
 msgid "Adresse passt nicht zur Konfiguration (TACHYON_WEBAUTHN_ORIGINS)"
 msgstr "Address does not match the configuration (TACHYON_WEBAUTHN_ORIGINS)"
+
+msgid "Bestätigt"
+msgstr "Confirmed"
+
+msgid ""
+"Security-Keys funktionieren nicht mit einer IP-Adresse. Tachyon über den "
+"Namen öffnen, lokal: http://localhost:8000"
+msgstr ""
+"Security keys don’t work with an IP address. Open Tachyon by its name, "
+"locally: http://localhost:8000"
 
 msgid ""
 "Dieser Browser unterstützt keine Security-Keys. Nutze einen aktuellen "
@@ -3399,6 +6043,12 @@ msgstr "Check not reachable"
 msgid "Wechseln"
 msgstr "Switch"
 
+msgid "Oben anheften"
+msgstr "Pin to top"
+
+msgid "Oben anheften oder lösen"
+msgstr "Pin to top or unpin"
+
 msgid "Eigenen Zeitraum wählen"
 msgstr "Choose a custom period"
 
@@ -3410,6 +6060,9 @@ msgstr "To"
 
 msgid "Anwenden"
 msgstr "Apply"
+
+msgid "Hilfe"
+msgstr "Help"
 
 msgid "Wie die Teile zusammenhängen und wer was darf"
 msgstr "How the parts fit together and who may do what"
@@ -3474,9 +6127,6 @@ msgid "Ein geplanter Check-Mode meldet changed: der Host weicht vom Soll ab"
 msgstr ""
 "A scheduled check mode reports changed: the host deviates from the desired "
 "state"
-
-msgid "Survey"
-msgstr "Survey"
 
 msgid "Fragen beim Start; die Antworten werden zu Variablen"
 msgstr "Questions on launch; the answers become variables"
@@ -3547,8 +6197,56 @@ msgid ""
 msgstr ""
 "YAML fields are checked while typing; clicking an error jumps to the line"
 
+msgid "Zeitraum und Aktionen"
+msgstr "Period and actions"
+
+msgid "Startseite"
+msgstr "Home page"
+
+msgid "Diashow: Dashboards nacheinander zeigen"
+msgstr "Slideshow: show dashboards one after another"
+
+msgid "Vollbild für einen Wandbildschirm (Esc beendet)"
+msgstr "Full screen for a wall display (Esc exits)"
+
+msgid "Dashboard als Datei herunterladen (JSON)"
+msgstr "Download dashboard as a file (JSON)"
+
+msgid "Anpassen"
+msgstr "Customize"
+
+msgid "Weitere Dashboards"
+msgstr "More dashboards"
+
+msgid "Klicken zum Umbenennen"
+msgstr "Click to rename"
+
+msgid "geteilt"
+msgstr "shared"
+
+msgid "Dauer pro Dashboard"
+msgstr "Time per dashboard"
+
+msgid "Wie eingestellt"
+msgstr "As configured"
+
+msgid "Diashow anhalten oder fortsetzen (Leertaste)"
+msgstr "Pause or resume the slideshow (space bar)"
+
+msgid "Vollbild beenden (Esc)"
+msgstr "Exit full screen (Esc)"
+
+#, python-format
+msgid "%(n)s neue Schwachstelle"
+msgid_plural "%(n)s neue Schwachstellen"
+msgstr[0] "%(n)s new vulnerability"
+msgstr[1] "%(n)s new vulnerabilities"
+
 msgid "in installierten Komponenten. Details und verfügbare Fixes ansehen"
 msgstr "in installed components. View details and available fixes"
+
+msgid "Als gelesen markieren"
+msgstr "Mark as read"
 
 msgid "Erste Schritte"
 msgstr "Getting started"
@@ -3563,9 +6261,6 @@ msgstr "%(done)s of %(total)s done"
 
 msgid "Wie hängt alles zusammen?"
 msgstr "How does it all fit together?"
-
-msgid "Ausblenden"
-msgstr "Hide"
 
 msgid "Fortschritt"
 msgstr "Progress"
@@ -3584,84 +6279,11 @@ msgstr ""
 "You are not a member of any project yet. Ask a person with admin rights to "
 "add you"
 
-msgid "Keine abgeschlossenen Jobs"
-msgstr "No finished jobs"
+msgid "Noch keine Widgets"
+msgstr "No widgets yet"
 
-#, python-format
-msgid "Erfolgsquote %(rate)s Prozent"
-msgstr "Success rate %(rate)s percent"
-
-msgid "Noch keine abgeschlossenen Jobs"
-msgstr "No finished jobs yet"
-
-msgid "Erfolgsquote"
-msgstr "Success rate"
-
-#, python-format
-msgid "%(ok)s von %(total)s Jobs"
-msgstr "%(ok)s of %(total)s jobs"
-
-msgid "Wartend"
-msgstr "Queued"
-
-msgid "Fehler mehr als im Vorzeitraum"
-msgstr "more errors than in the previous period"
-
-msgid "Fehler weniger als im Vorzeitraum"
-msgstr "fewer errors than in the previous period"
-
-msgid "Fehler wie im Vorzeitraum"
-msgstr "errors, same as in the previous period"
-
-msgid "behoben"
-msgstr "fixed"
-
-#, python-format
-msgid "<b>%(n)s</b> Host betroffen"
-msgid_plural "<b>%(n)s</b> Hosts betroffen"
-msgstr[0] "<b>%(n)s</b> host affected"
-msgstr[1] "<b>%(n)s</b> hosts affected"
-
-msgid ""
-"Jeder Punkt ist ein Abschnitt mit abgeschlossenen Jobs. Abschnitte ohne Jobs"
-" werden übersprungen. Grün ab 80 Prozent, gelb ab 50 Prozent, rot darunter"
-msgstr ""
-"Each point is a period with finished jobs. Periods without jobs are skipped."
-" Green from 80 percent, yellow from 50 percent, red below"
-
-#, python-format
-msgid "%(delta)s Punkte seit %(since)s"
-msgstr "%(delta)s points since %(since)s"
-
-msgid "Keine abgeschlossenen Jobs im Zeitraum"
-msgstr "No finished jobs in this period"
-
-msgid "Stündlich ansehen"
-msgstr "View hourly"
-
-msgid "Zuerst beheben"
-msgstr "Fix first"
-
-msgid ""
-"Job-Templates, deren letzter abgeschlossener Job im Zeitraum fehlgeschlagen "
-"ist, neueste zuerst"
-msgstr ""
-"Job templates whose last finished job in the period failed, newest first"
-
-msgid "Alles in Ordnung"
-msgstr "All good"
-
-msgid "Keine fehlgeschlagenen Job-Templates im Zeitraum"
-msgstr "No failed job templates in this period"
-
-msgid "Letzte Jobs"
-msgstr "Latest jobs"
-
-msgid "Noch keine Jobs"
-msgstr "No jobs yet"
-
-msgid "Deine Projekte"
-msgstr "Your projects"
+msgid "Info"
+msgstr "Info"
 
 msgid "Anwendung"
 msgstr "Application"
@@ -3695,8 +6317,43 @@ msgstr ""
 "Ansible is a trademark of Red Hat, Inc. %(APP_NAME)s is an independent "
 "project"
 
+msgid "Suche"
+msgstr "Search"
+
+msgid "Name eines Templates, Hosts, Inventories … oder #Jobnummer"
+msgstr "Name of a template, host, inventory … or #job number"
+
+msgid "Suchbegriff"
+msgstr "Search term"
+
+#, python-format
+msgid "Bitte mindestens %(min_length)s Zeichen eingeben"
+msgstr "Please enter at least %(min_length)s characters"
+
+#, python-format
+msgid "Nichts gefunden für «%(query)s»"
+msgstr "Nothing found for “%(query)s”"
+
+#, python-format
+msgid "erste %(n)s"
+msgid_plural "erste %(n)s"
+msgstr[0] "first %(n)s"
+msgstr[1] "first %(n)s"
+
+msgid ""
+"Sucht in Namen von Projekten, Job-Templates, Workflows, Hosts, Inventories, "
+"Repositories und Environments aller Projekte, die du sehen darfst. Inhalte "
+"und Secrets werden nicht durchsucht"
+msgstr ""
+"Searches the names of projects, job templates, workflows, hosts, "
+"inventories, repositories and environments in all projects you may see. "
+"Contents and secrets are not searched"
+
 msgid "Webhook"
 msgstr "Webhook"
+
+msgid "Webhooks"
+msgstr "Webhooks"
 
 msgid "Neuer Webhook"
 msgstr "New webhook"
@@ -3706,9 +6363,6 @@ msgstr "Starts"
 
 msgid "Letzter Aufruf"
 msgstr "Last call"
-
-msgid "aus"
-msgstr "off"
 
 msgid "URL kopieren"
 msgstr "Copy URL"
@@ -3724,6 +6378,12 @@ msgstr "Delete webhook?"
 
 msgid "Noch keine Webhooks"
 msgstr "No webhooks yet"
+
+msgid ""
+"Ein Push in GitLab oder Azure DevOps startet dann ein Job-Template oder "
+"einen Workflow"
+msgstr ""
+"A push in GitLab or Azure DevOps then starts a job template or a workflow"
 
 msgid ""
 "Das Secret wird nur jetzt angezeigt. Trage URL und Secret in GitLab oder "
@@ -3762,9 +6422,6 @@ msgstr "The running job is stopped and the remaining steps are not run"
 msgid "Schritte"
 msgstr "Steps"
 
-msgid "Freigabe"
-msgstr "Approval"
-
 #, python-format
 msgid "Frist bis %(d)s"
 msgstr "Deadline %(d)s"
@@ -3794,6 +6451,9 @@ msgid ""
 msgstr ""
 "Maintainers and owners can approve, but not the person who started the "
 "workflow"
+
+msgid "Workflows"
+msgstr "Workflows"
 
 msgid ""
 "Laufen nacheinander. Nach einem Fehler mit «Workflow stoppen» laufen nur "
@@ -3860,6 +6520,11 @@ msgstr "Delete workflow? The history is kept"
 msgid "Noch keine Workflows"
 msgstr "No workflows yet"
 
+msgid ""
+"Typisch sind drei Schritte: zuerst prüfen, dann gibt jemand frei, dann "
+"ändern"
+msgstr "Typically three steps: check first, then someone approves, then apply"
+
 msgid "Verlauf"
 msgstr "History"
 
@@ -3872,12 +6537,6 @@ msgstr "No workflow started yet"
 #, python-format
 msgid "%(von)s bis %(bis)s"
 msgstr "%(von)s to %(bis)s"
-
-msgid "Jetzt"
-msgstr "Now"
-
-msgid "keine Jobs"
-msgstr "no jobs"
 
 #, python-format
 msgid "%(rate)s%% von %(total)s Job"
@@ -3908,6 +6567,43 @@ msgstr "Jobs on only one day (%(rate)s%%), a trend needs at least two"
 #, python-format
 msgid "Nur in einer Woche Jobs (%(rate)s%%), ein Verlauf entsteht ab zwei"
 msgstr "Jobs in only one week (%(rate)s%%), a trend needs at least two"
+
+#, python-format
+msgid "%(n)s fehlgeschlagener Job in 24 h"
+msgid_plural "%(n)s fehlgeschlagene Jobs in 24 h"
+msgstr[0] "%(n)s failed job in 24 h"
+msgstr[1] "%(n)s failed jobs in 24 h"
+
+#, python-format
+msgid "%(n)s offene Freigabe"
+msgid_plural "%(n)s offene Freigaben"
+msgstr[0] "%(n)s pending approval"
+msgstr[1] "%(n)s pending approvals"
+
+#, python-format
+msgid "%(n)s Job-Template mit Drift"
+msgid_plural "%(n)s Job-Templates mit Drift"
+msgstr[0] "%(n)s job template with drift"
+msgstr[1] "%(n)s job templates with drift"
+
+msgid "Ad-hoc"
+msgstr "Ad hoc"
+
+msgid "Ressourcen"
+msgstr "Resources"
+
+#, python-format
+msgid "%(n)s Schwachstelle"
+msgid_plural "%(n)s Schwachstellen"
+msgstr[0] "%(n)s vulnerability"
+msgstr[1] "%(n)s vulnerabilities"
+
+msgid "Angeheftet"
+msgstr "Pinned"
+
+#, python-format
+msgid "Höchstens %(n)s angeheftete Seiten"
+msgstr "At most %(n)s pinned pages"
 
 msgid "Konto absichern"
 msgstr "Secure your account"
@@ -3940,9 +6636,6 @@ msgid ""
 msgstr ""
 "Start a job in check mode under job templates: shows changes, changes "
 "nothing"
-
-msgid "Zu den Job-Templates"
-msgstr "Go to job templates"
 
 msgid "Repository verbinden"
 msgstr "Connect a repository"
@@ -4001,18 +6694,6 @@ msgid "vor %(n)s Tag"
 msgid_plural "vor %(n)s Tagen"
 msgstr[0] "%(n)s day ago"
 msgstr[1] "%(n)s days ago"
-
-msgid "24 Std."
-msgstr "24 h"
-
-msgid "14 Tage"
-msgstr "14 days"
-
-msgid "letzte 24 Std."
-msgstr "last 24 h"
-
-msgid "letzte 7 Tage"
-msgstr "last 7 days"
 
 msgid "letzte 14 Tage"
 msgstr "last 14 days"

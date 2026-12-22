@@ -152,6 +152,14 @@ def test_masker_multiline():
     assert m("x AAAABBBBCCCCDDDD y") == "x *** y"
 
 
+def test_masker_json_output():
+    """Im JSON von Ansible stehen Anführungszeichen, Backslash und Umlaute maskiert"""
+    secret = 'pä"ss\\wort'
+    m = Masker([secret])
+    for ascii_only in (True, False):
+        assert m("fatal: " + json.dumps({"msg": secret}, ensure_ascii=ascii_only)) == 'fatal: {"msg": "***"}'
+
+
 def test_spec_never_in_argv(tmp_path, monkeypatch):
     import runner.job as job
 
@@ -560,6 +568,42 @@ def test_requirements_cache_rejects_symlinks(tmp_path):
     assert reqcache.load(tmp_path, "entry", "abc", tmp_path / "work") is False
 
 
+def test_requirements_cache_keeps_relative_symlinks(tmp_path):
+    """Collections wie community.general enthalten relative Symlinks: werden mitkopiert und geprüft"""
+    import os
+
+    from runner import reqcache
+
+    work = tmp_path / "work"
+    mod = work / "collections" / "ansible_collections" / "c" / "g" / "plugins" / "modules"
+    mod.mkdir(parents=True)
+    (mod / "real.py").write_text("x = 1\n")
+    (mod / "alias.py").symlink_to("real.py")
+    (mod.parent / "linked").symlink_to("modules")
+    digest = reqcache.store(work, tmp_path / "cache", "k")
+    out = tmp_path / "out"
+    assert reqcache.load(tmp_path / "cache", "k", digest, out)
+    copied = out / "collections" / "ansible_collections" / "c" / "g" / "plugins"
+    assert os.readlink(copied / "modules" / "alias.py") == "real.py" and (copied / "linked" / "real.py").exists()
+    # anderes Ziel nach dem Speichern: Prüfsumme passt nicht mehr
+    entry = tmp_path / "cache" / "k" / "collections" / "ansible_collections" / "c" / "g" / "plugins" / "modules"
+    (entry / "alias.py").unlink()
+    (entry / "alias.py").symlink_to("other.py")
+    assert not reqcache.load(tmp_path / "cache", "k", digest, tmp_path / "out2")
+
+
+@pytest.mark.parametrize("target", ["/etc/passwd", "../../../../../outside"])
+def test_requirements_cache_rejects_escaping_symlinks(tmp_path, target):
+    from runner import reqcache
+
+    work = tmp_path / "work"
+    (work / "collections" / "a" / "b").mkdir(parents=True)
+    (work / "collections" / "a" / "b" / "x").symlink_to(target)
+    with pytest.raises(ValueError):
+        reqcache.store(work, tmp_path / "cache", "k")
+    assert not [p for p in (tmp_path / "cache").iterdir() if p.name.startswith(".tmp-")]
+
+
 def test_requirements_cache_key_changes_with_content(tmp_path):
     from runner import reqcache
 
@@ -587,3 +631,114 @@ def test_facts_not_reported_by_default(tmp_path):
     bare = make_repo(tmp_path, {"site.yml": FACTS_PLAYBOOK})
     code, ev = execute(spec(bare, tmp_path / "x"))
     assert code == 0 and not [t for k, t in ev if k == "F"]
+
+
+def _local(name, group):
+    return f"[{group}]\n{name} ansible_connection=local ansible_python_interpreter={sys.executable}\n"
+
+
+COMBINED_PLAY = "- hosts: all\n  gather_facts: false\n  tasks:\n    - ansible.builtin.debug: {msg: 'HIER {{ inventory_hostname }}'}\n"
+
+
+def _combined(pattern="", parts=None):
+    parts = parts or [
+        {"kind": "static", "fmt": "ini", "content": _local("web-a", "web") + _local("db-a", "db")},
+        {"kind": "static", "fmt": "ini", "content": _local("web-b", "web")},
+    ]
+    return {"kind": "combined", "parts": parts, "pattern": pattern}
+
+
+def _hosts_seen(ev):
+    import re as _re
+
+    return sorted({m for t in lines(ev, "L") for m in _re.findall(r"HIER ([\w-]+)", t)})
+
+
+def test_combined_inventory_all_parts(tmp_path):
+    bare = make_repo(tmp_path, {"site.yml": COMBINED_PLAY})
+    code, ev = execute(spec(bare, tmp_path / "x", inventory=_combined()))
+    assert code == 0, lines(ev, "L") + lines(ev, "E")
+    assert _hosts_seen(ev) == ["db-a", "web-a", "web-b"]
+
+
+def test_combined_inventory_filter_and_limit(tmp_path):
+    bare = make_repo(tmp_path, {"site.yml": COMBINED_PLAY})
+    code, ev = execute(spec(bare, tmp_path / "x", inventory=_combined("web")))
+    assert code == 0 and _hosts_seen(ev) == ["web-a", "web-b"]
+    code, ev = execute(spec(bare, tmp_path / "x", inventory=_combined("web"), limit="web-b,db-a"))
+    assert code == 0 and _hosts_seen(ev) == ["web-b"]
+
+
+def test_combined_inventory_filter_matches_nothing(tmp_path):
+    bare = make_repo(tmp_path, {"site.yml": COMBINED_PLAY})
+    code, ev = execute(spec(bare, tmp_path / "x", inventory=_combined("gibtsnicht")))
+    assert code != 0
+    assert any("Keine Hosts" in t for t in lines(ev, "E") + lines(ev, "L"))
+
+
+def test_combined_inventory_rejects_nested_and_repo(tmp_path):
+    bare = make_repo(tmp_path, {"site.yml": COMBINED_PLAY})
+    code, ev = execute(spec(bare, tmp_path / "x", inventory=_combined(parts=[_combined()])))
+    assert code != 0
+
+
+ROLE_PLAY = "- hosts: all\n  gather_facts: false\n  roles:\n    - updates\n"
+ROLE_TASKS = "- ansible.builtin.copy:\n    dest: '{{ target }}'\n    content: rolle\n"
+
+
+@pytest.mark.parametrize(
+    "layout",
+    [
+        {"roles/updates/tasks/main.yml": ROLE_TASKS},
+        {"ansible.cfg": "[defaults]\nroles_path = ./my_roles\n", "my_roles/updates/tasks/main.yml": ROLE_TASKS},
+    ],
+)
+def test_roles_in_repository_are_found(tmp_path, layout):
+    """Playbook in einem Unterordner, Rollen im Repository (roles/ oder roles_path aus ansible.cfg)"""
+    bare = make_repo(tmp_path, {"playbooks/maintenance/updates.yml": ROLE_PLAY, **layout})
+    target = tmp_path / "out.txt"
+    code, ev = execute({**spec(bare, target), "playbook": "playbooks/maintenance/updates.yml"})
+    assert code == 0, lines(ev, "L")[-5:]
+    assert target.read_text() == "rolle"
+
+
+def test_roles_path_stays_inside_repository(tmp_path):
+    from runner.job import roles_path
+
+    repo = tmp_path / "repo"
+    (repo / "roles").mkdir(parents=True)
+    (tmp_path / "outside").mkdir()
+    (repo / "ansible.cfg").write_text("[defaults]\nroles_path = ../outside:/etc:~/x:./roles\n")
+    paths = roles_path(tmp_path / "work", repo)
+    assert paths == [str(tmp_path / "work" / "roles"), str((repo / "roles").resolve())]
+
+
+def test_collections_in_repository_are_found(tmp_path):
+    """Collection im Repository (collections/ansible_collections/…), Playbook in einem Unterordner"""
+    play = "- hosts: all\n  gather_facts: false\n  roles:\n    - demo.tst.hallo\n"
+    bare = make_repo(
+        tmp_path,
+        {
+            "playbooks/maintenance/updates.yml": play,
+            "collections/ansible_collections/demo/tst/roles/hallo/tasks/main.yml": ROLE_TASKS,
+        },
+    )
+    target = tmp_path / "out.txt"
+    code, ev = execute({**spec(bare, target), "playbook": "playbooks/maintenance/updates.yml"})
+    assert code == 0, lines(ev, "L")[-5:]
+    assert target.read_text() == "rolle"
+
+
+def test_collections_path_order(tmp_path):
+    from runner.job import SYSTEM_COLLECTIONS, collections_path
+
+    repo = tmp_path / "repo"
+    (repo / "collections").mkdir(parents=True)
+    (repo / "vendor").mkdir()
+    (repo / "ansible.cfg").write_text("[defaults]\ncollections_path = ./vendor:/usr/share\n")
+    assert collections_path(tmp_path / "work", repo) == [
+        str(tmp_path / "work" / "collections"),
+        str((repo / "collections").resolve()),
+        str((repo / "vendor").resolve()),
+        SYSTEM_COLLECTIONS,
+    ]

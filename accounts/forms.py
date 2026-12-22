@@ -20,13 +20,12 @@ class LoginForm(AuthenticationForm):
         username = self.cleaned_data.get("username") or ""
         password = self.cleaned_data.get("password") or ""
         ip = self._ip()
-        if throttle.is_locked(username, ip):
+        if not throttle.acquire(username, ip):
             raise forms.ValidationError(LOCKED, code="locked")
         self.user_cache = authenticate(self.request, username=username, password=password)
         if self.user_cache is None or not self.user_cache.is_active:
-            throttle.register_failure(username, ip)
             raise forms.ValidationError(FAILED, code="invalid_login")
-        throttle.reset(username, ip)
+        throttle.succeeded(username, ip)
         return self.cleaned_data
 
 
@@ -77,6 +76,7 @@ class UserCreateForm(forms.ModelForm):
         kwargs.setdefault("label_suffix", "")
         super().__init__(*args, **kwargs)
         self.fields["password1"], self.fields["password2"] = _password_fields()
+        self.order_fields(["username", "display_name", "email", "password1", "password2"])
         self.fields["username"].help_text = _("Für die Anmeldung, Buchstaben, Ziffern und @ . + - _")
 
     def clean_username(self):

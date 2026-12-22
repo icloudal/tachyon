@@ -6,6 +6,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods, require_POST
 
 from audit.record import record
+from dashboards import alerts
 from notifications import service
 from notifications.forms import ChannelForm
 from notifications.models import Channel
@@ -37,6 +38,7 @@ def channel_list(request, slug):
         {
             "project": project,
             "channels": project.channels.all(),
+            "alerts": alerts.rows(project),
             "may_edit": can(request.user, project, "edit"),
             "smtp_ready": bool(settings.EMAIL_HOST),
         },

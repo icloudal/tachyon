@@ -37,6 +37,7 @@ class StepForm(forms.ModelForm):
         kwargs.setdefault("label_suffix", "")
         super().__init__(*args, **kwargs)
         self.fields["template"].queryset = project.templates.order_by("name")
+        self.fields["template"].empty_label = _("Bitte wählen")
         self.fields["timeout_hours"].max_value = 24 * 30
         self.fields["timeout_hours"].widget.attrs["max"] = 24 * 30
         self.fields["run_when"].required = False

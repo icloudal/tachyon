@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 22:42+0100\n"
+"POT-Creation-Date: 2026-12-22 17:56+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: zh_Hans\n"
@@ -13,6 +13,14 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
+
+#, python-format
+msgid "Benutzer %(name)s angelegt"
+msgstr "已创建用户 %(name)s"
+
+#, python-format
+msgid "Benutzer %(name)s gespeichert"
+msgstr "已保存用户 %(name)s"
 
 #, python-format
 msgid ""
@@ -193,6 +201,10 @@ msgid "Backup beschädigt oder mit anderem Schlüssel erstellt"
 msgstr "备份已损坏或使用了其他密钥创建"
 
 #, python-format
+msgid "Backup %(name)s erstellt"
+msgstr "已创建备份 %(name)s"
+
+#, python-format
 msgid "Backup %(name)s gelöscht"
 msgstr "已删除备份 %(name)s"
 
@@ -252,6 +264,73 @@ msgstr[0] "检查完成：%(n)s 个漏洞"
 msgid "Prüfung fehlgeschlagen: %(error)s"
 msgstr "检查失败：%(error)s"
 
+#, python-format
+msgid "Schlüssel %(kid)s fehlt in TACHYON_ENCRYPTION_KEYS"
+msgstr "TACHYON_ENCRYPTION_KEYS 中缺少密钥 %(kid)s"
+
+#, python-format
+msgid "%(what)s: kein gültiges YAML"
+msgstr "%(what)s：不是有效的 YAML"
+
+msgid "Felder"
+msgstr "字段"
+
+msgid "Felder: Liste mit mindestens einem Feld, z. B. «- id: token»"
+msgstr "字段：至少包含一个字段的列表，例如“- id: token”"
+
+#, python-format
+msgid "Felder: höchstens %(n)s"
+msgstr "字段：最多 %(n)s 个"
+
+msgid "Felder: erlaubt sind id, label, secret, required, help"
+msgstr "字段：允许 id、label、secret、required、help"
+
+#, python-format
+msgid "Feld-ID «%(id)s»: Kleinbuchstaben, Ziffern und _"
+msgstr "字段 ID“%(id)s”：小写字母、数字和 _"
+
+#, python-format
+msgid "Feld-ID «%(id)s» doppelt"
+msgstr "字段 ID“%(id)s”重复"
+
+#, python-format
+msgid "Feld «%(id)s»: %(key)s ist true oder false"
+msgstr "字段“%(id)s”：%(key)s 只能是 true 或 false"
+
+msgid "Injektoren"
+msgstr "注入器"
+
+msgid "Injektoren: «env» und/oder «extra_vars» mit Namen und Vorlage"
+msgstr "注入器：“env”和/或“extra_vars”，包含名称和模板"
+
+#, python-format
+msgid "Injektoren: %(s)s ist eine Zuordnung Name: Vorlage"
+msgstr "注入器：%(s)s 是“名称: 模板”的映射"
+
+#, python-format
+msgid "Umgebungsvariable %(n)s: %(p)s"
+msgstr "环境变量 %(n)s：%(p)s"
+
+#, python-format
+msgid "Umgebungsvariable %(n)s: ANSIBLE_* ist Tachyon vorbehalten"
+msgstr "环境变量 %(n)s：ANSIBLE_* 由 Tachyon 保留"
+
+#, python-format
+msgid "Variable «%(n)s» ist nicht erlaubt"
+msgstr "不允许使用变量“%(n)s”"
+
+#, python-format
+msgid "%(n)s: Vorlage als Text, höchstens 500 Zeichen"
+msgstr "%(n)s：模板为文本，最多 500 个字符"
+
+#, python-format
+msgid "%(n)s: unbekanntes Feld %(f)s"
+msgstr "%(n)s：未知字段 %(f)s"
+
+#, python-format
+msgid "%(n)s: nur Platzhalter der Form {{ feld }}"
+msgstr "%(n)s：只允许 {{ 字段 }} 形式的占位符"
+
 msgid "Geheimnis"
 msgstr "机密"
 
@@ -278,6 +357,28 @@ msgstr "请输入密文"
 msgid "Ungültiger Wert"
 msgstr "无效的值"
 
+msgid "Liste der Felder: id, label, secret (geheim), required, help"
+msgstr "字段列表：id、label、secret（机密）、required、help"
+
+msgid ""
+"Wie die Werte in den Job kommen: env (Umgebungsvariablen) und extra_vars, "
+"Platzhalter {{ id }}"
+msgstr "值如何进入作业：env（环境变量）和 extra_vars，占位符 {{ id }}"
+
+msgid ""
+"Ein Feld kann nicht von geheim auf offen wechseln, solange Credentials den "
+"Typ nutzen"
+msgstr "当有凭据使用该类型时，字段不能在机密与公开之间切换"
+
+msgid "Beschreibung"
+msgstr "说明"
+
+msgid "Beim Bearbeiten leer lassen, um den Wert zu behalten"
+msgstr "编辑时留空即保留原值"
+
+msgid "Pflichtfeld"
+msgstr "必填字段"
+
 msgid "Kein gültiger privater SSH-Key"
 msgstr "不是有效的 SSH 私钥"
 
@@ -303,6 +404,9 @@ msgstr "Azure 服务主体"
 
 msgid "Galaxy / Automation Hub-Token"
 msgstr "Galaxy / Automation Hub 令牌"
+
+msgid "Eigener Typ"
+msgstr "自定义类型"
 
 msgid "API-Benutzer"
 msgstr "API 用户"
@@ -354,6 +458,12 @@ msgstr "用户名无效：允许字母、数字、_ . @ -，不能以 - 开头�
 msgid "kein OpenSSH-Schlüssel"
 msgstr "不是 OpenSSH 密钥"
 
+msgid "Felder (YAML)"
+msgstr "字段（YAML）"
+
+msgid "Injektoren (YAML)"
+msgstr "注入器（YAML）"
+
 msgid "Art"
 msgstr "类型"
 
@@ -364,9 +474,6 @@ msgid ""
 "Benutzer auf den Hosts, z. B. root. Hat Vorrang vor ansible_user im "
 "Inventory. Leer: Wert aus dem Inventory"
 msgstr "主机上的用户，例如 root。优先于清单中的 ansible_user。留空：使用清单中的值"
-
-msgid "Beschreibung"
-msgstr "说明"
 
 msgid "Quelle"
 msgstr "来源"
@@ -379,9 +486,785 @@ msgid ""
 msgstr "Vault/OpenBao：路径/到/secret#键。Azure Key Vault：机密名称"
 
 #, python-format
+msgid "Secret-Store %(name)s ist für dieses Projekt nicht freigegeben"
+msgstr "密钥库 %(name)s 未对此项目开放"
+
+#, python-format
 msgid ""
 "Credential «%(name)s» wird noch verwendet (Job-Template oder Repository)"
 msgstr "凭据「%(name)s」仍在使用中（作业模板或仓库）"
+
+#, python-format
+msgid "Typ «%(name)s» wird noch von Credentials verwendet"
+msgstr "类型“%(name)s”仍被凭据使用"
+
+#, python-format
+msgid "Alarm: %(name)s"
+msgstr "告警：%(name)s"
+
+#, python-format
+msgid "Wieder in Ordnung: %(name)s"
+msgstr "已恢复：%(name)s"
+
+msgid "Projekt"
+msgstr "项目"
+
+msgid "Grenze"
+msgstr "阈值"
+
+msgid "Zeitraum"
+msgstr "时间范围"
+
+msgid "Messwert"
+msgstr "指标"
+
+msgid "Fehler"
+msgstr "错误"
+
+msgid "Was geht schief, und wo zuerst hinschauen?"
+msgstr "哪里出错，先看哪里？"
+
+msgid "Erfolg und Status"
+msgstr "成功与状态"
+
+msgid "Laufen die Jobs zuverlässig?"
+msgstr "作业运行可靠吗？"
+
+msgid "Dauer und Wartezeit"
+msgstr "时长与等待"
+
+msgid "Was ist langsam, und wird es langsamer?"
+msgstr "什么慢，是否越来越慢？"
+
+msgid "Hosts"
+msgstr "主机"
+
+msgid "Welche Server fallen auf?"
+msgstr "哪些服务器值得注意？"
+
+msgid "Aktivität"
+msgstr "活动"
+
+msgid "Wie viel läuft, wann und von wem?"
+msgstr "运行多少，何时，由谁？"
+
+msgid "Kontrolle"
+msgstr "管控"
+
+msgid "Was steht an, was weicht ab, was wartet auf dich?"
+msgstr "接下来是什么，什么有偏差，什么在等您？"
+
+msgid "Text und Projekte"
+msgstr "文本与项目"
+
+msgid "Eigene Hinweise und Überblick"
+msgstr "自己的备注与概览"
+
+msgid "Zahl: Fehler"
+msgstr "数字：错误"
+
+msgid "Wie viele Jobs sind fehlgeschlagen?"
+msgstr "有多少作业失败？"
+
+msgid "Fehler im Verlauf"
+msgstr "错误趋势"
+
+msgid "Werden es mehr oder weniger?"
+msgstr "在增加还是减少？"
+
+msgid "Fehler pro Job-Template"
+msgstr "各模板错误数"
+
+msgid "Welches Playbook macht am meisten Probleme?"
+msgstr "哪个 playbook 问题最多？"
+
+msgid "Fehler pro Inventory"
+msgstr "按清单的错误"
+
+msgid "In welcher Umgebung geht am meisten schief?"
+msgstr "哪个环境出错最多？"
+
+msgid "Fehler pro Projekt"
+msgstr "按项目的错误"
+
+msgid "Welches Team braucht Hilfe?"
+msgstr "哪个团队需要帮助？"
+
+msgid "Fehler nach Person"
+msgstr "按人员的错误"
+
+msgid "Bei wem schlagen Jobs fehl? «Automatisch» sind Zeitpläne und Webhooks"
+msgstr "谁的作业失败？“自动”指计划和 Webhook"
+
+msgid "Anteil an den Fehlern"
+msgstr "错误占比"
+
+msgid "Wie verteilen sich die Fehler auf die Job-Templates?"
+msgstr "错误在作业模板间如何分布？"
+
+msgid "Wann schlagen Jobs fehl"
+msgstr "作业失败时间分布"
+
+msgid "Häufen sich Fehler zu einer Uhrzeit, etwa während Backups?"
+msgstr "错误是否集中在某个时间，例如备份期间？"
+
+msgid "Tacho: Erfolgsquote"
+msgstr "仪表：成功率"
+
+msgid "Auf einen Blick: gut, mittel oder schlecht"
+msgstr "一目了然：好、中、差"
+
+msgid "Zahl: Erfolgsquote"
+msgstr "数字：成功率"
+
+msgid "Quote mit Vergleich zum Vorzeitraum"
+msgstr "比率及与上一时段的对比"
+
+msgid "Jobs nach Status"
+msgstr "按状态的作业"
+
+msgid "Erfolgreich, fehlgeschlagen und abgebrochen pro Tag"
+msgstr "每天成功、失败和取消"
+
+msgid "Status als Ring"
+msgstr "状态环图"
+
+msgid "Anteil der Status im Zeitraum"
+msgstr "时段内各状态占比"
+
+msgid "Status-Verlauf pro Job-Template"
+msgstr "各模板状态历史"
+
+msgid "Seit wann ist ein Template rot?"
+msgstr "模板从何时起变红？"
+
+msgid "Erfolgsquote pro Job-Template"
+msgstr "各模板成功率"
+
+msgid "Auf welche Playbooks ist Verlass?"
+msgstr "哪些 playbook 可靠？"
+
+msgid "Erfolgsquote pro Inventory"
+msgstr "按清单的成功率"
+
+msgid "Ist Produktion so stabil wie Test?"
+msgstr "生产环境与测试一样稳定吗？"
+
+msgid "Erfolgsquote pro Projekt im Verlauf"
+msgstr "各项目成功率趋势"
+
+msgid "Projekte über die Zeit vergleichen"
+msgstr "随时间比较项目"
+
+msgid "Kennzahlen pro Job-Template"
+msgstr "各模板关键指标"
+
+msgid "Tabelle mit Jobs, Fehlern, Quote und Dauer"
+msgstr "含作业、错误、比率和时长的表格"
+
+msgid "Zahl: mittlere Dauer"
+msgstr "数字：平均时长"
+
+msgid "Wie lange dauert ein Job im Durchschnitt?"
+msgstr "作业平均耗时多久？"
+
+msgid "Mittlere Dauer im Verlauf"
+msgstr "平均时长趋势"
+
+msgid "Werden Jobs mit der Zeit langsamer?"
+msgstr "作业是否越来越慢？"
+
+msgid "Dauer pro Job-Template im Verlauf"
+msgstr "各模板时长趋势"
+
+msgid "Welches Template wird langsamer?"
+msgstr "哪个模板变慢？"
+
+msgid "Längster Job pro Job-Template"
+msgstr "每个作业模板的最长作业"
+
+msgid "Ausreisser finden, etwa hängende Hosts"
+msgstr "找出异常，例如卡住的主机"
+
+msgid "Laufzeit pro Inventory"
+msgstr "各清单运行时间"
+
+msgid "Wo geht die Rechenzeit hin?"
+msgstr "运行时间花在哪里？"
+
+msgid "Wartezeit im Verlauf"
+msgstr "等待时间趋势"
+
+msgid "Stauen sich Jobs? Dann helfen mehr Worker"
+msgstr "作业堆积？增加 worker 会有帮助"
+
+msgid "Zahl: Wartezeit"
+msgstr "数字：等待时间"
+
+msgid "Wie lange wartet ein Job, bis er startet?"
+msgstr "作业启动前要等多久？"
+
+msgid "Fehler pro Host"
+msgstr "各主机错误数"
+
+msgid "Welche Server machen am häufigsten Probleme?"
+msgstr "哪些服务器最常出问题？"
+
+msgid "Änderungen pro Host"
+msgstr "各主机更改数"
+
+msgid "Wo ändert Ansible am meisten?"
+msgstr "Ansible 在哪里更改最多？"
+
+msgid "Änderungen im Verlauf"
+msgstr "随时间的更改"
+
+msgid "An welchen Tagen wurde viel geändert?"
+msgstr "哪些天更改较多？"
+
+msgid "Status-Verlauf pro Host"
+msgstr "各主机状态历史"
+
+msgid "Seit wann hat ein Server Probleme?"
+msgstr "服务器从何时起有问题？"
+
+msgid "Erfolgsquote pro Host"
+msgstr "按主机的成功率"
+
+msgid "Wie zuverlässig ist jeder Server?"
+msgstr "每台服务器有多可靠？"
+
+msgid "Kennzahlen pro Host"
+msgstr "按主机的关键指标"
+
+msgid "Zahl: Jobs"
+msgstr "数字：作业"
+
+msgid "Wie viele Jobs liefen, mit Vergleich zum Vorzeitraum"
+msgstr "运行的作业数及与上一时段对比"
+
+msgid "Jobs pro Projekt im Verlauf"
+msgstr "各项目作业趋势"
+
+msgid "Wer nutzt Tachyon wie stark?"
+msgstr "谁在使用 Tachyon，用量多少？"
+
+msgid "Meistbenutzte Job-Templates"
+msgstr "最常用的作业模板"
+
+msgid "Was wird wirklich gebraucht?"
+msgstr "真正需要什么？"
+
+msgid "Anteil pro Projekt"
+msgstr "各项目占比"
+
+msgid "Verteilung der Jobs auf die Projekte"
+msgstr "作业在项目间的分布"
+
+msgid "Wer startet Jobs"
+msgstr "谁启动作业"
+
+msgid "Personen, Zeitpläne und Webhooks"
+msgstr "人员、计划和 Webhook"
+
+msgid "Wann laufen Jobs"
+msgstr "作业运行时间分布"
+
+msgid "Ruhige Zeiten für Wartungen finden"
+msgstr "寻找适合维护的空闲时间"
+
+msgid "Check-Mode und Apply"
+msgstr "检查模式与 Apply"
+
+msgid "Wird vor dem Ändern geprüft?"
+msgstr "更改前是否先检查？"
+
+msgid "Check-Mode und Apply im Verlauf"
+msgstr "检查模式与 Apply 随时间变化"
+
+msgid "Apply ändert Server, Check-Mode zeigt nur, was sich ändern würde"
+msgstr "Apply 会更改服务器，检查模式仅显示将会更改的内容"
+
+msgid "Apply pro Person"
+msgstr "按人员的 Apply"
+
+msgid "Wer hat Server geändert?"
+msgstr "谁更改了服务器？"
+
+msgid "Übersicht"
+msgstr "概览"
+
+msgid "Das Wichtigste in einem Bild, für jeden Tag"
+msgstr "每日要点，一图掌握"
+
+msgid "Für die Fehlersuche: was, wo und seit wann"
+msgstr "用于排错：什么、哪里、从何时起"
+
+msgid "Für den Serverbetrieb: Zustand und Änderungen pro Server"
+msgstr "用于服务器运维：每台服务器的状态和更改"
+
+msgid "Für die Optimierung: was langsam ist und ob die Worker reichen"
+msgstr "用于优化：什么慢以及 worker 是否足够"
+
+msgid "Für Verantwortliche: Drift, Freigaben und wer was ändert"
+msgstr "面向负责人：偏差、审批以及谁更改了什么"
+
+msgid "Wandbildschirm"
+msgstr "墙面屏幕"
+
+msgid "Grosse Zahlen, passt im Vollbild ohne Scrollen"
+msgstr "大号数字，全屏无需滚动"
+
+msgid "Leer"
+msgstr "空白"
+
+msgid "Selbst zusammenstellen"
+msgstr "自行组合"
+
+msgid "Status"
+msgstr "状态"
+
+msgid "Modus"
+msgstr "模式"
+
+msgid "Job-Template"
+msgstr "作业模板"
+
+msgid "Inventory"
+msgstr "清单"
+
+msgid "Host"
+msgstr "主机"
+
+msgid "Gestartet von"
+msgstr "启动者"
+
+msgid "Job-Template enthält"
+msgstr "模板包含"
+
+msgid "Inventory enthält"
+msgstr "清单包含"
+
+msgid "Host enthält"
+msgstr "主机包含"
+
+msgid "Wochentag"
+msgstr "星期"
+
+msgid "Stunde"
+msgstr "小时"
+
+msgid "Automatisch"
+msgstr "自动"
+
+msgid "Nur mit Fehlern"
+msgstr "仅有错误的"
+
+msgid "Nur mit Änderungen"
+msgstr "仅有更改的"
+
+msgid "Job"
+msgstr "作业"
+
+msgid "Gestartet"
+msgstr "启动时间"
+
+msgid "Von"
+msgstr "从"
+
+msgid "Dauer"
+msgstr "持续时间"
+
+msgid "Zuletzt gewählt"
+msgstr "上次选择"
+
+msgid "24 Std."
+msgstr "24 小时"
+
+msgid "14 Tage"
+msgstr "14 天"
+
+msgid "Aus"
+msgstr "关闭"
+
+msgid "30 Sekunden"
+msgstr "30 秒"
+
+msgid "1 Minute"
+msgstr "1 分钟"
+
+msgid "5 Minuten"
+msgstr "5 分钟"
+
+msgid "Nicht zeigen"
+msgstr "不显示"
+
+msgid "10 Sekunden"
+msgstr "10 秒"
+
+msgid "Automatisch aktualisieren"
+msgstr "自动刷新"
+
+msgid "Petrol"
+msgstr "青绿"
+
+msgid "Orange"
+msgstr "橙色"
+
+msgid "Blau"
+msgstr "蓝色"
+
+msgid "Gelb"
+msgstr "黄色"
+
+msgid "Pink"
+msgstr "粉色"
+
+msgid "Violett"
+msgstr "紫色"
+
+msgid "Grün"
+msgstr "绿色"
+
+msgid "Farbe"
+msgstr "颜色"
+
+msgid "In der Diashow"
+msgstr "在轮播中"
+
+msgid "Mit Projekt teilen"
+msgstr "与项目共享"
+
+msgid "Mit Team teilen"
+msgstr "与团队共享"
+
+msgid "Andere dürfen bearbeiten"
+msgstr "允许他人编辑"
+
+msgid "In Ordnung"
+msgstr "正常"
+
+msgid "Ausgelöst"
+msgstr "已触发"
+
+msgid "letzte Stunde"
+msgstr "最近 1 小时"
+
+msgid "letzte 6 Stunden"
+msgstr "最近 6 小时"
+
+msgid "letzte 24 Std."
+msgstr "最近 24 小时"
+
+msgid "letzte 7 Tage"
+msgstr "最近 7 天"
+
+msgid "über"
+msgstr "高于"
+
+msgid "unter"
+msgstr "低于"
+
+msgid "Meldung, wenn der Wert"
+msgstr "当数值满足时通知"
+
+msgid "Quote in Prozent, Dauer in Minuten, sonst eine Anzahl"
+msgstr "比率用百分比，时长用分钟，其他为数量"
+
+msgid "Erst ab so vielen Jobs"
+msgstr "至少达到的作业数"
+
+msgid "Für Quote und Dauer: verhindert Meldungen wegen eines einzelnen Jobs"
+msgstr "用于比率和时长：避免因单个作业而告警"
+
+msgid "Linie"
+msgstr "折线"
+
+msgid "Fläche"
+msgstr "面积"
+
+msgid "Balken über die Zeit"
+msgstr "随时间的柱状图"
+
+msgid "Rangliste"
+msgstr "排名"
+
+msgid "Ring"
+msgstr "圆环"
+
+msgid "Einzelne Zahl"
+msgstr "单个数字"
+
+msgid "Tacho"
+msgstr "仪表"
+
+msgid "Heatmap (Wochentag und Stunde)"
+msgstr "热力图（星期与小时）"
+
+msgid "Status-Verlauf"
+msgstr "状态历史"
+
+msgid "Tabelle"
+msgstr "表格"
+
+msgid "Jobs"
+msgstr "作业"
+
+msgid "Fehlgeschlagen"
+msgstr "失败"
+
+msgid "Hosts mit Änderungen"
+msgstr "有更改的主机"
+
+msgid "Erfolgsquote"
+msgstr "成功率"
+
+msgid "Dauer (Durchschnitt)"
+msgstr "时长（平均）"
+
+msgid "Dauer (Maximum)"
+msgstr "时长（最大）"
+
+msgid "Laufzeit (Summe)"
+msgstr "运行时间（总计）"
+
+msgid "Wartezeit bis zum Start"
+msgstr "启动前等待时间"
+
+msgid "Wie Dashboard"
+msgstr "与仪表板相同"
+
+msgid "Weich"
+msgstr "平滑"
+
+msgid "Gerade"
+msgstr "直线"
+
+msgid "Stufen"
+msgstr "阶梯"
+
+msgid "Durchgezogen"
+msgstr "实线"
+
+msgid "Gestrichelt"
+msgstr "虚线"
+
+msgid "Gepunktet"
+msgstr "点线"
+
+msgid "Immer"
+msgstr "全部时间"
+
+msgid "Nie"
+msgstr "从不"
+
+msgid "Unten"
+msgstr "底部"
+
+msgid "Rechts"
+msgstr "右侧"
+
+msgid "Ausblenden"
+msgstr "隐藏"
+
+msgid "Kennzahlen"
+msgstr "关键指标"
+
+msgid "Wochentag und Stunde"
+msgstr "星期与小时"
+
+msgid "Jetzt"
+msgstr "现在"
+
+msgid "Heute"
+msgstr "今天"
+
+msgid "Weitere"
+msgstr "其他"
+
+msgid "Summe"
+msgstr "总计"
+
+msgid "keine Jobs"
+msgstr "没有作业"
+
+msgid "Beginn"
+msgstr "开始"
+
+msgid "Anteil"
+msgstr "占比"
+
+msgid "Warnung ab"
+msgstr "警告阈值"
+
+msgid "Kritisch ab"
+msgstr "严重阈值"
+
+#, python-format
+msgid "%(ok)s erfolgreich, %(bad)s fehlgeschlagen"
+msgstr "%(ok)s 个成功，%(bad)s 个失败"
+
+msgid "erfolgreich"
+msgstr "成功"
+
+msgid "fehlgeschlagen"
+msgstr "失败"
+
+msgid "Dauer Ø"
+msgstr "平均时长"
+
+msgid "Dauer max."
+msgstr "最大时长"
+
+msgid "Bitte eine Datei wählen"
+msgstr "请选择文件"
+
+msgid "Die Datei ist zu gross (höchstens 256 KB)"
+msgstr "文件过大（最多 256 KB）"
+
+msgid "Die Datei ist kein gültiges JSON"
+msgstr "文件不是有效的 JSON"
+
+msgid "Die Datei enthält kein Tachyon-Dashboard"
+msgstr "文件不包含 Tachyon 仪表板"
+
+msgid "Die Datei stammt aus einer neueren Version von Tachyon"
+msgstr "文件来自更新版本的 Tachyon"
+
+msgid "Als Startseite verwenden"
+msgstr "用作首页"
+
+msgid "Nicht geteilt"
+msgstr "未共享"
+
+msgid "Bitte einen Namen eingeben"
+msgstr "请输入名称"
+
+msgid "Ein Dashboard mit diesem Namen gibt es schon"
+msgstr "已存在同名仪表板"
+
+#, python-format
+msgid ""
+"Widgets mit einem hier unbekannten Projekt: %(n)s. Sie zeigen jetzt alle "
+"deine Projekte"
+msgstr "项目在此处未知的组件：%(n)s。它们现在显示您的所有项目"
+
+#, python-format
+msgid "Höchstens %(n)s Dashboards pro Person"
+msgstr "每人最多 %(n)s 个仪表板"
+
+#, python-format
+msgid "Dashboard «%(name)s» gespeichert"
+msgstr "仪表板“%(name)s”已保存"
+
+msgid "Erfolgsquote und Zähler"
+msgstr "成功率和计数"
+
+msgid "Ring, Jobs pro Status und Vergleich mit dem Vorzeitraum"
+msgstr "圆环、各状态作业数以及与上一时段的对比"
+
+msgid "Nur der Ring"
+msgstr "仅圆环"
+
+msgid "Jobs pro Status"
+msgstr "各状态作业数"
+
+msgid "Sechs Zähler"
+msgstr "六个计数"
+
+msgid "Verlauf der Erfolgsquote"
+msgstr "成功率趋势"
+
+msgid "Kurve über den Zeitraum"
+msgstr "时段内的曲线"
+
+msgid "Anzahl Jobs"
+msgstr "作业数量"
+
+msgid "Balken: erfolgreich und fehlgeschlagen"
+msgstr "柱状图：成功和失败"
+
+msgid "Zuerst beheben"
+msgstr "优先修复"
+
+msgid "Job-Templates, deren letzter Job fehlgeschlagen ist"
+msgstr "最近一次作业失败的模板"
+
+msgid "Hosts mit den meisten Fehlern"
+msgstr "错误最多的主机"
+
+msgid "Rangliste im Zeitraum"
+msgstr "时段内排名"
+
+msgid "Letzte Jobs"
+msgstr "最近的作业"
+
+msgid "Die neuesten Jobs mit Status"
+msgstr "最新作业及状态"
+
+msgid "Laufende Jobs"
+msgstr "正在运行的作业"
+
+msgid "Was gerade läuft oder wartet"
+msgstr "正在运行或等待的作业"
+
+msgid "Schnellstart"
+msgstr "快速启动"
+
+msgid "Die meistbenutzten Job-Templates mit Check-Mode und Apply"
+msgstr "最常用的模板，可直接检查或 Apply"
+
+msgid "Längste Jobs"
+msgstr "耗时最长的作业"
+
+msgid "Durchschnittliche Dauer pro Job-Template"
+msgstr "每个模板的平均时长"
+
+msgid "Drift"
+msgstr "漂移"
+
+msgid "Hosts, die vom Playbook abweichen"
+msgstr "与 Playbook 不一致的主机"
+
+msgid "Nächste Zeitpläne"
+msgstr "即将执行的计划"
+
+msgid "Welche Jobs als Nächstes starten"
+msgstr "接下来启动的作业"
+
+msgid "Offene Freigaben"
+msgstr "待审批"
+
+msgid "Workflows, die auf eine Entscheidung warten"
+msgstr "等待决定的工作流"
+
+msgid "Deine Projekte"
+msgstr "你的项目"
+
+msgid "Liste mit Beschreibung"
+msgstr "带说明的列表"
+
+msgid "Notiz"
+msgstr "备注"
+
+msgid "Eigener Text, zum Beispiel Links oder Regeln"
+msgstr "自定义文本，例如链接或规则"
+
+msgid "Eigenes Diagramm"
+msgstr "自定义图表"
+
+msgid "Messwert, Gruppierung und Darstellung frei wählen"
+msgstr "自由选择指标、分组和显示方式"
+
+msgid "Unbekanntes Widget"
+msgstr "未知组件"
+
+msgid "Die Anordnung konnte nicht gelesen werden"
+msgstr "无法读取布局"
+
+#, python-format
+msgid "Höchstens %(n)s Widgets pro Dashboard"
+msgstr "每个仪表板最多 %(n)s 个组件"
 
 msgid "Name ungültig (Buchstaben, Ziffern, _; nicht mit Ziffer beginnen)"
 msgstr "名称无效（字母、数字、_；不能以数字开头）"
@@ -443,9 +1326,6 @@ msgstr "每行一个，格式为 NAME=值，例如 HTTPS_PROXY=http://proxy:3128
 msgid "Environment «%(name)s» wird noch von Job-Templates verwendet: %(used)s"
 msgstr "环境「%(name)s」仍被作业模板使用：%(used)s"
 
-msgid "Host"
-msgstr "主机"
-
 msgid "System"
 msgstr "系统"
 
@@ -466,6 +1346,9 @@ msgstr "内存"
 
 msgid "Python"
 msgstr "Python"
+
+msgid "Zeitplan"
+msgstr "计划"
 
 msgid "Unbekannte Quelle"
 msgstr "未知来源"
@@ -507,8 +1390,14 @@ msgid ""
 "die Verbindung"
 msgstr "known_hosts 格式的行。没有匹配的条目时 Ansible 会拒绝连接"
 
+msgid "Statische und dynamische Inventories dieses Projekts"
+msgstr "此项目的静态和动态清单"
+
 msgid "Bitte ein Repository wählen"
 msgstr "请选择一个仓库"
+
+msgid "Bitte mindestens eine Quelle wählen"
+msgstr "请至少选择一个来源"
 
 msgid "Bitte eine Quelle wählen"
 msgstr "请选择来源"
@@ -555,6 +1444,9 @@ msgstr "仓库中的文件"
 msgid "Dynamisch (Proxmox VE, Azure)"
 msgstr "动态（Proxmox VE、Azure）"
 
+msgid "Kombiniert (mehrere Inventories)"
+msgstr "组合（多个清单）"
+
 msgid "Proxmox VE"
 msgstr "Proxmox VE"
 
@@ -581,6 +1473,17 @@ msgstr "仓库中的路径"
 
 msgid "Credential für die Quelle"
 msgstr "来源的 Credential"
+
+msgid "Quellen"
+msgstr "来源"
+
+msgid "Filter"
+msgstr "筛选"
+
+msgid ""
+"Ansible-Muster, z. B. «webserver:&prod» oder «all:!test». Leer: alle Hosts "
+"der Quellen"
+msgstr "Ansible 模式，例如“webserver:&prod”或“all:!test”。留空：来源中的所有主机"
 
 msgid "SSH-Host-Keys (known_hosts)"
 msgstr "SSH 主机密钥（known_hosts）"
@@ -623,6 +1526,9 @@ msgstr "在仓库 %(repo)s（分支 %(branch)s）中未找到 %(path)s"
 msgid "%(path)s ist größer als 1 MB"
 msgstr "%(path)s 大于 1 MB"
 
+msgid "Host-Keys bitte in den einzelnen Quellen scannen"
+msgstr "请在各个来源中扫描主机密钥"
+
 msgid ""
 "Bei dynamischen Inventories die Host-Keys bitte unter «Bearbeiten» eintragen"
 msgstr "动态清单请在“编辑”中填写主机密钥"
@@ -632,6 +1538,9 @@ msgstr "扫描 SSH 主机密钥时超时"
 
 msgid "Keine gescannten Host-Keys vorhanden, bitte erneut scannen"
 msgstr "没有已扫描的主机密钥，请重新扫描"
+
+msgid "Kein Host ausgewählt, nichts übernommen. Bitte erneut scannen"
+msgstr "未选择主机，未保存任何内容。请重新扫描"
 
 #, python-format
 msgid "%(n)s SSH-Host-Key übernommen"
@@ -644,6 +1553,11 @@ msgstr "每个账户最多 %(n)s 个安全密钥"
 
 msgid "Security-Key konnte nicht registriert werden"
 msgstr "无法注册安全密钥"
+
+msgid ""
+"Das war Windows Hello oder ein eingebauter Schlüssel. Bitte einen externen "
+"Security-Key verwenden"
+msgstr "这是 Windows Hello 或内置密钥。请使用外部安全密钥"
 
 msgid "Dieser Security-Key ist bereits registriert"
 msgstr "该安全密钥已注册"
@@ -788,6 +1702,9 @@ msgstr "作业已启动"
 msgid "Freigabe nötig"
 msgstr "需要审批"
 
+msgid "Alarm ausgelöst"
+msgstr "告警"
+
 #, python-format
 msgid "Job #%(n)s %(name)s fehlgeschlagen"
 msgstr "作业 #%(n)s %(name)s 失败"
@@ -800,30 +1717,6 @@ msgstr[0] "漂移：%(name)s 在 %(count)s 台主机上不一致"
 #, python-format
 msgid "Job #%(n)s %(name)s erfolgreich"
 msgstr "作业 #%(n)s %(name)s 成功"
-
-msgid "Zeitplan"
-msgstr "计划"
-
-msgid "Projekt"
-msgstr "项目"
-
-msgid "Job"
-msgstr "作业"
-
-msgid "Modus"
-msgstr "模式"
-
-msgid "Status"
-msgstr "状态"
-
-msgid "Inventory"
-msgstr "清单"
-
-msgid "Hosts"
-msgstr "主机"
-
-msgid "Gestartet von"
-msgstr "启动者"
 
 msgid "Hosts mit Abweichung"
 msgstr "存在偏差的主机"
@@ -870,13 +1763,12 @@ msgid ""
 " im Repository"
 msgstr "「运行角色」会启动角色中的某个任务文件，仓库中无需单独的 playbook"
 
-msgid "Pfad im Repository, z. B. playbooks/zertifikate.yml"
-msgstr "仓库中的路径，例如 playbooks/certificates.yml"
-
 msgid ""
-"Pfad zur Rolle, z. B. roles/firewall. «Rollen laden» liest die Rollen aus "
-"dem Repository"
-msgstr "角色路径，例如 roles/firewall。「加载角色」会从仓库读取角色"
+"Pfad im Repository. Die Liste zeigt die Playbooks des gewählten Repositorys"
+msgstr "仓库中的路径。列表显示所选仓库的 Playbook"
+
+msgid "Pfad zur Rolle. Die Liste zeigt die Rollen des gewählten Repositorys"
+msgstr "角色路径。列表显示所选仓库的角色"
 
 msgid ""
 "Datei aus tasks/ ohne .yml, z. B. audit. Leer: main. defaults und vars der "
@@ -907,9 +1799,6 @@ msgstr "此模板所有作业使用的变量和环境变量"
 msgid "Bei gleichem Namen gilt der Wert hier vor dem aus dem Environment"
 msgstr "同名时，此处的值优先于环境中的值"
 
-msgid "Allgemein"
-msgstr "常规"
-
 msgid "Was ausführen"
 msgstr "运行什么"
 
@@ -921,6 +1810,9 @@ msgstr "在哪里以及使用哪种登录"
 
 msgid "Hosts aus dem Inventory, Anmeldung per Credential"
 msgstr "主机来自清单，通过凭据登录"
+
+msgid "Rechte und weitere Credentials"
+msgstr "权限和其他凭据"
 
 msgid "Variablen"
 msgstr "变量"
@@ -938,14 +1830,61 @@ msgstr "启动时询问"
 msgid "Was hier angehakt ist, kann beim Start pro Job geändert werden"
 msgstr "勾选的项目可在启动时按作业更改"
 
+msgid "Labels und Beschreibung"
+msgstr "标签和说明"
+
+msgid "Standardwerte"
+msgstr "默认值"
+
+msgid "Nichts, der Job startet direkt"
+msgstr "无，作业直接启动"
+
+msgid "Zusätzliche Variablen"
+msgstr "额外变量"
+
+msgid "Limit"
+msgstr "限制"
+
+msgid "Tags"
+msgstr "标签"
+
+msgid "Environment"
+msgstr "环境"
+
+msgid "Ausführungsoptionen"
+msgstr "执行选项"
+
+msgid "Survey"
+msgstr "问卷"
+
 msgid "Keines"
 msgstr "无"
+
+msgid "Bitte zuerst den SSH-Key für die Hosts wählen"
+msgstr "请先选择主机的 SSH 密钥"
+
+#, python-format
+msgid ""
+"Höchstens %(n)s weitere SSH-Keys: Server brechen nach zu vielen Versuchen ab"
+msgstr "最多再加 %(n)s 个 SSH 密钥：尝试次数过多时服务器会断开"
 
 msgid "Bitte die Rolle angeben, z. B. roles/firewall"
 msgstr "请填写角色，例如 roles/firewall"
 
 msgid "Bitte den Pfad zum Playbook angeben"
 msgstr "请填写 playbook 的路径"
+
+#, python-format
+msgid "Rolle nicht im Repository gefunden (Branch %(branch)s)"
+msgstr "仓库中未找到角色（分支 %(branch)s）"
+
+#, python-format
+msgid "Task-Datei %(file)s nicht in dieser Rolle gefunden (Branch %(branch)s)"
+msgstr "此角色中未找到任务文件 %(file)s（分支 %(branch)s）"
+
+#, python-format
+msgid "Playbook nicht im Repository gefunden (Branch %(branch)s)"
+msgstr "仓库中未找到 Playbook（分支 %(branch)s）"
 
 msgid "Zwischen 60 Sekunden und 6 Stunden"
 msgstr "介于 60 秒到 6 小时之间"
@@ -1020,6 +1959,16 @@ msgstr "角色的任务文件"
 msgid "SSH-Key für die Hosts"
 msgstr "用于主机的 SSH 密钥"
 
+msgid "Weitere SSH-Keys"
+msgstr "其他 SSH 密钥"
+
+msgid ""
+"Für Hosts mit anderem Schlüssel, höchstens 4. SSH probiert alle Schlüssel "
+"der Reihe nach. Der Benutzer dieser Credentials zählt nicht: bei "
+"verschiedenen Benutzern ansible_user im Inventory setzen"
+msgstr ""
+"用于使用其他密钥的主机，最多 4 个。SSH 会依次尝试所有密钥。不使用这些凭据的用户：若用户不同，请在清单中设置 ansible_user"
+
 msgid "become-Passwort"
 msgstr "become 密码"
 
@@ -1031,23 +1980,22 @@ msgid ""
 "Server"
 msgstr "用于从 Automation Hub 或自建 Galaxy 服务器安装 requirements.yml 的令牌"
 
+msgid "Weitere Credentials"
+msgstr "其他凭据"
+
+msgid ""
+"Credentials eigener Typen, z. B. für eine API; ihre Werte kommen als "
+"Variablen in den Job"
+msgstr "自定义类型的凭据（例如用于 API）；其值以变量形式进入作业"
+
 msgid "Labels"
 msgstr "标签"
 
 msgid "Zum Filtern in der Liste, durch Komma getrennt, z. B. linux, wartung"
 msgstr "用于筛选列表，用逗号分隔，例如 linux, maintenance"
 
-msgid "Environment"
-msgstr "环境"
-
 msgid "Zusätzliche Variablen (YAML)"
 msgstr "附加变量（YAML）"
-
-msgid "Limit"
-msgstr "限制"
-
-msgid "Tags"
-msgstr "标签"
 
 msgid "Skip-Tags"
 msgstr "跳过的标签"
@@ -1091,6 +2039,14 @@ msgid ""
 msgstr ""
 "在运行 playbook 之前，用 ansible-galaxy 安装仓库中的 "
 "collections/requirements.yml、roles/requirements.yml 和 requirements.yml"
+
+msgid "Apply erst nach Check-Mode (Stunden)"
+msgstr "仅在检查模式后才可 Apply（小时）"
+
+msgid ""
+"Apply nur, wenn ein Check-Mode-Lauf seit der letzten Änderung am Template "
+"und innerhalb dieser Zeit ohne Fehler durchlief. 0: aus"
+msgstr "仅当在模板最后一次更改之后、且在此时间内有一次检查模式无失败地完成时才允许 Apply。0：关闭"
 
 msgid "Gleichzeitige Jobs erlauben"
 msgstr "允许并发作业"
@@ -1225,6 +2181,14 @@ msgstr "至少 %(n)s 个字符"
 msgid "%(name)s: Zahl von %(lo)s bis %(hi)s"
 msgstr "%(name)s：%(lo)s 到 %(hi)s 之间的数字"
 
+#, python-format
+msgid "Ungültiger Variablenname: %(n)s"
+msgstr "无效的变量名：%(n)s"
+
+#, python-format
+msgid "Variablen «ansible_…» dürfen beim Start nur Bearbeiter setzen: %(n)s"
+msgstr "只有编辑者可以在启动时设置“ansible_…”变量：%(n)s"
+
 msgid "Environment nicht gefunden"
 msgstr "未找到 Environment"
 
@@ -1256,6 +2220,9 @@ msgstr "不使用 Environment"
 
 msgid "Nur für diesen Job; überschreiben gleichnamige Variablen des Templates"
 msgstr "仅用于此作业；覆盖模板中同名的变量"
+
+msgid "Wie im Template"
+msgstr "与模板相同"
 
 msgid "Fragen"
 msgstr "问题"
@@ -1291,11 +2258,137 @@ msgstr "Viewer"
 msgid "Kurzname"
 msgstr "短名称"
 
+msgid "Wird als Pod-Label gesetzt"
+msgstr "设置为 Pod 标签"
+
+msgid "nodeSelector (YAML)"
+msgstr "nodeSelector（YAML）"
+
+msgid "Tolerations (YAML)"
+msgstr "Tolerations（YAML）"
+
+msgid "CPU pro Job-Pod"
+msgstr "每个作业 Pod 的 CPU"
+
+msgid "Arbeitsspeicher pro Job-Pod"
+msgstr "每个作业 Pod 的内存"
+
 msgid "Projekt nicht gefunden"
 msgstr "未找到项目"
 
+msgid "Kein gültiges YAML"
+msgstr "不是有效的 YAML"
+
+msgid "Zuordnung Label: Wert, z. B. «tachyon/zone: dmz»"
+msgstr "标签: 值 的映射，例如“tachyon/zone: dmz”"
+
+#, python-format
+msgid "Ungültiges Label %(k)s=%(v)s"
+msgstr "无效的标签 %(k)s=%(v)s"
+
+msgid ""
+"Liste von Tolerations, z. B. «- key: dmz, operator: Exists, effect: "
+"NoSchedule»"
+msgstr "Tolerations 列表，例如“- key: dmz, operator: Exists, effect: NoSchedule”"
+
+msgid "Erlaubt sind key, operator, value, effect, tolerationSeconds"
+msgstr "允许：key、operator、value、effect、tolerationSeconds"
+
+msgid "operator ist Equal oder Exists"
+msgstr "operator 为 Equal 或 Exists"
+
+#, python-format
+msgid "Ungültiger key %(k)s"
+msgstr "无效的 key %(k)s"
+
+msgid "value nur mit operator Equal und als gültiger Label-Wert"
+msgstr "value 仅可与 operator Equal 一起使用，且须为有效标签值"
+
+msgid "effect ist NoSchedule, PreferNoSchedule oder NoExecute"
+msgstr "effect 为 NoSchedule、PreferNoSchedule 或 NoExecute"
+
+msgid "tolerationSeconds ist eine ganze Zahl ab 0"
+msgstr "tolerationSeconds 为 0 或以上的整数"
+
+msgid "Projekte"
+msgstr "项目"
+
+msgid "Jobs dieser Projekte laufen mit diesem Profil"
+msgstr "这些项目的作业使用此配置文件运行"
+
+msgid "Nur Knoten mit diesen Labels; leer: alle Knoten"
+msgstr "仅限带有这些标签的节点；留空：所有节点"
+
+msgid "Erlaubt Knoten mit diesen Taints, z. B. reservierte DMZ-Knoten"
+msgstr "允许带有这些污点的节点，例如预留的 DMZ 节点"
+
+msgid "Leer: Wert aus den Einstellungen"
+msgstr "留空：使用设置中的值"
+
+msgid "z. B. 1, 2 oder 500m"
+msgstr "例如 1、2 或 500m"
+
+msgid "z. B. 512Mi oder 2Gi"
+msgstr "例如 512Mi 或 2Gi"
+
 msgid "Das Projekt braucht mindestens einen Owner"
 msgstr "项目至少需要一个 owner"
+
+#, python-format
+msgid "ansible.cfg ist ungültig: %(e)s"
+msgstr "ansible.cfg 无效：%(e)s"
+
+#, python-format
+msgid ""
+"Pfad %(p)s in ansible.cfg liegt ausserhalb des Repositorys und wird "
+"ignoriert"
+msgstr "ansible.cfg 中的路径 %(p)s 位于仓库之外，将被忽略"
+
+#, python-format
+msgid "Diese Einstellungen in ansible.cfg legt Tachyon selbst fest: %(k)s"
+msgstr "Tachyon 会自行设置 ansible.cfg 中的这些选项：%(k)s"
+
+#, python-format
+msgid "%(p)s wird nicht gelesen: nur die ansible.cfg im Hauptordner gilt"
+msgstr "不会读取 %(p)s：只有顶层文件夹中的 ansible.cfg 有效"
+
+#, python-format
+msgid ""
+"Git-Submodule werden nicht geladen (beim Repository einschalten): %(m)s"
+msgstr "未加载 Git 子模块（请在仓库中启用）：%(m)s"
+
+msgid "Git-LFS-Dateien werden nicht geladen (beim Repository einschalten)"
+msgstr "未加载 Git LFS 文件（请在仓库中启用）"
+
+#, python-format
+msgid "%(p)s ist kein gültiges YAML"
+msgstr "%(p)s 不是有效的 YAML"
+
+msgid "Rollen aus requirements.yml"
+msgstr "requirements.yml 中的角色"
+
+msgid "Collections aus requirements.yml"
+msgstr "requirements.yml 中的集合"
+
+msgid "Collections des Runner-Images"
+msgstr "Runner 镜像中的集合"
+
+#, python-format
+msgid "Rolle %(r)s aus %(p)s wird beim Job nicht gefunden"
+msgstr "作业时找不到 %(p)s 中的角色 %(r)s"
+
+#, python-format
+msgid ""
+"Collection für %(r)s steht nicht in requirements.yml: muss im Runner-Image "
+"sein"
+msgstr "%(r)s 的集合不在 requirements.yml 中：必须在 Runner 镜像中"
+
+msgid ""
+"Kein Playbook gefunden (YAML-Datei mit einer Liste von Plays mit hosts:)"
+msgstr "未找到 Playbook（包含带 hosts: 的 play 列表的 YAML 文件）"
+
+msgid "Alles gefunden: jede Rolle, die ein Playbook verwendet, ist erreichbar"
+msgstr "全部找到：Playbook 使用的每个角色都可访问"
 
 msgid ""
 "Nur bei SSH: die Zeile(n) aus known_hosts des Git-Servers, z. B. mit ssh-"
@@ -1339,6 +2432,18 @@ msgstr "凭据"
 msgid "SSH-Host-Key (known_hosts)"
 msgstr "SSH 主机密钥（known_hosts）"
 
+msgid "Git-Submodule laden"
+msgstr "加载 Git 子模块"
+
+msgid "Nur vom gleichen Git-Server, mit demselben Credential"
+msgstr "仅限同一 Git 服务器，使用相同凭据"
+
+msgid "Git-LFS-Dateien laden"
+msgstr "加载 Git LFS 文件"
+
+msgid "Grosse Dateien, die mit Git LFS gespeichert sind"
+msgstr "使用 Git LFS 存储的大文件"
+
 msgid "Ungültige Git-Adresse"
 msgstr "无效的 Git 地址"
 
@@ -1374,6 +2479,48 @@ msgstr "连接成功，但未找到分支 %(branch)s"
 msgid "Verbindung fehlgeschlagen: %(error)s"
 msgstr "连接失败：%(error)s"
 
+msgid "Collection"
+msgstr "集合"
+
+msgid "Rollen"
+msgstr "角色"
+
+msgid "neben dem Playbook (roles/)"
+msgstr "Playbook 旁边（roles/）"
+
+msgid "Collections"
+msgstr "集合"
+
+msgid "Abhängigkeiten"
+msgstr "依赖项"
+
+msgid "keine requirements.yml"
+msgstr "没有 requirements.yml"
+
+msgid "Rollen im Repository"
+msgstr "仓库中的角色"
+
+msgid "keine"
+msgstr "无"
+
+msgid "Collections im Repository"
+msgstr "仓库中的集合"
+
+msgid "Inventories"
+msgstr "清单"
+
+msgid "keine ansible.cfg im Hauptordner"
+msgstr "顶层文件夹中没有 ansible.cfg"
+
+msgid "Suchpfade beim Job"
+msgstr "作业时的搜索路径"
+
+msgid "Vault-Dateien"
+msgstr "Vault 文件"
+
+msgid "Verbindung erfolgreich"
+msgstr "连接成功"
+
 msgid "Host-Muster, z. B. all, webserver oder web01:web02"
 msgstr "主机模式，例如 all、webserver 或 web01:web02"
 
@@ -1394,6 +2541,15 @@ msgstr "无效的主机模式"
 
 msgid "Lege zuerst ein Inventory an"
 msgstr "请先创建清单"
+
+msgid "Commit"
+msgstr "提交"
+
+msgid "Tags überspringen"
+msgstr "跳过标签"
+
+msgid "Optionen"
+msgstr "选项"
 
 msgid ""
 "Host key verification failed: der SSH-Host-Key fehlt in known_hosts oder hat"
@@ -1423,6 +2579,28 @@ msgid ""
 "FQDN angeben"
 msgstr "DNS 解析失败：请在清单中把 ansible_host 设置为 IP 地址或 FQDN"
 
+msgctxt "job output"
+msgid "Fehler"
+msgstr "错误"
+
+#, python-format
+msgid "Der Runner wurde ohne Ergebnis beendet (Exit-Code %(code)s)."
+msgstr "Runner 未产生结果即结束（退出码 %(code)s）。"
+
+msgid ""
+"Der Lauf-Pod ist nicht gestartet (Image, Ressourcen oder Richtlinien prüfen)"
+msgstr "作业 Pod 未启动（请检查镜像、资源或策略）"
+
+msgid "Laufend"
+msgstr "运行中"
+
+msgid "Erfolgreich"
+msgstr "成功"
+
+#, python-format
+msgid "Höchstens %(n)s gespeicherte Filter pro Projekt"
+msgstr "每个项目最多保存 %(n)s 个筛选"
+
 msgid "Check-Mode"
 msgstr "检查模式"
 
@@ -1435,29 +2613,40 @@ msgstr "排队中"
 msgid "Läuft"
 msgstr "运行中"
 
-msgid "Erfolgreich"
-msgstr "成功"
-
-msgid "Fehlgeschlagen"
-msgstr "失败"
-
 msgid "Abgebrochen"
 msgstr "已中止"
 
 msgid "Runner-Fehler"
 msgstr "Runner 错误"
 
-msgid "Laufend"
-msgstr "运行中"
+#, python-format
+msgid ""
+"Apply ist gesperrt: zuerst im Check-Mode starten, mit denselben Werten "
+"(Inventory, Limit, Tags, Variablen). Ein erfolgreicher Check-Mode-Lauf seit "
+"der letzten Änderung und in den letzten %(h)s Stunden gibt Apply frei"
+msgstr ""
+"Apply 已锁定：请先以相同的值（清单、限制、标签、变量）在检查模式下运行。自上次更改以来且在最近 %(h)s 小时内成功的检查模式运行将解锁 "
+"Apply"
 
-msgid "Fehler"
-msgstr "错误"
+#, python-format
+msgid "Dynamisches Inventory %(name)s: kein Credential für die Quelle gewählt"
+msgstr "动态清单 %(name)s：未为来源选择凭据"
 
-msgid "Heute"
-msgstr "今天"
+msgid "Inventory des Ad-hoc-Befehls wurde gelöscht"
+msgstr "临时命令的清单已被删除"
 
-msgid "Immer"
-msgstr "全部时间"
+msgid "Das Repository wurde gelöscht"
+msgstr "仓库已被删除"
+
+msgid ""
+"Das Template wurde nach dem Start geändert; Apply bitte nach einem neuen "
+"Check-Mode-Lauf"
+msgstr "模板在启动后被更改；请重新运行检查模式后再 Apply"
+
+msgid ""
+"Der Worker hat sich während des Jobs beendet. Bitte den Zustand der Hosts "
+"prüfen"
+msgstr "Worker 在作业期间停止。请检查主机状态"
 
 msgid "Der Job ist noch nicht beendet"
 msgstr "作业尚未结束"
@@ -1493,15 +2682,21 @@ msgstr "必须正好 5 个字段：分 时 日 月 星期"
 msgid "kein passender Zeitpunkt in den nächsten Jahren"
 msgstr "未来几年内没有匹配的时间"
 
+msgid "Wochentage"
+msgstr "星期"
+
+msgid "Das Ende muss nach dem Beginn liegen"
+msgstr "结束时间必须晚于开始时间"
+
+msgid "Mindestens einen Wochentag wählen"
+msgstr "请至少选择一个星期几"
+
 #, python-format
 msgid "Ungültiger Cron-Ausdruck: %(err)s"
 msgstr "无效的 Cron 表达式：%(err)s"
 
 msgid "Check-Mode (Drift-Erkennung)"
 msgstr "检查模式（漂移检测）"
-
-msgid "Job-Template"
-msgstr "作业模板"
 
 msgid "Cron-Ausdruck"
 msgstr "Cron 表达式"
@@ -1512,6 +2707,48 @@ msgstr "分 时 日 月 星期，例如「0 3 * * 1-5」= 周一至周五 03:00"
 
 msgid "Inaktive Zeitpläne starten keine Jobs"
 msgstr "未启用的计划不会启动作业"
+
+msgid "Sperrzeit: kein Apply in dieser Zeit"
+msgstr "禁止时段：此期间不能执行 Apply"
+
+msgid "Wartungsfenster: Apply nur in dieser Zeit"
+msgstr "维护窗口：仅在此期间可执行 Apply"
+
+msgid "Jede Woche"
+msgstr "每周"
+
+msgid "Einmalig"
+msgstr "一次"
+
+msgid "Ohne Auswahl gilt es für alle Inventories des Projekts"
+msgstr "未选择时适用于项目的所有清单"
+
+msgid "Wiederholung"
+msgstr "重复"
+
+msgid "Startzeit"
+msgstr "开始时间"
+
+msgid "Endzeit"
+msgstr "结束时间"
+
+msgid "Früher oder gleich wie die Startzeit: endet am nächsten Tag"
+msgstr "早于或等于开始时间：次日结束"
+
+msgid "Ende"
+msgstr "结束"
+
+#, python-format
+msgid "Apply ist gesperrt durch die Sperrzeit «%(name)s»"
+msgstr "Apply 被禁止时段“%(name)s”阻止"
+
+#, python-format
+msgid "Apply ist nur im Wartungsfenster «%(name)s» erlaubt"
+msgstr "仅允许在维护窗口“%(name)s”内执行 Apply"
+
+#, python-format
+msgid "Wieder möglich ab %(when)s"
+msgstr "%(when)s 起可再次执行"
 
 msgid "Format: pfad/zum/secret#schlüssel, z. B. tachyon/web/ssh#private_key"
 msgstr "格式：路径/到/secret#键，例如 tachyon/web/ssh#private_key"
@@ -1526,6 +2763,14 @@ msgstr "%(what)s：没有权限（HTTP %(code)s）"
 #, python-format
 msgid "%(what)s: nicht gefunden"
 msgstr "%(what)s：未找到"
+
+#, python-format
+msgid "%(what)s: keine gültige JSON-Antwort"
+msgstr "%(what)s：JSON 响应无效"
+
+#, python-format
+msgid "%(what)s: kein Token erhalten"
+msgstr "%(what)s：未收到令牌"
 
 #, python-format
 msgid "Schlüssel %(key)s fehlt in %(path)s"
@@ -1598,9 +2843,6 @@ msgstr "仅限 Vault Enterprise / OpenBao"
 msgid "Role-ID"
 msgstr "Role ID"
 
-msgid "Projekte"
-msgstr "项目"
-
 #, python-format
 msgid "«%(name)s» wird noch von Credentials verwendet"
 msgstr "「%(name)s」仍被凭据使用"
@@ -1653,7 +2895,7 @@ msgid "gespeichert, leer lassen = unverändert"
 msgstr "已保存，留空 = 不变"
 
 msgid "Standard"
-msgstr "默认"
+msgstr "标准"
 
 msgid "Ja"
 msgstr "是"
@@ -1761,9 +3003,6 @@ msgstr "服务账户密码"
 msgid "Suchbasis für Benutzer"
 msgstr "用户搜索基准"
 
-msgid "Filter"
-msgstr "筛选"
-
 #, python-brace-format
 msgid "Leer: Standard der Art, braucht {username}"
 msgstr "留空：使用该类型的默认值，需包含 {username}"
@@ -1777,9 +3016,6 @@ msgstr "固定 ID 属性"
 msgid "Nur Mitglieder dieser Gruppe (DN)"
 msgstr "仅限此组成员（DN）"
 
-msgid "Jobs"
-msgstr "作业"
-
 msgid "Grenzen für Jobs und Ad-hoc-Befehle."
 msgstr "作业和临时命令的限制。"
 
@@ -1789,14 +3025,8 @@ msgstr "允许的临时命令模块"
 msgid "Durch Komma getrennt"
 msgstr "以逗号分隔"
 
-msgid "CPU pro Job-Pod"
-msgstr "每个作业 Pod 的 CPU"
-
 msgid "Kubernetes-Angabe, z. B. 1 oder 500m"
 msgstr "Kubernetes 写法，例如 1 或 500m"
-
-msgid "Arbeitsspeicher pro Job-Pod"
-msgstr "每个作业 Pod 的内存"
 
 msgid "Kubernetes-Angabe, z. B. 1Gi"
 msgstr "Kubernetes 写法，例如 1Gi"
@@ -1809,17 +3039,37 @@ msgid ""
 "Job neu installieren"
 msgstr "在此时间内重复使用已安装的集合和角色。0：每个作业都重新安装"
 
+msgid "Job-Output löschen nach (Tage)"
+msgstr "多少天后删除作业输出"
+
+msgid "0: nie löschen"
+msgstr "0：从不删除"
+
+msgid "Jobs löschen nach (Tage)"
+msgstr "多少天后删除作业"
+
 msgid "Backups"
 msgstr "备份"
+
+msgid "Tägliches Backup"
+msgstr "每日备份"
+
+msgid ""
+"Automatisch einmal pro Tag. In Kubernetes startet es der CronJob des Helm-"
+"Charts"
+msgstr "每天自动一次。在 Kubernetes 中由 Helm Chart 的 CronJob 启动"
+
+msgid "Uhrzeit des Backups"
+msgstr "备份时间"
+
+msgid "Zeitzone von Tachyon. Das Backup startet spätestens 15 Minuten danach"
+msgstr "Tachyon 的时区。备份最迟在 15 分钟后开始"
 
 msgid "Anzahl aufbewahrter Backups"
 msgstr "保留的备份数量"
 
-msgid "Tägliches Backup um 02:17"
-msgstr "每天 02:17 备份"
-
-msgid "In Kubernetes macht das der CronJob des Helm-Charts"
-msgstr "在 Kubernetes 中由 Helm Chart 的 CronJob 执行"
+msgid "1 bis 10; ältere werden gelöscht"
+msgstr "1 到 10；较旧的会被删除"
 
 msgid "Monitoring"
 msgstr "监控"
@@ -1851,6 +3101,217 @@ msgid "Domains durch Komma getrennt"
 msgstr "域名，以逗号分隔"
 
 msgid ""
+"Name oder IP des Mailservers, über den Tachyon E-Mails verschickt, z. B. "
+"smtp.office365.com oder der interne Relay-Server"
+msgstr "Tachyon 用来发送邮件的邮件服务器名称或 IP，例如 smtp.office365.com 或内部中继服务器"
+
+msgid ""
+"Port des Mailservers. Üblich: 587 mit STARTTLS, 465 mit SSL, 25 für ein "
+"internes Relay ohne Anmeldung"
+msgstr "邮件服务器端口。常用：STARTTLS 用 587，SSL 用 465，无需登录的内部中继用 25"
+
+msgid ""
+"starttls: Verbindung wird nach dem Start verschlüsselt (Port 587). ssl: von "
+"Anfang an verschlüsselt (Port 465). none: unverschlüsselt, nur im internen "
+"Netz"
+msgstr "starttls：连接建立后再加密（端口 587）。ssl：从一开始就加密（端口 465）。none：不加密，仅限内部网络"
+
+msgid ""
+"Konto für die Anmeldung am Mailserver, oft die Absenderadresse. Leer, wenn "
+"der Server keine Anmeldung verlangt"
+msgstr "登录邮件服务器的账户，通常是发件人地址。服务器不需要登录时留空"
+
+msgid ""
+"Passwort des Mailkontos. Wird verschlüsselt gespeichert und nie wieder "
+"angezeigt"
+msgstr "邮件账户的密码。加密保存，不会再次显示"
+
+msgid ""
+"Adresse, die als Absender in den E-Mails steht. Der Mailserver muss diese "
+"Adresse erlauben"
+msgstr "邮件中显示的发件人地址。邮件服务器必须允许此地址"
+
+msgid ""
+"Text auf dem Knopf der Anmeldeseite, z. B. «Microsoft» oder «Firmenkonto»"
+msgstr "登录页按钮上的文字，例如“Microsoft”或“公司账户”"
+
+msgid ""
+"Adresse des Anmeldedienstes. Entra ID: "
+"https://login.microsoftonline.com/<Tenant-ID>/v2.0, Keycloak: "
+"https://<server>/realms/<realm>, GitLab: https://<gitlab-server>"
+msgstr ""
+"登录服务的地址。Entra ID：https://login.microsoftonline.com/<租户 "
+"ID>/v2.0，Keycloak：https://<服务器>/realms/<realm>，GitLab：https://<gitlab 服务器>"
+
+msgid ""
+"Nur ausfüllen, wenn die Metadaten nicht unter <Issuer>/.well-known/openid-"
+"configuration liegen"
+msgstr "仅当元数据不在 <issuer>/.well-known/openid-configuration 时填写"
+
+msgid ""
+"Kennung der App-Registrierung beim Anmeldedienst (Entra ID: «Anwendungs-ID "
+"(Client)»)"
+msgstr "登录服务中应用注册的 ID（Entra ID：“应用程序(客户端) ID”）"
+
+msgid ""
+"Geheimer Schlüssel der App-Registrierung. Als Weiterleitungs-URL dort "
+"<Tachyon-Adresse>/anmelden/oidc/callback eintragen"
+msgstr "应用注册的密钥。在那里将 <Tachyon 地址>/anmelden/oidc/callback 填为重定向 URL"
+
+msgid "Welche Angaben Tachyon anfragt. Meist reicht «openid email profile»"
+msgstr "Tachyon 请求哪些信息。通常“openid email profile”就够了"
+
+msgid ""
+"Feld im Token, das zum Benutzernamen in Tachyon wird. Leer: "
+"preferred_username (Entra ID: UPN)"
+msgstr "令牌中作为 Tachyon 用户名的字段。留空：preferred_username（Entra ID：UPN）"
+
+msgid ""
+"Feld im Token mit den Gruppen der Person. Damit ordnet Tachyon sie "
+"automatisch Teams zu. Leer: groups"
+msgstr "令牌中包含此人所属组的字段。Tachyon 用它自动分配团队。留空：groups"
+
+msgid ""
+"Nur Konten dieser Domains dürfen sich anmelden, z. B. «firma.ch». Mehrere "
+"durch Komma trennen"
+msgstr "只有这些域的账户可以登录，例如“firma.ch”。多个用逗号分隔"
+
+msgid ""
+"Ja: Wer sich zum ersten Mal anmeldet, bekommt automatisch ein Konto (ohne "
+"Projekte). Nein: Konten legt die Administration vorher an"
+msgstr "是：首次登录的人会自动获得账户（无项目）。否：由管理员预先创建账户"
+
+msgid "Text auf der Anmeldeseite, z. B. «Active Directory» oder «Firmenkonto»"
+msgstr "登录页上的文字，例如“Active Directory”或“公司账户”"
+
+msgid ""
+"ad: Microsoft Active Directory (Benutzername sAMAccountName, verschachtelte "
+"Gruppen). generic: OpenLDAP, 389 DS, FreeIPA (Benutzername uid)"
+msgstr ""
+"ad：Microsoft Active Directory（用户名 sAMAccountName，支持嵌套组）。generic：OpenLDAP、389"
+" DS、FreeIPA（用户名 uid）"
+
+msgid ""
+"Adresse des Domänencontrollers. Empfohlen ldaps://dc01.firma.local (Port "
+"636, verschlüsselt)"
+msgstr "域控制器的地址。推荐：ldaps://dc01.firma.local（端口 636，加密）"
+
+msgid ""
+"Nur bei einer Adresse mit ldap:// (Port 389): Ja verschlüsselt die "
+"Verbindung nach dem Start. Bei ldaps:// nicht nötig"
+msgstr "仅用于 ldap:// 地址（端口 389）：选“是”会在连接建立后加密。使用 ldaps:// 时不需要"
+
+msgid ""
+"Zertifikat der internen Zertifizierungsstelle im PEM-Format (beginnt mit "
+"-----BEGIN CERTIFICATE-----). Ohne passendes Zertifikat lehnt Tachyon die "
+"Verbindung ab"
+msgstr ""
+"内部证书颁发机构的 PEM 格式证书（以 -----BEGIN CERTIFICATE----- 开头）。没有匹配的证书时 Tachyon 会拒绝连接"
+
+msgid ""
+"Dienstkonto, mit dem Tachyon Benutzer sucht, z. B. CN=svc-"
+"tachyon,OU=Dienstkonten,DC=firma,DC=local. Leserechte reichen"
+msgstr ""
+"Tachyon 用来搜索用户的服务账户，例如 CN=svc-tachyon,OU=服务账户,DC=firma,DC=local。只读权限即可"
+
+msgid ""
+"Passwort des Dienstkontos. Wird verschlüsselt gespeichert und nie wieder "
+"angezeigt"
+msgstr "服务账户的密码。加密保存，不会再次显示"
+
+msgid ""
+"Ab dieser OU sucht Tachyon nach Benutzern (inkl. Unter-OUs), z. B. "
+"OU=Benutzer,DC=firma,DC=local"
+msgstr "Tachyon 从此 OU（含子 OU）开始搜索用户，例如 OU=Users,DC=firma,DC=local"
+
+#, python-brace-format
+msgid ""
+"Leer lassen passt meistens. AD-Standard: "
+"(&(objectClass=user)(sAMAccountName={username})). {username} ist der "
+"eingegebene Name"
+msgstr ""
+"通常留空即可。AD 默认：(&(objectClass=user)(sAMAccountName={username}))。{username} "
+"为输入的名称"
+
+msgid ""
+"Leer lassen passt meistens. Standard: sAMAccountName (AD) oder uid (generic)"
+msgstr "通常留空即可。默认：sAMAccountName（AD）或 uid（generic）"
+
+msgid ""
+"Feste ID, die sich bei Umbenennungen nicht ändert. Leer lassen: objectGUID "
+"(AD) oder entryUUID (generic)"
+msgstr "账户重命名时不会改变的固定 ID。留空：objectGUID（AD）或 entryUUID（generic）"
+
+msgid ""
+"Nur Mitglieder dieser Gruppe dürfen sich anmelden (auch verschachtelt in "
+"AD), z. B. CN=Tachyon-Benutzer,OU=Gruppen,DC=firma,DC=local. Leer: alle "
+"Benutzer der Suchbasis"
+msgstr ""
+"只有此组的成员可以登录（AD 中含嵌套成员），例如 CN=Tachyon-"
+"Users,OU=Groups,DC=firma,DC=local。留空：搜索范围内的所有用户"
+
+msgid ""
+"Ansible-Module, die bei Ad-hoc-Befehlen erlaubt sind, z. B. ping, setup, "
+"service, shell. Leer: sichere Standardliste"
+msgstr "临时命令中允许的 Ansible 模块，例如 ping、setup、service、shell。留空：安全的默认列表"
+
+msgid ""
+"Höchstens so viel CPU darf ein Job verbrauchen. 1 = ein Kern, 500m = ein "
+"halber Kern"
+msgstr "一个作业最多可用的 CPU。1 = 一个核心，500m = 半个核心"
+
+msgid ""
+"Höchstens so viel Arbeitsspeicher darf ein Job verbrauchen, z. B. 512Mi oder"
+" 2Gi. Bei zu wenig bricht Kubernetes den Job ab"
+msgstr "一个作业最多可用的内存，例如 512Mi 或 2Gi。太少时 Kubernetes 会终止作业"
+
+msgid ""
+"Collections und Rollen aus requirements.yml werden so lange wiederverwendet "
+"statt bei jedem Job neu geladen. 0 schaltet den Cache aus"
+msgstr "requirements.yml 中的集合和角色在此时间内重复使用，而不是每次作业都重新下载。0 表示关闭缓存"
+
+msgid ""
+"Löscht jede Nacht den Output älterer Jobs. Der Job selbst bleibt mit Status,"
+" Dauer und Ergebnis pro Host erhalten. Gelöschter Output lässt sich nur aus "
+"einem Backup zurückholen"
+msgstr "每晚删除较旧作业的输出。作业本身保留状态、时长和每台主机的结果。已删除的输出只能从备份恢复"
+
+msgid ""
+"Löscht jede Nacht ältere Jobs ganz, auch aus dem Verlauf der Hosts und der "
+"Übersicht. Der letzte Check-Mode- und Apply-Job jedes Templates und das "
+"Prüfprotokoll bleiben erhalten"
+msgstr "每晚彻底删除较旧的作业，包括主机历史和概览中的记录。每个模板最近的检查模式作业和 Apply 作业以及审计日志会保留"
+
+msgid ""
+"Ja: Tachyon erstellt einmal pro Tag ein verschlüsseltes Backup der "
+"Datenbank. Nein: nur noch Backups von Hand"
+msgstr "是：Tachyon 每天对数据库做一次加密备份。否：只进行手动备份"
+
+msgid ""
+"Uhrzeit für das tägliche Backup, am besten nachts, wenn keine Jobs laufen"
+msgstr "每日备份的时间，最好在夜间没有作业运行时"
+
+msgid ""
+"So viele Backups bleiben gespeichert (1 bis 10). Beim nächsten Backup wird "
+"das älteste gelöscht"
+msgstr "保留这么多个备份（1 到 10）。下次备份时删除最旧的"
+
+msgid ""
+"Prometheus schickt dieses Token als «Authorization: Bearer …». Leer: "
+"/metrics ist ausgeschaltet"
+msgstr "Prometheus 以“Authorization: Bearer …”发送此令牌。留空：/metrics 关闭"
+
+msgid ""
+"Nur von diesen Servern dürfen Repositories geklont werden, z. B. "
+"gitlab.firma.ch, github.com. Leer: alle"
+msgstr "只能从这些服务器克隆仓库，例如 gitlab.firma.ch、github.com。留空：全部"
+
+msgid ""
+"Nur an diese Domains darf Tachyon Benachrichtigungen schicken (Teams, Slack,"
+" Webhooks). Schützt davor, Daten an fremde Server zu senden"
+msgstr "Tachyon 只能向这些域发送通知（Teams、Slack、Webhook）。防止数据被发送到外部服务器"
+
+msgid ""
 "Bitte zuerst neu anmelden: Einstellungen lassen sich nur bis 15 Minuten nach"
 " der Anmeldung ändern"
 msgstr "请先重新登录：设置只能在登录后 15 分钟内修改"
@@ -1875,6 +3336,17 @@ msgstr "电子邮件发送配置正确。"
 msgid "Test-Mail an %(to)s gesendet"
 msgstr "测试邮件已发送至 %(to)s"
 
+#, python-format
+msgid "YAML zu gross: mehr als %(n)s Werte (auch über Aliase)"
+msgstr "YAML 过大：超过 %(n)s 个值（含别名）"
+
+#, python-format
+msgid "YAML zu tief verschachtelt: mehr als %(n)s Ebenen"
+msgstr "YAML 嵌套过深：超过 %(n)s 层"
+
+msgid "YAML zu gross: höchstens 1 MB"
+msgstr "YAML 过大：最多 1 MB"
+
 msgid "Gruppe im Identity Provider"
 msgstr "身份提供方中的组"
 
@@ -1890,41 +3362,33 @@ msgstr "手动"
 msgid "aus der Gruppe"
 msgstr "来自组"
 
+msgid "Schneller als das Licht."
+msgstr "比光更快。"
+
+msgid "Sicherer als von Hand."
+msgstr "比手动更安全。"
+
+msgid "Jeder Job isoliert in Kubernetes"
+msgstr "每个作业都在 Kubernetes 中隔离"
+
+msgid "Zugangsdaten verschlüsselt, zweiter Faktor Pflicht"
+msgstr "凭据加密，强制第二因素"
+
 msgid "Anmelden"
 msgstr "登录"
 
-msgid "tachyon anmelden"
-msgstr "tachyon login"
+msgid "Benutzername"
+msgstr "用户名"
 
-#, python-format
-msgid "PLAY [Anmeldung bei %(APP_NAME)s]"
-msgstr "PLAY [登录 %(APP_NAME)s]"
-
-msgid "TASK [Verbindung prüfen]"
-msgstr "TASK [检查连接]"
-
-msgid "TASK [Benutzername]"
-msgstr "TASK [用户名]"
-
-msgid "TASK [Passwort]"
-msgstr "TASK [密码]"
-
-#, python-format
-msgid "# Lokales Konto oder %(name)s-Konto"
-msgstr "# 本地账户或 %(name)s 账户"
-
-msgid "anmeldung"
-msgstr "login"
-
-msgid "oder Enter drücken"
-msgstr "或按 Enter"
+msgid "oder"
+msgstr "或"
 
 #, python-format
 msgid "Mit %(name)s anmelden"
 msgstr "使用 %(name)s 登录"
 
-msgid "Ansible ist eine Marke von Red Hat"
-msgstr "Ansible 是 Red Hat 的商标"
+msgid "Verbindung"
+msgstr "连接"
 
 msgctxt "Mehrzahl"
 msgid "Benutzer"
@@ -1960,6 +3424,12 @@ msgstr "重置密码"
 msgid "Passwort setzen"
 msgstr "设置密码"
 
+#, python-format
+msgid ""
+"Das Passwort von %(username)s wird ersetzt. Bestehende Sitzungen dieses "
+"Benutzers werden beendet"
+msgstr "%(username)s 的密码将被替换。该用户的现有会话将被结束"
+
 msgid "TOTP aktiv"
 msgstr "TOTP 已启用"
 
@@ -1971,6 +3441,12 @@ msgid ""
 "Recovery-Codes übrig: %(left)s. Zurücksetzen bei verlorenem Gerät, die "
 "Person registriert bei der nächsten Anmeldung neu"
 msgstr "剩余恢复码：%(left)s。设备丢失时请重置，该用户下次登录时需重新注册"
+
+#, python-format
+msgid ""
+"MFA von %(username)s zurücksetzen? Die Person registriert bei der nächsten "
+"Anmeldung neu"
+msgstr "重置 %(username)s 的 MFA？此人将在下次登录时重新注册"
 
 msgid "MFA zurücksetzen"
 msgstr "重置 MFA"
@@ -2009,6 +3485,9 @@ msgstr "通过 OIDC 登录，第二个验证因素由登录服务检查"
 
 msgid "Fehlt"
 msgstr "缺失"
+
+msgid "noch nie"
+msgstr "从未"
 
 msgid "Gesperrt"
 msgstr "已锁定"
@@ -2068,9 +3547,6 @@ msgstr "读取并启动"
 msgid "Widerrufen"
 msgstr "已撤销"
 
-msgid "Nie"
-msgstr "从不"
-
 msgid "Noch nie verwendet"
 msgstr "从未使用"
 
@@ -2092,14 +3568,17 @@ msgstr "每条记录一行 JSON，例如用于 SIEM"
 msgid "Filtern"
 msgstr "筛选"
 
-msgid "Zeitraum"
-msgstr "时间范围"
-
 msgid "Zeitpunkt"
 msgstr "时间"
 
 msgid "Details"
 msgstr "详情"
+
+#, python-format
+msgid ""
+"Die ersten %(n)s Einträge in dieser Sortierung. Für mehr den Filter "
+"eingrenzen oder exportieren"
+msgstr "按此排序的前 %(n)s 条记录。如需更多，请缩小筛选范围或导出"
 
 #, python-format
 msgid ""
@@ -2115,16 +3594,29 @@ msgstr "正在备份 …"
 msgid "Backup erstellen"
 msgstr "创建备份"
 
+msgid "Automatisches Backup"
+msgstr "自动备份"
+
+#, python-format
+msgid "Täglich um %(time)s, höchstens %(keep)s Backups"
+msgstr "每天 %(time)s，最多 %(keep)s 个备份"
+
+msgid "Ausgeschaltet"
+msgstr "已关闭"
+
+#, python-format
+msgid "Ändern ist nur bis %(m)s Minuten nach der Anmeldung möglich."
+msgstr "只能在登录后 %(m)s 分钟内修改。"
+
 msgid "Gespeicherte Backups"
 msgstr "已保存的备份"
 
 msgid ""
 "Vollständige Datenbank (pg_dump), verschlüsselt mit AES-256-GCM. "
-"Wiederherstellen nur mit demselben TACHYON_ENCRYPTION_KEYS. Automatisch "
-"täglich um 02:17, die ältesten werden gelöscht"
+"Wiederherstellen nur mit demselben TACHYON_ENCRYPTION_KEYS. Die ältesten "
+"werden gelöscht"
 msgstr ""
-"完整数据库（pg_dump），使用 AES-256-GCM 加密。只能用相同的 TACHYON_ENCRYPTION_KEYS 恢复。每天 02:17 "
-"自动执行，最旧的备份会被删除"
+"完整数据库（pg_dump），使用 AES-256-GCM 加密。只能使用相同的 TACHYON_ENCRYPTION_KEYS 恢复。最旧的会被删除"
 
 #, python-format
 msgid "%(n)s von max. %(keep)s"
@@ -2142,6 +3634,10 @@ msgstr "版本"
 msgid "Größe"
 msgstr "大小"
 
+#, python-format
+msgid "von %(u)s"
+msgstr "由 %(u)s"
+
 msgid "Herunterladen"
 msgstr "下载"
 
@@ -2150,6 +3646,10 @@ msgstr "下载（已加密）"
 
 msgid "Wiederherstellen"
 msgstr "恢复"
+
+#, python-format
+msgid "Backup %(name)s endgültig löschen?"
+msgstr "永久删除备份 %(name)s？"
 
 msgid "Löschen"
 msgstr "删除"
@@ -2162,6 +3662,13 @@ msgstr "文件夹"
 
 msgid "Backup wiederherstellen"
 msgstr "恢复备份"
+
+#, python-format
+msgid ""
+"<b>%(name)s</b> vom %(date)s ersetzt den kompletten aktuellen Stand der "
+"Datenbank. Vorher wird automatisch ein Sicherheits-Backup erstellt. Danach "
+"melden sich alle neu an"
+msgstr "%(date)s 的 <b>%(name)s</b> 将替换当前整个数据库。事先会自动创建安全备份。之后所有人需重新登录"
 
 msgid "Dein Passwort"
 msgstr "你的密码"
@@ -2179,97 +3686,26 @@ msgstr "折叠或展开导航（Ctrl+B）"
 msgid "Navigation (Strg+B)"
 msgstr "导航（Ctrl+B）"
 
+msgid "Suchen"
+msgstr "搜索"
+
+msgid "Suchen (Taste /)"
+msgstr "搜索（按 /）"
+
 msgid "Aktives Projekt"
 msgstr "当前项目"
+
+msgid "Helles oder dunkles Design"
+msgstr "浅色或深色主题"
+
+msgid "Konto und Sicherheit"
+msgstr "账户和安全"
 
 msgid "Abmelden"
 msgstr "退出登录"
 
 msgid "Hauptnavigation"
 msgstr "主导航"
-
-msgid "Start"
-msgstr "开始"
-
-msgid "Übersicht"
-msgstr "概览"
-
-msgid "Mitglieder"
-msgstr "成员"
-
-msgid "Job-Templates"
-msgstr "作业模板"
-
-#, python-format
-msgid "%(n)s fehlgeschlagener Job in 24 h"
-msgid_plural "%(n)s fehlgeschlagene Jobs in 24 h"
-msgstr[0] "24 小时内 %(n)s 个失败的作业"
-
-msgid "Ad-hoc"
-msgstr "临时命令"
-
-msgid "Workflows"
-msgstr "工作流"
-
-#, python-format
-msgid "%(n)s offene Freigabe"
-msgid_plural "%(n)s offene Freigaben"
-msgstr[0] "%(n)s 个待审批"
-
-msgid "Webhooks"
-msgstr "Webhook"
-
-msgid "Zeitpläne"
-msgstr "计划"
-
-msgid "Drift"
-msgstr "漂移"
-
-#, python-format
-msgid "%(n)s Job-Template mit Drift"
-msgid_plural "%(n)s Job-Templates mit Drift"
-msgstr[0] "%(n)s 个作业模板存在漂移"
-
-msgid "Benachrichtigungen"
-msgstr "通知"
-
-msgid "Repositories"
-msgstr "仓库"
-
-msgid "Inventories"
-msgstr "清单"
-
-msgid "Environments"
-msgstr "环境"
-
-msgid "Credentials"
-msgstr "凭据"
-
-msgid "Teams"
-msgstr "团队"
-
-msgid "Secret-Stores"
-msgstr "机密存储"
-
-msgid "Einstellungen"
-msgstr "设置"
-
-msgid "Komponenten"
-msgstr "组件"
-
-#, python-format
-msgid "%(n)s Schwachstelle"
-msgid_plural "%(n)s Schwachstellen"
-msgstr[0] "%(n)s 个漏洞"
-
-msgid "Sicherheit"
-msgstr "安全"
-
-msgid "Hilfe"
-msgstr "帮助"
-
-msgid "Info"
-msgstr "信息"
 
 msgid "Bestätigen"
 msgstr "确认"
@@ -2281,6 +3717,9 @@ msgstr "已登录为 %(user)s"
 #, python-format
 msgid "behoben in %(v)s"
 msgstr "已在 %(v)s 中修复"
+
+msgid "Komponenten"
+msgstr "组件"
 
 msgid "Prüfe …"
 msgstr "正在检查 …"
@@ -2354,9 +3793,19 @@ msgstr "没有已知漏洞"
 msgid "Alles aktuell"
 msgstr "全部为最新"
 
+msgid "Credentials"
+msgstr "凭据"
+
 #, python-format
 msgid "Projekt %(name)s"
 msgstr "项目 %(name)s"
+
+#, python-format
+msgid "Typ %(t)s"
+msgstr "类型 %(t)s"
+
+msgid "Eigene Typen"
+msgstr "自定义类型"
 
 msgid "Geheimnisse werden verschlüsselt gespeichert und nie wieder angezeigt"
 msgstr "机密加密存储，之后不再显示"
@@ -2370,8 +3819,357 @@ msgstr "修改时间"
 msgid "ansible_user aus dem Inventory oder Standard"
 msgstr "使用清单中的 ansible_user 或默认值"
 
+#, python-format
+msgid ""
+"Credential «%(name)s» löschen? Job-Templates, die es nutzen, funktionieren "
+"danach nicht mehr"
+msgstr "删除凭据「%(name)s」？使用它的作业模板将无法运行"
+
 msgid "Noch keine Credentials"
 msgstr "暂无凭据"
+
+msgid ""
+"Meist beginnt es mit einem SSH-Key für die Hosts und einem Token für das "
+"Git-Repository"
+msgstr "通常先添加用于主机的 SSH 密钥和用于 Git 仓库的令牌"
+
+msgid "Credential-Typ"
+msgstr "凭据类型"
+
+msgid "Credential-Typen"
+msgstr "凭据类型"
+
+msgid ""
+"Platzhalter {{ id }} werden durch die Werte des Credentials ersetzt; Jinja "
+"wird nicht ausgewertet. Geheime Felder sind im Output maskiert. "
+"Umgebungsvariablen wie PATH, LD_* oder ANSIBLE_* sind gesperrt"
+msgstr ""
+"占位符 {{ id }} 会被凭据的值替换；不会执行 Jinja。机密字段在输出中被遮蔽。PATH、LD_* 或 ANSIBLE_* 等环境变量被禁止"
+
+msgid ""
+"Eigene Arten von Zugangsdaten, z. B. für eine Firewall-API. In allen "
+"Projekten verfügbar"
+msgstr "自定义的凭据种类，例如用于防火墙 API。在所有项目中可用"
+
+msgid "Neuer Typ"
+msgstr "新建类型"
+
+#, python-format
+msgid "Typ «%(name)s» löschen?"
+msgstr "删除类型“%(name)s”？"
+
+msgid "Noch keine eigenen Typen"
+msgstr "还没有自定义类型"
+
+msgid ""
+"Ein Typ legt Felder fest (z. B. URL und Token) und wie die Werte in den Job "
+"kommen: als Umgebungsvariablen oder Variablen"
+msgstr "类型定义字段（例如 URL 和令牌）以及值如何进入作业：作为环境变量或变量"
+
+msgid "Nicht gespeicherte Änderungen verwerfen?"
+msgstr "放弃未保存的更改？"
+
+msgid "Das Widget konnte nicht geladen werden. Bitte noch einmal versuchen"
+msgstr "无法加载组件，请重试"
+
+msgid "Einstellungen"
+msgstr "设置"
+
+msgid "Rückgängig (Strg+Z)"
+msgstr "撤销（Ctrl+Z）"
+
+msgid "Wiederholen (Strg+Y)"
+msgstr "重做（Ctrl+Y）"
+
+msgid "Widget hinzufügen"
+msgstr "添加组件"
+
+msgid "Als Kopie speichern"
+msgstr "另存为副本"
+
+msgid ""
+"Titel ziehen zum Verschieben, rechten oder unteren Rand oder die Ecke ziehen"
+" für die Grösse"
+msgstr "拖动标题可移动，拖动右边缘、下边缘或角可调整大小"
+
+msgid "Vergrössert Widgets, neben oder unter denen nichts steht"
+msgstr "放大旁边或下方有空位的组件"
+
+msgid "Lücken füllen"
+msgstr "填补空隙"
+
+msgid "Dashboard löschen"
+msgstr "删除仪表板"
+
+#, python-format
+msgid "Dashboard «%(name)s» löschen?"
+msgstr "删除仪表板“%(name)s”？"
+
+msgid "Filtern …"
+msgstr "筛选 …"
+
+msgid "Thema"
+msgstr "主题"
+
+msgid "Kein Treffer"
+msgstr "无匹配项"
+
+msgid "Schliessen"
+msgstr "关闭"
+
+msgid "Darstellung"
+msgstr "显示方式"
+
+msgid "Titel"
+msgstr "标题"
+
+msgid "Diagrammtyp"
+msgstr "图表类型"
+
+msgid "Alle Projekte"
+msgstr "所有项目"
+
+msgid "Text"
+msgstr "文本"
+
+msgid "Daten"
+msgstr "数据"
+
+msgid "Gruppieren nach"
+msgstr "分组依据"
+
+msgid "Anzahl Gruppen"
+msgstr "分组数量"
+
+msgid "Dauer in Minuten"
+msgstr "时长以分钟计"
+
+msgid "Nur Status"
+msgstr "仅状态"
+
+msgid "Nur Modus"
+msgstr "仅模式"
+
+msgid "Aussehen"
+msgstr "样式"
+
+msgid "Leitfarbe"
+msgstr "主色"
+
+msgid "Linienform"
+msgstr "线条形状"
+
+msgid "Linienbreite"
+msgstr "线宽"
+
+msgid "Linienart"
+msgstr "线型"
+
+msgid "Füllung"
+msgstr "填充"
+
+msgid "Punkte"
+msgstr "数据点"
+
+msgid "Legende"
+msgstr "图例"
+
+msgid "Vorschau"
+msgstr "预览"
+
+msgid "Übernehmen"
+msgstr "保存"
+
+msgid "Verschieben mit den Pfeiltasten, Grösse mit Umschalt und Pfeiltasten"
+msgstr "用方向键移动，用 Shift 加方向键调整大小"
+
+msgid "Ziehen zum Verschieben"
+msgstr "拖动以移动"
+
+msgid ""
+"Jeder Punkt ist ein Abschnitt mit abgeschlossenen Jobs. Abschnitte ohne Jobs"
+" werden übersprungen. Grün ab 80 Prozent, gelb ab 50 Prozent, rot darunter"
+msgstr "每个点代表一个有已完成作业的时段。没有作业的时段会被跳过。80% 以上为绿色，50% 以上为黄色，低于 50% 为红色"
+
+msgid ""
+"Job-Templates, deren letzter abgeschlossener Job im Zeitraum fehlgeschlagen "
+"ist, neueste zuerst"
+msgstr "时间范围内最后一次已完成作业失败的作业模板，按时间从新到旧"
+
+msgid "Daten als CSV herunterladen"
+msgstr "将数据下载为 CSV"
+
+msgid "Widget einstellen"
+msgstr "组件设置"
+
+msgid "Einstellen"
+msgstr "设置"
+
+msgid "Widget duplizieren"
+msgstr "复制组件"
+
+msgid "Duplizieren"
+msgstr "复制"
+
+msgid "Widget entfernen"
+msgstr "移除组件"
+
+msgid "Ziehen für die Grösse"
+msgstr "拖动以调整大小"
+
+msgid "Alarm"
+msgstr "告警"
+
+msgid "Benachrichtigungen"
+msgstr "通知"
+
+msgid "Neuer Alarm"
+msgstr "新建告警"
+
+msgid "Neues Dashboard"
+msgstr "新建仪表板"
+
+msgid "Dashboards"
+msgstr "仪表板"
+
+msgid "Womit möchtest du beginnen? Danach lässt sich alles ändern"
+msgstr "您想从什么开始？之后都可以更改"
+
+msgid "Datei wählen"
+msgstr "选择文件"
+
+msgid "Aus Datei laden"
+msgstr "从文件加载"
+
+msgid ""
+"Ein exportiertes Dashboard (JSON) öffnen, prüfen und als eigenes speichern"
+msgstr "打开导出的仪表板（JSON），检查后保存为自己的"
+
+msgid "Laden"
+msgstr "加载"
+
+msgid "Filter entfernen"
+msgstr "移除筛选"
+
+#, python-format
+msgid ""
+"Gezeigt werden die ersten %(n)s Jobs in dieser Sortierung. Mehr stehen in "
+"der CSV-Datei (höchstens 50’000)"
+msgstr "按此排序显示前 %(n)s 个作业。CSV 文件中有更多（最多 50,000 个）"
+
+#, python-format
+msgid ""
+"Gezeigt werden die neuesten %(n)s Jobs. Mehr stehen in der CSV-Datei "
+"(höchstens 50’000)"
+msgstr "显示最新的 %(n)s 个作业。CSV 文件包含更多（最多 50,000 个）"
+
+msgid "Keine Jobs für diesen Filter"
+msgstr "没有符合此筛选条件的作业"
+
+msgid "Kein Zugriff auf das Projekt dieses Widgets, oder es wurde gelöscht"
+msgstr "无权访问此组件的项目，或项目已被删除"
+
+msgid "Wartet seit"
+msgstr "等待开始时间"
+
+msgid "Keine offenen Freigaben"
+msgstr "没有待审批项"
+
+msgid "Keine Daten im Zeitraum"
+msgstr "该时段没有数据"
+
+#, python-format
+msgid "und %(n)s weiterer"
+msgid_plural "und %(n)s weitere"
+msgstr[0] "还有 %(n)s 个"
+
+msgid "zum Vorzeitraum"
+msgstr "与上一时段相比"
+
+msgid "alle erfolgreich"
+msgstr "全部成功"
+
+msgid "teilweise fehlgeschlagen"
+msgstr "部分失败"
+
+msgid "alle fehlgeschlagen"
+msgstr "全部失败"
+
+msgid "Wartend"
+msgstr "排队中"
+
+msgid "Alles in Ordnung"
+msgstr "一切正常"
+
+msgid "Kein Drift"
+msgstr "无漂移"
+
+msgid "Keine fehlgeschlagenen Job-Templates im Zeitraum"
+msgstr "此时间范围内没有失败的作业模板"
+
+msgid "Letzter Job"
+msgstr "上次作业"
+
+msgid "Keine Fehler im Zeitraum"
+msgstr "该时段没有错误"
+
+msgid "Noch leer"
+msgstr "暂无内容"
+
+msgid "Keine abgeschlossenen Jobs"
+msgstr "没有已完成的作业"
+
+#, python-format
+msgid "Erfolgsquote %(rate)s Prozent"
+msgstr "成功率 %(rate)s%%"
+
+msgid "Noch keine abgeschlossenen Jobs"
+msgstr "尚无已完成的作业"
+
+msgid "Fehler mehr als im Vorzeitraum"
+msgstr "个错误，多于上一时段"
+
+msgid "Fehler weniger als im Vorzeitraum"
+msgstr "个错误，少于上一时段"
+
+msgid "Fehler wie im Vorzeitraum"
+msgstr "个错误，与上一时段相同"
+
+msgid "behoben"
+msgstr "已修复"
+
+#, python-format
+msgid "<b>%(n)s</b> Host betroffen"
+msgid_plural "<b>%(n)s</b> Hosts betroffen"
+msgstr[0] "<b>%(n)s</b> 台主机受影响"
+
+#, python-format
+msgid "%(ok)s von %(total)s Jobs"
+msgstr "%(ok)s / %(total)s 个作业"
+
+msgid "Noch keine Jobs"
+msgstr "暂无作业"
+
+msgid "Gerade läuft kein Job"
+msgstr "当前没有作业运行"
+
+msgid "Nächster Start"
+msgstr "下次启动"
+
+msgid "Noch keine Zeitpläne"
+msgstr "暂无计划"
+
+msgid "Keine abgeschlossenen Jobs im Zeitraum"
+msgstr "此时间范围内没有已完成的作业"
+
+msgid "Noch keine Job-Templates"
+msgstr "暂无作业模板"
+
+msgid "Stündlich ansehen"
+msgstr "按小时查看"
+
+msgid "Environments"
+msgstr "环境"
 
 msgid ""
 "Gemeinsame Variablen und Umgebungsvariablen, z. B. pro Stage. Secrets "
@@ -2381,8 +4179,24 @@ msgstr "共享的变量和环境变量，例如按阶段划分。机密应放在
 msgid "Neues Environment"
 msgstr "新建环境"
 
+msgid "Job-Templates"
+msgstr "作业模板"
+
+#, python-format
+msgid "Environment «%(name)s» löschen?"
+msgstr "删除环境「%(name)s」？"
+
 msgid "Noch keine Environments"
 msgstr "暂无环境"
+
+msgid ""
+"Zum Beispiel «Test» und «Produktion» mit je eigenem Proxy oder eigenen NTP-"
+"Servern"
+msgstr "例如“测试”和“生产”，各自使用自己的代理或 NTP 服务器"
+
+#, python-format
+msgid "Die ersten %(n)s Ergebnisse dieses Hosts in dieser Sortierung"
+msgstr "此主机按此排序的前 %(n)s 条结果"
 
 #, python-format
 msgid "Ergebnis dieses Hosts im letzten Job"
@@ -2409,9 +4223,6 @@ msgstr "复制"
 msgid "Beendet"
 msgstr "结束时间"
 
-msgid "Von"
-msgstr "从"
-
 msgid "Ergebnis"
 msgstr "结果"
 
@@ -2421,16 +4232,20 @@ msgstr "最近结果"
 msgid "Host suchen"
 msgstr "搜索主机"
 
-msgid "Letzter Job"
-msgstr "上次作业"
-
 msgid "Keine Hosts für diesen Filter"
 msgstr "没有符合此筛选条件的主机"
 
+msgid "Noch keine Hosts"
+msgstr "还没有主机"
+
 msgid ""
-"Noch keine Ergebnisse. Hosts erscheinen hier, sobald ein Job auf ihnen "
-"gelaufen ist"
-msgstr "暂无结果。主机运行过作业后会显示在这里"
+"Hosts erscheinen hier von selbst, sobald ein Job auf ihnen gelaufen ist"
+msgstr "作业在主机上运行后，主机会自动显示在这里"
+
+#, python-format
+msgid "%(n)s Quelle"
+msgid_plural "%(n)s Quellen"
+msgstr[0] "%(n)s 个来源"
 
 msgid "Scanne Hosts …"
 msgstr "正在扫描主机 …"
@@ -2443,11 +4258,28 @@ msgstr "获取所有主机的 SSH 主机密钥（ssh-keyscan，每台主机最�
 msgid "Host-Keys scannen"
 msgstr "扫描主机密钥"
 
+#, python-format
+msgid "Inventory «%(name)s» löschen?"
+msgstr "删除清单「%(name)s」？"
+
 msgid "Plugin-Konfiguration"
 msgstr "插件配置"
 
 msgid "Die Hosts werden bei jedem Job neu abgefragt"
 msgstr "每次运行作业时重新查询主机"
+
+msgid "Alle Hosts der Quellen"
+msgstr "来源中的所有主机"
+
+#, python-format
+msgid "%(n)s Host"
+msgid_plural "%(n)s Hosts"
+msgstr[0] "%(n)s 台主机"
+
+msgid ""
+"Ansible liest alle Quellen bei jedem Job zusammen; gleichnamige Gruppen "
+"werden vereint"
+msgstr "Ansible 在每次作业时一起读取所有来源；同名组会合并"
 
 msgid "Dieses Inventory wird bei jedem Job frisch aus dem Repository gelesen"
 msgstr "每次运行作业时都会从仓库重新读取此清单"
@@ -2455,19 +4287,14 @@ msgstr "每次运行作业时都会从仓库重新读取此清单"
 msgid "Gruppen und Hosts"
 msgstr "组和主机"
 
-#, python-format
-msgid "%(n)s Host"
-msgid_plural "%(n)s Hosts"
-msgstr[0] "%(n)s 台主机"
-
 msgid "Gruppe"
 msgstr "组"
 
+msgid "Anzahl"
+msgstr "数量"
+
 msgid "Untergruppen"
 msgstr "子组"
-
-msgid "keine"
-msgstr "无"
 
 #, python-format
 msgid "Beim Speichern prüft %(APP_NAME)s das Inventory mit ansible-inventory"
@@ -2504,9 +4331,6 @@ msgstr "比对指纹"
 msgid "Auf dem Server ausführen und mit der Liste unten vergleichen"
 msgstr "在服务器上执行，并与下方列表比对"
 
-msgid "Übernehmen"
-msgstr "保存"
-
 msgid "In known_hosts des Inventars speichern"
 msgstr "保存到清单的 known_hosts"
 
@@ -2542,6 +4366,20 @@ msgstr "已找到"
 msgid "%(k)s Schlüssel"
 msgid_plural "%(k)s Schlüssel"
 msgstr[0] "%(k)s 个密钥"
+
+#, python-format
+msgid ""
+"%(n)s weiteren Eintrag dieses Hosts entfernen, nur diesen Schlüssel behalten"
+msgid_plural ""
+"%(n)s weitere Einträge dieses Hosts entfernen, nur diesen Schlüssel behalten"
+msgstr[0] "删除此主机的另外 %(n)s 个条目，仅保留此密钥"
+
+msgid "Diesen Host übernehmen"
+msgstr "信任此主机"
+
+#, python-format
+msgid "%(name)s übernehmen"
+msgstr "信任 %(name)s"
 
 msgid "Anderer Schlüssel als bisher hinterlegt"
 msgstr "与已保存的密钥不同"
@@ -2585,15 +4423,15 @@ msgid_plural ""
 msgstr[0] "注意：%(n)s 台主机的密钥已更改。旧密钥将被替换。你是否已在服务器上核对指纹？"
 
 msgid ""
-"Tachyon vertraut danach diesen Hosts. Hast du die Fingerprints mit den "
-"Servern verglichen?"
-msgstr "之后 Tachyon 将信任这些主机。你是否已与服务器比对指纹？"
+"Tachyon vertraut danach den ausgewählten Hosts. Hast du ihre Fingerprints "
+"mit den Servern verglichen?"
+msgstr "之后 Tachyon 将信任所选主机。你是否已将其指纹与服务器核对？"
 
 msgid "Wird übernommen …"
 msgstr "正在保存 …"
 
-msgid "Fingerprints stimmen, übernehmen"
-msgstr "指纹一致，保存"
+msgid "Ausgewählte übernehmen"
+msgstr "信任所选项"
 
 msgid ""
 "Ziel-Hosts der Jobs. Statisch hier gepflegt oder als Datei aus einem "
@@ -2609,8 +4447,16 @@ msgstr "运行时"
 msgid "Noch keine Inventories"
 msgstr "暂无清单"
 
+msgid ""
+"Trage zuerst ein, zwei Testserver ein. Weitere Quellen wie Proxmox oder "
+"Azure gehen später"
+msgstr "先添加一两台测试服务器。Proxmox 或 Azure 等其他来源可以稍后再加"
+
 msgid "Recovery-Codes"
 msgstr "恢复码"
+
+msgid "Sicherheit"
+msgstr "安全"
 
 msgid ""
 "Lade die Codes herunter oder drucke sie aus, erst dann geht es weiter. Sie "
@@ -2683,6 +4529,10 @@ msgstr "%(n)s 个已启用"
 msgid "Registriert am %(d)s"
 msgstr "注册于 %(d)s"
 
+#, python-format
+msgid "Security-Key «%(name)s» entfernen?"
+msgstr "移除安全密钥「%(name)s」？"
+
 msgid "Security-Key entfernen"
 msgstr "移除安全密钥"
 
@@ -2731,14 +4581,12 @@ msgstr "TOTP 代码"
 msgid "Anmeldung bestätigen"
 msgstr "确认登录"
 
-msgid "tachyon anmelden --mfa"
-msgstr "tachyon login --mfa"
+msgid "Zweiter Faktor"
+msgstr "第二因素"
 
-msgid "Passwort geprüft"
-msgstr "密码已验证"
-
-msgid "TASK [Security-Key]"
-msgstr "TASK [安全密钥]"
+#, python-format
+msgid "Passwort für %(username)s geprüft. Bestätige jetzt die Anmeldung"
+msgstr "%(username)s 的密码已验证。现在请确认登录"
 
 msgid "Security-Key verwenden"
 msgstr "使用安全密钥"
@@ -2746,20 +4594,20 @@ msgstr "使用安全密钥"
 msgid "Key einstecken und berühren, wenn er blinkt"
 msgstr "插入密钥，闪烁时触摸它"
 
-msgid "TASK [TOTP-Code]"
-msgstr "TASK [TOTP 代码]"
+msgid "oder mit Code"
+msgstr "或使用验证码"
 
-msgid "TASK [Recovery-Code]"
-msgstr "TASK [恢复码]"
+msgid "Code aus der Authenticator-App"
+msgstr "身份验证器应用中的验证码"
 
-msgid "6-stelliger TOTP-Code oder Recovery-Code (XXXXX-XXXXX)"
-msgstr "6 位 TOTP 代码或恢复码（XXXXX-XXXXX）"
-
-msgid "Recovery-Code (XXXXX-XXXXX), falls der Security-Key fehlt"
-msgstr "恢复码（XXXXX-XXXXX），在没有安全密钥时使用"
+msgid "Recovery-Code"
+msgstr "恢复码"
 
 msgid "Code bestätigen"
 msgstr "确认代码"
+
+msgid "Abbrechen und neu anmelden"
+msgstr "取消并重新登录"
 
 msgid "Benachrichtigung"
 msgstr "通知"
@@ -2771,17 +4619,18 @@ msgid "Ereignisse"
 msgstr "事件"
 
 msgid ""
-"Meldungen per E-Mail oder in einen Microsoft-Teams-Kanal, wenn Jobs "
-"fehlschlagen, Drift finden oder erfolgreich sind"
-msgstr "当作业失败、发现漂移或成功时，通过电子邮件或 Microsoft Teams 频道发送消息"
+"Meldungen per E-Mail, Teams, Slack, Mattermost oder Webhook: bei Fehlern, "
+"Drift, Erfolg, Start oder offener Freigabe"
+msgstr "通过电子邮件、Teams、Slack、Mattermost 或 Webhook 发送消息：失败、漂移、成功、启动或待审批时"
 
 msgid "Neuer Kanal"
 msgstr "新建渠道"
 
-msgid ""
-"E-Mail ist nicht eingerichtet. Die Administration setzt dafür "
-"TACHYON_SMTP_HOST und die weiteren SMTP-Einstellungen"
-msgstr "电子邮件未设置。管理员可通过 TACHYON_SMTP_HOST 及其他 SMTP 设置启用"
+msgid "E-Mail ist noch nicht eingerichtet"
+msgstr "尚未设置电子邮件"
+
+msgid "Einstellungen öffnen"
+msgstr "打开设置"
 
 msgid "Zuletzt gesendet"
 msgstr "上次发送"
@@ -2792,6 +4641,12 @@ msgstr "未启用"
 msgid "Webhook-URL (verschlüsselt)"
 msgstr "Webhook URL（已加密）"
 
+msgid "Start"
+msgstr "开始"
+
+msgid "Freigabe"
+msgstr "审批"
+
 msgid "Testnachricht senden"
 msgstr "发送测试消息"
 
@@ -2801,17 +4656,175 @@ msgstr "删除渠道？"
 msgid "Noch keine Kanäle"
 msgstr "暂无渠道"
 
+msgid ""
+"Beginne mit einem Kanal nur für Fehler, sonst liest bald niemand mehr mit"
+msgstr "先建立一个只接收错误的渠道，否则很快就没人看了"
+
+msgid "Alarme"
+msgstr "告警"
+
+msgid ""
+"Tachyon prüft alle 5 Minuten und meldet nur den Wechsel: wenn der Alarm "
+"auslöst und wenn der Wert wieder in Ordnung ist"
+msgstr "Tachyon 每 5 分钟检查一次，仅在状态变化时通知：触发告警时和恢复正常时"
+
+msgid "Bedingung"
+msgstr "条件"
+
+msgid "Aktueller Wert"
+msgstr "当前值"
+
 #, python-format
-msgid "Rollen konnten nicht geladen werden: %(error)s"
-msgstr "无法加载角色：%(error)s"
+msgid "Alarm «%(name)s» löschen?"
+msgstr "删除告警“%(name)s”？"
+
+msgid "Ohne Kanal wird nichts gesendet, der Status ist nur hier sichtbar"
+msgstr "没有渠道则不会发送，状态仅在此处可见"
+
+msgid "Noch keine Alarme"
+msgstr "暂无告警"
+
+#, python-format
+msgid "Repository konnte nicht gelesen werden: %(error)s"
+msgstr "无法读取仓库：%(error)s"
+
+#, python-format
+msgid "%(n)s Playbook"
+msgid_plural "%(n)s Playbooks"
+msgstr[0] "%(n)s 个 Playbook"
+
+#, python-format
+msgid "%(n)s Rolle"
+msgid_plural "%(n)s Rollen"
+msgstr[0] "%(n)s 个角色"
+
+#, python-format
+msgid "%(n)s Tag"
+msgid_plural "%(n)s Tags"
+msgstr[0] "%(n)s 个标签"
+
+#, python-format
+msgid "%(n)s fehlende Rolle"
+msgid_plural "%(n)s fehlende Rollen"
+msgstr[0] "%(n)s 个缺失角色"
+
+msgid "Struktur"
+msgstr "结构"
+
+msgid "Neu lesen"
+msgstr "重新读取"
 
 #, python-format
 msgid "%(n)s Rolle in %(name)s (Branch %(branch)s)"
 msgid_plural "%(n)s Rollen in %(name)s (Branch %(branch)s)"
 msgstr[0] "%(name)s 中有 %(n)s 个角色（分支 %(branch)s）"
 
-msgid "Rollen laden"
-msgstr "加载角色"
+msgid "Klick auf eine Task-Datei übernimmt Rolle und Datei"
+msgstr "点击任务文件即可选用该角色和文件"
+
+msgid "Tags im Repository"
+msgstr "仓库中的标签"
+
+msgid "Aus Repository wählen"
+msgstr "从仓库中选择"
+
+msgid "Nicht im Repository gefunden"
+msgstr "仓库中未找到"
+
+#, python-format
+msgid "Gruppen und Hosts in %(name)s"
+msgstr "%(name)s 中的组和主机"
+
+msgid "Aus Inventory wählen"
+msgstr "从清单中选择"
+
+msgid "Gruppen"
+msgstr "组"
+
+msgid ""
+"Check-Mode (--check --diff), ändert nichts. Zuerst die Fragen beantworten"
+msgstr "检查模式（--check --diff），不做任何更改。请先回答问题"
+
+msgid "Apply gesperrt"
+msgstr "Apply 已锁定"
+
+msgid ""
+"Zuerst im Check-Mode starten: Apply ist erst nach einem erfolgreichen Check-"
+"Mode-Lauf frei"
+msgstr "请先以检查模式启动：检查模式成功运行后才能 Apply"
+
+msgid "Apply: Job ausführen. Zuerst die Fragen beantworten"
+msgstr "Apply：运行作业。请先回答问题"
+
+msgid "Check-Mode (--check --diff), ändert nichts"
+msgstr "检查模式（--check --diff），不做任何更改"
+
+msgid "Apply ausführen"
+msgstr "以应用模式运行"
+
+#, python-format
+msgid ""
+"«%(name)s» wird mit Apply auf dem Inventory «%(t_inventory_name)s» "
+"ausgeführt. Die Änderungen werden auf den Hosts wirklich durchgeführt"
+msgstr "「%(name)s」将以 Apply 模式在清单「%(t_inventory_name)s」上运行。更改会真正应用到主机上"
+
+msgid "Apply: Job ausführen"
+msgstr "应用：运行作业"
+
+msgid "Provisioning-Callback"
+msgstr "预配回调"
+
+msgid ""
+"Der Schlüssel wird nur jetzt angezeigt. Tachyon speichert nur einen Hash "
+"davon"
+msgstr "密钥仅在此时显示。Tachyon 只保存其哈希值"
+
+msgid "Schlüssel"
+msgstr "密钥"
+
+msgid "Auf dem neuen Host, z. B. am Ende von cloud-init:"
+msgstr "在新主机上，例如在 cloud-init 的最后："
+
+#, python-format
+msgid ""
+"Tachyon sucht die IP-Adresse des Aufrufers im Inventory «%(inv)s» (Hostname "
+"oder ansible_host) und startet das Template mit Apply nur für diesen Host. "
+"Funktioniert mit statischen Inventories"
+msgstr ""
+"Tachyon 在清单“%(inv)s”中查找调用方的 IP 地址（主机名或 ansible_host），并仅针对该主机以 Apply "
+"启动模板。适用于静态清单"
+
+msgid "Fertig"
+msgstr "完成"
+
+msgid "Alle sichtbaren"
+msgstr "全部可见项"
+
+#, python-format
+msgid "Job-Template «%(name)s» löschen?"
+msgstr "删除作业模板「%(name)s」？"
+
+msgid ""
+"Ein neuer Host ruft eine URL auf und bekommt diesen Job, nur für sich selbst"
+" (z. B. am Ende von cloud-init)"
+msgstr "新主机调用一个 URL，并仅为自己获取此作业（例如在 cloud-init 结束时）"
+
+msgid ""
+"Callback ausschalten? Hosts mit dem alten Schlüssel bekommen danach keinen "
+"Job mehr"
+msgstr "关闭回调？使用旧密钥的主机将不再获得作业"
+
+msgid "Ausschalten"
+msgstr "关闭"
+
+msgid "Neuen Schlüssel erzeugen? Der alte gilt danach nicht mehr"
+msgstr "生成新密钥？旧密钥将失效"
+
+msgid "Neuer Schlüssel"
+msgstr "新密钥"
+
+msgid "Callback einschalten"
+msgstr "开启回调"
 
 msgid ""
 "Ein Job-Template verbindet Playbook, Inventory und Credentials. Von hier "
@@ -2827,20 +4840,8 @@ msgstr "标签"
 msgid "Playbook / Rolle"
 msgstr "Playbook / 角色"
 
-msgid "Check-Mode mit Start-Formular"
-msgstr "使用启动表单运行检查模式"
-
-msgid "Apply mit Start-Formular"
-msgstr "使用启动表单应用"
-
-msgid "Check-Mode (--check --diff), ändert nichts"
-msgstr "检查模式（--check --diff），不做任何更改"
-
-msgid "Apply ausführen"
-msgstr "以应用模式运行"
-
-msgid "Apply: Job ausführen"
-msgstr "应用：运行作业"
+msgid "alle"
+msgstr "全部"
 
 msgid "Mit Optionen starten"
 msgstr "带选项启动"
@@ -2854,14 +4855,23 @@ msgstr "创建包含所有设置的副本"
 msgid "Keine Job-Templates mit diesem Label"
 msgstr "没有带此标签的作业模板"
 
-msgid "Noch keine Job-Templates"
-msgstr "暂无作业模板"
+msgid ""
+"Es braucht ein Repository, ein Inventory und einen SSH-Key. Dann genügt ein "
+"Klick zum Starten"
+msgstr "需要一个仓库、一个清单和一个 SSH 密钥。之后点击一下即可启动"
 
 msgid "Neues Projekt"
 msgstr "新建项目"
 
 msgid "Du wirst automatisch Owner des Projekts"
 msgstr "你将自动成为该项目的 owner"
+
+msgid "Mitglieder"
+msgstr "成员"
+
+#, python-format
+msgid "%(username)s aus dem Projekt entfernen?"
+msgstr "将 %(username)s 移出项目？"
 
 msgid "Mitglied speichern"
 msgstr "保存成员"
@@ -2878,8 +4888,8 @@ msgstr "请在 <a href=\"%(users_url)s\">管理 › 用户</a> 中创建此人"
 msgid "Eine Person mit Admin-Rechten legt neue Benutzer an"
 msgstr "由具有管理员权限的人创建新用户"
 
-msgid "Rollen"
-msgstr "角色"
+msgid "Teams"
+msgstr "团队"
 
 msgid "Berechtigungen"
 msgstr "权限"
@@ -2903,6 +4913,178 @@ msgid "Noch keine Projekte"
 msgstr "暂无项目"
 
 msgid ""
+"Ein Projekt pro Team oder Kunde. Wer nicht Mitglied ist, sieht nichts davon"
+msgstr "每个团队或客户一个项目。非成员看不到其中任何内容"
+
+msgid "Runner-Profil"
+msgstr "Runner 配置文件"
+
+msgid "Runner-Profile"
+msgstr "Runner 配置文件"
+
+msgid ""
+"Job-Pods tragen die Labels tachyon/project und tachyon/runner-profile. Damit"
+" lassen sich eigene NetworkPolicies pro Projekt oder Profil schreiben, z. B."
+" Zugriff nur auf das DMZ-Netz"
+msgstr ""
+"作业 Pod 带有 tachyon/project 和 tachyon/runner-profile 标签。因此可以按项目或配置文件编写自己的 "
+"NetworkPolicy，例如仅允许访问 DMZ 网络"
+
+msgid ""
+"Wo die Jobs eines Projekts in Kubernetes laufen: eigene Knoten, z. B. in der"
+" DMZ, und eigene Grenzen"
+msgstr "项目作业在 Kubernetes 中的运行位置：专用节点（例如 DMZ 中）和专用限制"
+
+msgid "Neues Profil"
+msgstr "新建配置文件"
+
+msgid "Knoten"
+msgstr "节点"
+
+msgid "Grenzen"
+msgstr "限制"
+
+#, python-format
+msgid "%(n)s Toleration"
+msgid_plural "%(n)s Tolerations"
+msgstr[0] "%(n)s 个 toleration"
+
+#, python-format
+msgid ""
+"Profil «%(name)s» löschen? Die Projekte laufen danach wieder auf allen "
+"Knoten"
+msgstr "删除配置文件“%(name)s”？之后这些项目将再次在所有节点上运行"
+
+msgid "Noch keine Runner-Profile"
+msgstr "尚无 Runner 配置文件"
+
+msgid ""
+"Ohne Profil laufen Jobs auf allen Knoten mit den Grenzen aus den "
+"Einstellungen. Ein Profil legt Knoten (nodeSelector, Tolerations) und "
+"Grenzen für ausgewählte Projekte fest"
+msgstr "没有配置文件时，作业以设置中的限制在所有节点上运行。配置文件为所选项目指定节点（nodeSelector、tolerations）和限制"
+
+#, python-format
+msgid "%(n)s Zeile"
+msgid_plural "%(n)s Zeilen"
+msgstr[0] "%(n)s 行"
+
+msgid "aus requirements.yml"
+msgstr "来自 requirements.yml"
+
+msgid "Collection im Repository"
+msgstr "仓库中的集合"
+
+msgid "muss im Runner-Image sein"
+msgstr "必须在 Runner 镜像中"
+
+msgid "Name mit Variable, erst beim Job bekannt"
+msgstr "名称含变量，作业时才确定"
+
+msgid "wird nicht gefunden"
+msgstr "找不到"
+
+msgid ""
+"Mit Ansible Vault verschlüsselt. Für Jobs braucht das Template ein Vault-"
+"Credential; der Inhalt wird hier nicht angezeigt"
+msgstr "使用 Ansible Vault 加密。作业需要模板配置 Vault 凭据；此处不显示内容"
+
+msgid "Binärdatei oder zu gross für die Vorschau"
+msgstr "二进制文件或文件过大，无法预览"
+
+msgid ""
+"Prüft Playbooks und Rollen auf Fehler und bewährte Regeln. Läuft als eigener"
+" Job ohne Zugang zu den Hosts. Eine Datei .ansible-lint im Repository wird "
+"berücksichtigt"
+msgstr "检查 Playbook 和角色中的错误与最佳实践。作为独立作业运行，无法访问主机。会采用仓库中的 .ansible-lint 文件"
+
+msgid "Geprüft wurde ein früherer Commit"
+msgstr "检查的是较早的提交"
+
+msgid "älterer Stand"
+msgstr "较早提交"
+
+#, python-format
+msgid "%(n)s Befund"
+msgid_plural "%(n)s Befunde"
+msgstr[0] "%(n)s 个问题"
+
+msgid "Keine Befunde"
+msgstr "没有问题"
+
+msgid "Prüfung läuft"
+msgstr "正在检查"
+
+msgid "Neu prüfen"
+msgstr "重新检查"
+
+msgid "Prüfen"
+msgstr "检查"
+
+msgid "Regel in der Dokumentation"
+msgstr "文档中的规则"
+
+#, python-format
+msgid "Gezeigt werden %(n)s von %(total)s Befunden."
+msgstr "显示 %(total)s 个问题中的 %(n)s 个。"
+
+msgid "Erreichbar"
+msgstr "可访问"
+
+msgid "Nicht geprüft"
+msgstr "未检查"
+
+msgid "Repositories"
+msgstr "仓库"
+
+#, python-format
+msgid "%(n)s Datei"
+msgid_plural "%(n)s Dateien"
+msgstr[0] "%(n)s 个文件"
+
+msgid "Neu laden"
+msgstr "重新加载"
+
+msgid "Repository nicht erreichbar"
+msgstr "无法访问仓库"
+
+msgid "Dateien"
+msgstr "文件"
+
+msgid "gekürzt"
+msgstr "已截断"
+
+msgid "Prüfung"
+msgstr "检查"
+
+msgid ""
+"Tachyon prüft mit denselben Suchpfaden wie beim Job, ob jede Rolle gefunden "
+"wird, die ein Playbook verwendet. Nichts aus dem Repository wird dabei "
+"ausgeführt"
+msgstr "Tachyon 使用与作业相同的搜索路径检查 Playbook 使用的每个角色是否能找到。不会执行仓库中的任何内容"
+
+#, python-format
+msgid "%(n)s Hinweis"
+msgid_plural "%(n)s Hinweise"
+msgstr[0] "%(n)s 条提示"
+
+#, python-format
+msgid "%(n)s weiterer"
+msgid_plural "%(n)s weitere"
+msgstr[0] "另外 %(n)s 个"
+
+msgid "Links eine Datei anklicken, um sie anzusehen"
+msgstr "点击左侧的文件进行查看"
+
+msgid ""
+"Was Tachyon im Repository erkennt. Gelb markierte Einstellungen in "
+"ansible.cfg legt Tachyon selbst fest. Suchpfade: in dieser Reihenfolge sucht"
+" Ansible beim Job; Pfade ausserhalb des Repositorys werden ignoriert"
+msgstr ""
+"Tachyon 在仓库中检测到的内容。ansible.cfg 中以琥珀色标记的设置由 Tachyon 自行设置。搜索路径：作业时 Ansible "
+"按此顺序搜索；仓库之外的路径会被忽略"
+
+msgid ""
 "Git-Repositories mit den Playbooks. Jeder Job klont sie frisch auf einen "
 "festen Commit"
 msgstr "存放 playbook 的 Git 仓库。每个作业都会在固定提交上重新克隆"
@@ -2910,11 +5092,45 @@ msgstr "存放 playbook 的 Git 仓库。每个作业都会在固定提交上重
 msgid "Neues Repository"
 msgstr "新建仓库"
 
+msgid "Inhalt und Struktur"
+msgstr "内容和结构"
+
 msgid "Verbindung testen"
 msgstr "测试连接"
 
+#, python-format
+msgid "Repository «%(name)s» löschen?"
+msgstr "删除仓库「%(name)s」？"
+
 msgid "Noch keine Repositories"
 msgstr "暂无仓库"
+
+msgid ""
+"Verbinde das Git-Repository mit deinen Playbooks. Danach stehen Playbooks "
+"und Rollen zur Auswahl"
+msgstr "连接存放 playbook 的 Git 仓库，之后即可选择其中的 playbook 和角色"
+
+msgid "Was ist schiefgelaufen"
+msgstr "出错原因"
+
+msgid ""
+"Ein Klick auf einen Eintrag zeigt die Stelle im Job-Output. Fehler, die das "
+"Playbook ignoriert oder abfängt, fehlen hier"
+msgstr "点击条目可跳转到作业输出中的对应位置。playbook 忽略或捕获的错误不在此列出"
+
+msgid "Keine lesbare Meldung, Details im Job-Output"
+msgstr "没有可读的消息，详情见作业输出"
+
+msgid "Ganze Meldung"
+msgstr "完整消息"
+
+msgid "Weniger"
+msgstr "收起"
+
+#, python-format
+msgid "%(n)s weitere Fehlermeldung im Job-Output"
+msgid_plural "%(n)s weitere Fehlermeldungen im Job-Output"
+msgstr[0] "作业输出中还有 %(n)s 条错误消息"
 
 #, python-format
 msgid ""
@@ -2931,11 +5147,32 @@ msgstr "诊断"
 msgid "Ergebnis pro Host"
 msgstr "各主机结果"
 
+msgid ""
+"Die Zahlen sind Tasks: wie viele auf dem Host ohne Änderung liefen, etwas "
+"geändert haben oder fehlgeschlagen sind"
+msgstr "数字表示任务数：在主机上无更改、有更改或失败的任务各有多少"
+
 msgid "Alle Hosts"
 msgstr "所有主机"
 
 msgid "Verlauf dieses Hosts"
 msgstr "此主机的历史记录"
+
+#, python-format
+msgid "Gezeigt werden %(n)s von %(total)s Hosts, Probleme zuerst"
+msgstr "显示 %(total)s 台主机中的 %(n)s 台，问题优先"
+
+msgid "Befunde im Repository ansehen"
+msgstr "在仓库中查看问题"
+
+msgid "ansible-lint prüft nur den Code, auf den Hosts lief nichts"
+msgstr "ansible-lint 仅检查代码，未在主机上执行任何操作"
+
+msgid "Mit dem letzten erfolgreichen Job davor vergleichen"
+msgstr "与之前最近一次成功的作业比较"
+
+msgid "Vergleichen"
+msgstr "比较"
 
 msgid "Job stoppen"
 msgstr "停止作业"
@@ -3018,8 +5255,55 @@ msgstr "命令将在主机上真实执行"
 msgid "Befehl starten"
 msgstr "运行命令"
 
-msgid "Gestartet"
-msgstr "启动时间"
+msgid "Jobs vergleichen"
+msgstr "比较作业"
+
+msgid "Vergleich"
+msgstr "对比"
+
+msgid "Vergleichen mit"
+msgstr "比较对象"
+
+msgid "Anzeigen"
+msgstr "显示"
+
+msgid "Noch kein erfolgreicher Job zum Vergleichen"
+msgstr "尚无可比较的成功作业"
+
+msgid "Einstellung"
+msgstr "设置"
+
+msgid "Hosts mit anderem Ergebnis"
+msgstr "结果不同的主机"
+
+#, python-format
+msgid "%(n)s Host gleich"
+msgid_plural "%(n)s Hosts gleich"
+msgstr[0] "%(n)s 台主机相同"
+
+msgid "Gleich"
+msgstr "相同"
+
+msgid "Alle Hosts haben dasselbe Ergebnis"
+msgstr "所有主机结果相同"
+
+msgid "Tasks"
+msgstr "任务"
+
+msgid "Unterschiede"
+msgstr "差异"
+
+msgid "Task"
+msgstr "任务"
+
+msgid "Der Output wurde nach Ablauf der Aufbewahrungsfrist gelöscht"
+msgstr "输出已在保留期后删除"
+
+msgid "Alle Tasks haben dasselbe Ergebnis"
+msgstr "所有任务结果相同"
+
+msgid "Keine Tasks im Output"
+msgstr "输出中没有任务"
 
 #, python-format
 msgid "Rerun von Job #%(n)s"
@@ -3038,6 +5322,12 @@ msgstr "作业输出"
 msgid "Output durchsuchen"
 msgstr "搜索输出"
 
+msgid "Tasks zuklappen"
+msgstr "折叠任务"
+
+msgid "Tasks aufklappen"
+msgstr "展开任务"
+
 msgid "Nur changed und failed"
 msgstr "仅显示 changed 和 failed"
 
@@ -3047,8 +5337,27 @@ msgstr "自动滚动"
 msgid "Ganzen Output kopieren"
 msgstr "复制全部输出"
 
+msgid "Vergrössern (Esc schliesst)"
+msgstr "放大（按 Esc 关闭）"
+
+msgid "Output vergrössern"
+msgstr "放大输出"
+
 msgid "Output als Textdatei herunterladen"
 msgstr "将输出下载为文本文件"
+
+#, python-format
+msgid "Gezeigt werden die letzten %(n)s Zeilen."
+msgstr "显示最后 %(n)s 行。"
+
+msgid "Ganzen Output herunterladen"
+msgstr "下载完整输出"
+
+msgid "Dieser Job hat keinen Output"
+msgstr "此作业没有输出"
+
+msgid "Warte auf Output"
+msgstr "正在等待输出"
 
 #, python-format
 msgid "%(name)s starten"
@@ -3066,8 +5375,17 @@ msgstr "作为编辑者，你可以更改此作业的所有值。已填入模板
 msgid "--check --diff, ändert nichts"
 msgstr "--check --diff，不做任何更改"
 
+msgid "Erst nach einem erfolgreichen Check-Mode mit denselben Werten"
+msgstr "需先以相同的值成功运行检查模式"
+
 msgid "Änderungen werden auf den Hosts durchgeführt"
 msgstr "将在主机上执行更改"
+
+msgid "Im Check-Mode starten"
+msgstr "以检查模式启动"
+
+msgid "Mit Apply starten"
+msgstr "以 Apply 启动"
 
 msgid "Job starten"
 msgstr "启动作业"
@@ -3077,16 +5395,81 @@ msgid "%(n)s Fehler als gelesen markieren"
 msgid_plural "%(n)s Fehler als gelesen markieren"
 msgstr[0] "将 %(n)s 个失败标记为已读"
 
-msgid "Dauer"
-msgstr "持续时间"
+msgid "Alle Modi"
+msgstr "所有模式"
 
-msgid "Keine Jobs für diesen Filter"
-msgstr "没有符合此筛选条件的作业"
+msgid "Suche leeren"
+msgstr "清除搜索"
+
+msgid "Filter löschen"
+msgstr "删除筛选"
+
+msgid "Diesen Filter speichern als …"
+msgstr "将此筛选保存为…"
+
+msgid "Name des Filters"
+msgstr "筛选名称"
+
+msgid "Filter speichern"
+msgstr "保存筛选"
+
+#, python-format
+msgid "Gezeigt werden die ersten %(n)s Jobs in dieser Sortierung"
+msgstr "按此排序显示前 %(n)s 个作业"
+
+#, python-format
+msgid "Gezeigt werden die neuesten %(n)s Jobs"
+msgstr "显示最新的 %(n)s 个作业"
 
 msgid ""
-"Letzter Check-Mode-Lauf pro Job-Template. Hosts mit «changed» weichen vom "
-"Playbook ab"
-msgstr "每个作业模板最近一次检查模式运行。标记为「changed」的主机与 Playbook 不一致"
+"Starte ein Job-Template im Check-Mode: Du siehst, was passieren würde, ohne "
+"etwas zu ändern"
+msgstr "以检查模式启动作业模板：可以看到会发生什么，而不做任何更改"
+
+msgid "Zu den Job-Templates"
+msgstr "前往作业模板"
+
+msgid "Passt der Zustand der Hosts noch zum Playbook?"
+msgstr "主机状态是否仍与 Playbook 一致？"
+
+msgid "Zeitpläne"
+msgstr "计划"
+
+msgid "Was ist Drift?"
+msgstr "什么是漂移？"
+
+msgid ""
+"Ein Playbook beschreibt, wie ein Host aussehen soll. Drift bedeutet: Der "
+"Host sieht inzwischen anders aus, zum Beispiel weil jemand von Hand etwas "
+"geändert hat oder weil es neue Updates gibt."
+msgstr "Playbook 描述主机应有的状态。漂移表示主机现在已与之不同，例如有人手动更改了内容，或有新的更新。"
+
+msgid ""
+"Der Check-Mode vergleicht jeden Host mit dem Playbook. Auf den Hosts wird "
+"dabei nichts geändert."
+msgstr "检查模式将每台主机与 Playbook 进行比较，不会更改主机上的任何内容。"
+
+msgid "Ansehen"
+msgstr "查看"
+
+msgid ""
+"«changed» heisst: Apply würde hier etwas ändern. Der Job zeigt, welcher Task"
+" und welche Zeilen abweichen."
+msgstr "“changed”表示 Apply 会在此处进行更改。作业会显示哪个任务和哪些行不同。"
+
+msgid "Beheben"
+msgstr "修复"
+
+msgid ""
+"Apply bringt die Hosts auf den Stand des Playbooks. War die Änderung "
+"gewollt, passt man das Playbook an."
+msgstr "Apply 使主机恢复到 Playbook 描述的状态。如果更改是有意的，则应调整 Playbook。"
+
+msgid ""
+"Ein Zeitplan im Check-Mode prüft zum Beispiel jede Nacht automatisch. Tasks "
+"mit command oder shell überspringt der Check-Mode meistens, dort bleibt "
+"Drift unsichtbar."
+msgstr "检查模式的计划可自动检查，例如每晚一次。检查模式通常会跳过使用 command 或 shell 的任务，因此无法发现那里的漂移。"
 
 msgid "Letzte Prüfung"
 msgstr "上次检查"
@@ -3096,14 +5479,23 @@ msgid "Drift auf %(n)s Host"
 msgid_plural "Drift auf %(n)s Hosts"
 msgstr[0] "%(n)s 台主机存在漂移"
 
-msgid "Kein Drift"
-msgstr "无漂移"
+msgid ""
+"Nach der Prüfung lief Apply ohne Fehler auf diesen Hosts. Eine neue Prüfung "
+"bestätigt es"
+msgstr "检查之后，Apply 已在这些主机上无错误运行。重新检查可确认"
+
+#, python-format
+msgid "Apply danach, Job #%(n)s"
+msgstr "之后已 Apply，作业 #%(n)s"
 
 msgid "Prüfung fehlgeschlagen"
 msgstr "检查失败"
 
 msgid "Noch nie im Check-Mode geprüft"
 msgstr "从未在检查模式下检查过"
+
+msgid "Drift braucht ein Job-Template, das regelmässig im Check-Mode läuft"
+msgstr "偏差检测需要一个定期以检查模式运行的作业模板"
 
 msgid ""
 "Job-Templates automatisch starten. Im Check-Mode erkennt Tachyon Drift: "
@@ -3113,14 +5505,52 @@ msgstr "自动启动作业模板。在检查模式下，Tachyon 会检测漂移�
 msgid "Neuer Zeitplan"
 msgstr "新建计划"
 
-msgid "Nächster Start"
-msgstr "下次启动"
-
 msgid "Zeitplan löschen?"
 msgstr "删除计划？"
 
-msgid "Noch keine Zeitpläne"
-msgstr "暂无计划"
+msgid ""
+"Guter Anfang: jede Nacht ein Job im Check-Mode. Er ändert nichts und zeigt "
+"am Morgen, wo etwas abweicht"
+msgstr "好的开始：每晚以检查模式运行一个作业。它不做任何更改，早上即可看到哪里有偏差"
+
+msgid "Sperrzeiten und Wartungsfenster"
+msgstr "禁止时段和维护窗口"
+
+msgid ""
+"Legt fest, wann Apply starten darf, egal ob von Hand, per API, Zeitplan, "
+"Workflow oder Webhook. Der Check-Mode ist immer erlaubt. Bearbeiten dürfen "
+"es nur Owner"
+msgstr "规定何时可以启动 Apply，无论手动、API、计划、工作流还是 Webhook。检查模式始终允许。只有 Owner 可以编辑"
+
+msgid "Neues Zeitfenster"
+msgstr "新建时间窗口"
+
+msgid "Zeit"
+msgstr "时间"
+
+msgid "Sperrzeit"
+msgstr "禁止时段"
+
+msgid "Wartungsfenster"
+msgstr "维护窗口"
+
+#, python-format
+msgid "Aktiv bis %(t)s"
+msgstr "有效至 %(t)s"
+
+#, python-format
+msgid "Ab %(t)s"
+msgstr "%(t)s 起"
+
+msgid "Abgelaufen"
+msgstr "已过期"
+
+#, python-format
+msgid "Zeitfenster «%(name)s» löschen?"
+msgstr "删除时间窗口“%(name)s”？"
+
+msgid "Keine Zeitfenster: Apply ist jederzeit erlaubt"
+msgstr "没有时间窗口：可随时执行 Apply"
 
 #, python-format
 msgid ""
@@ -3140,7 +5570,13 @@ msgstr "每 15 分钟"
 msgid "sonntags um 22:00"
 msgstr "每周日 22:00"
 
+msgid "Zeitfenster"
+msgstr "时间窗口"
+
 msgid "Secret-Store"
+msgstr "机密存储"
+
+msgid "Secret-Stores"
 msgstr "机密存储"
 
 msgid ""
@@ -3171,27 +5607,25 @@ msgstr "删除机密存储？"
 msgid "Noch keine Secret-Stores"
 msgstr "暂无机密存储"
 
-msgid "Eine Variable auf dem Server hat Vorrang und sperrt das Feld"
-msgstr "服务器上的变量优先，并锁定该字段"
-
-#, python-format
-msgid "Ändern ist nur bis %(m)s Minuten nach der Anmeldung möglich."
-msgstr "只能在登录后 %(m)s 分钟内修改。"
-
-msgid "Neu anmelden"
-msgstr "重新登录"
+msgid ""
+"Nur nötig, wenn deine Passwörter schon in Vault, OpenBao oder Azure liegen. "
+"Sonst genügen Credentials"
+msgstr "仅当密码已存放在 Vault、OpenBao 或 Azure 中时才需要，否则使用凭据即可"
 
 msgid "Test-Mail an mich"
 msgstr "发送测试邮件给我"
+
+msgid "Eine Variable auf dem Server hat Vorrang und sperrt das Feld"
+msgstr "服务器上的变量优先，并锁定该字段"
+
+msgid "Neu anmelden"
+msgstr "重新登录"
 
 msgid "Team"
 msgstr "团队"
 
 msgid "Team löschen? Die Mitglieder verlieren den Zugriff über dieses Team"
 msgstr "删除团队？成员将失去通过该团队获得的访问权限"
-
-msgid "Fertig"
-msgstr "完成"
 
 msgid "Projekte und Rollen"
 msgstr "项目和角色"
@@ -3205,6 +5639,19 @@ msgstr "新建团队"
 msgid "Noch keine Teams"
 msgstr "暂无团队"
 
+msgid ""
+"Ein Team gibt allen Mitgliedern eine Rolle in Projekten. Mitglieder von Hand"
+" eintragen oder bei der Anmeldung aus einer Gruppe in Entra ID, Keycloak "
+"oder Active Directory übernehmen"
+msgstr ""
+"团队为所有成员授予项目中的角色。可手动添加成员，或在登录时从 Entra ID、Keycloak 或 Active Directory 的组中同步"
+
+msgid "aus"
+msgstr "已关闭"
+
+msgid "Nächster Fehler"
+msgstr "下一个错误"
+
 msgid "Anfrage fehlgeschlagen"
 msgstr "请求失败"
 
@@ -3214,6 +5661,14 @@ msgstr "已取消、超时或密钥未注册。请重试"
 
 msgid "Adresse passt nicht zur Konfiguration (TACHYON_WEBAUTHN_ORIGINS)"
 msgstr "地址与配置不符（TACHYON_WEBAUTHN_ORIGINS）"
+
+msgid "Bestätigt"
+msgstr "已确认"
+
+msgid ""
+"Security-Keys funktionieren nicht mit einer IP-Adresse. Tachyon über den "
+"Namen öffnen, lokal: http://localhost:8000"
+msgstr "安全密钥无法与 IP 地址一起使用。请通过名称打开 Tachyon，本地为：http://localhost:8000"
 
 msgid ""
 "Dieser Browser unterstützt keine Security-Keys. Nutze einen aktuellen "
@@ -3238,6 +5693,12 @@ msgstr "无法进行检查"
 msgid "Wechseln"
 msgstr "切换"
 
+msgid "Oben anheften"
+msgstr "置顶"
+
+msgid "Oben anheften oder lösen"
+msgstr "置顶或取消置顶"
+
 msgid "Eigenen Zeitraum wählen"
 msgstr "选择自定义时间范围"
 
@@ -3249,6 +5710,9 @@ msgstr "到"
 
 msgid "Anwenden"
 msgstr "应用"
+
+msgid "Hilfe"
+msgstr "帮助"
 
 msgid "Wie die Teile zusammenhängen und wer was darf"
 msgstr "各部分如何关联以及谁能做什么"
@@ -3309,9 +5773,6 @@ msgstr "实际运行：在主机上执行更改"
 
 msgid "Ein geplanter Check-Mode meldet changed: der Host weicht vom Soll ab"
 msgstr "计划的检查模式报告 changed：主机偏离期望状态"
-
-msgid "Survey"
-msgstr "问卷"
 
 msgid "Fragen beim Start; die Antworten werden zu Variablen"
 msgstr "启动时的问题；答案成为变量"
@@ -3374,8 +5835,55 @@ msgid ""
 "die Zeile"
 msgstr "YAML 字段在输入时即被检查；点击错误可跳到对应行"
 
+msgid "Zeitraum und Aktionen"
+msgstr "时段与操作"
+
+msgid "Startseite"
+msgstr "首页"
+
+msgid "Diashow: Dashboards nacheinander zeigen"
+msgstr "轮播：依次显示仪表板"
+
+msgid "Vollbild für einen Wandbildschirm (Esc beendet)"
+msgstr "用于墙面显示的全屏（Esc 退出）"
+
+msgid "Dashboard als Datei herunterladen (JSON)"
+msgstr "将仪表板下载为文件（JSON）"
+
+msgid "Anpassen"
+msgstr "自定义"
+
+msgid "Weitere Dashboards"
+msgstr "更多仪表板"
+
+msgid "Klicken zum Umbenennen"
+msgstr "点击重命名"
+
+msgid "geteilt"
+msgstr "已共享"
+
+msgid "Dauer pro Dashboard"
+msgstr "每个仪表板的时长"
+
+msgid "Wie eingestellt"
+msgstr "按设置"
+
+msgid "Diashow anhalten oder fortsetzen (Leertaste)"
+msgstr "暂停或继续轮播（空格键）"
+
+msgid "Vollbild beenden (Esc)"
+msgstr "退出全屏（Esc）"
+
+#, python-format
+msgid "%(n)s neue Schwachstelle"
+msgid_plural "%(n)s neue Schwachstellen"
+msgstr[0] "%(n)s 个新漏洞"
+
 msgid "in installierten Komponenten. Details und verfügbare Fixes ansehen"
 msgstr "存在于已安装的组件中。查看详情和可用修复"
+
+msgid "Als gelesen markieren"
+msgstr "标记为已读"
 
 msgid "Erste Schritte"
 msgstr "开始使用"
@@ -3391,9 +5899,6 @@ msgstr "已完成 %(done)s / %(total)s"
 msgid "Wie hängt alles zusammen?"
 msgstr "这些是如何关联的？"
 
-msgid "Ausblenden"
-msgstr "隐藏"
-
 msgid "Fortschritt"
 msgstr "进度"
 
@@ -3407,80 +5912,11 @@ msgid ""
 "Rechten, dich hinzuzufügen"
 msgstr "你还没有加入任何项目。请让具有管理员权限的人添加你"
 
-msgid "Keine abgeschlossenen Jobs"
-msgstr "没有已完成的作业"
+msgid "Noch keine Widgets"
+msgstr "暂无组件"
 
-#, python-format
-msgid "Erfolgsquote %(rate)s Prozent"
-msgstr "成功率 %(rate)s%%"
-
-msgid "Noch keine abgeschlossenen Jobs"
-msgstr "尚无已完成的作业"
-
-msgid "Erfolgsquote"
-msgstr "成功率"
-
-#, python-format
-msgid "%(ok)s von %(total)s Jobs"
-msgstr "%(ok)s / %(total)s 个作业"
-
-msgid "Wartend"
-msgstr "排队中"
-
-msgid "Fehler mehr als im Vorzeitraum"
-msgstr "个错误，多于上一时段"
-
-msgid "Fehler weniger als im Vorzeitraum"
-msgstr "个错误，少于上一时段"
-
-msgid "Fehler wie im Vorzeitraum"
-msgstr "个错误，与上一时段相同"
-
-msgid "behoben"
-msgstr "已修复"
-
-#, python-format
-msgid "<b>%(n)s</b> Host betroffen"
-msgid_plural "<b>%(n)s</b> Hosts betroffen"
-msgstr[0] "<b>%(n)s</b> 台主机受影响"
-
-msgid ""
-"Jeder Punkt ist ein Abschnitt mit abgeschlossenen Jobs. Abschnitte ohne Jobs"
-" werden übersprungen. Grün ab 80 Prozent, gelb ab 50 Prozent, rot darunter"
-msgstr "每个点代表一个有已完成作业的时段。没有作业的时段会被跳过。80% 以上为绿色，50% 以上为黄色，低于 50% 为红色"
-
-#, python-format
-msgid "%(delta)s Punkte seit %(since)s"
-msgstr "自 %(since)s 以来 %(delta)s 个百分点"
-
-msgid "Keine abgeschlossenen Jobs im Zeitraum"
-msgstr "此时间范围内没有已完成的作业"
-
-msgid "Stündlich ansehen"
-msgstr "按小时查看"
-
-msgid "Zuerst beheben"
-msgstr "优先修复"
-
-msgid ""
-"Job-Templates, deren letzter abgeschlossener Job im Zeitraum fehlgeschlagen "
-"ist, neueste zuerst"
-msgstr "时间范围内最后一次已完成作业失败的作业模板，按时间从新到旧"
-
-msgid "Alles in Ordnung"
-msgstr "一切正常"
-
-msgid "Keine fehlgeschlagenen Job-Templates im Zeitraum"
-msgstr "此时间范围内没有失败的作业模板"
-
-msgid "Letzte Jobs"
-msgstr "最近的作业"
-
-msgid "Noch keine Jobs"
-msgstr "暂无作业"
-
-msgid "Deine Projekte"
-msgstr "你的项目"
+msgid "Info"
+msgstr "信息"
 
 msgid "Anwendung"
 msgstr "应用"
@@ -3512,7 +5948,38 @@ msgid ""
 "Projekt"
 msgstr "Ansible 是 Red Hat, Inc. 的商标。%(APP_NAME)s 是一个独立项目"
 
+msgid "Suche"
+msgstr "搜索"
+
+msgid "Name eines Templates, Hosts, Inventories … oder #Jobnummer"
+msgstr "模板、主机、清单的名称……或 #作业编号"
+
+msgid "Suchbegriff"
+msgstr "搜索词"
+
+#, python-format
+msgid "Bitte mindestens %(min_length)s Zeichen eingeben"
+msgstr "请至少输入 %(min_length)s 个字符"
+
+#, python-format
+msgid "Nichts gefunden für «%(query)s»"
+msgstr "未找到“%(query)s”的结果"
+
+#, python-format
+msgid "erste %(n)s"
+msgid_plural "erste %(n)s"
+msgstr[0] "前 %(n)s 个"
+
+msgid ""
+"Sucht in Namen von Projekten, Job-Templates, Workflows, Hosts, Inventories, "
+"Repositories und Environments aller Projekte, die du sehen darfst. Inhalte "
+"und Secrets werden nicht durchsucht"
+msgstr "在你可查看的所有项目中搜索项目、作业模板、工作流、主机、清单、仓库和环境的名称。不搜索内容和机密"
+
 msgid "Webhook"
+msgstr "Webhook"
+
+msgid "Webhooks"
 msgstr "Webhook"
 
 msgid "Neuer Webhook"
@@ -3523,9 +5990,6 @@ msgstr "启动"
 
 msgid "Letzter Aufruf"
 msgstr "最近调用"
-
-msgid "aus"
-msgstr "已关闭"
 
 msgid "URL kopieren"
 msgstr "复制 URL"
@@ -3541,6 +6005,11 @@ msgstr "删除 Webhook？"
 
 msgid "Noch keine Webhooks"
 msgstr "暂无 Webhook"
+
+msgid ""
+"Ein Push in GitLab oder Azure DevOps startet dann ein Job-Template oder "
+"einen Workflow"
+msgstr "之后，GitLab 或 Azure DevOps 中的推送会启动作业模板或工作流"
 
 msgid ""
 "Das Secret wird nur jetzt angezeigt. Trage URL und Secret in GitLab oder "
@@ -3576,9 +6045,6 @@ msgstr "正在运行的作业将被停止，其余步骤不再执行"
 msgid "Schritte"
 msgstr "步骤"
 
-msgid "Freigabe"
-msgstr "审批"
-
 #, python-format
 msgid "Frist bis %(d)s"
 msgstr "截止 %(d)s"
@@ -3606,6 +6072,9 @@ msgid ""
 "Freigeben dürfen Maintainer und Owner, aber nicht die Person, die den "
 "Workflow gestartet hat"
 msgstr "Maintainer 和 Owner 可以审批，但启动该工作流的人不可以"
+
+msgid "Workflows"
+msgstr "工作流"
 
 msgid ""
 "Laufen nacheinander. Nach einem Fehler mit «Workflow stoppen» laufen nur "
@@ -3666,6 +6135,11 @@ msgstr "删除工作流？历史记录会保留"
 msgid "Noch keine Workflows"
 msgstr "暂无工作流"
 
+msgid ""
+"Typisch sind drei Schritte: zuerst prüfen, dann gibt jemand frei, dann "
+"ändern"
+msgstr "典型的三个步骤：先检查，再由某人批准，然后更改"
+
 msgid "Verlauf"
 msgstr "历史记录"
 
@@ -3678,12 +6152,6 @@ msgstr "尚未启动任何工作流"
 #, python-format
 msgid "%(von)s bis %(bis)s"
 msgstr "%(von)s 至 %(bis)s"
-
-msgid "Jetzt"
-msgstr "现在"
-
-msgid "keine Jobs"
-msgstr "没有作业"
 
 #, python-format
 msgid "%(rate)s%% von %(total)s Job"
@@ -3714,6 +6182,39 @@ msgstr "仅有一天有作业（%(rate)s%%），至少需要两个才能显示�
 msgid "Nur in einer Woche Jobs (%(rate)s%%), ein Verlauf entsteht ab zwei"
 msgstr "仅有一周有作业（%(rate)s%%），至少需要两个才能显示趋势"
 
+#, python-format
+msgid "%(n)s fehlgeschlagener Job in 24 h"
+msgid_plural "%(n)s fehlgeschlagene Jobs in 24 h"
+msgstr[0] "24 小时内 %(n)s 个失败的作业"
+
+#, python-format
+msgid "%(n)s offene Freigabe"
+msgid_plural "%(n)s offene Freigaben"
+msgstr[0] "%(n)s 个待审批"
+
+#, python-format
+msgid "%(n)s Job-Template mit Drift"
+msgid_plural "%(n)s Job-Templates mit Drift"
+msgstr[0] "%(n)s 个作业模板存在漂移"
+
+msgid "Ad-hoc"
+msgstr "临时命令"
+
+msgid "Ressourcen"
+msgstr "资源"
+
+#, python-format
+msgid "%(n)s Schwachstelle"
+msgid_plural "%(n)s Schwachstellen"
+msgstr[0] "%(n)s 个漏洞"
+
+msgid "Angeheftet"
+msgstr "已置顶"
+
+#, python-format
+msgid "Höchstens %(n)s angeheftete Seiten"
+msgstr "最多置顶 %(n)s 个页面"
+
 msgid "Konto absichern"
 msgstr "保护账户"
 
@@ -3742,9 +6243,6 @@ msgid ""
 "Unter Job-Templates einen Job im Check-Mode starten: zeigt Änderungen, "
 "ändert nichts"
 msgstr "在作业模板中以检查模式启动作业：显示更改但不做更改"
-
-msgid "Zu den Job-Templates"
-msgstr "前往作业模板"
 
 msgid "Repository verbinden"
 msgstr "连接仓库"
@@ -3799,18 +6297,6 @@ msgstr "%(n)s 小时前"
 msgid "vor %(n)s Tag"
 msgid_plural "vor %(n)s Tagen"
 msgstr[0] "%(n)s 天前"
-
-msgid "24 Std."
-msgstr "24 小时"
-
-msgid "14 Tage"
-msgstr "14 天"
-
-msgid "letzte 24 Std."
-msgstr "最近 24 小时"
-
-msgid "letzte 7 Tage"
-msgstr "最近 7 天"
 
 msgid "letzte 14 Tage"
 msgstr "最近 14 天"

@@ -34,10 +34,25 @@ def backup_list(request):
     except service.BackupError as exc:
         backups, directory, error = [], "", str(exc)
 
+    from systemconfig.forms import GroupForm
+    from systemconfig.views import RECENT_LOGIN, recent_login
+
+    rt = runtime.get()
     return render(
         request,
         "backups/list.html",
-        {"backups": backups, "directory": directory, "error": error, "keep": runtime.get().backup_keep},
+        {
+            "backups": backups,
+            "directory": directory,
+            "error": error,
+            "keep": rt.backup_keep,
+            "auto": rt.beat_backup,
+            "time": rt.backup_time,
+            "form": GroupForm("backups"),
+            "back": "backups",
+            "recent": recent_login(request),
+            "minutes": RECENT_LOGIN // 60,
+        },
     )
 
 
@@ -56,7 +71,7 @@ def backup_create(request):
         data={"reason": "manuell", "size": info.size},
         request=request,
     )
-    messages.success(request, f"Backup {info.name} erstellt")
+    messages.success(request, _("Backup %(name)s erstellt") % {"name": info.name})
     return redirect("backups:list")
 
 

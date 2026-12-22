@@ -1,0 +1,9 @@
+{% load ui i18n %}{% with d=x %}{% if d.recent %}<table class="table dash-table" data-nosort>
+      <thead><tr><th class="c">{% translate "Status" %}</th><th>{% translate "Job" %}</th><th>{% translate "Projekt" %}</th><th>{% translate "Gestartet" %}</th></tr></thead>
+      <tbody>{% for r in d.recent %}<tr>
+        <td class="c">{% status_icon r.status r.get_status_display %}</td>
+        <td><a href="{% url 'runs:detail' r.project.slug r.pk %}">#{{ r.pk }} {{ r.template_name }}</a></td>
+        <td class="muted">{{ r.project.name }}</td>
+        <td class="muted nowrap" data-tip="{{ r.created_at|date:'d.m.Y H:i' }}">{{ r.created_at|ago }}</td>
+      </tr>{% endfor %}</tbody>
+    </table>{% else %}<p class="note">{% translate "Noch keine Jobs" %}</p>{% endif %}{% endwith %}

@@ -25,14 +25,14 @@
 </div>
 <section class="card">
   <div class="card-head"><h2>{% translate "Deine Tokens" %}</h2></div>
-  {% if tokens %}<table class="table">
+  {% if tokens %}<table class="table"{% if tokens|length >= 50 %} data-nosort{% endif %}>
     <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Präfix" %}</th><th>{% translate "Rechte" %}</th><th>{% translate "Erstellt" %}</th><th>{% translate "Läuft ab" %}</th><th>{% translate "Zuletzt verwendet" %}</th><th class="c">{% translate "Aktion" %}</th></tr></thead>
     <tbody>{% for t in tokens %}<tr{% if not t.is_valid %} class="muted"{% endif %}>
       <td><b>{{ t.name }}</b></td><td class="mono">tch_{{ t.prefix }}_…</td>
       <td>{% if t.read_only %}<span class="pill">{% translate "Nur lesen" %}</span>{% else %}<span class="pill pill-run">{% translate "Lesen und starten" %}</span>{% endif %}</td>
       <td class="muted">{{ t.created_at|date:"d.m.Y" }}</td>
-      <td class="muted">{% if t.revoked_at %}{% translate "Widerrufen" %}{% elif t.expires_at %}{{ t.expires_at|date:"d.m.Y" }}{% else %}{% translate "Nie" %}{% endif %}</td>
-      <td class="muted">{% if t.last_used_at %}{{ t.last_used_at|ago }}{% else %}{% translate "Noch nie verwendet" %}{% endif %}</td>
+      <td class="muted" data-sort="{% if not t.revoked_at %}{{ t.expires_at|date:"U" }}{% endif %}">{% if t.revoked_at %}{% translate "Widerrufen" %}{% elif t.expires_at %}{{ t.expires_at|date:"d.m.Y" }}{% else %}{% translate "Nie" %}{% endif %}</td>
+      <td class="muted" data-sort="{{ t.last_used_at|date:"U" }}">{% if t.last_used_at %}{{ t.last_used_at|ago }}{% else %}{% translate "Noch nie verwendet" %}{% endif %}</td>
       <td class="c">{% if t.is_valid %}<form method="post" action="{% url 'api:token_revoke' t.pk %}" data-confirm-title="{% translate "Token widerrufen" %}" data-confirm="{% blocktranslate with name=t.name %}Token «{{ name }}» widerrufen? Skripte, die es nutzen, funktionieren danach nicht mehr{% endblocktranslate %}" data-confirm-ok="{% translate "Widerrufen" %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Widerrufen" %}" data-tip="{% translate "Widerrufen" %}">{% icon "trash" %}</button></form>{% endif %}</td>
     </tr>{% endfor %}</tbody>
   </table>{% else %}<p class="empty">{% translate "Noch keine Tokens" %}</p>{% endif %}

@@ -19,6 +19,12 @@ def execute_run(run_id: int) -> str:
         if run.cancel_requested or (run.template is None and not run.adhoc):
             Run.objects.filter(pk=run.pk).update(status=Run.Status.CANCELED, finished_at=timezone.now())
             canceled = True
+        elif reason := _blocked_by_window(run):
+            # Beim Einreihen noch erlaubt, inzwischen gesperrt (z. B. lange auf einen anderen Job gewartet)
+            Run.objects.filter(pk=run.pk).update(
+                status=Run.Status.CANCELED, finished_at=timezone.now(), error=reason[:2000]
+            )
+            canceled = True
         else:
             canceled = False
             Run.objects.filter(pk=run.pk).update(status=Run.Status.RUNNING, started_at=timezone.now())
@@ -30,10 +36,29 @@ def execute_run(run_id: int) -> str:
     from notifications.tasks import queue_run_started
 
     queue_run_started(run)
+    from django.utils import translation
+
+    from runs.spec import run_language
+
     try:
-        state = get_executor().execute(run)
+        with translation.override(run_language(run)):
+            state = get_executor().execute(run)
     except Exception as exc:  # noqa: BLE001 (jeder Fehler muss den Lauf sauber beenden)
         state = {"error": f"{type(exc).__name__}: {exc}"[:2000]}
+    return _finish(run, state)
+
+
+def _blocked_by_window(run: Run) -> str:
+    from django.utils.translation import override
+
+    from runs.spec import run_language
+    from schedules import windows
+
+    with override(run_language(run)):
+        return windows.blocked(run.project_id, run.inventory, run.mode)
+
+
+def _finish(run: Run, state: dict) -> str:
     run = finalize(run, state)
     record(
         "run.finish",
@@ -53,6 +78,82 @@ def _workflow_next(run: Run) -> None:
     from workflows.engine import run_finished
 
     run_finished(run)
+
+
+LOST_SECONDS = 180
+QUEUE_LOST_SECONDS = 300
+
+
+def reap() -> dict:
+    """Verlorene Jobs aufräumen, jede Minute (Celery Beat):
+
+    - «Läuft» ohne Lebenszeichen: der Worker ist abgestürzt oder wurde hart beendet. Der Job endet als Fehler, sonst
+      bliebe er für immer stehen und würde Templates ohne gleichzeitige Jobs blockieren
+    - «Wartend», aber nicht mehr in der Warteschlange (z. B. Redis ohne Speicher neu gestartet): neu einreihen"""
+    from datetime import timedelta
+
+    from django.core.cache import cache
+    from django.db.models.functions import Coalesce
+    from django.utils.translation import gettext, override
+
+    from runs.spec import run_language
+
+    now = timezone.now()
+    lost = list(
+        Run.objects.filter(status=Run.Status.RUNNING)
+        .annotate(seen=Coalesce("heartbeat_at", "started_at"))
+        .filter(seen__lt=now - timedelta(seconds=LOST_SECONDS))
+        .values_list("pk", flat=True)[:100]
+    )
+    for pk in lost:
+        run = Run.objects.select_related("project", "created_by").get(pk=pk)
+        with override(run_language(run)):
+            message = gettext("Der Worker hat sich während des Jobs beendet. Bitte den Zustand der Hosts prüfen")
+        _delete_pod(run)
+        _finish(run, {"error": message})
+    requeued = 0
+    waiting = Run.objects.filter(status=Run.Status.QUEUED, created_at__lt=now - timedelta(seconds=QUEUE_LOST_SECONDS))
+    if waiting.exists() and _queue_length() == 0:
+        for run in waiting.select_related("template")[:200]:
+            if blocking_run(run) is None and cache.add(f"run-requeue:{run.pk}", 1, 900):
+                execute_run_task.delay(run.pk)
+                requeued += 1
+    return {"lost": len(lost), "requeued": requeued}
+
+
+def _queue_length() -> int:
+    """Einträge in der Warteschlange; -1, wenn sie nicht abgefragt werden kann"""
+    from celery import current_app
+
+    try:
+        with current_app.connection_for_read() as conn:
+            return conn.default_channel.queue_declare("celery", passive=True).message_count
+    except Exception:  # noqa: BLE001 (Queue noch nicht angelegt oder Redis nicht erreichbar)
+        return -1
+
+
+def _delete_pod(run: Run) -> None:
+    """In Kubernetes läuft der Pod ohne Worker weiter: beenden, damit nichts unbeobachtet weiterläuft"""
+    from django.conf import settings
+
+    if getattr(settings, "TACHYON_EXECUTOR", "local") != "kubernetes":
+        return
+    try:
+        get_executor().delete(run)
+    except Exception:  # noqa: BLE001, S110 (API nicht erreichbar: der Pod endet spätestens am Zeitlimit)
+        pass
+
+
+@shared_task(name="runs.cleanup")
+def cleanup_task() -> dict:
+    from runs.cleanup import cleanup
+
+    return cleanup()
+
+
+@shared_task(name="runs.reap")
+def reap_task() -> dict:
+    return reap()
 
 
 RETRY_SECONDS = 15

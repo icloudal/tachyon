@@ -2,26 +2,40 @@
 {% block title %}{% translate "Drift" %}{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><div class="page-title"><span class="crumb">{{ project.name }}</span><span class="sep">›</span><h1>{% translate "Drift" %}</h1></div>
-  <p class="lead">{% translate "Letzter Check-Mode-Lauf pro Job-Template. Hosts mit «changed» weichen vom Playbook ab" %}</p></div>
+  <div><div class="page-title"><a class="crumb" href="{% url 'projects:detail' project.slug %}">{{ project.name }}</a><span class="sep">›</span><h1>{% translate "Drift" %}</h1></div>
+  <p class="lead">{% translate "Passt der Zustand der Hosts noch zum Playbook?" %}</p></div>
   {% if may_edit %}<a class="btn" href="{% url 'schedules:list' project.slug %}">{% icon "clock" %}{% translate "Zeitpläne" %}</a>{% endif %}
 </div>
+<details class="card explain" data-remember="drift" open>
+  <summary><h2>{% translate "Was ist Drift?" %}</h2></summary>
+  <div class="explain-body">
+    <p>{% translate "Ein Playbook beschreibt, wie ein Host aussehen soll. Drift bedeutet: Der Host sieht inzwischen anders aus, zum Beispiel weil jemand von Hand etwas geändert hat oder weil es neue Updates gibt." %}</p>
+    <ol class="explain-steps">
+      <li><b>{% translate "Prüfen" %}</b><span>{% translate "Der Check-Mode vergleicht jeden Host mit dem Playbook. Auf den Hosts wird dabei nichts geändert." %}</span></li>
+      <li><b>{% translate "Ansehen" %}</b><span>{% translate "«changed» heisst: Apply würde hier etwas ändern. Der Job zeigt, welcher Task und welche Zeilen abweichen." %}</span></li>
+      <li><b>{% translate "Beheben" %}</b><span>{% translate "Apply bringt die Hosts auf den Stand des Playbooks. War die Änderung gewollt, passt man das Playbook an." %}</span></li>
+    </ol>
+    <p class="muted">{% translate "Ein Zeitplan im Check-Mode prüft zum Beispiel jede Nacht automatisch. Tasks mit command oder shell überspringt der Check-Mode meistens, dort bleibt Drift unsichtbar." %}</p>
+  </div>
+</details>
 <section class="card">
   {% if rows %}
   <table class="table drift-table">
-    <thead><tr><th>{% translate "Job-Template" %}</th><th>{% translate "Ergebnis" %}</th><th>{% translate "Hosts mit Abweichung" %}</th><th>{% translate "Letzte Prüfung" %}</th></tr></thead>
+    <thead><tr><th>{% translate "Job-Template" %}</th><th>{% translate "Ergebnis" %}</th><th>{% translate "Hosts mit Abweichung" %}</th><th>{% translate "Letzte Prüfung" %}</th>{% if may_run %}<th class="c">{% translate "Aktion" %}</th>{% endif %}</tr></thead>
     <tbody>{% for r in rows %}<tr class="drift-{{ r.state }}">
       <td><b>{{ r.template.name }}</b></td>
       <td>{% if r.state == "drift" %}<span class="pill pill-wait">{% blocktranslate count n=r.hosts|length %}Drift auf {{ n }} Host{% plural %}Drift auf {{ n }} Hosts{% endblocktranslate %}</span>
+        {% elif r.state == "applied" %}<a class="pill" href="{% url 'runs:detail' project.slug r.applied_by %}" data-tip="{% translate "Nach der Prüfung lief Apply ohne Fehler auf diesen Hosts. Eine neue Prüfung bestätigt es" %}">{% blocktranslate with n=r.applied_by %}Apply danach, Job #{{ n }}{% endblocktranslate %}</a>
         {% elif r.state == "clean" %}<span class="pill pill-ok">{% translate "Kein Drift" %}</span>
         {% elif r.state == "error" %}<span class="pill pill-fail">{% translate "Prüfung fehlgeschlagen" %}</span>
         {% else %}<span class="muted">{% translate "Noch nie im Check-Mode geprüft" %}</span>{% endif %}</td>
-      <td>{% if r.hosts %}<span class="drift-hosts">{% for h in r.hosts %}<span class="mono">{{ h }}</span>{% endfor %}</span>{% endif %}</td>
-      <td>{% if r.run %}<a href="{% url 'runs:detail' project.slug r.run.pk %}">#{{ r.run.pk }}</a> <span class="muted">{{ r.run.created_at|date:"d.m.Y H:i" }}</span>{% if r.run.schedule_id %} <span class="muted">· {% translate "Zeitplan" %}</span>{% endif %}{% endif %}</td>
+      <td data-sort="{% if r.hosts %}{{ r.hosts|length }}{% endif %}">{% if r.hosts %}<span class="drift-hosts">{% for h in r.hosts %}<span class="mono">{{ h }}</span>{% endfor %}</span>{% endif %}</td>
+      <td data-sort="{{ r.run.created_at|date:"U" }}">{% if r.run %}<a href="{% url 'runs:detail' project.slug r.run.pk %}">#{{ r.run.pk }}</a> <span class="muted">{{ r.run.created_at|date:"d.m.Y H:i" }}</span>{% if r.run.schedule_id %} <span class="muted">· {% translate "Zeitplan" %}</span>{% endif %}{% endif %}</td>
+      {% if may_run %}<td class="c"><div class="row-actions">{% with t=r.template %}{% include "playbooks/_run_buttons.html" %}{% endwith %}</div></td>{% endif %}
     </tr>{% endfor %}</tbody>
   </table>
   {% else %}
-  <p class="empty">{% translate "Noch keine Job-Templates" %}</p>
+  {% url 'playbooks:create' project.slug as empty_url %}{% if nav_may_edit %}{% include "ui/_empty.html" with icon="drift" title=_("Noch keine Job-Templates") text=_("Drift braucht ein Job-Template, das regelmässig im Check-Mode läuft") url=empty_url label=_("Neues Job-Template") only %}{% else %}{% include "ui/_empty.html" with icon="drift" title=_("Noch keine Job-Templates") text=_("Drift braucht ein Job-Template, das regelmässig im Check-Mode läuft") only %}{% endif %}
   {% endif %}
 </section>
 {% endblock %}

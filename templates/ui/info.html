@@ -14,7 +14,7 @@
 <section class="card">
   <div class="card-head"><h2>{% translate "Verwendete Open-Source-Software" %}</h2></div>
   <table class="table">
-    <thead><tr><th>{% translate "Komponente" %}</th><th>{% translate "Version" %}</th><th>{% translate "Lizenz" %}</th><th>{% translate "Wofür" %}</th></tr></thead>
+    <thead><tr><th>{% translate "Komponente" %}</th><th data-sort-as="text">{% translate "Version" %}</th><th>{% translate "Lizenz" %}</th><th>{% translate "Wofür" %}</th></tr></thead>
     <tbody>
       {% for c in components %}<tr><td>{{ c.name }}</td><td class="mono">{{ c.version }}</td><td>{{ c.license }}</td><td class="muted">{{ c.purpose }}</td></tr>{% endfor %}
     </tbody>

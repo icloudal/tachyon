@@ -69,7 +69,6 @@ def test_ui_texts_without_trailing_period():
 
 def test_login_animation_respects_reduced_motion(client, db):
     html = client.get(reverse("login")).content.decode()
-    assert "PLAY [Anmeldung bei" in html
     assert '<label for="id_username">' in html and '<label for="id_password">' in html
     css = (ROOT / "static" / "css" / "tachyon.css").read_text(encoding="utf-8")
     block = css[css.index("@media (prefers-reduced-motion: reduce) {\n  .d1") :]
@@ -77,9 +76,9 @@ def test_login_animation_respects_reduced_motion(client, db):
     assert "* { transition: none !important; animation: none !important; }" in css
 
 
-def test_login_error_looks_like_ansible_fatal(client, db):
+def test_login_error_shown_as_alert(client, db):
     html = client.post(reverse("login"), {"username": "x", "password": "y"}).content.decode()
-    assert "fatal: [anmeldung]: FAILED! =&gt; Anmeldung fehlgeschlagen" in html
+    assert 'class="auth-alert" role="alert"' in html and "Anmeldung fehlgeschlagen" in html
 
 
 def test_info_lists_all_runtime_components(client, django_user_model):

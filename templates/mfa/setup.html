@@ -3,7 +3,7 @@
 {% block content %}
 <div class="page-title"><span class="crumb">{% translate "Konto" %}</span><span class="sep">›</span><h1>{% translate "Sicherheit" %}</h1></div>
 {% if not status.totp and not status.keys %}<p class="lead">{% translate "MFA ist Pflicht. Registriere mindestens einen Faktor" %}</p>{% endif %}
-<div class="cols-2">
+<div class="cols-2 mfa-grid">
 <section class="card">
   <div class="card-head"><h2>{% translate "Authenticator (TOTP)" %}{% info _("Zeitbasierte Einmal-Codes nach RFC 6238. Kompatibel mit Microsoft Authenticator, Google Authenticator, Aegis und 2FAS") %}</h2>{% if status.totp %}<span class="pill pill-ok">{% translate "Aktiv" %}</span>{% else %}<span class="pill pill-wait">{% translate "Nicht eingerichtet" %}</span>{% endif %}</div>
   {% if status.totp_since %}<dl class="facts-mini"><dt>{% translate "Registriert" %}</dt><dd>{{ status.totp_since|date:"d.m.Y H:i" }}</dd></dl>{% endif %}
@@ -17,9 +17,9 @@
   {% if status.keys %}<table class="table keys">
     <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Zuletzt verwendet" %}</th><th class="c"><span class="sr-only">{% translate "Aktion" %}</span></th></tr></thead>
     <tbody>{% for k in status.keys %}<tr>
-      <td><span class="key-name">{% icon "fido" %}{{ k.name }}</span><span class="key-meta">{% blocktranslate with d=k.created_at|date:"d.m.Y" %}Registriert am {{ d }}{% endblocktranslate %}</span></td>
-      <td class="muted nowrap">{% if k.last_used_at %}{{ k.last_used_at|date:"d.m.Y H:i" }}{% else %}{% translate "Noch nie verwendet" %}{% endif %}</td>
-      <td class="c"><form method="post" action="{% url 'mfa:key_remove' k.pk %}" data-confirm="Security-Key «{{ k.name }}» entfernen?">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Security-Key entfernen" %}" data-tip="{% translate "Security-Key entfernen" %}">{% icon "trash" %}</button></form></td>
+      <td data-sort="{{ k.name }}"><span class="key-name">{% icon "fido" %}{{ k.name }}</span><span class="key-meta">{% blocktranslate with d=k.created_at|date:"d.m.Y" %}Registriert am {{ d }}{% endblocktranslate %}</span></td>
+      <td class="muted nowrap" data-sort="{{ k.last_used_at|date:"U" }}">{% if k.last_used_at %}{{ k.last_used_at|date:"d.m.Y H:i" }}{% else %}{% translate "Noch nie verwendet" %}{% endif %}</td>
+      <td class="c"><form method="post" action="{% url 'mfa:key_remove' k.pk %}" data-confirm="{% blocktranslate with name=k.name %}Security-Key «{{ name }}» entfernen?{% endblocktranslate %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Security-Key entfernen" %}" data-tip="{% translate "Security-Key entfernen" %}">{% icon "trash" %}</button></form></td>
     </tr>{% endfor %}</tbody>
   </table>{% endif %}
   <form class="key-add" data-webauthn="register" data-options="{% url 'mfa:key_options' %}" data-submit="{% url 'mfa:key_register' %}">{% csrf_token %}
@@ -31,11 +31,11 @@
     <p class="key-status" role="status" aria-live="polite"></p>
   </form>
 </section>
-</div>
 <section class="card">
   <div class="card-head"><h2>{% translate "Recovery-Codes" %}{% info _("Einmal-Codes für den Fall, dass kein Faktor verfügbar ist. Neu erzeugte Codes ersetzen alle bisherigen") %}</h2><span class="muted">{% blocktranslate with left=status.recovery_left total=status.recovery_total %}{{ left }} von {{ total }} verfügbar{% endblocktranslate %}</span></div>
   {% if status.totp or status.keys %}<div class="card-actions">
     <form method="post" action="{% url 'mfa:recovery_regenerate' %}" data-confirm-title="{% translate "Neue Recovery-Codes" %}" data-confirm="{% translate "Alle bisherigen Recovery-Codes werden sofort ungültig. Speichere die neuen Codes direkt danach" %}" data-confirm-ok="{% translate "Neue Codes erzeugen" %}">{% csrf_token %}<button type="submit" class="btn">{% icon "list" %}{% translate "Neue Codes erzeugen" %}</button></form>
   </div>{% endif %}
 </section>
+</div>
 {% endblock %}

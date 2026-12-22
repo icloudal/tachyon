@@ -12,7 +12,7 @@ log = logging.getLogger(__name__)
 def scheduled_backup() -> str:
     from systemconfig.runtime import get
 
-    if not get().beat_backup:
+    if not get().beat_backup or not service.due():
         return ""
     info = service.create("automatisch", user="")
     record("backup.created", actor=None, target=info.name, data={"reason": "automatisch", "size": info.size})

@@ -1,0 +1,98 @@
+# Live-Demo auf GitHub Pages: App mit Beispieldaten starten, Seiten speichern, veröffentlichen. Bei jedem Push und jeden
+# Montag, damit die Daten in den Diagrammen aktuell bleiben. Einmalig: Settings > Pages > Source: GitHub Actions
+name: Live demo
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: tachyon
+          POSTGRES_USER: tachyon
+          POSTGRES_PASSWORD: devpass-only-local
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U tachyon" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:8
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TACHYON_ENV: dev
+      TACHYON_USER: demo
+      TACHYON_URL: http://127.0.0.1:8000
+      TACHYON_REDIS_URL: redis://127.0.0.1:6379/0
+      DB_NAME: tachyon
+      DB_USER: tachyon
+      DB_PASSWORD: devpass-only-local
+      DB_HOST: 127.0.0.1
+      DJANGO_SETTINGS_MODULE: tachyon.settings
+      CHROME: /usr/bin/google-chrome
+      DEMO_START: >-
+        /dashboards/standard,/projekte/infrastructure/vorlagen/,/projekte/infrastructure/laeufe/,/projekte/infrastructure/repositories/1/inhalt,/projekte/linux/vorlagen/
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git gcc libldap-dev libsasl2-dev
+          pip install --require-hashes -r requirements.txt
+          pip install playwright==1.66.1
+      - name: Random secrets for this run
+        run: |
+          {
+            echo "DJANGO_SECRET_KEY=$(openssl rand -hex 48)"
+            echo "TACHYON_ENCRYPTION_KEYS=k1:$(openssl rand -base64 32)"
+            echo "TACHYON_PASSWORD=$(openssl rand -hex 16)"
+            echo "TACHYON_TOTP_SECRET=$(openssl rand 20 | base32)"
+          } >> "$GITHUB_ENV"
+      - name: Sample data
+        run: |
+          python manage.py migrate -v0
+          python manage.py collectstatic --noinput -v0
+          python scripts/demo/seed.py
+      - name: Build the static pages
+        run: |
+          gunicorn tachyon.asgi:application -k tachyon.workers.TachyonWorker -b 127.0.0.1:8000 > /tmp/server.log 2>&1 &
+          for _ in $(seq 30); do curl -sf -o /dev/null http://127.0.0.1:8000/anmelden && break; sleep 1; done
+          python scripts/build_demo.py site || { tail -50 /tmp/server.log; exit 1; }
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

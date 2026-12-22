@@ -8,8 +8,191 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ## [Unreleased]
 
+### Fixed
+
+- «Hosts affected» in the overview counted every host with a job instead of the hosts with errors.
+- Workflow editor: labels of the new step were centred above their fields.
+- «never» in the user list was not translated.
+- Repository page: the structure showed the entries of the navigation.
+- Rankings with more groups than shown displayed only the first row.
+- The job page shows status, inventory, commit and the other facts on one common line, however long the texts are.
+- Downloads, exports and static files are sent in pieces under ASGI instead of being read into memory first (Django warned
+  «must consume synchronous iterators»).
+- Invisible tooltips made many cards and phone pages scroll sideways.
+- Lists in widgets show as many rows as fit instead of scrolling inside the widget.
+- Dragging widgets on large, scaled screens did not follow the mouse, and the resize corner was invisible.
+- Charts per host or job template load only the groups shown (tested with 5000 hosts and 400 job templates).
+- Overview and dashboards with many stored jobs: with 100 000 jobs, 40 widgets over 90 days took 61 s, now 7 s.
+- Job page on phones: the buttons in the header wrap instead of being cut off, and the result per host is compact.
+- Drift: an Apply without errors after the check now clears the drift of those hosts; the page explains drift in three steps
+  and has buttons for check mode and Apply.
+- The note about vulnerable components disappears once read and only comes back for new vulnerabilities.
+- Job page: the «Hosts» field showed the sum of tasks and repeated the table below; it now shows the duration. Notifications
+  and the JSON webhook now report the number of hosts per state instead of the number of tasks.
+- Jobs without output show a note instead of a large empty area; job list and filters are compact on phones.
+- The selection «More credentials» (custom types) of a job template was never saved from the form.
+- Copying a job template lost its custom credentials and failed if the provisioning callback was switched on.
+- Restoring an older backup left newer tables behind, so the following migrations failed; the restore now replaces
+  everything in one transaction and runs the migrations.
+- Job output in Kubernetes: if the connection to the log breaks while the pod is running, Tachyon reconnects instead of
+  ending the job as an error.
+- The job page shows at most 500 hosts, problems first (large inventories).
+- Restore page and several messages (users, backups, secret stores, YAML limits) were not translated.
+- Long tooltips wrap instead of growing beyond the window.
+- Host key scan: weaker entries of a known host can be removed (they stayed, because known hosts had no checkbox); the
+  message shows the number of hosts trusted instead of the difference in lines.
+- Job template form: a playbook pushed a moment ago is no longer rejected because of the five-minute cache, and very
+  large repositories (more than 5000 files) no longer lead to wrong rejections.
+- No more coloured side stripes on boxes (host key steps, changed hosts, notes, sign-in errors); square corners.
+- Tooltips are no longer cut off: below the element when there is no room above (e.g. enlarged job output),
+  aligned to the free side near edges, table cards no longer clip them, card view aligns action tooltips.
+- Task file suggestions now only list files of the selected role (a task file of another role could be chosen).
+- Job templates with launch questions show the same buttons as all others; the mode chosen with the button is not asked again in the launch form.
+- Job detail shows the status with icon and text; the error icon was replaced.
+- Confirm dialog: the red confirm button became unreadable on hover; buttons in dark mode had too little contrast.
+- Confirm messages (delete, apply, reset) were not translated.
+- Text areas could be dragged wider than the card; they now grow with the content up to a limit and then scroll.
+- Forms and the content area use the full width on large screens.
+
+### Security
+
+- Passwords containing `"`, `\` or non-ASCII characters are now also masked inside Ansible's JSON output; before, they were
+  readable there.
+- The Git token is only sent to the Git server of the repository, not to a server it redirects to.
+- Credentials used as additional keys or custom credentials of a job template can no longer be deleted silently.
+- Host key scan: another key type for an already known host is now shown as **Changed** and not preselected. Before, it
+  counted as new, was preselected and replaced the stored key.
+- Launch variables (form and API) are passed as `!unsafe` like survey answers; operators cannot set `ansible_*`
+  variables at launch. Before, Jinja in launch variables could run code in the job and read its credentials.
+- Apply after check mode is bound to the checked values (inventory, environment, limit, tags, variables, options) and
+  runs only on the checked commit; a check started before the last template change no longer counts.
+- Requirements cache: checksums are accepted only before the playbook starts, and each job pod mounts only the cache
+  folder of its own project.
+- Password answers of surveys are masked in the output; facts are masked before JSON escaping.
+- Environments can no longer set `ANSIBLE_SSH_HOST_KEY_CHECKING`, `ANSIBLE_PARAMIKO_HOST_KEY_CHECKING` or other SSH
+  and connection settings; SSH argument variables with Jinja are rejected.
+- YAML input is limited in size, depth and nodes after alias expansion (no "billion laughs").
+- Login and second factor: attempts are counted before they are checked (no parallel bypass); the second factor has
+  its own counter that a new password login does not reset.
+- Workflows started by a webhook record the pushing user when the name or e-mail matches an account, so that person
+  cannot approve their own push. Parallel provisioning callbacks for the same host start only one job.
+- OpenID Connect: the user name counts as proof of an allowed domain only for Entra ID.
+- Long job output: the job page shows the last 5000 lines; the download contains everything.
+
 ### Added
 
+- Live demo on GitHub Pages: the real pages with sample data, without a server, rebuilt on every push.
+- Job page: «What went wrong» right at the top, with the failed task, its hosts, the message and a hint; a click jumps to
+  the line in the output.
+- Tables can be sorted by clicking a column title, also across pages.
+- Dashboards: slideshow in the normal window too, with a smooth transition; tabs that do not fit go into a «+N» menu with
+  a filter; click the open tab to rename it; charts and legend highlight each other.
+- Empty pages say what they are for and have a button for the first step.
+- Download a dashboard as a JSON file and load it in another account or installation. The file holds only the layout and
+  settings, no measured values; a loaded file opens in the editor before it is saved.
+- Navigation: pin pages to the top (up to 8, stored per user); only one extra group stays open, so the menu fits the screen.
+- Job list: search by job template, inventory, host, person and mode, and save filters under a name (per user and project).
+- Dashboard editor: undo and redo (Ctrl+Z, Ctrl+Y), duplicate a widget, rare settings moved behind **Settings**.
+- A click on a chart, number or legend opens the jobs behind it; this list and every chart can be downloaded as CSV.
+- Share a dashboard with a project or a team, to view or to edit. Everybody only sees data of their own projects.
+- Dashboards are tabs. A full-screen view for wall screens (button or `?tv=1`) fills the screen, and a slideshow (`?tv=slides`)
+  shows one dashboard after another; the time is set per dashboard or for all in the bar at the top (`&sek=20`).
+- Widget settings: larger window with a live preview; the size is changed by dragging an edge or the corner.
+- Chart style: main colour per dashboard or chart (all seven orders checked for colour blindness), line shape, width and
+  style, fill, points and position of the legend. Up to 50 groups in rankings, tables and the status history.
+- Hovering a chart shows all series with their colours, also in the editor. The part under the mouse stands out, the rest
+  fades, and legend and chart react together.
+- New dashboards start from a template (overview, errors, hosts, duration, control, wall screen or empty). The widget catalogue
+  is grouped by topic, every entry says which question it answers.
+- **Fill gaps** enlarges widgets next to empty space; otherwise the chosen size is never changed.
+- Alerts on numbers such as success rate, errors or duration, sent through the notification channels of the project when
+  they start and when they recover.
+- Compare a job with the last successful one or any other of the same template: settings, commit, hosts and tasks.
+- Personal dashboards: every user can create several, name them, choose one as home page and arrange widgets by
+  dragging and resizing (also with the keyboard). Optional fixed period and automatic refresh.
+- Chart builder for dashboards: ten displays (line, area, bars, ranking, donut, number, gauge, heatmap, status history, table),
+  eight metrics, seven groupings, filters, own period and thresholds, plus 39 ready-made charts.
+- Job output grouped by task: collapse and expand, duration, changed and failed per task, and a button that jumps to the
+  next error.
+- Blocked periods and maintenance windows per project: define when Apply may start (weekly or once, per inventory). They
+  apply to every way to start a job and are checked again when a waiting job really starts. Only owners can edit them.
+- ansible-lint for repositories: runs isolated like a job but without hosts or their credentials; findings are listed per
+  rule in the repository view.
+- Retention: delete job output and jobs after a number of days (**Settings › Jobs**, default: never).
+- Overview: hosts with the most errors; the success rate is drawn as a smooth curve that never leaves 0 to 100 %.
+- More SSH keys per job template (up to four besides the main key); SSH tries them in turn.
+- Git submodules and Git LFS per repository, only from the same Git server; the repository check reports them when they are
+  used but switched off.
+- `manage.py tachyon_restore`: restore a backup on the command line, also into the empty database of a new server.
+- Lost jobs: running jobs send a heartbeat; after a worker crash the job ends as an error instead of staying «running»
+  forever and blocking its template. Jobs missing from the queue are queued again.
+- GitHub Actions workflow that installs Tachyon in a real k3s and runs a job, a restore and the network check.
+- Breadcrumbs are links on all pages (e.g. Inventories › Linux goes back to the inventory list); categories without a page stay plain text.
+- Host key scan: choose per host which keys to trust (new hosts preselected, changed hosts not); only the strongest key per host is kept (Ed25519 > ECDSA > RSA), weaker entries of the same host are removed when saving.
+
+- `scripts/check_ui_clipping.py` checks about 40 pages at three window sizes for clipped tooltips and cut-off text.
+- Job output can be enlarged to the whole window (button or Esc to close).
+
+- Runner and job output messages in the language of the user who started the job (7 languages, German fallback);
+  error lines are recognised in every language.
+- Tags, skip tags and limit: «Choose from repository / inventory» opens a dialog with filter and checkboxes,
+  groups and hosts listed separately; own patterns in the field are kept.
+- Saving a job template checks playbook, role and task file against the repository just read.
+- Form help texts are shown behind an info icon next to the label (all forms); checkboxes keep their short text.
+- Playbook, role and task file fields open a visible list of the values read from the repository (filter while
+  typing, arrow keys and Enter).
+- `scripts/check_button_contrast.py` checks all button styles (normal and hover, page and dialog, light and dark)
+  against WCAG AA.
+- Job template form reads the selected repository automatically: playbooks and roles as suggestions, a warning
+  for a playbook path that does not exist, tags from playbooks and task files, and groups and hosts of the
+  selected inventory as clickable chips for limit, tags and skip tags.
+- Tables adapt to the available width: empty columns are hidden, actions are right-aligned, and a table that
+  does not fit (narrow window, browser zoom) shows each row as a compact card instead of overflowing.
+- Repository view: structure as a grid of sections with counts; long lists collapse, long paths keep the file
+  name readable; roles of a playbook are shown in the file preview.
+- **Combined inventories:** join several static and dynamic inventories of a project, optionally filtered with an
+  Ansible pattern (for example `webserver:&prod`); host keys of all sources are used.
+- **Runner profiles** (System › Runner profiles): node selector, tolerations and resource limits for the job pods of
+  selected projects, for example dedicated DMZ nodes. Job pods carry the labels `tachyon/project` and
+  `tachyon/runner-profile` for own NetworkPolicies.
+- **Global search** (field at the top, key `/`): projects, job templates, workflows, hosts, inventories,
+  repositories, environments and job numbers across all visible projects.
+- **Dark mode:** follows the system, switchable with the moon/sun button.
+- **Large screens:** on wide monitors (from 2200 px, e.g. 4K without scaling) everything is scaled up evenly instead
+  of leaving empty space.
+- **Backup time in the browser:** Administration › Backups › Automatic backup sets on/off, time and number kept.
+  Celery Beat and the Helm CronJob check every 15 minutes (`tachyon_backup --if-due`).
+- **Navigation:** several groups can be open at the same time; the choice is remembered.
+- **Header:** theme, account and sign-out form one bar.
+- **New sign-in pages:** brand panel with an animated job preview, a plain form, and the connection (your IP and the
+  server) at the bottom; the second-factor page offers the security key first, then the code.
+- **Help for settings:** every field under Administration › Settings has an info icon with an explanation and an
+  example.
+- **Repository content and structure:** file tree with preview, detected playbooks, roles, collections,
+  inventories and requirements, and a check whether every role a playbook uses will be found during the job.
+  The connection test now shows a compact status with the time of the last check.
+- **Roles and collections in the repository are found** when the playbook is in a subfolder: `roles/` and
+  `collections/` at the top of the repository and `roles_path` / `collections_path` from the repository's
+  `ansible.cfg` (only folders inside the repository) are searched.
+- **Job output colours:** Tachyon notes in petrol, warnings in amber, errors (`[ERROR]`, `fatal:`) in red.
+- **Requirements cache with symlinks:** collections that contain relative symlinks (e.g. community.general) are
+  cached; absolute or escaping links are still refused. A cache problem no longer fails the job.
+- **Runner errors are visible:** an unexpected error in the runner now ends the job with a readable message instead
+  of an error without reason.
+- **Tooltips at the screen edge** are aligned inwards instead of being cut off.
+- **Security keys:** only external keys (e.g. YubiKey) can be registered; Windows Hello and other built-in
+  authenticators are refused.
+- **Rate limit for webhooks and the provisioning callback:** after 30 wrong keys from one address within 15 minutes,
+  further requests get HTTP 429.
+- **k3s practice test checklist** (`docs/betrieb/praxistest-k3s.md`).
+- **Apply only after check mode:** a job template can require a successful check mode run (after its last change
+  and within a number of hours) before apply; the template list shows a lock until then. Applies to every way of
+  starting a job.
+- **Custom credential types** (Administration › Credential types): fields and injectors in YAML, values reach the job
+  as environment variables or unsafe variables, secret fields are encrypted and masked. Attach them to a job
+  template under **Other credentials**.
+- **Provisioning callback:** a new host calls a URL with a key and gets the job template applied to itself; the host
+  is found by its IP address in the static inventory.
 - **Workflow steps with conditions:** a step runs when everything succeeded so far (default), only after a failure
   (e.g. rollback) or always (e.g. clean-up, notification).
 - **Concurrent jobs per template** can be switched off: a new job then waits until the running one has finished; the
@@ -103,17 +286,39 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ### Changed
 
+- ansible-lint: the job page lists the findings and says that nothing ran on the hosts; a click opens the file with the line
+  marked. The repository page shows file and line without opening the rule first.
+- Forms: groups of checkboxes are clickable fields over the full width, single checkboxes line up with the field beside them.
+- Inventory page: groups with their number of hosts, long lists are shortened (tested with 237 hosts).
+- Chart settings show colours, lines and other short choices directly instead of in lists; lists are no longer cut off by
+  dialogs and open to the side with more room.
+- Large numbers have thousands separators everywhere in dashboards, and the axis of charts fits the values more closely.
+- Dashboards always fill the window: widgets grow into gaps, lists are tables with column titles (project included), and
+  charts use the whole height. While editing, the chosen size still applies exactly.
+- Job template form: only the necessary fields at first, everything else in folded groups with a short summary.
+- Navigation: if the open page is pinned, its group below stays closed.
+- Checkboxes and radio buttons have the design of the app in every browser.
+- Phones: period and actions of a dashboard sit behind one button, dashboards are a selection list.
+- Zeros in the result per host are grey; errors when reading a repository use the full width of the form.
+- **New project** is only on the projects page.
+- Save, cancel, close and similar buttons show only an icon; the name appears on hover and for screen readers.
+- Navigation per project split into **Run** (job templates, jobs, workflows, ad hoc, schedules, drift),
+  **Resources** (hosts, inventories, repositories, credentials, environments) and **Project** (members,
+  notifications, webhooks).
+- Rarely changed sections of the job template (execution, prompt on launch) are folded and show a summary of what
+  differs from the defaults. In the launch form, maintainers see the values the template does not ask for folded
+  as "as in the template".
 - The job template form is split into sections (general, what to run, where and sign-in, variables, execution,
   prompt on launch); checkboxes sit in their own row.
 - Cards side by side have the same height; descriptions use the normal font, YAML and code stay monospace.
-- README screenshots show the current interface.
+- README screenshots and the roadmap image show the current state.
+- **Load roles** lists every role with its task files; a click fills in role and task file.
 - Forms are limited to a readable width; checkboxes line up with their labels; notification events in one row.
 - Spanish plural forms completed (some counts were shown in German).
 - Variables that switch off SSH host key checking (`ansible_host_key_checking`, `ansible_ssh_executable`,
   `StrictHostKeyChecking`/`UserKnownHostsFile` in `ansible_ssh_*_args` …) are rejected in templates, environments and
   inventories. `ProxyJump` stays allowed.
 - Dependencies updated (filelock 4.7.0); test coverage with `pytest-cov` (91 % of lines).
-
 - Audit log: period buttons (24 h, 7, 30, 90 days) instead of date fields.
 - The page itself no longer scrolls; only the content area does. The footer is a little higher.
 - `requirements.yml`: up to three attempts and a 120 second timeout per Galaxy request, because Galaxy sometimes

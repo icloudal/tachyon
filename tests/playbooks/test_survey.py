@@ -166,7 +166,7 @@ def test_unsafe_yaml_blocks_jinja():
 
     text = unsafe_yaml({"a": "{{ lookup('pipe', 'id') }}", "n": 2, "l": ["x"]})
     assert "a: !unsafe \"{{ lookup('pipe', 'id') }}\"" in text and "n: 2" in text
-    with pytest.raises(ValueError):
+    with pytest.raises(Exception, match="Variablenname"):
         unsafe_yaml({"ansible_host": "x"})
 
 

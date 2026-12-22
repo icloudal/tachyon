@@ -2,20 +2,34 @@
 {% block title %}{% translate "Jobs" %}{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div class="page-title"><span class="crumb">{{ project.name }}</span><span class="sep">›</span><h1>{% translate "Jobs" %}</h1></div>
+  <div class="page-title"><a class="crumb" href="{% url 'projects:detail' project.slug %}">{{ project.name }}</a><span class="sep">›</span><h1>{% translate "Jobs" %}</h1></div>
   {% if nav_failed_jobs %}<form method="post" action="{% url 'runs:failed_seen' project.slug %}">{% csrf_token %}<button type="submit" class="btn btn-md">{% icon "check" %}{% blocktranslate count n=nav_failed_jobs %}{{ n }} Fehler als gelesen markieren{% plural %}{{ n }} Fehler als gelesen markieren{% endblocktranslate %}</button></form>{% endif %}
 </div>
-<form method="get" class="card toolbar">
+<div class="card toolbar job-filter">
   <span class="lbl">{% translate "Status" %}</span>
-  <div class="seg">{% for key, label in filters.items %}<button type="submit" name="status" value="{{ key }}" class="{% if status == key %}on{% endif %}">{{ label }}</button>{% endfor %}</div>
-  <input type="hidden" name="zeitraum" value="{{ period }}">
+  <nav class="seg" aria-label="{% translate "Status" %}">{% for key, label, q in statuses %}<a href="?{{ q }}"{% if f.status == key %} class="on" aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}</nav>
   <span class="lbl">{% translate "Zeitraum" %}</span>
-  <div class="seg">{% for key, label in periods.items %}<a href="?status={{ status }}&amp;zeitraum={{ key }}" class="{% if period == key %}on{% endif %}">{{ label }}</a>{% endfor %}</div>
-</form>
+  <nav class="seg" aria-label="{% translate "Zeitraum" %}">{% for key, label, q in periods %}<a href="?{{ q }}"{% if f.zeitraum == key %} class="on" aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+  <details class="job-search"{% if searching %} open{% endif %}><summary class="btn btn-md">{% icon "search" %}{% translate "Suchen" %}</summary></details>
+  <form method="get" class="job-search-form">
+    <input type="hidden" name="status" value="{{ f.status }}"><input type="hidden" name="zeitraum" value="{{ f.zeitraum }}">{% if sorting.value %}<input type="hidden" name="sort" value="{{ sorting.value }}">{% endif %}
+    <input type="search" name="tq" value="{{ f.tq }}" maxlength="100" placeholder="{% translate "Job-Template" %}" aria-label="{% translate "Job-Template enthält" %}">
+    <input type="search" name="iq" value="{{ f.iq }}" maxlength="100" placeholder="{% translate "Inventory" %}" aria-label="{% translate "Inventory enthält" %}">
+    <input type="search" name="hq" value="{{ f.hq }}" maxlength="100" placeholder="{% translate "Host" %}" aria-label="{% translate "Host enthält" %}">
+    <input type="search" name="uq" value="{{ f.uq }}" maxlength="100" placeholder="{% translate "Gestartet von" %}" aria-label="{% translate "Gestartet von" %}">
+    <select name="mode" aria-label="{% translate "Modus" %}"><option value="">{% translate "Alle Modi" %}</option>{% for k, l in modes %}<option value="{{ k }}"{% if f.mode == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    <button type="submit" class="btn btn-act btn-primary" aria-label="{% translate "Suchen" %}" data-tip="{% translate "Suchen" %}">{% icon "search" %}</button>
+    {% if searching %}<a class="btn btn-act" href="?status={{ f.status }}&amp;zeitraum={{ f.zeitraum }}{% if f.sort %}&amp;sort={{ f.sort }}{% endif %}" aria-label="{% translate "Suche leeren" %}" data-tip="{% translate "Suche leeren" %}">{% icon "x" %}</a>{% endif %}
+  </form>
+</div>
+{% if saved or may_save %}<div class="saved-filters">
+  {% for s in saved %}<span class="chip{% if s.on %} on{% endif %}"><a href="?{{ s.query }}"{% if s.on %} aria-current="true"{% endif %}>{{ s.name }}</a><form method="post" action="{% url 'runs:filter_delete' project.slug s.pk %}">{% csrf_token %}<button type="submit" aria-label="{% translate "Filter löschen" %}: {{ s.name }}" title="{% translate "Filter löschen" %}">{% icon "x" %}</button></form></span>{% endfor %}
+  {% if may_save %}<form method="post" action="{% url 'runs:filter_save' project.slug %}" class="save-filter">{% csrf_token %}<input type="hidden" name="query" value="{{ current }}"><input type="text" name="name" maxlength="60" required autocomplete="off" placeholder="{% translate "Diesen Filter speichern als …" %}" aria-label="{% translate "Name des Filters" %}"><button type="submit" class="btn btn-act btn-small" aria-label="{% translate "Filter speichern" %}" data-tip="{% translate "Filter speichern" %}">{% icon "save" %}</button></form>{% endif %}
+</div>{% endif %}
 <section class="card">
   {% if runs %}
-  <table class="table">
-    <thead><tr><th>{% translate "Job" %}</th><th>{% translate "Gestartet" %}</th><th>{% translate "Job-Template" %}</th><th>{% translate "Inventory" %}</th><th>{% translate "Von" %}</th><th class="c">{% translate "Modus" %}</th><th class="c">{% translate "Dauer" %}</th><th class="c">{% translate "Hosts" %}</th><th class="c">{% translate "Status" %}</th></tr></thead>
+  <table class="table jobs-table">
+    <thead><tr>{% sort_th sorting "job" _("Job") %}{% sort_th sorting "gestartet" _("Gestartet") %}{% sort_th sorting "template" _("Job-Template") %}{% sort_th sorting "inventory" _("Inventory") %}{% sort_th sorting "von" _("Von") %}{% sort_th sorting "modus" _("Modus") "c" %}{% sort_th sorting "dauer" _("Dauer") "c" %}{% sort_th sorting "hosts" _("Hosts") "c" %}{% sort_th sorting "status" _("Status") "c" %}</tr></thead>
     <tbody>{% for r in runs %}<tr class="{% if r.status == 'failed' or r.status == 'error' %}row-fail{% endif %}">
       <td class="muted nowrap"><a href="{% url 'runs:detail' project.slug r.pk %}">{{ r.pk }}</a>{% if r.rerun_of_id %}<span class="rerun-of" data-tip="{% blocktranslate with n=r.rerun_of_id %}Rerun von Job #{{ n }}{% endblocktranslate %}" tabindex="0">Rerun #{{ r.rerun_of_id }}</span>{% endif %}</td>
       <td>{{ r.created_at|date:"d.m.Y H:i" }}</td>
@@ -28,8 +42,9 @@
       <td class="c">{% status_icon r.status r.get_status_display %}</td>
     </tr>{% endfor %}</tbody>
   </table>
+  {% if more %}<p class="muted table-note">{% if sorting.value %}{% blocktranslate with n=page_size %}Gezeigt werden die ersten {{ n }} Jobs in dieser Sortierung{% endblocktranslate %}{% else %}{% blocktranslate with n=page_size %}Gezeigt werden die neuesten {{ n }} Jobs{% endblocktranslate %}{% endif %}</p>{% endif %}
   {% else %}
-  <p class="empty">{% translate "Keine Jobs für diesen Filter" %}</p>
+  {% if first %}{% include "ui/_empty.html" with icon="play" title=_("Noch keine Jobs") text=_("Starte ein Job-Template im Check-Mode: Du siehst, was passieren würde, ohne etwas zu ändern") url=first label=_("Zu den Job-Templates") only %}{% else %}<p class="empty">{% translate "Keine Jobs für diesen Filter" %}</p>{% endif %}
   {% endif %}
 </section>
 {% endblock %}

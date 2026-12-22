@@ -18,6 +18,69 @@
   }
   function toggleNav() { var c = !document.body.classList.contains("nav-collapsed"); apply(c); write(c); }
 
+  // Design: hell/dunkel umschalten; ohne Wahl folgt Tachyon dem System. Cookie, damit der Server richtig rendert
+  function setupTheme() {
+    var btn = document.getElementById("theme-toggle");
+    if (!btn) { return; }
+    btn.addEventListener("click", function () {
+      var root = document.documentElement;
+      var current = root.getAttribute("data-theme") ||
+        (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      var next = current === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      var secure = window.location.protocol === "https:" ? "; Secure" : "";
+      document.cookie = "tachyon_theme=" + next + "; Path=/; Max-Age=31536000; SameSite=Lax" + secure;
+    });
+  }
+
+  // Tooltips am Bildschirmrand nach innen ausrichten (Breite bis ca. 300 px)
+  var tipCtx = null;
+  function tipWidth(text) {
+    if (!tipCtx) { tipCtx = document.createElement("canvas").getContext("2d"); tipCtx.font = "500 12px system-ui, sans-serif"; }
+    return tipCtx.measureText(text || "").width + 22;
+  }
+
+  function setupTipEdges() {
+    function align(e) {
+      var el = e.target && e.target.closest ? e.target.closest("[data-tip]") : null;
+      if (!el) { return; }
+      var r = el.getBoundingClientRect();
+      // Platz bis zum Rand des nächsten Bereichs, der abschneidet (z. B. der scrollende Inhalt), sonst Fenster
+      var left = 0, right = window.innerWidth, top = 0;
+      for (var p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+        var cs = getComputedStyle(p);
+        if (cs.overflowX !== "visible" || cs.overflowY !== "visible") {
+          var pr = p.getBoundingClientRect();
+          left = Math.max(left, pr.left); right = Math.min(right, pr.right); top = Math.max(top, pr.top);
+        }
+      }
+      // Oben zu wenig Platz (z. B. vergrösserter Job-Output, erste Tabellenzeile): Hinweis unterhalb
+      var need = el.hasAttribute("data-tip-wide") ? 110 : 28 + 18 * Math.ceil(tipWidth(el.getAttribute("data-tip")) / 270);
+      // Auf grossen Bildschirmen ist die Seite vergrössert, der Hinweis also auch
+      var z = parseFloat(window.getComputedStyle(document.documentElement).zoom) || 1;
+      el.classList.toggle("tip-below", r.top - top < need * z);
+      var room = el.hasAttribute("data-tip-wide") ? 150 : Math.min(162, tipWidth(el.getAttribute("data-tip")) / 2 + 12);
+      var mid = r.left + r.width / 2;
+      el.classList.toggle("tip-end", right - mid < room * z);
+      el.classList.toggle("tip-start", mid - left < room * z);
+    }
+    document.addEventListener("mouseover", align);
+    document.addEventListener("focusin", align);
+  }
+
+  // Globale Suche: Taste «/» springt ins Suchfeld (nicht in Eingabefeldern)
+  function setupSearchKey() {
+    var input = document.getElementById("global-search");
+    if (!input) { return; }
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) { return; }
+      var tag = (e.target.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select" || e.target.isContentEditable) { return; }
+      e.preventDefault();
+      input.focus();
+    });
+  }
+
   // Wiederherstellungscodes: «Weiter» erst nach Herunterladen oder Drucken
   function setupCodes() {
     var next = document.getElementById("codes-continue");
@@ -58,9 +121,10 @@
     var groups = {
       "static": ["id_content", "id_fmt"],
       "repo": ["id_repository", "id_path"],
-      "plugin": ["id_source", "id_credential", "id_content"]
+      "plugin": ["id_source", "id_credential", "id_content"],
+      "combined": ["id_sources", "id_pattern"]
     };
-    var all = ["id_content", "id_fmt", "id_repository", "id_path", "id_source", "id_credential"];
+    var all = ["id_content", "id_fmt", "id_repository", "id_path", "id_source", "id_credential", "id_sources", "id_pattern"];
     function update() {
       var visible = groups[kind.value] || [];
       all.forEach(function (id) {
@@ -108,6 +172,47 @@
     update();
   }
 
+  // Zugeklappte Abschnitte (details.form-fold): Zusammenfassung beim Ändern nachführen, bei ungültigen Feldern öffnen
+  function setupFolds() {
+    // Ein ungültiges Feld in einem zugeklappten Abschnitt würde das Speichern sonst ohne Meldung verhindern
+    document.addEventListener("invalid", function (e) {
+      var fold = e.target.closest && e.target.closest("details.form-fold");
+      if (fold) { fold.open = true; }
+    }, true);
+    // Gleiche Regeln wie TemplateForm._deviation
+    function deviation(el, off) {
+      var label = el.getAttribute("data-fold-label"), def = el.getAttribute("data-default");
+      if (el.type === "checkbox") {
+        if (el.checked === !!def) { return ""; }
+        return el.checked ? label : label + ": " + off;
+      }
+      var v = el.value.trim();
+      if (!v || v === def) { return ""; }
+      if (el.tagName === "TEXTAREA") { return label; }
+      return label + ": " + (el.tagName === "SELECT" ? el.options[el.selectedIndex].text : v);
+    }
+    document.querySelectorAll("details.form-fold").forEach(function (fold) {
+      var out = fold.querySelector(".fold-summary[data-empty]");
+      function update() {
+        var parts = [], multi = {};
+        fold.querySelectorAll("[data-fold-label]").forEach(function (el) {
+          if (el.hasAttribute("data-default")) {
+            var d = deviation(el, out.getAttribute("data-off"));
+            if (d) { parts.push(d); }
+          } else if (el.checked) { // Mehrfachauswahl: ein Eintrag mit allen Namen
+            var name = el.closest("label") ? el.closest("label").textContent.trim() : el.value;
+            if (!multi[el.name]) { multi[el.name] = { at: parts.length, names: [] }; parts.push(""); }
+            multi[el.name].names.push(name);
+            parts[multi[el.name].at] = el.getAttribute("data-fold-label") + ": " + multi[el.name].names.join(", ");
+          }
+        });
+        out.textContent = parts.join(" · ") || out.getAttribute("data-empty");
+        out.classList.toggle("is-changed", parts.length > 0);
+      }
+      if (out) { fold.addEventListener("input", update); fold.addEventListener("change", update); }
+    });
+  }
+
   // Benachrichtigung: Teams (Webhook-URL) oder E-Mail (Empfänger)
   function setupChannelKind() {
     var kind = document.getElementById("id_kind");
@@ -151,6 +256,18 @@
       };
       kind.addEventListener("change", update); auth.addEventListener("change", update); update();
     }
+    // Zeitfenster: Felder je nach Wiederholung
+    var repeat = document.getElementById("id_repeat");
+    if (repeat && document.getElementById("id_starts_at")) {
+      var repeatRows = function () {
+        var once = repeat.value === "once";
+        [["id_weekdays", once], ["id_start_time", once], ["id_end_time", once], ["id_starts_at", !once], ["id_ends_at", !once]].forEach(function (p) {
+          var el = document.getElementById(p[0]), r = el && (el.closest("form > div") || el.parentElement);
+          if (r) { r.hidden = p[1]; }
+        });
+      };
+      repeat.addEventListener("change", repeatRows); repeatRows();
+    }
     var store = document.getElementById("id_store");
     var ref = document.getElementById("id_external_ref");
     if (store && ref) {
@@ -172,10 +289,167 @@
     var important = document.getElementById("log-important");
     var search = document.getElementById("log-search");
     var userScrolled = false;
-    function toBottom() { if (follow && follow.checked) { log.scrollTop = log.scrollHeight; } }
+    var max = parseInt(log.getAttribute("data-max") || "0", 10);
+    var more = document.getElementById("log-more");
+    // Bei sehr langen Ausgaben nur die letzten Zeilen im Browser halten, der Rest steht in der Textdatei
+    function trim() {
+      if (!max) { return; }
+      var extra = log.children.length - max;
+      if (extra <= 0) { return; }
+      for (var i = 0; i < extra; i++) { log.removeChild(log.firstElementChild); }
+      if (more) { more.hidden = false; }
+    }
+    var foldBtn = document.getElementById("log-fold");
+    var errorBtn = document.getElementById("log-error");
+    var seconds = {}, loadedAt = 0, errorPos = -1, queued = false;
+    var FAILED = /^\s*(fatal|failed):|UNREACHABLE!|^\s*(\[ERROR\]|ERROR!)/;
+    function clock(s) {
+      if (s < 10) { return s.toFixed(1) + " s"; }
+      if (s < 60) { return Math.round(s) + " s"; }
+      s = Math.round(s);
+      var m = Math.floor(s / 60), h = Math.floor(m / 60);
+      var two = function (n) { return (n < 10 ? "0" : "") + n; };
+      return h ? h + ":" + two(m % 60) + ":" + two(s % 60) : m + ":" + two(s % 60);
+    }
+    // Ausgabe nach Tasks gliedern: Überschriften klappen ihren Abschnitt zu und zeigen Dauer und Ergebnis
+    function group() {
+      queued = false;
+      var head = null, tasks = 0, folded = 0, changed = 0, failed = 0, bad = 0;
+      function close() {
+        if (!head) { return; }
+        var info = [];
+        if (changed) { info.push(changed + " changed"); }
+        if (failed) { info.push(failed + " failed"); }
+        var sec = seconds[head.getAttribute("data-n")];
+        if (sec !== undefined) { info.push(clock(sec)); }
+        var text = info.join("  ·  ");
+        if (head.getAttribute("data-info") !== text) { head.setAttribute("data-info", text); }
+        head.classList.toggle("quiet", !changed && !bad);
+        head.classList.toggle("has-failed", failed > 0);
+      }
+      for (var el = log.firstElementChild; el; el = el.nextElementSibling) {
+        var c = el.classList;
+        if (c.contains("l-task")) {
+          close();
+          head = el; changed = failed = bad = 0; tasks++;
+          if (!el.hasAttribute("role")) {
+            el.setAttribute("role", "button"); el.setAttribute("tabindex", "0"); el.setAttribute("aria-expanded", "true");
+            var m = /^(.*?)(\s*\*{3,}\s*)$/.exec(el.textContent);
+            if (m) {
+              // Sternchen nur ausblenden: Kopieren und Suchen sehen die ganze Zeile
+              var stars = document.createElement("span");
+              stars.className = "stars"; stars.textContent = m[2];
+              el.textContent = m[1]; el.appendChild(stars);
+            }
+            if (foldBtn && foldBtn.getAttribute("aria-pressed") === "true") { c.add("is-folded"); el.setAttribute("aria-expanded", "false"); }
+          }
+          if (c.contains("is-folded")) { folded++; }
+        } else if (c.contains("l-play")) {
+          close(); head = null;
+        } else if (head) {
+          c.toggle("folded", head.classList.contains("is-folded"));
+          if (c.contains("l-changed")) { changed++; }
+          else if (c.contains("l-failed") && FAILED.test(el.textContent)) { failed++; bad++; }
+          else if (failed && el.textContent.trim() === "...ignoring") { failed--; }
+        }
+      }
+      close();
+      if (foldBtn) {
+        foldBtn.hidden = tasks < 2;
+        var all = tasks > 0 && folded === tasks;
+        foldBtn.setAttribute("aria-pressed", all ? "true" : "false");
+        foldBtn.textContent = foldBtn.getAttribute(all ? "data-unfold" : "data-fold");
+      }
+      if (errorBtn) {
+        var n = failures().length;
+        errorBtn.hidden = !n;
+        errorBtn.lastElementChild.textContent = t("next-error", "Nächster Fehler") + " (" + n + ")";
+      }
+    }
+    function later() { if (!queued) { queued = true; window.requestAnimationFrame(group); } }
+    function setFold(head, on) {
+      head.classList.toggle("is-folded", on);
+      head.setAttribute("aria-expanded", on ? "false" : "true");
+    }
+    // Zeilen mit einem Fehler, ohne solche, die das Playbook ignoriert
+    function failures() {
+      return Array.prototype.filter.call(log.querySelectorAll(".ln.l-failed"), function (el) {
+        if (!FAILED.test(el.textContent)) { return false; }
+        for (var next = el.nextElementSibling; next; next = next.nextElementSibling) {
+          if (next.classList.contains("l-task") || next.classList.contains("l-play") || next.classList.contains("l-failed")) { break; }
+          if (next.textContent.trim() === "...ignoring") { return false; }
+        }
+        return true;
+      });
+    }
+    function loadTimes(force) {
+      var now = Date.now();
+      if (!log.dataset.tasksUrl || (!force && now - loadedAt < 5000) || !log.querySelector(".l-task")) { return; }
+      loadedAt = now;
+      fetch(log.dataset.tasksUrl, { credentials: "same-origin" }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) { if (data) { seconds = data.tasks; later(); } }).catch(function () {});
+    }
+    log.addEventListener("click", function (e) {
+      var head = e.target.closest(".l-task");
+      // Beim Markieren von Text nicht zuklappen
+      if (!head || String(window.getSelection())) { return; }
+      setFold(head, !head.classList.contains("is-folded")); group();
+    });
+    log.addEventListener("keydown", function (e) {
+      var head = e.target.closest(".l-task");
+      if (head && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); setFold(head, !head.classList.contains("is-folded")); group(); }
+    });
+    if (foldBtn) {
+      foldBtn.addEventListener("click", function () {
+        var on = foldBtn.getAttribute("aria-pressed") !== "true";
+        log.querySelectorAll(".l-task").forEach(function (h) { setFold(h, on); });
+        group();
+      });
+    }
+    if (errorBtn) {
+      errorBtn.addEventListener("click", function () {
+        var list = failures();
+        if (!list.length) { return; }
+        errorPos = (errorPos + 1) % list.length;
+        show(list[errorPos]);
+      });
+    }
+    // Zeile im Output zeigen und markieren, dafür ihren Task aufklappen
+    function show(hit) {
+      var head = hit;
+      while (head && !head.classList.contains("l-task")) { head = head.previousElementSibling; }
+      if (head) { setFold(head, false); group(); }
+      if (follow) { follow.checked = false; userScrolled = true; }
+      log.querySelectorAll(".is-hit").forEach(function (x) { x.classList.remove("is-hit"); });
+      hit.classList.add("is-hit");
+      log.scrollTop += (head || hit).getBoundingClientRect().top - log.getBoundingClientRect().top - 8;
+      if (hit.getBoundingClientRect().bottom > log.getBoundingClientRect().bottom) { hit.scrollIntoView({ block: hit.offsetHeight > log.clientHeight ? "start" : "center" }); }
+    }
+    // Karte «Was ist schiefgelaufen»: Klick auf einen Eintrag springt zur Zeile (die Karte kommt evtl. erst per htmx)
+    document.addEventListener("click", function (e) {
+      var entry = e.target.closest("[data-log-line]");
+      if (!entry || e.target.closest("a, .fail-more") || String(window.getSelection())) { return; }
+      var find = function (name) { return log.querySelector('.ln[data-n="' + entry.getAttribute(name) + '"]'); };
+      // Bei langen Ausgaben fehlt der Anfang: dann die letzte gleiche Meldung, sonst den Hinweis auf die Textdatei zeigen
+      var hit = find("data-log-line") || find("data-log-last");
+      if (!hit) {
+        if (more && !more.hidden) { more.scrollIntoView({ block: "center" }); more.classList.add("is-hit"); }
+        return;
+      }
+      if (search && hit.classList.contains("hidden")) { search.value = ""; filter(); }
+      if (important && important.checked && !hit.classList.contains("l-failed")) { important.checked = false; log.classList.remove("important"); }
+      log.closest(".card").scrollIntoView({ block: "nearest" });
+      show(hit);
+      errorPos = failures().indexOf(hit);
+      hit.setAttribute("tabindex", "-1");
+      hit.focus({ preventScroll: true });
+    });
+    document.body.addEventListener("run-finished", function () { loadTimes(true); });
+    function toBottom() { trim(); later(); loadTimes(false); if (follow && follow.checked) { log.scrollTop = log.scrollHeight; } }
     function filter() {
       var q = search ? search.value.trim().toLowerCase() : "";
       var rows = log.querySelectorAll(".ln");
+      log.classList.toggle("searching", q !== "");
       for (var i = 0; i < rows.length; i++) {
         rows[i].classList.toggle("hidden", q !== "" && rows[i].textContent.toLowerCase().indexOf(q) === -1);
       }
@@ -191,6 +465,30 @@
     document.body.addEventListener("htmx:afterSwap", function (e) { if (e.detail.target === log) { filter(); toBottom(); } });
     toBottom();
     startLive(log, function () { filter(); toBottom(); });
+  }
+
+  // Lange Fehlermeldungen auf sechs Zeilen kürzen, mit Knopf für den Rest
+  function setupFailures() {
+    if (!document.getElementById("run-failures")) { return; }
+    function measure() {
+      document.querySelectorAll(".fail-msg").forEach(function (msg) {
+        var btn = msg.nextElementSibling;
+        if (btn.getAttribute("aria-expanded") === "true") { return; }
+        msg.classList.add("is-short");
+        btn.hidden = msg.scrollHeight <= msg.clientHeight + 1;
+      });
+    }
+    document.addEventListener("click", function (e) {
+      var btn = e.target.closest(".fail-more");
+      if (!btn) { return; }
+      var open = btn.getAttribute("aria-expanded") !== "true";
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.textContent = btn.getAttribute(open ? "data-less" : "data-more");
+      btn.previousElementSibling.classList.toggle("is-short", !open);
+    });
+    document.body.addEventListener("htmx:oobAfterSwap", measure);
+    window.addEventListener("resize", measure);
+    measure();
   }
 
   // Live-Ausgabe: zuerst WebSocket, sonst (oder nach einem Abbruch) Polling über htmx wie bisher
@@ -296,7 +594,14 @@
   function keyError(err) {
     if (err && err.name === "NotAllowedError") { return t("wa-cancelled", "Abgebrochen, Zeit abgelaufen oder Key nicht registriert. Erneut versuchen"); }
     if (err && err.name === "InvalidStateError") { return t("wa-registered", "Dieser Security-Key ist bereits registriert"); }
-    if (err && err.name === "SecurityError") { return t("wa-origin", "Adresse passt nicht zur Konfiguration (TACHYON_WEBAUTHN_ORIGINS)"); }
+    if (err && err.name === "SecurityError") {
+      // Browser erlauben Security-Keys nur unter einem Namen, nie unter einer IP-Adresse (WebAuthn-Spezifikation)
+      var host = window.location.hostname;
+      if (/^[0-9.]+$/.test(host) || host.indexOf(":") >= 0) {
+        return t("wa-ip", "Security-Keys funktionieren nicht mit einer IP-Adresse. Tachyon über den Namen öffnen, lokal: http://localhost:8000");
+      }
+      return t("wa-origin", "Adresse passt nicht zur Konfiguration (TACHYON_WEBAUTHN_ORIGINS)") + ": " + window.location.origin;
+    }
     return (err && err.message) || t("wa-rejected", "Security-Key nicht akzeptiert");
   }
   function credentialJson(cred) {
@@ -322,10 +627,13 @@
       var token = form.querySelector("input[name=csrfmiddlewaretoken]").value;
       var button = el.tagName === "FORM" ? el.querySelector("button[type=submit]") : el;
       var register = el.dataset.webauthn === "register";
-      function show(text, isError) {
+      // Zustand für die Anzeige auf der Anmeldeseite: wait (berühren), check (prüfen), ok, error
+      var box = status ? status.closest(".auth-key") : null;
+      function show(text, isError, state) {
         if (!status) { return; }
         status.textContent = text;
         status.classList.toggle("err", !!isError);
+        if (box) { box.setAttribute("data-state", isError ? "error" : (state || "wait")); }
       }
       if (!window.PublicKeyCredential || !navigator.credentials) {
         button.disabled = true;
@@ -347,10 +655,12 @@
         }).then(function (cred) {
           var body = { credential: credentialJson(cred) };
           if (register) { body.name = form.querySelector("input[name=name]").value; }
-          show(t("checking", "Prüfe …"));
+          show(t("checking", "Prüfe …"), false, "check");
           return post(el.dataset.submit, token, body);
         }).then(function (data) {
-          window.location.assign(data.redirect);
+          show(t("wa-ok", "Bestätigt"), false, "ok");
+          // Bestätigung kurz stehen lassen, dann weiter (nur auf der Anmeldeseite mit Statusfeld)
+          window.setTimeout(function () { window.location.assign(data.redirect); }, box ? 1200 : 0);
         }).catch(function (err) {
           button.disabled = false;
           show(keyError(err), true);
@@ -361,11 +671,56 @@
   }
 
 
+  // Wenige feste Werte: alle Möglichkeiten sichtbar statt einer Liste. data-choice="color" zeigt Farbfelder, "dash" und
+  // "width" eine Linie, sonst Text. Das echte <select> bleibt im Formular
+  function setupChoices() {
+    document.querySelectorAll("select[data-choice]").forEach(function (sel) {
+      if (sel.dataset.enhanced) { return; }
+      sel.dataset.enhanced = "1";
+      var kind = sel.getAttribute("data-choice"), box = document.createElement("div"), label = sel.id ? document.querySelector('label[for="' + sel.id + '"]') : null;
+      box.className = kind === "color" ? "swatches" : "seg choice";
+      box.setAttribute("role", "radiogroup");
+      if (label) { label.id = label.id || sel.id + "-label"; box.setAttribute("aria-labelledby", label.id); }
+      var buttons = Array.prototype.map.call(sel.options, function (opt) {
+        var b = document.createElement("button"), drawn = kind && !(kind === "color" && !opt.value);
+        b.type = "button";
+        b.setAttribute("role", "radio");
+        if (drawn) {
+          b.setAttribute("aria-label", opt.text); b.setAttribute("data-tip", opt.text);
+          var i = document.createElement("i"); i.className = "pick-" + kind + "-" + opt.value; b.appendChild(i);
+        } else { b.textContent = opt.text; }
+        b.addEventListener("click", function () { set(opt.value); });
+        box.appendChild(b);
+        return b;
+      });
+      function set(value) {
+        if (sel.value === value) { return; }
+        sel.value = value;
+        sel.dispatchEvent(new Event("input", { bubbles: true }));
+        sel.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      function sync() {
+        buttons.forEach(function (b, i) { var on = i === sel.selectedIndex; b.classList.toggle("on", on); b.setAttribute("aria-checked", on ? "true" : "false"); b.tabIndex = on ? 0 : -1; });
+      }
+      box.addEventListener("keydown", function (e) {
+        var step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (!step) { return; }
+        e.preventDefault();
+        var n = (sel.selectedIndex + step + buttons.length) % buttons.length;
+        set(sel.options[n].value); buttons[n].focus();
+      });
+      sel.addEventListener("change", sync);
+      sel.parentNode.insertBefore(box, sel);
+      sel.classList.add("dd-native"); sel.tabIndex = -1; sel.setAttribute("aria-hidden", "true");
+      sync();
+    });
+  }
+
   // Auswahlfelder: eigene Liste nach WAI-ARIA «Select-only Combobox», in allen Browsern gleich.
   // Das echte <select> bleibt im Formular (Absenden, Pflichtfeld, change-Ereignisse), nur unsichtbar
   var ddCount = 0;
   function setupSelects() {
-    document.querySelectorAll("form select:not([multiple]):not([data-native])").forEach(function (sel) {
+    document.querySelectorAll("form select:not([multiple]):not([data-native]):not([data-choice])").forEach(function (sel) {
       if (sel.dataset.enhanced) { return; }
       sel.dataset.enhanced = "1";
       var n = ++ddCount;
@@ -390,8 +745,8 @@
         search = document.createElement("input");
         search.type = "search";
         search.className = "dd-search";
-        search.placeholder = "Suchen";
-        search.setAttribute("aria-label", "Liste durchsuchen");
+        search.placeholder = t("search", "Suchen");
+        search.setAttribute("aria-label", t("search", "Suchen"));
         search.setAttribute("aria-controls", "dd-list-" + n);
         pop.appendChild(search);
       }
@@ -457,15 +812,32 @@
         pop.hidden = false;
         wrap.classList.add("dd-open");
         btn.setAttribute("aria-expanded", "true");
-        var below = window.innerHeight - btn.getBoundingClientRect().bottom;
-        wrap.classList.toggle("dd-up", below < 260 && btn.getBoundingClientRect().top > below);
+        place();
         if (search) { search.value = ""; filter(""); search.focus(); }
         setActive(sel.selectedIndex >= 0 ? sel.selectedIndex : 0);
+        // Erst danach, das Öffnen selbst kann die Seite noch rollen
+        window.requestAnimationFrame(function () { if (!pop.hidden) { place(); document.addEventListener("scroll", away, true); window.addEventListener("resize", away); } });
       }
+      // Fest am Fenster ausgerichtet: so schneidet kein Dialog und keine Karte die Liste ab. Sie öffnet dorthin, wo mehr
+      // Platz ist, und wird so hoch, wie es geht
+      function place() {
+        var z = parseFloat(window.getComputedStyle(document.documentElement).zoom) || 1, r = btn.getBoundingClientRect();
+        pop.style.cssText = "position:fixed;left:0;top:0;right:auto;bottom:auto;width:" + r.width / z + "px";
+        list.style.maxHeight = "none";
+        var need = pop.getBoundingClientRect().height + 12, below = window.innerHeight - r.bottom, above = r.top, up = need > below && above > below;
+        var room = Math.min(need, (up ? above : below)) - 12, rest = pop.offsetHeight - list.offsetHeight;
+        list.style.maxHeight = Math.max(80, room / z - rest) + "px";
+        var at = pop.getBoundingClientRect(), top = up ? r.top - 4 - at.height : r.bottom + 4;
+        pop.style.left = (r.left - at.left) / z + "px";
+        pop.style.top = (top - at.top) / z + "px";
+      }
+      function away(e) { if (!pop.contains(e.target)) { close(false); } }
       function close(refocus) {
         if (pop.hidden) { return; }
         pop.hidden = true;
-        wrap.classList.remove("dd-open", "dd-up");
+        document.removeEventListener("scroll", away, true);
+        window.removeEventListener("resize", away);
+        wrap.classList.remove("dd-open");
         btn.setAttribute("aria-expanded", "false");
         btn.removeAttribute("aria-activedescendant");
         if (refocus) { btn.focus(); }
@@ -542,22 +914,70 @@
     });
   }
 
-  // Navigation als Akkordeon: offen ist nur die Gruppe der aktuellen Seite; öffnet man eine andere Gruppe,
-  // schliessen sich die übrigen. So passt die Navigation ohne Scrollen auf den Bildschirm
+  // Eckdaten stehen immer auf einer Zeile; passt ein Wert nicht, zeigt der Hinweis ihn ganz
+  function factTips() {
+    document.querySelectorAll(".facts-strip > div > b").forEach(function (b) {
+      var cell = b.parentElement;
+      if (b.scrollWidth > b.clientWidth + 1) { cell.setAttribute("data-tip", b.textContent.trim()); cell.tabIndex = 0; } else { cell.removeAttribute("data-tip"); cell.removeAttribute("tabindex"); }
+    });
+  }
+  factTips();
+  window.addEventListener("resize", factTips);
+  document.addEventListener("htmx:afterSettle", factTips);
+
+  // Erklärungen: zugeklappt bleibt zugeklappt (nur in diesem Browser)
+  document.querySelectorAll("details[data-remember]").forEach(function (d) {
+    var key = "tachyon-closed-" + d.getAttribute("data-remember");
+    try { if (window.localStorage.getItem(key) === "1") { d.open = false; } } catch (e) { /* privat */ }
+    d.addEventListener("toggle", function () {
+      try { if (d.open) { window.localStorage.removeItem(key); } else { window.localStorage.setItem(key, "1"); } } catch (e) { /* privat oder voll */ }
+    });
+  });
+
+  // Navigation: Offen sind «Angeheftet» (oder «Start») und die Gruppe der aktuellen Seite, dazu höchstens eine weitere. So passt
+  // das Menü ohne Bildlauf auf den Bildschirm
   (function () {
-    var secs = Array.prototype.slice.call(document.querySelectorAll(".nav-sec"));
+    var secs = Array.prototype.slice.call(document.querySelectorAll(".nav-sec")), nav = document.querySelector(".nav");
+    if (!secs.length) { return; }
+    try { window.localStorage.removeItem("tachyon-nav-open"); } catch (e) { /* privat */ }
+    var hasPins = !!nav.querySelector("[data-sec=pins] .nav-item");
+    function fixed(sec) {
+      var key = sec.getAttribute("data-sec"), here = sec.querySelector('[aria-current="page"]');
+      if (key === "pins" || (key === "start" && !hasPins)) { return true; }
+      // Angeheftete Seiten stehen schon oben, ihre Gruppe bleibt darum zu
+      return !!here && here.closest(".nav-item").querySelector(".nav-pin").getAttribute("aria-pressed") !== "true";
+    }
     function set(sec, closed) {
       sec.classList.toggle("closed", closed);
       sec.querySelector("button.nav-group").setAttribute("aria-expanded", closed ? "false" : "true");
     }
-    var current = secs.filter(function (sec) { return sec.querySelector('[aria-current="page"]'); })[0];
     secs.forEach(function (sec) {
-      set(sec, sec !== current && sec.getAttribute("data-sec") !== "start");
+      set(sec, !fixed(sec));
       sec.querySelector("button.nav-group").addEventListener("click", function () {
         var open = sec.classList.contains("closed");
-        secs.forEach(function (other) { if (other !== sec && other.getAttribute("data-sec") !== "start") { set(other, true); } });
+        if (open) { secs.forEach(function (other) { if (other !== sec && !fixed(other)) { set(other, true); } }); }
         set(sec, !open);
       });
+    });
+
+    // Seiten anheften: auf dem Server gespeichert, gilt also auf jedem Gerät
+    var pins = nav.querySelector("[data-sec=pins]"), token = document.querySelector("input[name=csrfmiddlewaretoken]");
+    nav.addEventListener("click", function (e) {
+      var btn = e.target.closest(".nav-pin");
+      if (!btn || !pins || !token) { return; }
+      var item = btn.closest(".nav-item"), key = item.getAttribute("data-key"), on = btn.getAttribute("aria-pressed") !== "true";
+      var body = new FormData();
+      body.append("key", key); body.append("on", on ? "1" : "0");
+      fetch(nav.getAttribute("data-pin-url"), { method: "POST", credentials: "same-origin", headers: { "X-CSRFToken": token.value }, body: body })
+        .then(function (r) {
+          if (r.status === 409) { return r.text().then(function (text) { window.alert(text); }); }
+          if (!r.ok) { return; }
+          var list = pins.querySelector(".nav-items"), same = '[data-key="' + key + '"]';
+          nav.querySelectorAll(same + " .nav-pin").forEach(function (b) { b.setAttribute("aria-pressed", on ? "true" : "false"); });
+          if (on) { list.appendChild(item.cloneNode(true)); } else { var old = list.querySelector(same); if (old) { old.remove(); } }
+          pins.hidden = !list.children.length;
+          if (!on) { var next = nav.querySelector(same + " .nav-pin"); if (next) { next.focus(); } }
+        }).catch(function () { /* offline: nichts ändern */ });
     });
   })();
 
@@ -570,9 +990,11 @@
       if (!document.body.classList.contains("nav-collapsed")) { return; }
       if (!tip) { tip = document.createElement("div"); tip.className = "nav-tip"; tip.setAttribute("aria-hidden", "true"); document.body.appendChild(tip); }
       var r = a.getBoundingClientRect();
+      // Auf grossen Bildschirmen ist die Seite per CSS-zoom vergrössert: Koordinaten zurückrechnen
+      var z = parseFloat(window.getComputedStyle(document.documentElement).zoom) || 1;
       tip.textContent = a.getAttribute("data-label") || "";
-      tip.style.left = (r.right + 10) + "px";
-      tip.style.top = (r.top + r.height / 2) + "px";
+      tip.style.left = ((r.right + 10) / z) + "px";
+      tip.style.top = ((r.top + r.height / 2) / z) + "px";
       tip.hidden = false;
     }
     function hide() { if (tip) { tip.hidden = true; } }
@@ -581,6 +1003,21 @@
     nav.addEventListener("focusin", function (e) { var a = e.target.closest("a[data-label]"); if (a) { show(a); } });
     nav.addEventListener("focusout", hide);
     nav.addEventListener("scroll", hide, { passive: true });
+    // Mini-Navigation ohne Bildlauf: passt sie nicht, Abstände verkleinern (dense), notfalls noch enger (denser)
+    function fit() {
+      document.body.classList.remove("nav-dense", "nav-denser");
+      if (!document.body.classList.contains("nav-collapsed")) { return; }
+      if (nav.scrollHeight > nav.clientHeight + 1) { document.body.classList.add("nav-dense"); }
+      if (nav.scrollHeight > nav.clientHeight + 1) { document.body.classList.add("nav-denser"); }
+    }
+    fit();
+    window.addEventListener("resize", fit);
+    // Nur beim Umschalten der Navigation neu messen (fit ändert selbst Klassen am body)
+    var wasMini = document.body.classList.contains("nav-collapsed");
+    new MutationObserver(function () {
+      var mini = document.body.classList.contains("nav-collapsed");
+      if (mini !== wasMini) { wasMini = mini; fit(); }
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   })();
 
   // Kopieren-Knöpfe: Wert aus data-copy, kurze Bestätigung im Tooltip
@@ -646,6 +1083,14 @@
         });
       }
     });
+  });
+
+  // Dateivorschau zu einem Befund: die markierte Zeile ins Bild holen
+  document.addEventListener("htmx:afterSettle", function (e) {
+    var hit = e.target.id === "file-view" && e.target.querySelector(".fl.is-hit"), code = hit && hit.closest(".file-code");
+    if (!hit) { return; }
+    code.scrollTop = Math.max(0, hit.offsetTop - code.offsetTop - code.clientHeight / 2);
+    e.target.scrollIntoView({ block: "nearest" });
   });
 
   // YAML-Felder: Prüfung während der Eingabe, gleiche Regeln wie beim Speichern
@@ -716,7 +1161,376 @@
     });
   }
 
+  // Rollen-Liste: Klick auf eine Task-Datei füllt Rolle und Task-Datei aus
+  function setupRolePick() {
+    function mark() {
+      var role = document.getElementById("id_role_path"), tasks = document.getElementById("id_role_tasks");
+      document.querySelectorAll(".role-file").forEach(function (b) {
+        var file = tasks && tasks.value.trim() ? tasks.value.trim() : "main";
+        b.classList.toggle("is-selected", !!role && b.getAttribute("data-role") === role.value.trim() && b.getAttribute("data-tasks") === file);
+      });
+    }
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest(".role-file");
+      if (!b) { return; }
+      var role = document.getElementById("id_role_path"), tasks = document.getElementById("id_role_tasks");
+      if (role) { role.value = b.getAttribute("data-role"); role.dispatchEvent(new Event("input", { bubbles: true })); }
+      if (tasks) { tasks.value = b.getAttribute("data-tasks") === "main" ? "" : b.getAttribute("data-tasks"); tasks.dispatchEvent(new Event("input", { bubbles: true })); }
+      mark();
+    });
+    document.addEventListener("input", function (e) {
+      if (e.target && (e.target.id === "id_role_path" || e.target.id === "id_role_tasks")) { mark(); }
+    });
+    document.body.addEventListener("htmx:afterSwap", mark);
+  }
+
+  // Job-Template: Auswahlwerte aus dem Repository (htmx-Antwort) an die passenden Felder setzen.
+  // Elemente mit data-for kommen unter das Feld mit dieser id; ältere Fassungen werden ersetzt
+  function setupRepoOptions() {
+    var box = document.getElementById("repo-options");
+    if (!box) { return; }
+    function rowOf(el) { return el.closest(".form-grid > div") || el.parentElement; }
+    function tokens(input, sep) {
+      return input.value.split(sep).map(function (x) { return x.trim(); }).filter(Boolean);
+    }
+    function markChips() {
+      document.querySelectorAll(".pick-chips").forEach(function (c) {
+        var input = document.getElementById(c.getAttribute("data-for"));
+        if (!input) { return; }
+        var have = tokens(input, c.getAttribute("data-sep"));
+        c.querySelectorAll(".pick-chip").forEach(function (b) {
+          b.classList.toggle("is-selected", have.indexOf(b.getAttribute("data-value")) >= 0);
+        });
+      });
+    }
+    function checkPlaybook() {
+      var input = document.getElementById("id_playbook"), list = document.getElementById("repo-playbooks");
+      var note = document.querySelector(".pick-check[data-for='id_playbook']");
+      if (!input || !list || !note) { return; }
+      var known = Array.prototype.map.call(list.options, function (o) { return o.value; });
+      var v = input.value.trim();
+      note.hidden = !v || !known.length || known.indexOf(v) >= 0;
+      note.textContent = note.getAttribute("data-msg");
+      input.classList.toggle("is-unknown", !note.hidden);
+    }
+    function place() {
+      box.querySelectorAll("[data-for]").forEach(function (el) {
+        var id = el.getAttribute("data-for"), target = document.getElementById(id);
+        document.querySelectorAll("[data-for='" + id + "']").forEach(function (old) {
+          if (old !== el && !box.contains(old) && old.className === el.className) { old.remove(); }
+        });
+        if (!target) { el.remove(); return; }
+        if (el.classList.contains("pick-slot-fill")) { target.replaceChildren(el); return; }
+        rowOf(target).appendChild(el);
+      });
+      // Felder ohne neue Werte: alte Vorschläge entfernen (z. B. anderes Inventory ohne Gruppen)
+      ["id_tags", "id_skip_tags", "id_limit"].forEach(function (id) {
+        var all = document.querySelectorAll(".pick-chips[data-for='" + id + "']");
+        if (all.length > 1) { for (var i = 0; i < all.length - 1; i++) { all[i].remove(); } }
+      });
+      markChips();
+      checkPlaybook();
+    }
+    document.body.addEventListener("htmx:beforeSwap", function (e) {
+      if (e.detail.target !== box) { return; }
+      // Vorschläge der vorigen Antwort weg, die neue Antwort bringt die aktuellen
+      document.querySelectorAll(".repo-read, .pick-chips, .pick-check, .pick-open-wrap").forEach(function (el) { el.remove(); });
+    });
+    document.body.addEventListener("htmx:afterSwap", function (e) {
+      if (e.detail.target !== box) { return; }
+      var fresh = document.getElementById("repo-refresh");
+      if (fresh) { fresh.value = ""; }
+      place();
+    });
+    document.addEventListener("click", function (e) {
+      var chip = e.target.closest && e.target.closest(".pick-chip");
+      if (chip) {
+        var wrap = chip.closest(".pick-chips"), input = document.getElementById(wrap.getAttribute("data-for"));
+        var sep = wrap.getAttribute("data-sep"), v = chip.getAttribute("data-value"), have = tokens(input, sep);
+        var i = have.indexOf(v);
+        if (i >= 0) { have.splice(i, 1); } else { have.push(v); }
+        input.value = have.join(sep === "," ? ", " : sep);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        markChips();
+        return;
+      }
+      if (e.target.closest && e.target.closest("[data-repo-reload]")) {
+        var fresh = document.getElementById("repo-refresh");
+        if (fresh) { fresh.value = "1"; }
+        if (window.htmx) { window.htmx.trigger(box, "repo-reload"); }
+      }
+    });
+    document.addEventListener("input", function (e) {
+      if (!e.target) { return; }
+      if (e.target.id === "id_playbook") { checkPlaybook(); }
+      if (["id_tags", "id_skip_tags", "id_limit"].indexOf(e.target.id) >= 0) { markChips(); }
+    });
+  }
+
+  // Tabellen: Spalten ohne jeden Inhalt ausblenden (z. B. «Beschreibung», wenn keine Zeile eine hat).
+  // Erste und letzte Spalte bleiben immer
+  function tidyTables(root) {
+    (root || document).querySelectorAll("table.table").forEach(function (table) {
+      var head = table.tHead && table.tHead.rows[0];
+      var rows = table.tBodies[0] ? Array.prototype.slice.call(table.tBodies[0].rows) : [];
+      if (!head || !rows.length) { return; }
+      var n = head.cells.length;
+      for (var i = 1; i < n - 1; i++) {
+        var empty = rows.every(function (r) {
+          if (r.cells.length !== n) { return true; }
+          var c = r.cells[i];
+          return !c.textContent.trim() && !c.querySelector("img, svg, input, button, select, a");
+        });
+        // Zeilen mit anderer Spaltenzahl (z. B. «keine Einträge») zählen nicht
+        if (rows.every(function (r) { return r.cells.length !== n; })) { empty = false; }
+        head.cells[i].classList.toggle("col-empty", empty);
+        rows.forEach(function (r) { if (r.cells.length === n) { r.cells[i].classList.toggle("col-empty", empty); } });
+      }
+      // Beschriftung für die Kartenansicht
+      rows.forEach(function (r) {
+        if (r.cells.length !== n) { return; }
+        for (var j = 1; j < n; j++) { r.cells[j].setAttribute("data-label", head.cells[j].textContent.trim()); }
+      });
+      fitTable(table);
+      if (!table._fitWatch && window.ResizeObserver) {
+        table._fitWatch = new ResizeObserver(function () { fitTable(table); });
+        table._fitWatch.observe(table.parentElement);
+      }
+    });
+  }
+
+  // Passt eine Tabelle auch mit umbrochenem Text nicht in die Breite (schmales Fenster, Browser-Zoom),
+  // wird jede Zeile zu einer Karte mit Beschriftung. Kein waagrechtes Scrollen, nichts abgeschnitten
+  function fitTable(table) {
+    var box = table.parentElement;
+    if (!box || !box.clientWidth) { return; }
+    table.classList.remove("table-stack");
+    var before = table.style.width;
+    table.style.width = "min-content";
+    var need = table.getBoundingClientRect().width;
+    table.style.width = before;
+    var avail = box.clientWidth;
+    table.classList.toggle("table-stack", need > avail + 1);
+  }
+
+  // Browser ohne «field-sizing: content» (z. B. Firefox): Textfelder per Skript mitwachsen lassen,
+  // die Grenze setzt max-height im CSS
+  function setupAutoGrow() {
+    if (window.CSS && CSS.supports && CSS.supports("field-sizing", "content")) { return; }
+    function grow(a) { a.style.height = "auto"; a.style.height = (a.scrollHeight + 2) + "px"; }
+    document.querySelectorAll(".form textarea").forEach(grow);
+    // In einem zugeklappten Abschnitt ist die Höhe 0: beim Öffnen neu messen
+    document.addEventListener("toggle", function (e) {
+      if (e.target.open && e.target.matches("details.form-fold")) { e.target.querySelectorAll("textarea").forEach(grow); }
+    }, true);
+    document.addEventListener("input", function (e) {
+      if (e.target && e.target.matches && e.target.matches(".form textarea")) { grow(e.target); }
+    });
+  }
+
+  // Auswahlliste unter einem Textfeld (data-suggest = id einer datalist): öffnet beim Klick ins Feld, filtert
+  // beim Tippen, Pfeiltasten und Enter wählen, Escape schliesst. Eigene Werte bleiben möglich
+  function setupSuggest() {
+    var box = null, input = null, active = -1;
+    function options(inp) {
+      var list = document.getElementById(inp.getAttribute("data-suggest"));
+      // Task-Dateien: nur die der gewählten Rolle
+      if (inp.id === "id_role_tasks") {
+        var role = document.getElementById("id_role_path");
+        var v = role ? role.value.trim().replace(/\/+$/, "") : "";
+        var own = v && Array.prototype.find.call(document.querySelectorAll("datalist.role-task-list"), function (d) { return d.getAttribute("data-role") === v; });
+        if (own) { list = own; } else if (v) { return []; }
+      }
+      return list ? Array.prototype.map.call(list.options, function (o) { return o.value; }) : [];
+    }
+    function close() { if (box) { box.remove(); } box = null; input = null; active = -1; }
+    function pick(v) {
+      var inp = input;
+      inp.value = v;
+      inp.dispatchEvent(new Event("input", { bubbles: true }));
+      inp.dispatchEvent(new Event("change", { bubbles: true }));
+      close();
+    }
+    function mark() {
+      if (!box) { return; }
+      var items = box.querySelectorAll(".suggest-item");
+      items.forEach(function (it, i) { it.classList.toggle("is-active", i === active); });
+      if (items[active]) { items[active].scrollIntoView({ block: "nearest" }); }
+    }
+    function open(inp) {
+      var all = options(inp);
+      if (!all.length) { close(); return; }
+      var q = inp.value.trim().toLowerCase();
+      var exact = all.indexOf(inp.value.trim()) >= 0;
+      var shown = (!q || exact) ? all : all.filter(function (v) { return v.toLowerCase().indexOf(q) >= 0; });
+      if (box && input !== inp) { close(); }
+      input = inp;
+      if (!box) {
+        box = document.createElement("div");
+        box.className = "suggest-box";
+        box.setAttribute("role", "listbox");
+        box.addEventListener("mousedown", function (e) { e.preventDefault(); });
+        box.addEventListener("click", function (e) {
+          var it = e.target.closest(".suggest-item");
+          if (it) { pick(it.getAttribute("data-value")); }
+        });
+        inp.insertAdjacentElement("afterend", box);
+      }
+      box.style.top = (inp.offsetTop + inp.offsetHeight + 2) + "px";
+      box.replaceChildren();
+      var head = document.createElement("div");
+      head.className = "suggest-head";
+      head.textContent = shown.length + " / " + all.length;
+      box.appendChild(head);
+      shown.forEach(function (v) {
+        var it = document.createElement("div");
+        it.className = "suggest-item" + (v === inp.value.trim() ? " is-current" : "");
+        it.setAttribute("role", "option");
+        it.setAttribute("data-value", v);
+        var cut = v.lastIndexOf("/");
+        var dir = document.createElement("span"); dir.className = "suggest-dir"; dir.textContent = cut >= 0 ? v.slice(0, cut + 1) : "";
+        var base = document.createElement("span"); base.className = "suggest-base"; base.textContent = cut >= 0 ? v.slice(cut + 1) : v;
+        it.appendChild(dir); it.appendChild(base);
+        box.appendChild(it);
+      });
+      if (!shown.length) {
+        var none = document.createElement("div");
+        none.className = "suggest-none";
+        none.textContent = t("suggest-none", "Kein Treffer");
+        box.appendChild(none);
+      }
+      active = -1;
+    }
+    document.addEventListener("focusin", function (e) {
+      if (e.target.matches && e.target.matches("input[data-suggest]")) { open(e.target); }
+    });
+    document.addEventListener("click", function (e) {
+      if (e.target.matches && e.target.matches("input[data-suggest]")) { open(e.target); }
+    });
+    document.addEventListener("input", function (e) {
+      if (e.target.matches && e.target.matches("input[data-suggest]") && document.activeElement === e.target) { open(e.target); }
+    });
+    document.addEventListener("focusout", function (e) { if (e.target === input) { close(); } });
+    document.addEventListener("keydown", function (e) {
+      if (!box || e.target !== input) { return; }
+      var n = box.querySelectorAll(".suggest-item").length;
+      if (e.key === "ArrowDown") { active = Math.min(n - 1, active + 1); mark(); e.preventDefault(); }
+      else if (e.key === "ArrowUp") { active = Math.max(0, active - 1); mark(); e.preventDefault(); }
+      else if (e.key === "Enter" && active >= 0) { pick(box.querySelectorAll(".suggest-item")[active].getAttribute("data-value")); e.preventDefault(); }
+      else if (e.key === "Escape") { close(); }
+    });
+    // Neue Werte aus dem Repository: offene Liste aktualisieren
+    document.body.addEventListener("htmx:afterSwap", function () { if (input && document.activeElement === input) { open(input); } });
+  }
+
+  // Auswahlfenster für Tags, Skip-Tags und Limit: Suche, Häkchen, Gruppen und Hosts getrennt.
+  // Eigene Werte im Feld (z. B. «web:!web-03») bleiben erhalten
+  function setupPickDialog() {
+    var dlg = document.getElementById("pick-dialog");
+    if (!dlg) { return; }
+    var list = dlg.querySelector(".pick-list"), filter = dlg.querySelector(".pick-filter");
+    var count = dlg.querySelector(".pick-dialog-count");
+    var current = null;
+    function tokens(input, sep) { return input.value.split(sep).map(function (x) { return x.trim(); }).filter(Boolean); }
+    function updateCount() {
+      var n = list.querySelectorAll("input:checked").length, all = list.querySelectorAll("input").length;
+      count.textContent = n + " / " + all;
+    }
+    function applyFilter() {
+      var q = filter.value.trim().toLowerCase();
+      list.querySelectorAll(".pick-row").forEach(function (row) {
+        row.hidden = q && row.getAttribute("data-value").toLowerCase().indexOf(q) < 0;
+      });
+      list.querySelectorAll(".pick-group").forEach(function (g) {
+        g.hidden = !g.querySelector(".pick-row:not([hidden])");
+      });
+    }
+    function open(wrap) {
+      var input = document.getElementById(wrap.getAttribute("data-for"));
+      if (!input) { return; }
+      var sep = wrap.getAttribute("data-sep");
+      current = { wrap: wrap, input: input, sep: sep };
+      var have = tokens(input, sep);
+      dlg.querySelector("#pick-title").textContent = wrap.getAttribute("data-title");
+      list.replaceChildren();
+      var groups = {};
+      wrap.querySelectorAll(".pick-items > span").forEach(function (item) {
+        var name = item.getAttribute("data-group") || "";
+        if (!groups[name]) {
+          var g = document.createElement("div"); g.className = "pick-group";
+          if (name) { var h = document.createElement("div"); h.className = "pick-group-title"; h.textContent = name; g.appendChild(h); }
+          var rows = document.createElement("div"); rows.className = "pick-rows"; g.appendChild(rows);
+          list.appendChild(g); groups[name] = rows;
+        }
+        var v = item.getAttribute("data-value");
+        var label = document.createElement("label"); label.className = "pick-row"; label.setAttribute("data-value", v);
+        var cb = document.createElement("input"); cb.type = "checkbox"; cb.value = v; cb.checked = have.indexOf(v) >= 0;
+        cb.setAttribute("form", "repo-none");
+        var txt = document.createElement("span"); txt.textContent = v; txt.title = v;
+        label.appendChild(cb); label.appendChild(txt);
+        groups[name].appendChild(label);
+      });
+      filter.value = "";
+      applyFilter();
+      updateCount();
+      dlg.showModal();
+      filter.focus();
+    }
+    function apply() {
+      if (!current) { return; }
+      var offered = Array.prototype.map.call(list.querySelectorAll("input"), function (c) { return c.value; });
+      var chosen = Array.prototype.filter.call(list.querySelectorAll("input"), function (c) { return c.checked; }).map(function (c) { return c.value; });
+      // Werte, die nicht aus der Liste stammen, behalten (Muster wie web-0* oder !web-03)
+      var own = tokens(current.input, current.sep).filter(function (v) { return offered.indexOf(v) < 0; });
+      current.input.value = own.concat(chosen).join(current.sep === "," ? ", " : current.sep);
+      current.input.dispatchEvent(new Event("input", { bubbles: true }));
+      current.input.dispatchEvent(new Event("change", { bubbles: true }));
+      dlg.close();
+    }
+    document.addEventListener("click", function (e) {
+      var btn = e.target.closest && e.target.closest(".pick-open");
+      if (btn) { open(btn.closest(".pick-open-wrap")); }
+    });
+    list.addEventListener("change", updateCount);
+    filter.addEventListener("input", applyFilter);
+    filter.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); apply(); } });
+    dlg.querySelector(".pick-all").addEventListener("click", function () {
+      list.querySelectorAll(".pick-row:not([hidden]) input").forEach(function (c) { c.checked = true; });
+      updateCount();
+    });
+    dlg.querySelector(".pick-none").addEventListener("click", function () {
+      list.querySelectorAll("input").forEach(function (c) { c.checked = false; });
+      updateCount();
+    });
+    dlg.querySelector(".pick-cancel").addEventListener("click", function () { dlg.close(); });
+    dlg.querySelector(".pick-apply").addEventListener("click", apply);
+  }
+
+  // Job-Output über das ganze Fenster: Knopf oder Esc schaltet zurück
+  function setupLogMax() {
+    var btn = document.getElementById("log-max");
+    var card = btn && btn.closest(".card.live");
+    if (!card) { return; }
+    var use = btn.querySelector("use");
+    function set(on) {
+      card.classList.toggle("is-max", on);
+      document.body.classList.toggle("log-max-open", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      if (use) { use.setAttribute("href", use.getAttribute("href").replace(on ? "#maximize" : "#minimize", on ? "#minimize" : "#maximize")); }
+    }
+    btn.addEventListener("click", function () { set(!card.classList.contains("is-max")); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && card.classList.contains("is-max") && !document.querySelector("dialog[open]")) { set(false); }
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    tidyTables();
+    setupLogMax();
+    setupPickDialog();
+    setupSuggest();
+    setupAutoGrow();
+    document.body.addEventListener("htmx:afterSettle", function (e) { tidyTables(e.target && e.target.closest ? (e.target.closest("table") || e.target).parentNode : null); });
     try { window.localStorage.removeItem("tachyon.nav.collapsed"); } catch (e) { /* alter Speicherort */ }
     var btn = document.getElementById("nav-toggle");
     if (btn) { btn.addEventListener("click", toggleNav); }
@@ -724,15 +1538,23 @@
       if ((e.ctrlKey || e.metaKey) && (e.key === "b" || e.key === "B")) { e.preventDefault(); toggleNav(); }
     });
     setupLog();
+    setupFailures();
     setupCodes();
     setupInventoryKind();
     setupTemplateKind();
+    setupFolds();
     setupChannelKind();
     setupStoreKind();
     setupCredentialKind();
+    setupChoices();
     setupSelects();
     setupSecurityKeys();
     setupYamlCheck();
+    setupRolePick();
+    setupRepoOptions();
+    setupTheme();
+    setupSearchKey();
+    setupTipEdges();
     // Sprache: Auswahl sendet sofort, der Knopf ist nur ohne JavaScript nötig
     document.querySelectorAll("select[data-autosubmit]").forEach(function (sel) {
       var b = sel.form && sel.form.querySelector(".js-hide");

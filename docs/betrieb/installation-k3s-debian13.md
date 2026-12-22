@@ -149,12 +149,78 @@ sudo k3s kubectl -n tachyon-runs run netztest --rm -it --restart=Never \
 - Update: neue Images bauen, dann `helm upgrade tachyon deploy/helm/tachyon -n tachyon --reuse-values --set image.tag=… --set runnerImage.tag=…`
   (die Datenbank-Migration läuft automatisch)
 - k3s aktualisieren: Installationsskript erneut ausführen, vorher Backup
-- Backups: ein CronJob legt täglich um 02:17 ein verschlüsseltes Datenbank-Backup (AES-256-GCM) im Volume
+- Backups: ein CronJob legt einmal täglich zur Uhrzeit unter **Administration › Backups › Automatisches Backup** (Standard 02:17; der CronJob prüft alle 15 Minuten) ein verschlüsseltes Datenbank-Backup (AES-256-GCM) im Volume
   `tachyon-backups` an und behält die letzten 10 (`postgres.backup.schedule`, `postgres.backup.keep`; die Anzahl
   lässt sich auch unter **Administration › Einstellungen** ändern). Anzeigen, herunterladen, anlegen und
   wiederherstellen unter **Administration › Backups**. Zum Wiederherstellen braucht es dieselben
   `TACHYON_ENCRYPTION_KEYS`
 - Backups zusätzlich regelmässig vom Server wegkopieren
+- **Auf einem neuen Server wiederherstellen:** Tachyon mit denselben `TACHYON_ENCRYPTION_KEYS` installieren, die Datei ins
+  Backup-Volume kopieren und einspielen. Es braucht dafür keinen Benutzer, die Datenbank darf leer sein:
+
+  ```bash
+  WEB=$(sudo k3s kubectl -n tachyon get pod -l app.kubernetes.io/name=tachyon-web -o jsonpath='{.items[0].metadata.name}')
+  sudo k3s kubectl -n tachyon cp tachyon-20261222-021700.tbk "$WEB":/var/lib/tachyon/backups/
+  sudo k3s kubectl -n tachyon exec -it "$WEB" -- python manage.py tachyon_restore tachyon-20261222-021700.tbk
+  sudo k3s kubectl -n tachyon rollout restart deploy/tachyon-web deploy/tachyon-worker deploy/tachyon-beat
+  ```
+
+  Alles läuft in einer Transaktion, danach folgen die Migrationen; ein Backup einer älteren Version geht also auch. Ist die
+  Datenbank nicht leer, wird vorher ein Sicherheits-Backup erstellt.
+- **Dashboards:** **+** neben den Tabs legt ein eigenes Dashboard aus einer Vorlage an (höchstens 20 pro Person mit je 24 Widgets), jedes ist ein Tab. Gezeigt werden nur Daten aus Projekten, die die Person gerade sehen darf,
+  auch wenn das Dashboard mit einem Projekt oder Team geteilt ist. Der Play-Knopf startet
+  eine Diashow im Fenster, sie wartet, solange die Maus über dem Dashboard steht. Für einen Wandbildschirm die Adresse mit `?tv=1` öffnen,
+  oder mit `?tv=slides` als Diashow durch alle (Dauer pro Dashboard unter **In der Diashow**, oder für alle gleich mit `&sek=20`); eine Sitzung endet nach 8 Stunden, danach ist eine neue Anmeldung nötig.
+- **Dashboards weitergeben:** Der Download-Knopf speichert Aufbau und Einstellungen als JSON (keine Messwerte, aber den Text
+  von Notizen). Laden unter **+ › Aus Datei laden**. Projekte werden über ihr Kürzel zugeordnet.
+- **Alarme:** **Projekt › Benachrichtigungen** überwacht einen Messwert, zum Beispiel die Erfolgsquote. Der Beat-Prozess
+  prüft alle fünf Minuten und meldet nur, wenn ein Alarm auslöst oder sich erledigt.
+- **Aufbewahrung:** **Administration › Einstellungen › Jobs** löscht Job-Output und ganze Jobs nach einer Anzahl Tagen, jede
+  Nacht um 03:37. Standard: nie. Der letzte Check-Mode- und Apply-Job jedes Templates und das Prüfprotokoll bleiben immer.
+- **Sperrzeiten und Wartungsfenster:** Unter **Zeitpläne** legen Owner fest, wann Apply gesperrt oder nur erlaubt ist,
+  wöchentlich oder einmalig, für alle oder einzelne Inventories. Gilt für jeden Startweg, auch API, Workflow und Webhook. Ein
+  geplanter Apply-Job in einer Sperrzeit fällt aus und wird nicht nachgeholt; ein laufender Job wird nicht gestoppt. Im
+  Notfall schaltet ein Owner das Fenster aus, das steht dann im Prüfprotokoll.
+- **Verlorene Jobs:** Ein laufender Job meldet sich alle 15 Sekunden. Stürzt ein Worker ab, endet der Job nach rund drei
+  Minuten als Fehler und sein Pod wird gelöscht. Einträge, die aus der Warteschlange verschwunden sind, werden neu eingereiht.
+
+## SSH-Host-Keys
+
+Tachyon verbindet nur mit Hosts, deren Key in `known_hosts` des Inventories steht. **Inventories › Name › Host-Keys scannen**
+fragt alle Hosts ab, mit Adresse und Port aus dem Inventory samt `group_vars` und `host_vars`, und behält pro Host den
+stärksten Key (Ed25519, ECDSA, RSA).
+
+1. Auf dem Server `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` ausführen und den Fingerprint vergleichen.
+2. Verglichene Hosts anhaken, **Ausgewählte übernehmen**. Der Fingerprint wird nirgends eingetragen.
+
+| Zustand | Bedeutung | Angehakt |
+|---|---|---|
+| Neu | Für diesen Host ist noch kein Key hinterlegt | ja |
+| Bekannt | Gleicher Key. Ein Häkchen erscheint nur, wenn es weitere Einträge gibt; sie werden dann entfernt | ja |
+| Geändert | Anderer Key oder anderer Schlüsseltyp: Server neu installiert oder ein Angriff | nein |
+
+## Verschiedene Benutzer, Ports und Schlüssel
+
+- **Benutzer und Port pro Host:** im SSH-Credential den Benutzer leer lassen (sonst gilt er für alle Hosts) und
+  `ansible_user` und `ansible_port` im Inventory oder in `host_vars/<host>.yml` setzen.
+- **Verschiedene Schlüssel:** im Job-Template den Haupt-Schlüssel wählen und bis zu vier unter **Weitere SSH-Keys** anhaken.
+  SSH probiert sie der Reihe nach. Es zählt nur der Benutzer des Haupt-Credentials.
+- **Passwörter pro Host:** `ansible_password` oder `ansible_become_password` in `host_vars`, verschlüsselt mit Ansible Vault,
+  dazu das Vault-Passwort als Credential im Template.
+
+## Repositorys
+
+- **Inhalt und Struktur** (Ordner-Symbol in der Liste) zeigt Dateien, Playbooks, Rollen und Suchpfade. **Prüfung** meldet
+  Rollen, die beim Job fehlen würden, und Einstellungen der `ansible.cfg`, die nicht wirken. Nichts wird ausgeführt.
+- **ansible-lint** prüft das ganze Repository als eigener Job, ohne Hosts, SSH-Keys und Vault-Passwort. Ein Klick auf einen
+  Befund öffnet die Datei an der Stelle. Regeln und Ausnahmen (`exclude_paths`) stehen in `.ansible-lint` im Repository. Private Collections mit Token werden dafür nicht installiert.
+- **Submodule und Git LFS** beim Repository einschalten. Submodule müssen auf demselben Git-Server liegen, nur er bekommt
+  Token oder Schlüssel des Repositorys.
+- Gelesen wird nur die `ansible.cfg` im Hauptordner; Pfade ausserhalb des Repositorys werden ignoriert.
+- Die Ansicht liest höchstens 5000 Dateien und 6 MB Text. Jobs laden immer alles.
+
+Weitere Themen (OIDC, LDAP, externe Secrets, dynamische Inventories, Webhooks, Monitoring) stehen in der
+[englischen Anleitung](../operations/installation-k3s-debian13.md).
 
 ## Ohne Let's Encrypt (nur internes Netz)
 

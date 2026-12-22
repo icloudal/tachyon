@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% load ui i18n %}
 {% block title %}{{ project.name }}{% endblock %}
 {% block content %}
-<div class="page-head"><div class="page-title"><span class="crumb">{% translate "Projekte" %}</span><span class="sep">›</span><h1>{{ project.name }}</h1></div>
+<div class="page-head"><div class="page-title"><a class="crumb" href="{% url 'projects:list' %}">{% translate "Projekte" %}</a><span class="sep">›</span><h1>{{ project.name }}</h1></div>
 {% if may_manage %}<a class="btn btn-md" href="{% url 'audit:project' project.slug %}">{% icon "doc" %}{% translate "Prüfprotokoll" %}</a>{% endif %}</div>
 {% if project.description %}<p class="lead">{{ project.description }}</p>{% endif %}
 {% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
@@ -10,7 +10,7 @@
   <table class="table">
     <thead><tr><th>{% translate "Benutzer" %}</th><th>{% translate "Rolle" %}</th>{% if may_manage %}<th class="c">{% translate "Aktion" %}</th>{% endif %}</tr></thead>
     <tbody>{% for m in memberships %}<tr><td>{{ m.user.username }}</td><td><span class="pill pill-{{ m.role }}">{{ m.get_role_display }}</span></td>
-      {% if may_manage %}<td class="c"><form method="post" action="{% url 'projects:member_remove' project.slug m.user.username %}" data-confirm="{{ m.user.username }} aus dem Projekt entfernen?">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Entfernen" %}" data-tip="{% translate "Entfernen" %}">{% icon "trash" %}</button></form></td>{% endif %}
+      {% if may_manage %}<td class="c"><form method="post" action="{% url 'projects:member_remove' project.slug m.user.username %}" data-confirm="{% blocktranslate with username=m.user.username %}{{ username }} aus dem Projekt entfernen?{% endblocktranslate %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Entfernen" %}" data-tip="{% translate "Entfernen" %}">{% icon "trash" %}</button></form></td>{% endif %}
     </tr>{% endfor %}</tbody>
   </table>
   {% if may_manage %}
@@ -31,7 +31,7 @@
 </section>{% endif %}
 <section class="card">
   <div class="card-head"><h2>{% translate "Rollen" %}</h2></div>
-  <table class="table">
+  <table class="table" data-nosort>
     <thead><tr><th>{% translate "Rolle" %}</th><th>{% translate "Berechtigungen" %}</th></tr></thead>
     <tbody>
       <tr><td><span class="pill pill-guest">Viewer</span></td><td>{% translate "Projekt und Jobs ansehen" %}</td></tr>

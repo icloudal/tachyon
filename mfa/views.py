@@ -54,6 +54,11 @@ def _safe_next(request, url: str) -> str:
     return resolve_url(settings.LOGIN_REDIRECT_URL)
 
 
+def _mfa_key(username: str) -> str:
+    """Eigener Zähler für den zweiten Faktor: eine erneute Passwort-Anmeldung setzt ihn nicht zurück"""
+    return "mfa:" + username
+
+
 @never_cache
 @sensitive_post_parameters("code")
 @require_http_methods(["GET", "POST"])
@@ -67,7 +72,7 @@ def verify(request):
     if request.method == "POST":
         ip = client_ip(request)
         username = user.get_username()
-        if throttle.is_locked(username, ip):
+        if not throttle.acquire(_mfa_key(username), ip):
             error = LOCKED
         else:
             code = request.POST.get("code", "")
@@ -78,14 +83,13 @@ def verify(request):
                 factor = "recovery_code"
             if factor:
                 request.session.pop(PENDING, None)
-                throttle.reset(username, ip)
+                throttle.succeeded(_mfa_key(username), ip)
                 login(request, user, backend=data["backend"])
                 record("login.mfa", actor=user, target=username, data={"factor": factor}, request=request)
                 if factor == "recovery_code":
                     left = service.remaining_recovery_codes(user)
                     messages.warning(request, _("Recovery-Code verwendet, noch %(n)s übrig") % {"n": left})
                 return redirect(_safe_next(request, data.get("next", "")))
-            throttle.register_failure(username, ip)
             record("login.mfa_failed", actor=user, target=username, request=request)
             error = WRONG_CODE
     return render(
@@ -211,7 +215,7 @@ def verify_key_options(request):
     data, user = _pending_user(request)
     if user is None:
         return _fail(_("Anmeldung abgelaufen, bitte neu anmelden"))
-    if throttle.is_locked(user.get_username(), client_ip(request)):
+    if throttle.is_locked(_mfa_key(user.get_username()), client_ip(request)):
         return _fail(LOCKED, 429)
     result = service.key_authentication_options(user)
     if result is None:
@@ -229,16 +233,15 @@ def verify_key(request):
         return _fail(_("Anmeldung abgelaufen, bitte neu anmelden"))
     ip = client_ip(request)
     username = user.get_username()
-    if throttle.is_locked(username, ip):
+    if not throttle.acquire(_mfa_key(username), ip):
         return _fail(LOCKED, 429)
     challenge = _take_challenge(request, KEY_AUTH)
     key = service.verify_key(user, _json_body(request).get("credential"), challenge) if challenge else None
     if key is None:
-        throttle.register_failure(username, ip)
         record("login.mfa_failed", actor=user, target=username, data={"factor": "security_key"}, request=request)
         return _fail(KEY_FAILED)
     request.session.pop(PENDING, None)
-    throttle.reset(username, ip)
+    throttle.succeeded(_mfa_key(username), ip)
     login(request, user, backend=data["backend"])
     record(
         "login.mfa", actor=user, target=username, data={"factor": "security_key", "device": key.name}, request=request

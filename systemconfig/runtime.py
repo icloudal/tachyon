@@ -35,6 +35,9 @@ class Runtime:
     notify_allowed_hosts: list
     requirements_cache_hours: int = 24
     metrics_token: str = ""
+    backup_time: str = "02:17"
+    output_keep_days: int = 0
+    job_keep_days: int = 0
 
 
 def server_values() -> dict:
@@ -71,6 +74,9 @@ def _from_settings() -> Runtime:
         notify_allowed_hosts=list(s.TACHYON_NOTIFY_ALLOWED_HOSTS),
         requirements_cache_hours=s.TACHYON_REQUIREMENTS_CACHE_HOURS,
         metrics_token=s.TACHYON_METRICS_TOKEN,
+        backup_time=getattr(s, "TACHYON_BACKUP_TIME", "02:17"),
+        output_keep_days=getattr(s, "TACHYON_OUTPUT_KEEP_DAYS", 0),
+        job_keep_days=getattr(s, "TACHYON_JOB_KEEP_DAYS", 0),
     )
 
 
@@ -118,6 +124,9 @@ def compute(values: dict, mode: str) -> Runtime:
         notify_allowed_hosts=c._csv(env.get("TACHYON_NOTIFY_ALLOWED_HOSTS", "") or c.NOTIFY_HOSTS_DEFAULT),
         requirements_cache_hours=c._cache_hours(env),
         metrics_token=c._metrics_token(env),
+        backup_time=c._backup_time(env),
+        output_keep_days=c._keep_days(env, "TACHYON_OUTPUT_KEEP_DAYS"),
+        job_keep_days=c._keep_days(env, "TACHYON_JOB_KEEP_DAYS"),
     )
 
 

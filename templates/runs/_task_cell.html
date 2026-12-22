@@ -1,0 +1,1 @@
+{% load ui %}{% if t %}{% if t.failed %}<span class="c-failed">{{ t.failed }} failed</span> {% endif %}{% if t.changed %}<span class="c-changed">{{ t.changed }} changed</span> {% endif %}<span class="muted">{{ t.ok }} ok{% if t.seconds is not None %}, {{ t.seconds|seconds }}{% endif %}</span>{% else %}<span class="muted">–</span>{% endif %}

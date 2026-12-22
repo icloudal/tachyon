@@ -10,6 +10,8 @@ class User(AbstractUser):
     language = models.CharField(_("Sprache"), max_length=10, blank=True, choices=settings.LANGUAGES)
     # Checkliste «Erste Schritte» auf der Übersicht ausgeblendet
     onboarding_hidden = models.BooleanField(default=False)
+    # Angeheftete Seiten in der Navigation, als Namen der Adressen (z. B. «runs:list»)
+    nav_pins = models.JSONField(default=list, blank=True)
 
     def __str__(self) -> str:
         return self.display_name or self.get_username()

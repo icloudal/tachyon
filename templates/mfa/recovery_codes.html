@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% load ui i18n %}
 {% block title %}{% translate "Recovery-Codes" %}{% endblock %}
 {% block content %}
-<div class="page-title no-print"><span class="crumb">{% translate "Sicherheit" %}</span><span class="sep">›</span><h1>{{ title }}</h1></div>
+<div class="page-title no-print"><a class="crumb" href="{% url 'mfa:setup' %}">{% translate "Sicherheit" %}</a><span class="sep">›</span><h1>{{ title }}</h1></div>
 <p class="lead no-print">{% translate "Lade die Codes herunter oder drucke sie aus, erst dann geht es weiter. Sie werden nur jetzt angezeigt, jeder Code gilt einmal" %}</p>
 <section class="card codes-card">
   <div class="card-head"><h2 class="print-only">{% blocktranslate with user=request.user.username %}{{ APP_NAME }} Recovery-Codes für {{ user }}{% endblocktranslate %}</h2><h2 class="no-print">{% translate "10 Codes" %}</h2><span class="muted">{% translate "Erstellt" %} {% now "d.m.Y H:i" %}</span></div>

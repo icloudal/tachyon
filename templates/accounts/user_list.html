@@ -10,13 +10,13 @@
   <table class="table table-users">
     <thead><tr><th>{% translate "Benutzer" %}</th><th>{% translate "E-Mail" %}</th><th>{% translate "Rechte" %}</th><th>MFA</th><th class="c">{% translate "Projekte" %}</th><th>{% translate "Letzte Anmeldung" %}</th><th class="c">{% translate "Status" %}</th><th class="c nowrap">{% translate "Aktion" %}</th></tr></thead>
     <tbody>{% for u in users %}<tr>
-      <td><span class="mono">{{ u.username }}</span>{% if u.display_name %}<span class="key-meta user-meta">{{ u.display_name }}</span>{% endif %}</td>
+      <td data-sort="{{ u.username }}"><span class="mono">{{ u.username }}</span>{% if u.display_name %}<span class="key-meta user-meta">{{ u.display_name }}</span>{% endif %}</td>
       <td class="muted">{{ u.email|default:"–" }}</td>
       <td>{% if u.is_superuser %}<span class="pill pill-owner">{% translate "Administrator" %}</span>{% elif u.is_staff %}<span class="pill">{% translate "Darf Projekte anlegen" %}</span>{% else %}<span class="muted">{% translate "Benutzer" %}</span>{% endif %}</td>
       <td class="nowrap">{% if u.has_totp or u.has_key or u.has_sso %}<span class="pills">{% if u.has_totp %}<span class="pill pill-ok" data-tip="{% translate "Authenticator (TOTP)" %}">TOTP</span>{% endif %}{% if u.has_key %}<span class="pill pill-ok" data-tip="{% translate "Security-Key" %}">FIDO2</span>{% endif %}{% if u.has_sso %}<span class="pill pill-ok" data-tip="{% translate "Anmeldung über OIDC, den zweiten Faktor prüft der Anmeldedienst" %}">SSO</span>{% endif %}</span>{% else %}<span class="pill pill-wait">{% translate "Fehlt" %}</span>{% endif %}</td>
       <td class="c num">{{ u.project_count }}</td>
-      <td class="muted nowrap">{{ u.last_login|date:"d.m.Y H:i"|default:"noch nie" }}</td>
-      <td class="c">{% if u.is_active %}{% status_icon "active" _("Aktiv") %}{% else %}{% status_icon "locked" _("Gesperrt") %}{% endif %}</td>
+      <td class="muted nowrap" data-sort="{{ u.last_login|date:"U" }}">{% if u.last_login %}{{ u.last_login|date:"d.m.Y H:i" }}{% else %}{% translate "noch nie" %}{% endif %}</td>
+      <td class="c" data-sort="{% if u.is_active %}{{ "active"|status_rank }}{% else %}{{ "locked"|status_rank }}{% endif %}">{% if u.is_active %}{% status_icon "active" _("Aktiv") %}{% else %}{% status_icon "locked" _("Gesperrt") %}{% endif %}</td>
       <td class="c nowrap"><a class="btn btn-small btn-icon" href="{% url 'accounts:user_edit' u.pk %}" aria-label="{% translate "Bearbeiten" %}" data-tip="{% translate "Bearbeiten" %}">{% icon "edit" %}</a></td>
     </tr>{% endfor %}</tbody>
   </table>

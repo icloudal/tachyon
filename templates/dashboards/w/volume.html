@@ -1,0 +1,8 @@
+{% load ui i18n %}{% with t=x.trend %}<div class="trend volume">
+  <div class="trend-plot">
+    <svg class="trend-chart" viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="{{ w.heading }}"><line class="grid" x1="0" x2="1000" y1="0" y2="0" vector-effect="non-scaling-stroke"/><line class="grid" x1="0" x2="1000" y1="100" y2="100" vector-effect="non-scaling-stroke"/>{% for b in t.bars %}<rect class="bar-{{ b.cls }}" x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}"/>{% endfor %}</svg>
+    {% if t.peak %}<span class="trend-y y-top" aria-hidden="true">{{ t.peak|num }}</span><span class="trend-y y-bottom" aria-hidden="true">0</span>{% else %}<p class="trend-empty">{% translate "Keine abgeschlossenen Jobs im Zeitraum" %}</p>{% endif %}
+    <div class="trend-hit">{% for c in t.cols %}<a href="{% url 'dashboards:jobs' %}?project={{ w.project|default_if_none:"" }}&amp;from={{ c.from }}&amp;to={{ c.to }}" data-tip="{{ c.tip }}" aria-label="{{ c.tip }}"></a>{% endfor %}</div>
+  </div>
+  <div class="trend-axis">{% for c in t.cols %}<span{% if c.minor %} class="minor"{% endif %}>{{ c.axis }}</span>{% endfor %}</div>
+</div>{% endwith %}

@@ -94,23 +94,52 @@ def _entries(text: str) -> dict[tuple[str, str], str]:
 
 
 def classify(existing: str, found: FoundKey) -> str:
-    """new: noch unbekannt, known: identisch hinterlegt, changed: anderer Schlüssel hinterlegt (Warnung)"""
+    """new: Host noch unbekannt, known: identisch hinterlegt, changed: Host bekannt, aber mit anderem Schlüssel.
+
+    Ein anderer Schlüsseltyp für einen bekannten Host zählt ebenfalls als «changed»: Sonst könnte sich ein
+    Angreifer mit einem eigenen Ed25519-Schlüssel als «neu» ausgeben und den echten RSA-Eintrag verdrängen"""
     name, key_type, key = found.line.split()[:3]
-    stored = _entries(existing).get((name, key_type))
-    if stored is None:
+    stored = {t: k for (n, t), k in _entries(existing).items() if n == name}
+    if not stored:
         return "new"
-    return "known" if stored == key else "changed"
+    return "known" if stored.get(key_type) == key else "changed"
+
+
+def other_entries(existing: str, found: FoundKey) -> int:
+    """Weitere hinterlegte Einträge desselben Hosts (andere Schlüsseltypen), die beim Übernehmen wegfallen"""
+    name, key_type = found.line.split()[:2]
+    return sum(1 for n, t in _entries(existing) if n == name and t != key_type)
+
+
+# Stärke der Schlüsseltypen: Ed25519 vor ECDSA vor RSA
+KEY_RANK = {
+    "ssh-ed25519": 0,
+    "ecdsa-sha2-nistp521": 1,
+    "ecdsa-sha2-nistp384": 1,
+    "ecdsa-sha2-nistp256": 1,
+    "ssh-rsa": 2,
+}
+
+
+def strongest(found: list[FoundKey]) -> list[FoundKey]:
+    """Pro Host nur der stärkste Schlüssel. OpenSSH bevorzugt beim Verbinden die Typen, die in known_hosts stehen,
+    ein einziger Eintrag pro Host genügt deshalb"""
+    best: dict[str, FoundKey] = {}
+    for f in found:
+        cur = best.get(f.host)
+        if cur is None or KEY_RANK.get(f.key_type, 9) < KEY_RANK.get(cur.key_type, 9):
+            best[f.host] = f
+    return [f for f in found if best.get(f.host) is f]
 
 
 def merge(existing: str, lines: list[str]) -> str:
-    """Neue Schlüssel anhängen; ein geänderter Schlüssel ersetzt den alten gleichen Typs, statt daneben zu stehen"""
+    """Neue Schlüssel anhängen. Ein Eintrag ersetzt alle bisherigen Einträge desselben Hosts (geänderter Schlüssel
+    oder schwächere Typen), statt daneben zu stehen"""
     current = [ln for ln in (existing or "").splitlines() if ln.strip()]
     for ln in lines:
-        if ln in current:
+        if ln in current and len([c for c in current if c.split()[:1] == ln.split()[:1]]) == 1:
             continue
-        name, key_type = ln.split()[:2]
-        current = [
-            c for c in current if not (len(c.split()) >= 3 and c.split()[0] == name and c.split()[1] == key_type)
-        ]
+        name = ln.split()[0]
+        current = [c for c in current if not (len(c.split()) >= 3 and c.split()[0] == name)]
         current.append(ln)
     return "\n".join(current)

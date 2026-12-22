@@ -4,53 +4,11 @@ from importlib import metadata
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
-from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_GET, require_POST
 
-from projects.permissions import visible_projects
-from runs.models import Run
-from ui import dashboard, onboarding, timerange, yamlcheck
-
-RANGE_KEYS = ("zeitraum", "von", "bis")
-SESSION_RANGE = "tachyon_range"
-
-
-def pick_range(request):
-    """Zeitraum aus der Adresse, sonst der zuletzt gewählte aus der Sitzung; nur gültige werden gemerkt"""
-    params = {k: request.GET[k] for k in RANGE_KEYS if k in request.GET}
-    if not params:
-        params = request.session.get(SESSION_RANGE) or {}
-    rng, error = timerange.resolve(params)
-    if not error:
-        request.session[SESSION_RANGE] = {k: str(v)[:16] for k, v in params.items() if k in RANGE_KEYS}
-    return rng, error
-
-
-@login_required
-def home(request):
-    projects = visible_projects(request.user)
-    may_create = request.user.is_active and (request.user.is_staff or request.user.is_superuser)
-    rng, range_error = pick_range(request)
-    data = dashboard.build(Run.objects.filter(project__in=projects), rng)
-    return render(
-        request,
-        "ui/home.html",
-        {
-            "projects": projects[:12],
-            "project_count": projects.count(),
-            "may_create": may_create,
-            "d": data,
-            "rng": rng,
-            "range_error": range_error,
-            # bei Fehlern die Eingabe stehen lassen, damit sie korrigiert werden kann (Template escapt)
-            "range_input": {k: request.GET.get(k, "")[:16] for k in ("von", "bis")} if range_error else None,
-            "presets": timerange.PRESETS,
-            "today": timezone.localdate(),
-            "onboarding": onboarding.context(request.user),
-        },
-    )
+from ui import yamlcheck
 
 
 @login_required
@@ -59,6 +17,20 @@ def onboarding_hide(request):
     request.user.onboarding_hidden = request.POST.get("zeigen") != "1"
     request.user.save(update_fields=["onboarding_hidden"])
     return redirect("home")
+
+
+@login_required
+@require_GET
+def search_page(request):
+    from ui.search import MIN_LENGTH, search
+
+    query = request.GET.get("q", "").strip()[:100]
+    groups = search(request.user, query)
+    return render(
+        request,
+        "ui/search.html",
+        {"query": query, "groups": groups, "too_short": 0 < len(query) < MIN_LENGTH, "min_length": MIN_LENGTH},
+    )
 
 
 @login_required

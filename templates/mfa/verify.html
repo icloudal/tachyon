@@ -1,26 +1,29 @@
 {% extends "base.html" %}
 {% load static ui i18n %}
 {% block title %}{% translate "Anmeldung bestätigen" %}{% endblock %}
-{% block body_class %}auth{% endblock %}
+{% block body_class %}auth-body{% endblock %}
 {% block body %}
 {% include "ui/_js_strings.html" %}
-<main class="play">
-  <header class="play-brand"><img src="{% static 'brand/logo.svg' %}" alt="" width="28" height="28"><span>{{ APP_NAME }}</span></header>
-  <form method="post" class="play-sheet quick" novalidate autocomplete="off">
-    {% csrf_token %}
-    <p class="ln d1"><span class="prompt">$</span> {% translate "tachyon anmelden --mfa" %}</p>
-    <p class="ln d2 ok">ok: [{{ username }}] =&gt; {% translate "Passwort geprüft" %}</p>
-    {% if has_keys %}
-    <p class="ln d3 head">{% translate "TASK [Security-Key]" %} <span class="stars"></span></p>
-    <div class="key-login d4"><button type="button" class="play-button" data-webauthn="login" data-options="{% url 'mfa:verify_key_options' %}" data-submit="{% url 'mfa:verify_key' %}" autofocus>{% icon "fido" %}{% translate "Security-Key verwenden" %}</button><span class="ln muted">{% translate "Key einstecken und berühren, wenn er blinkt" %}</span></div>
-    <p class="ln key-status" role="status" aria-live="polite"></p>
-    {% endif %}
-    <p class="ln d5 head"><label for="id_code">{% if has_totp %}{% translate "TASK [TOTP-Code]" %}{% else %}{% translate "TASK [Recovery-Code]" %}{% endif %}</label> <span class="stars"></span></p>
-    <div class="field d6"><span class="caret">&gt;</span><input type="text" name="code" id="id_code" {% if has_totp %}inputmode="numeric" {% endif %}autocomplete="one-time-code" maxlength="20" required{% if not has_keys %} autofocus{% endif %}></div>
-    <p class="ln d7 muted">{% if has_totp %}{% translate "6-stelliger TOTP-Code oder Recovery-Code (XXXXX-XXXXX)" %}{% else %}{% translate "Recovery-Code (XXXXX-XXXXX), falls der Security-Key fehlt" %}{% endif %}</p>
-    {% if error %}<p class="ln fatal" role="alert">fatal: [{{ username }}]: FAILED! =&gt; {{ error }}</p>{% endif %}
-    <div class="run d8"><button type="submit" class="{% if has_keys %}btn{% else %}play-button{% endif %}">{% translate "Code bestätigen" %}</button><a class="hint" href="{% url 'login' %}">{% translate "Abbrechen" %}</a></div>
-  </form>
-  <footer class="play-foot">{{ APP_NAME }} {{ APP_VERSION }}, {{ APP_AUTHOR }}. {% translate "Ansible ist eine Marke von Red Hat" %}{% include "ui/_language.html" %}</footer>
-</main>
+{% include "accounts/_auth_shell_top.html" %}
+  <section class="auth-panel">
+    <form method="post" class="auth-form" novalidate autocomplete="off">
+      {% csrf_token %}
+      <h1>{% translate "Zweiter Faktor" %}</h1>
+      <p class="auth-sub">{% blocktranslate %}Passwort für {{ username }} geprüft. Bestätige jetzt die Anmeldung{% endblocktranslate %}</p>
+      {% if error %}<div class="auth-alert" role="alert">{% icon "alert" %}<span>{{ error }}</span></div>{% endif %}
+      {% if has_keys %}
+      <button type="button" class="btn btn-primary auth-submit" data-webauthn="login" data-options="{% url 'mfa:verify_key_options' %}" data-submit="{% url 'mfa:verify_key' %}" autofocus>{% icon "fido" %}{% translate "Security-Key verwenden" %}</button>
+      <div class="auth-key" data-state="idle">
+        <span class="auth-key-ico" aria-hidden="true">{% icon "fido" %}</span>
+        <span class="auth-key-text"><span class="key-status" role="status" aria-live="polite">{% translate "Key einstecken und berühren, wenn er blinkt" %}</span></span>
+      </div>
+      <div class="auth-or"><span>{% translate "oder mit Code" %}</span></div>
+      {% endif %}
+      <label for="id_code">{% if has_totp %}{% translate "Code aus der Authenticator-App" %}{% else %}{% translate "Recovery-Code" %}{% endif %}</label>
+      <input type="text" name="code" id="id_code" class="auth-code" {% if has_totp %}inputmode="numeric" placeholder="000000" {% else %}placeholder="XXXXX-XXXXX" {% endif %}autocomplete="one-time-code" maxlength="20" required{% if not has_keys %} autofocus{% endif %}>
+      <button type="submit" class="btn {% if not has_keys %}btn-primary {% endif %}auth-submit">{% translate "Code bestätigen" %}</button>
+      <a class="auth-back" href="{% url 'login' %}">{% translate "Abbrechen und neu anmelden" %}</a>
+    </form>
+  </section>
+{% include "accounts/_auth_shell_bottom.html" %}
 {% endblock %}

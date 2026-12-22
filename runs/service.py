@@ -2,11 +2,13 @@
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils.translation import gettext as _
 
 from audit.record import record
 from environments.models import validate_env_vars, validate_variables
 from playbooks.models import validate_extra_vars
 from runs.models import Run
+from schedules import windows
 
 
 def enqueue(run: Run) -> None:
@@ -43,9 +45,34 @@ def start_run(
         raise ValidationError("mode")
     check_startable(template)
     launch = resolve(template, answers, replay=rerun_of is not None, full=full)
+    if mode == Run.Mode.RUN and template.require_check_hours:
+        from runs.models import launch_fingerprint
+
+        fingerprint = launch_fingerprint(
+            launch.inventory.pk if launch.inventory else None,
+            launch.environment.name if launch.environment else "",
+            launch.limit,
+            launch.tags,
+            launch.skip_tags,
+            {**launch.vars, **launch.secret_vars},
+            launch.options,
+        )
+        check = template.last_good_check(fingerprint)
+        if check is None:
+            raise ValidationError(
+                _(
+                    "Apply ist gesperrt: zuerst im Check-Mode starten, mit denselben Werten (Inventory, Limit, Tags, "
+                    "Variablen). Ein erfolgreicher Check-Mode-Lauf seit der letzten Änderung und in den letzten "
+                    "%(h)s Stunden gibt Apply frei"
+                )
+                % {"h": template.require_check_hours}
+            )
+        # Apply läuft nur auf dem geprüften Commit und nur, solange das Template unverändert ist
+        launch.options = {**launch.options, "check_run": check.pk, "check_commit": check.commit}
     if launch.environment is not None and launch.environment != template.environment:
         validate_variables(launch.environment.variables)
         validate_env_vars(launch.environment.env_vars)
+    windows.check(template.project, launch.inventory, mode)
     with transaction.atomic():
         run = Run.objects.create(
             project=template.project,

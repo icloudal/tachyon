@@ -24,19 +24,25 @@
   <img alt="Django 5.2" src="https://img.shields.io/badge/django-5.2-0f6e7e">
   <img alt="ansible-core 2.22" src="https://img.shields.io/badge/ansible--core-2.22-0f6e7e">
   <img alt="Runs on k3s" src="https://img.shields.io/badge/runs%20on-k3s-0f6e7e">
-  <img alt="Tests: 861" src="https://img.shields.io/badge/tests-861-1a7f37">
+  <img alt="Tests: 1281" src="https://img.shields.io/badge/tests-1281-1a7f37">
   <img alt="MFA: TOTP and FIDO2" src="https://img.shields.io/badge/MFA-TOTP%20%7C%20FIDO2%20%7C%20YubiKey-0f6e7e">
   <img alt="8 languages" src="https://img.shields.io/badge/languages-8-0f6e7e">
 </p>
 
 <p align="center">
-  <img src="docs/assets/hero-dashboard.png" alt="Tachyon dashboard with success rate, trend per day, jobs to fix first and latest jobs" width="100%">
+  <img src="docs/assets/hero-dashboard.png" alt="Dashboard with 12 000 jobs in 30 days: errors, duration, success rate, jobs per day by status, hosts with the most errors, status history per job template and jobs per project" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://icloudal.github.io/tachyon/"><b>Open the live demo</b></a><br>
+  Click through the interface with sample data (3,000 hosts, 58,000 jobs). Nothing is executed or saved.
 </p>
 
 > [!NOTE]
 > Tachyon is in active development (version 0.1). The interface is available in English, German, Spanish,
-> French, Italian, Portuguese (Brazil), Chinese (Simplified) and Japanese. Stage 1 of the [roadmap](#roadmap) is
-> almost complete; notifications are still missing.
+> French, Italian, Portuguese (Brazil), Chinese (Simplified) and Japanese. All items of the
+> [roadmap](#roadmap) are implemented; what is still missing is experience in production, see
+> [Known limits](#known-limits). The screenshots show sample data.
 
 ## Why Tachyon
 
@@ -63,13 +69,13 @@ Owner, Maintainer, Operator and Viewer per project, directly or through teams sy
 </td><td width="50%" valign="top">
 
 **Repositories**<br>
-GitLab, Azure DevOps or any Git server over HTTPS (token) or SSH (deploy key, pinned host keys).
+GitLab, Azure DevOps or any Git server over HTTPS (token) or SSH (deploy key, pinned host keys), with submodules and Git LFS if needed. ansible-lint checks a repository in an isolated job. Browse files and see before the first job which roles would not be found.
 
 </td></tr>
 <tr><td width="50%" valign="top">
 
 **Inventories**<br>
-Static (INI or YAML), a file from the repository with `group_vars` and `host_vars`, or dynamic from Proxmox VE and Azure, queried at the start of every job.
+Static (INI or YAML), a file from the repository with `group_vars` and `host_vars`, dynamic from Proxmox VE and Azure, queried at the start of every job, or several of them combined. SSH host keys are scanned and trusted per host.
 
 </td><td width="50%" valign="top">
 
@@ -80,7 +86,7 @@ Shared variables and environment variables per stage, for example a proxy or NTP
 <tr><td width="50%" valign="top">
 
 **Job templates**<br>
-Playbook or a single role, inventory, credentials, limit, tags, become, forks and a timeout. Copy with one click, filter by labels.
+Playbook or a single role, inventory, credentials, limit, tags, become, forks and a timeout. Playbooks, roles, tags, groups and hosts are offered from the repository and the inventory.
 
 </td><td width="50%" valign="top">
 
@@ -102,7 +108,7 @@ Run a single module such as `ping`, `service` or `apt` without a playbook. Allow
 <tr><td width="50%" valign="top">
 
 **Jobs**<br>
-Live output over WebSocket with search, a filter for changed and failed lines, copy, cancel and rerun, and the commit that ran.
+If a job fails, the page first says what went wrong: task, hosts, message and a hint. Live output over WebSocket with search, a filter for changed and failed lines, full-window view, cancel and rerun, and the commit that ran. The job list has a search and saved filters.
 
 </td><td width="50%" valign="top">
 
@@ -118,7 +124,18 @@ Job templates and approvals in a fixed order, for example check, approval, apply
 </td><td width="50%" valign="top">
 
 **Schedules and drift**<br>
-Start job templates by cron expression. A nightly check run shows hosts whose state no longer matches the playbook. See [Drift detection](#drift-detection).
+Start job templates by cron expression. A nightly check run shows hosts whose state no longer matches the playbook. Blocked periods and maintenance windows define when Apply may start. See [Drift detection](#drift-detection).
+
+</td></tr>
+<tr><td width="50%" valign="top">
+
+**Dashboards**<br>
+Personal or shared with a project or team, as tabs, from a template or your own, with widgets you move and resize with the mouse, a chart builder with preview and colours, and a slideshow, also in full screen for wall displays. A click on a chart opens the jobs behind it, every chart exports as CSV, and dashboards can be passed on as JSON files.
+
+</td><td width="50%" valign="top">
+
+**Alerts and comparison**<br>
+A message when the success rate, errors or the duration cross a limit, and again when they recover. Compare a job with the last successful one: settings, hosts and tasks.
 
 </td></tr>
 <tr><td width="50%" valign="top">
@@ -135,7 +152,7 @@ Encrypted in Tachyon or read at job start from HashiCorp Vault, OpenBao or Azure
 <tr><td width="50%" valign="top">
 
 **Notifications**<br>
-E-mail and Microsoft Teams per project for failed jobs, drift and optionally successful jobs, in the language of the channel.
+E-mail, Microsoft Teams, Slack, Mattermost or webhook per project for failed jobs, drift, alerts, approvals and optionally every start or success, in the language of the channel.
 
 </td><td width="50%" valign="top">
 
@@ -157,7 +174,17 @@ Settings such as SMTP, single sign-on and LDAP in the browser, encrypted backups
 </table>
 
 <p align="center">
-  <img src="docs/assets/hero-job.png" alt="Job view with live output, a failed audit task and the play recap" width="100%">
+  <img src="docs/assets/hero-job.png" alt="Job view with the reason of the failure on top, the result per host and the output" width="100%">
+</p>
+
+### See what is in a repository
+
+The folder icon in the list of repositories shows the branch the way a job will use it: files, playbooks and roles,
+dependencies, inventories and the search paths of Ansible. **Check** reports roles that will not be found and
+settings in `ansible.cfg` that have no effect. Nothing from the repository is executed.
+
+<p align="center">
+  <img src="docs/assets/hero-repository.png" alt="Repository view with file tree, check, a finding of ansible-lint, dependencies, roles and inventories" width="100%">
 </p>
 
 ### Run a single task file of a role
@@ -166,12 +193,18 @@ Many teams keep audits or one-off tasks as extra task files inside a role. Ansib
 directly, because it is not a playbook. In Tachyon you choose **Run a role** as the type of the job template,
 pick the role and the task file, and Tachyon builds a minimal play with `include_role` and `tasks_from` inside the
 temporary clone. Your repository stays untouched, and the role's `defaults`, `vars`, `group_vars` and `host_vars`
-apply as in a normal run. **Load roles** reads the available roles and task files from the repository. If you
+apply as in a normal run. Tachyon reads the available roles and task files as soon as a repository is chosen. If you
 enter a task file such as `roles/firewall/tasks/audit.yml` as playbook by mistake, the form tells you which role
 and task file to choose instead.
 
 <p align="center">
   <img src="docs/assets/template-role.png" alt="Job template form with the option to run the task file audit of the role firewall" width="100%">
+</p>
+
+Limit, tags and skip tags are chosen in a dialog with a filter, which stays usable with hundreds of hosts:
+
+<p align="center">
+  <img src="docs/assets/hero-picker.png" alt="Dialog to choose groups and hosts of the inventory for the limit" width="100%">
 </p>
 
 ### Drift detection
@@ -197,8 +230,9 @@ Under **Project › Notifications** you add channels:
   365 connectors are retired, so Tachyon only supports the Workflows webhook.
 - **E-mail:** any SMTP server with STARTTLS or TLS (`TACHYON_SMTP_*`, see the operations guide).
 
-Each channel chooses its events (failed, drift, success) and its language, and has a **Send test message**
-button. The webhook URL is stored encrypted and only hosts of Microsoft Power Automate are accepted by default.
+Slack, Mattermost and a signed JSON webhook work the same way. Each channel chooses its events and its language, and has a
+**Send test message** button. Webhook URLs are stored encrypted. **Alerts** on the same page watch a number, for example
+«success rate below 90 % in the last 24 hours», and use the same channels.
 
 ## Secure sign-in with YubiKey or authenticator app
 
@@ -232,8 +266,8 @@ in the user profile and applies on every device.
 English · Deutsch · Español · Français · Italiano · Português (Brasil) · 中文（简体） · 日本語
 
 Translations live in `locale/<language>/LC_MESSAGES/django.po`. Corrections and new languages are welcome, see
-[CONTRIBUTING.md](CONTRIBUTING.md). Job output from Ansible and stored data such as names of templates are not
-translated.
+[CONTRIBUTING.md](CONTRIBUTING.md). Messages of Tachyon in the job output use the language of the person who started
+the job (`runner/i18n.py`). Output of Ansible itself and stored data such as names of templates are not translated.
 
 ## REST API
 
@@ -272,7 +306,7 @@ enough. Open <http://localhost:8000> in your browser.
 **Linux (development)**
 
 ```bash
-git clone https://github.com/<your-user>/tachyon.git && cd tachyon
+git clone https://github.com/icloudal/tachyon.git && cd tachyon
 python3.13 -m venv .venv && . .venv/bin/activate
 pip install --require-hashes -r requirements.txt -r requirements-dev.txt
 cp .env.example .env              # fill in the values, the commands to generate them are in the file
@@ -301,7 +335,7 @@ To learn how the pieces fit together first, there is a hands-on lab for k3s in W
 [`docs/operations/k3s-lab-wsl.md`](docs/operations/k3s-lab-wsl.md).
 
 Prebuilt images for every release are published to the GitHub Container Registry as
-`ghcr.io/<your-user>/tachyon` and `ghcr.io/<your-user>/tachyon-runner`, built by GitHub Actions with provenance
+`ghcr.io/icloudal/tachyon` and `ghcr.io/icloudal/tachyon-runner`, built by GitHub Actions with provenance
 attestations and an SBOM.
 
 | Component | Role |
@@ -362,16 +396,31 @@ Found a vulnerability? Please follow [SECURITY.md](SECURITY.md) and do not open 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/roadmap-dark.png">
-  <img src="docs/assets/roadmap.png" alt="Roadmap: 24 of 29 items shipped. Stage 1: 14 of 14, stage 2: 7 of 8, stage 3: 3 of 7" width="100%">
+  <img src="docs/assets/roadmap.png" alt="Roadmap: 32 of 32 items shipped. Stage 1: 14 of 14, stage 2: 8 of 8, stage 3: 10 of 10" width="100%">
 </picture>
 
 - **Stage 1, core:** projects, repositories, inventories, credentials, job templates, live output, audit log,
   REST API, notifications and the Helm chart. Complete.
-- **Stage 2, enterprise sign-in and secrets:** two-factor authentication, OIDC, LDAP/AD, external secrets and the
-  audit log export are done. Open: runners per project.
-- **Stage 3, governance and scale:** workflows with approval, schedules and drift detection are done. Open: incoming
-  webhooks from GitLab and Azure DevOps, teams and roles from identity provider groups, custom roles and a
-  mandatory check run before apply.
+- **Stage 2, enterprise sign-in and secrets:** two-factor authentication, OIDC, LDAP/AD, external secrets, the
+  audit log export and runner profiles per project. Complete.
+- **Stage 3, governance and scale:** workflows with approval and conditions, schedules, drift detection, webhooks
+  from GitLab and Azure DevOps, teams from identity provider groups, launch options and concurrency control,
+  Prometheus metrics, host facts and a mandatory check run before apply are done; also custom credential types and
+  provisioning callbacks. Complete.
+
+### Known limits
+
+- At most five SSH keys per job. SSH tries them in turn, a key cannot be assigned to one host. Different users per
+  host work with `ansible_user` in the inventory or `host_vars`.
+- Git submodules must be on the same Git server as the repository.
+- Only the `ansible.cfg` in the top folder is read, and paths outside the repository are ignored.
+- The repository view reads up to 5000 files and 6 MB of text; larger repositories are shown shortened. Jobs are
+  not affected.
+- Measured on 2 CPU cores with local test hosts, without Kubernetes: 60 jobs with 8 workers in 42 s, one job with
+  1000 hosts in 36 s (Ansible alone 34 s) and with 5000 hosts in 218 s. Real hosts over SSH take longer.
+- Tested in Chrome only so far.
+- Measured with 100 000 stored jobs and 1 million host results: the overview takes about 0.6 s, the slowest
+  chart 1.3 s (5000 hosts, 90 days).
 
 ## Development
 
@@ -379,26 +428,38 @@ Found a vulnerability? Please follow [SECURITY.md](SECURITY.md) and do not open 
 scripts/check.sh   # Ruff, Ruff format, Bandit, pip-audit and pytest (including manage.py check --deploy)
 ```
 
-GitHub Actions runs the same checks on every push and pull request (`.github/workflows/ci.yml`). A tag such as
-`v0.2.0` builds and publishes both container images (`.github/workflows/release.yml`).
+Two more checks need a running server and Playwright, best before a release:
+
+```bash
+python scripts/check_button_contrast.py   # contrast of all buttons, light and dark (WCAG AA)
+python scripts/check_ui_clipping.py       # clipped tooltips and texts at four window sizes
+python scripts/build_demo.py site         # static live demo with sample data, see docs/operations/live-demo.md
+```
+
+`.github/workflows/k3s.yml` installs Tachyon in a real k3s on every push to `main`: it builds both images, installs the
+Helm chart, runs a job in its own pod, restores a backup and checks that job pods cannot reach the database.
+
+GitHub Actions runs the same checks as `check.sh` on every push and pull request (`.github/workflows/ci.yml`). A tag such as
+`v0.2.0` builds and publishes both container images (`.github/workflows/release.yml`). `demo.yml` rebuilds the live demo.
 
 Tests are written first (pytest and pytest-django) and run against PostgreSQL. Code comments and the source
 language of the interface are German; all other languages come from `locale/`. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```
-accounts/      sign-in, users, lockout          playbooks/     job templates, run a role
-api/           REST API and API tokens          workflows/     job templates and approvals in a row
-                                                schedules/     schedules, cron, drift detection
-notifications/ e-mail and Microsoft Teams        sso/           OpenID Connect, LDAP/AD
-secretstores/  Vault, OpenBao, Azure Key Vault
-mfa/           TOTP, security keys, codes       runs/          jobs, executors (local, Kubernetes)
-projects/      projects and roles               hosts/         result per host, host history
-                                                runner/        job.py: one Ansible run, standard library only
-credentials/   encrypted credentials            backups/       encrypted database backups
-repos/         Git repositories                 components/    vulnerability scan (OSV)
-inventories/   inventories, host keys           ui/            layout, dashboard
-environments/  variables per stage              deploy/        Dockerfiles, Helm chart
-locale/        translations (.po and .mo)
+accounts/      sign-in, users, lockout               playbooks/     job templates, launch options
+api/           REST API and API tokens               projects/      projects and roles
+audit/         audit log, export                     repos/         Git repositories
+backups/       encrypted database backups            runner/        job.py: one Ansible run
+components/    vulnerability scan (OSV)              runs/          jobs, executors, requirements cache
+credentials/   encrypted credentials                 schedules/     schedules, drift detection
+dashboards/    widgets, chart builder, alerts        secretstores/  Vault, OpenBao, Azure Key Vault
+deploy/        Dockerfiles, Helm chart               sso/           OpenID Connect, LDAP/AD
+environments/  variables per stage                   systemconfig/  settings editable in the interface
+hosts/         result and facts per host             teams/         teams, identity provider groups
+inventories/   static, repository, Proxmox, Azure    ui/            layout, overview, first steps, help
+locale/        translations (.po and .mo)            webhooks/      incoming GitLab and Azure DevOps
+mfa/           TOTP, security keys, codes            workflows/     steps, approvals, conditions
+notifications/ e-mail, Teams, Slack, webhooks
 ```
 
 ## Changelog

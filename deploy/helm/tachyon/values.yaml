@@ -135,7 +135,8 @@ postgres:
     limits: {cpu: "1", memory: 512Mi}
   backup:
     enabled: true
-    schedule: "17 2 * * *"
+    # Prüft alle 15 Minuten; die Uhrzeit des Backups stellt man im Browser ein (Einstellungen › Backups)
+    schedule: "*/15 * * * *"
     # Anzahl Backups (1 bis 10), ältere werden gelöscht
     keep: 10
     storage: 10Gi

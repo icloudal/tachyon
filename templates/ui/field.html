@@ -1,0 +1,11 @@
+{% load ui %}{% if field.use_fieldset %}
+  <fieldset{% if field.aria_describedby %} aria-describedby="{{ field.aria_describedby }}"{% endif %}>
+  {% if field.label %}<div class="label-row">{{ field.legend_tag }}{% if field.help_text %}{% info field.help_text|striptags %}{% endif %}</div>{% endif %}
+{% elif field.widget_type == "checkbox" %}
+  {% if field.label %}{{ field.label_tag }}{% endif %}
+{% else %}
+  {% if field.label %}<div class="label-row">{{ field.label_tag }}{% if field.help_text %}{% info field.help_text|striptags %}{% endif %}</div>{% endif %}
+{% endif %}
+{% if field.help_text %}<div class="helptext{% if field.widget_type != "checkbox" and field.label %} sr-only{% endif %}"{% if field.auto_id %} id="{{ field.auto_id }}_helptext"{% endif %}>{{ field.help_text|safe }}</div>{% endif %}
+{{ field.errors }}
+{{ field }}{% if field.use_fieldset %}</fieldset>{% endif %}

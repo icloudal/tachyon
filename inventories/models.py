@@ -20,6 +20,7 @@ class Inventory(models.Model):
         STATIC = "static", _("Statisch (hier gepflegt)")
         REPO = "repo", _("Datei im Repository")
         PLUGIN = "plugin", _("Dynamisch (Proxmox VE, Azure)")
+        COMBINED = "combined", _("Kombiniert (mehrere Inventories)")
 
     class Source(models.TextChoices):
         PROXMOX = "proxmox", _("Proxmox VE")
@@ -47,6 +48,16 @@ class Inventory(models.Model):
         on_delete=models.PROTECT,
         related_name="+",
         verbose_name=_("Credential für die Quelle"),
+    )
+    # Kombiniert: Hosts aus mehreren statischen oder dynamischen Inventories, optional gefiltert
+    sources = models.ManyToManyField(
+        "self", symmetrical=False, blank=True, related_name="used_in", verbose_name=_("Quellen")
+    )
+    pattern = models.CharField(
+        _("Filter"),
+        max_length=500,
+        blank=True,
+        help_text=_("Ansible-Muster, z. B. «webserver:&prod» oder «all:!test». Leer: alle Hosts der Quellen"),
     )
     ssh_known_hosts = models.TextField(_("SSH-Host-Keys (known_hosts)"), blank=True)
     description = models.TextField(_("Beschreibung"), blank=True, max_length=500)

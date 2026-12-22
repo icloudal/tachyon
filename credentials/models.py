@@ -29,6 +29,7 @@ class Kind(models.TextChoices):
     PROXMOX = "proxmox", _("Proxmox-API-Token")
     AZURE = "azure", _("Azure Service Principal")
     GALAXY = "galaxy", _("Galaxy / Automation Hub-Token")
+    CUSTOM = "custom", _("Eigener Typ")
 
 
 HTTPS_URL = re.compile(r"^https://[^\s/?#@]+(/[^\s]*)?$")
@@ -115,6 +116,25 @@ def validate_ssh_private_key(value: str) -> None:
         raise ValidationError(SSH_INVALID) from exc
 
 
+class CredentialType(models.Model):
+    """Von Admins definierte Art von Zugangsdaten, z. B. «Fortinet-API» mit URL und Token"""
+
+    name = models.CharField(_("Name"), max_length=100, unique=True)
+    description = models.TextField(_("Beschreibung"), blank=True, max_length=500)
+    fields_yaml = models.TextField(_("Felder (YAML)"))
+    injectors_yaml = models.TextField(_("Injektoren (YAML)"))
+    fields = models.JSONField(default=list, editable=False)
+    injectors = models.JSONField(default=dict, editable=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self) -> str:
+        return self.name
+
+
 class Credential(models.Model):
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="credentials")
     uid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
@@ -133,6 +153,9 @@ class Credential(models.Model):
     description = models.TextField(_("Beschreibung"), blank=True, max_length=500)
     # Nicht geheime Angaben, z. B. Tenant- und Client-ID bei Azure (siehe PARAMS)
     params = models.JSONField(default=dict, blank=True, editable=False)
+    credential_type = models.ForeignKey(
+        CredentialType, null=True, blank=True, on_delete=models.PROTECT, related_name="credentials"
+    )
     ciphertext = models.BinaryField(editable=False, default=b"")
     key_id = models.CharField(max_length=40, editable=False, blank=True)
     # Statt verschlüsselt in Tachyon: zur Laufzeit aus einem externen Tresor lesen
@@ -171,6 +194,15 @@ class Credential(models.Model):
             value = value.strip() + "\n"
         self.key_id, self.ciphertext = crypto.encrypt(value.encode(), aad=self._aad())
 
+    def custom_values(self) -> dict:
+        """Alle Feldwerte eines eigenen Typs; geheime aus dem verschlüsselten Teil"""
+        import json
+
+        values = dict(self.params or {})
+        if self.key_id:
+            values.update(json.loads(self.reveal() or "{}"))
+        return values
+
     def reveal(self) -> str:
         """Nur für die Ausführung von Läufen, nie für die Anzeige. Externe Secrets werden jedes Mal frisch gelesen"""
         if self.store_id:
@@ -178,7 +210,7 @@ class Credential(models.Model):
 
             if not self.store.projects.filter(pk=self.project_id).exists():
                 raise client.SecretStoreError(
-                    f"Secret-Store {self.store.name} ist für dieses Projekt nicht freigegeben"
+                    _("Secret-Store %(name)s ist für dieses Projekt nicht freigegeben") % {"name": self.store.name}
                 )
             value = client.read(self.store, self.external_ref)
             if self.kind == Kind.SSH_KEY:

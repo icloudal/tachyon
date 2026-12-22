@@ -8,6 +8,8 @@ import yaml
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext as _
 
+from tachyon import safeyaml
+
 KINDS = ("extra_vars", "variables", "survey", "inventory")
 
 
@@ -36,7 +38,7 @@ def _syntax(text: str):
     """(Daten, Probleme). Bei Syntaxfehlern sind die Daten None"""
     loader = _DuplicateKeyLoader(text)
     try:
-        data = loader.get_single_data()
+        data = safeyaml.load_with(loader)
     except yaml.YAMLError as exc:
         mark = getattr(exc, "problem_mark", None)
         reason = getattr(exc, "problem", None) or str(exc).splitlines()[0]

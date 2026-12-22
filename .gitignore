@@ -56,4 +56,8 @@ desktop.ini
 /Claude outputs/
 .superpowers/
 /docs/superpowers/
+# Live-Demo entsteht in GitHub Actions (deploy: demo.yml)
+/docs/demo/
+/docs/.nojekyll
+/site/
 .claude/settings.local.json

@@ -7,6 +7,7 @@ Secret-Namen und Klartext-Wert abgelehnt, genau wie bei den extra_vars eines Job
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 
 from playbooks.models import (
@@ -57,7 +58,7 @@ def parse_env_vars(text: str) -> dict:
         name = name.strip()
         if not sep:
             errors.append(_("Zeile %(n)s: Format NAME=Wert") % {"n": n})
-        elif problem := env_name_problem(name):
+        elif problem := env_name_problem(name, translation.get_language()):
             errors.append(
                 _("Zeile %(n)s: %(name)s ist nicht erlaubt, %(problem)s")
                 % {"n": n, "name": name, "problem": PROBLEMS.get(problem, problem)}

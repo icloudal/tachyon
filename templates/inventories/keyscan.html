@@ -2,7 +2,7 @@
 {% block title %}SSH-Host-Keys {{ inv.name }}{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div class="page-title"><span class="crumb">{{ inv.name }}</span><span class="sep">›</span><h1>{% translate "SSH-Host-Keys prüfen" %}</h1>{% info _("Ansible verbindet nur mit Servern, deren Host-Key in known_hosts steht. So erkennt Tachyon, wenn sich jemand als dein Server ausgibt (Man-in-the-Middle). Der Scan holt die Schlüssel, übernommen werden sie erst nach deinem Vergleich") %}</div>
+  <div class="page-title"><a class="crumb" href="{% url 'inventories:detail' project.slug inv.pk %}">{{ inv.name }}</a><span class="sep">›</span><h1>{% translate "SSH-Host-Keys prüfen" %}</h1>{% info _("Ansible verbindet nur mit Servern, deren Host-Key in known_hosts steht. So erkennt Tachyon, wenn sich jemand als dein Server ausgibt (Man-in-the-Middle). Der Scan holt die Schlüssel, übernommen werden sie erst nach deinem Vergleich") %}</div>
 </div>
 
 <ol class="ks-steps" aria-label="{% translate "Ablauf" %}">
@@ -27,6 +27,7 @@
   <div class="ks-list">{% for h in hosts %}
     <div class="ks-host ks-{{ h.status }}">
       <div class="ks-head">
+        {% if h.status != "known" or h.extra %}<label class="ks-pick" data-tip="{% if h.status == "known" %}{% blocktranslate count n=h.extra %}{{ n }} weiteren Eintrag dieses Hosts entfernen, nur diesen Schlüssel behalten{% plural %}{{ n }} weitere Einträge dieses Hosts entfernen, nur diesen Schlüssel behalten{% endblocktranslate %}{% else %}{% translate "Diesen Host übernehmen" %}{% endif %}"><input type="checkbox" name="host" value="{{ h.address }}" form="ks-apply"{% if h.status != "changed" %} checked{% endif %} aria-label="{% blocktranslate with name=h.name %}{{ name }} übernehmen{% endblocktranslate %}"></label>{% endif %}
         <span class="ks-state" data-tip="{% if h.status == 'changed' %}{% translate "Anderer Schlüssel als bisher hinterlegt" %}{% elif h.status == 'new' %}{% translate "Noch nicht in known_hosts" %}{% else %}{% translate "Bereits hinterlegt, unverändert" %}{% endif %}">{% if h.status == 'changed' %}{% icon "alert" %}{% elif h.status == 'new' %}{% icon "plus" %}{% else %}{% icon "check" %}{% endif %}</span>
         <b>{{ h.name }}</b><span class="mono muted">{{ h.address }}</span>
         <span class="ks-badge ks-b-{{ h.status }}">{% if h.status == 'changed' %}{% translate "Geändert" %}{% elif h.status == 'new' %}{% translate "Neu" %}{% else %}{% translate "Bekannt" %}{% endif %}</span>
@@ -50,7 +51,7 @@
 </section>{% endif %}
 
 <div class="actions">
-  <a class="btn btn-md" href="{% url 'inventories:detail' project.slug inv.pk %}">{% translate "Abbrechen" %}</a>
-  {% if found %}<form method="post" action="{% url 'inventories:keyscan_apply' project.slug inv.pk %}" data-confirm-title="{% translate "SSH-Host-Keys übernehmen" %}" data-confirm="{% if changed %}{% blocktranslate count n=changed %}Achtung: {{ n }} Host mit geändertem Schlüssel. Der alte Schlüssel wird ersetzt. Hast du die Fingerprints auf den Servern geprüft?{% plural %}Achtung: {{ n }} Hosts mit geändertem Schlüssel. Der alte Schlüssel wird ersetzt. Hast du die Fingerprints auf den Servern geprüft?{% endblocktranslate %}{% else %}{% translate "Tachyon vertraut danach diesen Hosts. Hast du die Fingerprints mit den Servern verglichen?" %}{% endif %}" data-confirm-ok="{% translate "Übernehmen" %}"{% if not changed %} data-confirm-tone="primary"{% endif %}>{% csrf_token %}<button type="submit" class="btn btn-md {% if changed %}btn-danger-solid{% else %}btn-primary{% endif %}" data-busy="{% translate "Wird übernommen …" %}">{% icon "check" %}{% translate "Fingerprints stimmen, übernehmen" %}</button></form>{% endif %}
+  <a class="btn btn-act btn-md" href="{% url 'inventories:detail' project.slug inv.pk %}" aria-label="{% translate "Abbrechen" %}" data-tip="{% translate "Abbrechen" %}">{% icon "x" %}</a>
+  {% if found %}<form method="post" id="ks-apply" action="{% url 'inventories:keyscan_apply' project.slug inv.pk %}" data-confirm-title="{% translate "SSH-Host-Keys übernehmen" %}" data-confirm="{% if changed %}{% blocktranslate count n=changed %}Achtung: {{ n }} Host mit geändertem Schlüssel. Der alte Schlüssel wird ersetzt. Hast du die Fingerprints auf den Servern geprüft?{% plural %}Achtung: {{ n }} Hosts mit geändertem Schlüssel. Der alte Schlüssel wird ersetzt. Hast du die Fingerprints auf den Servern geprüft?{% endblocktranslate %}{% else %}{% translate "Tachyon vertraut danach den ausgewählten Hosts. Hast du ihre Fingerprints mit den Servern verglichen?" %}{% endif %}" data-confirm-ok="{% translate "Übernehmen" %}"{% if not changed %} data-confirm-tone="primary"{% endif %}>{% csrf_token %}<input type="hidden" name="auswahl" value="1"><button type="submit" class="btn btn-md {% if changed %}btn-danger-solid{% else %}btn-primary{% endif %}" data-busy="{% translate "Wird übernommen …" %}">{% icon "check" %}{% translate "Ausgewählte übernehmen" %}</button></form>{% endif %}
 </div>
 {% endblock %}

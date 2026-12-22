@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}{% translate "Jobs" %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="page-title"><a class="crumb" href="{% url 'home' %}">{% translate "Dashboards" %}</a><span class="sep">›</span><h1>{% translate "Jobs" %}</h1></div>
+  {% if start and end %}<p class="lead">{{ start|date:"d.m.Y H:i" }} – {{ end|date:"d.m.Y H:i" }}</p>{% endif %}</div>
+  <a class="btn btn-md" href="?{{ csv_query }}">{% icon "download" %}CSV</a>
+</div>
+{% if chips %}<p class="filter-chips">{% for c in chips %}<a class="chip" href="?{{ c.without }}" aria-label="{% translate "Filter entfernen" %}: {{ c.name }} {{ c.value }}" data-tip="{% translate "Filter entfernen" %}">{% if c.name %}{{ c.name }}: {% endif %}<b>{{ c.value }}</b>{% icon "x" %}</a>{% endfor %}</p>{% endif %}
+<section class="card">
+  {% if runs %}
+  <table class="table jobs-table">
+    <thead><tr>{% sort_th sorting "job" _("Job") %}{% sort_th sorting "gestartet" _("Gestartet") %}{% sort_th sorting "template" _("Job-Template") %}{% sort_th sorting "projekt" _("Projekt") %}{% sort_th sorting "von" _("Von") %}{% sort_th sorting "modus" _("Modus") "c" %}{% sort_th sorting "dauer" _("Dauer") "c" %}{% sort_th sorting "hosts" _("Hosts") "c" %}{% sort_th sorting "status" _("Status") "c" %}</tr></thead>
+    <tbody>{% for r in runs %}<tr class="{% if r.status == 'failed' or r.status == 'error' %}row-fail{% endif %}">
+      <td class="muted nowrap"><a href="{% url 'runs:detail' r.project.slug r.pk %}">{{ r.pk }}</a></td>
+      <td>{{ r.created_at|date:"d.m.Y H:i" }}</td>
+      <td><a href="{% url 'runs:detail' r.project.slug r.pk %}">{{ r.template_name }}</a></td>
+      <td>{{ r.project.name }}</td>
+      <td>{% if r.created_by %}{{ r.created_by.get_username }}{% elif r.schedule_id %}{% translate "Zeitplan" %}{% else %}–{% endif %}</td>
+      <td class="c">{% mode_icon r.mode r.get_mode_display %}</td>
+      <td class="c num">{{ r.duration|duration }}</td>
+      <td class="c">{% host_bar r %}</td>
+      <td class="c">{% status_icon r.status r.get_status_display %}</td>
+    </tr>{% endfor %}</tbody>
+  </table>
+  {% if more %}<p class="muted table-note">{% if sorting.value %}{% blocktranslate with n=page_size %}Gezeigt werden die ersten {{ n }} Jobs in dieser Sortierung. Mehr stehen in der CSV-Datei (höchstens 50’000){% endblocktranslate %}{% else %}{% blocktranslate with n=page_size %}Gezeigt werden die neuesten {{ n }} Jobs. Mehr stehen in der CSV-Datei (höchstens 50’000){% endblocktranslate %}{% endif %}</p>{% endif %}
+  {% else %}<p class="empty">{% translate "Keine Jobs für diesen Filter" %}</p>{% endif %}
+</section>
+{% endblock %}

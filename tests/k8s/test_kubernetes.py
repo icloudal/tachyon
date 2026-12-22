@@ -69,7 +69,7 @@ class FakeCore:
     def delete_namespaced_secret(self, name, ns):
         self.deleted.append(("secret", name))
 
-    def read_namespaced_pod_log(self, name, ns, follow, _preload_content):
+    def read_namespaced_pod_log(self, name, ns, follow, timestamps, _preload_content):
         return FakeStream(self.log)
 
 
@@ -119,7 +119,8 @@ def test_cache_volume_only_with_claim(run, settings):
     settings.TACHYON_RUNNER_CACHE_CLAIM = "tachyon-runner-cache"
     pod = job_manifest(run, 3600)["spec"]["template"]["spec"]
     assert {"name": "cache", "persistentVolumeClaim": {"claimName": "tachyon-runner-cache"}} in pod["volumes"]
-    assert {"name": "cache", "mountPath": "/cache"} in pod["containers"][0]["volumeMounts"]
+    sub = f"project-{run.project_id}"
+    assert {"name": "cache", "mountPath": f"/cache/{sub}", "subPath": sub} in pod["containers"][0]["volumeMounts"]
 
 
 def test_cache_spec_and_digest(run, settings):
@@ -128,8 +129,14 @@ def test_cache_spec_and_digest(run, settings):
     from runs.spec import requirements_cache_spec
 
     key, digest = "a" * 64, "b" * 64
-    handle_event(run, None, "Q", f"{key} {digest}", {})
-    handle_event(run, None, "Q", "kaputt ../x", {})
+    state = {}
+    handle_event(run, None, "Q", f"{key} {digest}", state)
+    handle_event(run, None, "Q", "kaputt ../x", state)
+    assert RequirementsCache.objects.count() == 0  # erst bei «P» (Playbook startet) gespeichert
+    handle_event(run, None, "P", "", state)
+    # Nach dem Start kann Playbook-Code eigene Zeilen schreiben: werden verworfen
+    handle_event(run, None, "Q", f"{'c' * 64} {digest}", state)
+    handle_event(run, None, "C", "f" * 40, state)
     assert RequirementsCache.objects.count() == 1
     cache = requirements_cache_spec(run, "/cache")
     assert cache["dir"] == f"/cache/project-{run.project_id}"
@@ -137,3 +144,60 @@ def test_cache_spec_and_digest(run, settings):
     settings.TACHYON_REQUIREMENTS_CACHE_HOURS = 0
     assert requirements_cache_spec(run, "/cache") is None
     assert requirements_cache_spec(run, "") is None
+
+
+def test_cache_digest_without_start_marker_is_dropped(run):
+    from runs.executors import handle_event
+    from runs.models import RequirementsCache
+
+    handle_event(run, None, "Q", f"{'a' * 64} {'b' * 64}", {})
+    assert not RequirementsCache.objects.exists()
+
+
+class DroppingCore(FakeCore):
+    """Protokoll, dessen Verbindung einmal mitten in der Ausgabe abbricht; danach kommt alles von vorn"""
+
+    LINES = [
+        b"2026-12-22T09:00:01.1Z L|eins\n",
+        b"2026-12-22T09:00:01.123456789Z L|zwei\n",
+        b"2026-12-22T09:00:02Z L|drei\n",
+        b"2026-12-22T09:00:02.5Z X|0\n",
+    ]
+
+    def __init__(self, phase="Running"):
+        super().__init__([])
+        self.phase, self.calls = phase, 0
+
+    def read_namespaced_pod_log(self, name, ns, follow, timestamps, _preload_content):
+        assert timestamps
+        self.calls += 1
+        if self.calls == 1:
+
+            def broken():
+                yield from self.LINES[:2]
+                raise ConnectionError("API-Server neu gestartet")
+
+            return SimpleNamespace(stream=broken)
+        return FakeStream(self.LINES)
+
+    def read_namespaced_pod(self, name, ns):
+        return SimpleNamespace(status=SimpleNamespace(phase=self.phase))
+
+
+class Collect:
+    def __init__(self):
+        self.lines = []
+
+    def add(self, text):
+        self.lines.append(text)
+
+
+@pytest.mark.parametrize(("phase", "lines", "exit_code"), [("Running", 3, 0), ("Failed", 2, None)])
+def test_log_reconnects_without_duplicates(monkeypatch, phase, lines, exit_code):
+    from runs.kubernetes import KubernetesExecutor
+
+    monkeypatch.setattr("runs.kubernetes.time.sleep", lambda s: None)
+    executor = KubernetesExecutor(core=DroppingCore(phase), batch=FakeBatch())
+    sink, state = Collect(), {}
+    executor._follow(SimpleNamespace(pk=1), "pod", sink, state)
+    assert sink.lines == ["eins", "zwei", "drei"][:lines] and state.get("exit") == exit_code

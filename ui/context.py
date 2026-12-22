@@ -57,11 +57,14 @@ def current_project(request):
 
 def nav_state(request):
     """Mini-Navigation aus dem Cookie, damit die Seite schon richtig gerendert ankommt (kein Springen)"""
-    data = {"nav_mini": request.COOKIES.get("tachyon_nav") == "mini"}
+    theme = request.COOKIES.get("tachyon_theme")
+    data = {
+        "nav_mini": request.COOKIES.get("tachyon_nav") == "mini",
+        "theme": theme if theme in ("dark", "light") else "",
+    }
     user = getattr(request, "user", None)
     if user is not None and user.is_authenticated and user.is_superuser:
-        from components.models import Scan
+        from components.models import unseen_count
 
-        scan = Scan.objects.filter(ok=True).only("results").first()
-        data["components_alert"] = scan.vuln_total if scan else 0
+        data["components_alert"] = unseen_count(user)
     return data

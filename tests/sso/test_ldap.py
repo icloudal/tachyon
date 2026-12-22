@@ -221,5 +221,5 @@ def test_ldap_user_with_factor_goes_to_verify(client, directory):
     assert "_auth_user_id" not in client.session
 
 
-def test_login_page_mentions_directory(client, directory):
-    assert "LDAP-Konto" in client.get(reverse("login")).content.decode()
+def test_login_page_does_not_reveal_directory(client, directory):
+    assert "LDAP-Konto" not in client.get(reverse("login")).content.decode()

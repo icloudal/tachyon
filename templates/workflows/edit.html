@@ -5,7 +5,7 @@
 <p class="lead">{% blocktranslate with name=project.name %}Projekt {{ name }}{% endblocktranslate %}</p>
 <section class="card form-card">
   <form method="post" class="form" autocomplete="off" action="{% if wf %}{% url 'workflows:edit' project.slug wf.pk %}{% else %}{% url 'workflows:create' project.slug %}{% endif %}">{% csrf_token %}{{ form.as_div }}
-    <div class="actions"><a class="btn" href="{% url 'workflows:list' project.slug %}">{% if wf %}{% translate "Fertig" %}{% else %}{% translate "Abbrechen" %}{% endif %}</a><button type="submit" class="btn btn-primary">{% icon "check" %}{% translate "Speichern" %}</button></div>
+    <div class="actions"><a class="btn" href="{% url 'workflows:list' project.slug %}">{% if wf %}{% translate "Fertig" %}{% else %}{% translate "Abbrechen" %}{% endif %}</a><button type="submit" class="btn btn-act btn-primary" aria-label="{% translate "Speichern" %}" data-tip="{% translate "Speichern" %}">{% icon "save" %}</button></div>
   </form>
 </section>
 {% if wf %}
@@ -35,7 +35,7 @@
         <span class="mode-icon">{% icon "lock" %}</span><span><b>{% translate "Freigabe" %}</b><small>{% translate "Wartet, bis ein Maintainer oder Owner zustimmt" %}</small></span></label>
     </fieldset>
     <div class="only-template">
-      {{ step_form.template.as_field_group }}
+      <div>{{ step_form.template.as_field_group }}</div>
       <fieldset class="mode-choice">
         <legend>{% translate "Modus" %}</legend>
         <label class="mode-option"><input type="radio" name="mode" value="check"{% if m == "check" %} checked{% endif %}>
@@ -43,15 +43,15 @@
         <label class="mode-option"><input type="radio" name="mode" value="run"{% if m == "run" %} checked{% endif %}>
           <span class="mode-icon">{% icon "play" %}</span><span><b>{% translate "Apply" %}</b><small>{% translate "Änderungen werden auf den Hosts durchgeführt" %}</small></span></label>
       </fieldset>
-      {{ step_form.on_failure.as_field_group }}
+      <div>{{ step_form.on_failure.as_field_group }}</div>
     </div>
-    {{ step_form.run_when.as_field_group }}
+    <div>{{ step_form.run_when.as_field_group }}</div>
     <div class="only-approval">
-      {{ step_form.prompt.as_field_group }}
-      {{ step_form.timeout_hours.as_field_group }}
+      <div>{{ step_form.prompt.as_field_group }}</div>
+      <div>{{ step_form.timeout_hours.as_field_group }}</div>
     </div>
     {% endwith %}
-    <div class="actions"><button type="submit" class="btn btn-primary">{% icon "plus" %}{% translate "Hinzufügen" %}</button></div>
+    <div class="actions"><button type="submit" class="btn btn-act btn-primary" aria-label="{% translate "Hinzufügen" %}" data-tip="{% translate "Hinzufügen" %}">{% icon "plus" %}</button></div>
   </form>
 </section>
 {% endif %}

@@ -147,7 +147,7 @@ def test_drift_page(client, setup):
     u, t = setup
     _run(t, "check", "success", {"w1": {"changed": 0}})
     latest = _run(t, "check", "success", {"w1": {"changed": 3}, "w2": {"changed": 0}})
-    _run(t, "run", "success", {"w1": {"changed": 5}})  # Apply zählt nicht als Drift-Prüfung
+    _run(t, "run", "success", {"w1": {"changed": 5, "failed": 1}})  # Apply mit Fehler auf dem Host behebt nichts
     client.login(username=u.username, password=PW)
     html = client.get(reverse("schedules:drift", args=["web"])).content.decode()
     assert "Firewall" in html and "w1" in html and f"#{latest.pk}" in html
@@ -162,3 +162,25 @@ def test_drift_page_no_drift_and_never_checked(client, setup, project):
     client.login(username=u.username, password=PW)
     html = client.get(reverse("schedules:drift", args=["web"])).content.decode()
     assert "Kein Drift" in html and "Noch nie im Check-Mode geprüft" in html and t2.name in html
+
+
+def test_apply_after_check_clears_drift_per_host(client, setup, project):
+    from schedules.views import drift_count, drift_rows
+
+    u, t = setup
+    _run(t, "run", "success", {"w1": {"ok": 1}, "w2": {"ok": 1}})  # vor der Prüfung: zählt nicht
+    _run(t, "check", "success", {"w1": {"changed": 1}, "w2": {"changed": 1}})
+    assert drift_rows(project)[0]["hosts"] == ["w1", "w2"]
+    other = _run(t, "run", "success", {"w1": {"ok": 1}, "w2": {"ok": 1}})
+    Run.objects.filter(pk=other.pk).update(tags="nur-ein-teil")
+    assert drift_rows(project)[0]["hosts"] == ["w1", "w2"]
+    _run(t, "run", "failed", {"w1": {"changed": 1}, "w2": {"unreachable": 1}})
+    assert drift_rows(project)[0]["hosts"] == ["w2"] and drift_count(project) == 1
+    last = _run(t, "run", "success", {"w2": {"changed": 1}})
+    row = drift_rows(project)[0]
+    assert row["state"] == "applied" and row["applied_by"] == last.pk and drift_count(project) == 0
+    client.login(username=u.username, password=PW)
+    html = client.get(reverse("schedules:drift", args=["web"])).content.decode()
+    assert f"Job #{last.pk}" in html and "Was ist Drift?" in html
+    _run(t, "check", "success", {"w1": {"changed": 1}})
+    assert drift_count(project) == 1

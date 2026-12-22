@@ -84,3 +84,25 @@ def test_dashboard_warns_admin_about_vulns(client, admin):
     Scan.objects.create(ok=True, results=REPORT)
     html = client.get(reverse("home")).content.decode()
     assert "1 Schwachstelle" in html and reverse("components:list") in html
+
+
+def test_alert_only_until_read_and_again_for_new(client, admin):
+    import copy
+
+    home = reverse("home")
+    Scan.objects.create(ok=True, results=REPORT)
+    assert "alert-bar" in client.get(home).content.decode()
+    assert client.post(reverse("components:seen")).status_code == 302
+    assert "alert-bar" not in client.get(home).content.decode()
+    Scan.objects.create(ok=True, results=REPORT)  # nächste tägliche Prüfung, gleiches Ergebnis
+    assert "alert-bar" not in client.get(home).content.decode()
+    more = copy.deepcopy(REPORT)
+    more["components"][1]["vulns"] = [{**REPORT["components"][0]["vulns"][0], "id": "GHSA-neu"}]
+    Scan.objects.create(ok=True, results=more)
+    html = client.get(home).content.decode()
+    assert "alert-bar" in html and "1 neue Schwachstelle" in html
+    client.get(reverse("components:list"))  # Liste geöffnet = gelesen
+    assert "alert-bar" not in client.get(home).content.decode()
+    other = get_user_model().objects.create_superuser(username="zweite", password=PW)
+    client.force_login(other)
+    assert "alert-bar" in client.get(home).content.decode()

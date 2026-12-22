@@ -18,12 +18,35 @@ from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import pgettext
 
 from runner.job import RUNNER_ERROR
 from runs.models import Run, RunLine
 from runs.spec import build_spec, requirements_cache_spec
 
 FLUSH_SECONDS = 0.4
+
+
+HEARTBEAT_SECONDS = 15
+
+
+class Heartbeat:
+    """Lebenszeichen für laufende Jobs, höchstens alle 15 Sekunden ein Schreibzugriff"""
+
+    def __init__(self, run: Run):
+        self.pk = run.pk
+        self.last = 0.0
+
+    def beat(self) -> None:
+        if time.monotonic() - self.last >= HEARTBEAT_SECONDS or not self.last:
+            self.last = time.monotonic()
+            Run.objects.filter(pk=self.pk).update(heartbeat_at=timezone.now())
+
+
+HEADINGS = ("PLAY [", "PLAY RECAP", "TASK [", "RUNNING HANDLER [")
+MAX_HEADINGS = 5000
+TIMELINE_SECONDS = 5
 
 
 class LineSink:
@@ -34,9 +57,13 @@ class LineSink:
         self.buffer: list[RunLine] = []
         self.n = run.line_count
         self.last = time.monotonic()
+        self.timeline = list(run.timeline or [])
+        self.timeline_saved = (len(self.timeline), 0.0)
 
     def add(self, text: str) -> None:
         self.n += 1
+        if text.startswith(HEADINGS) and len(self.timeline) < MAX_HEADINGS:
+            self.timeline.append([self.n, round(time.time(), 1)])
         self.buffer.append(RunLine(run=self.run, n=self.n, text=text[:10000]))
         if time.monotonic() - self.last > FLUSH_SECONDS or len(self.buffer) > 200:
             self.flush()
@@ -48,6 +75,18 @@ class LineSink:
                 Run.objects.filter(pk=self.run.pk).update(line_count=self.n)
             self.buffer = []
         self.last = time.monotonic()
+        count, saved = self.timeline_saved
+        if len(self.timeline) != count and self.last - saved >= TIMELINE_SECONDS:
+            self.save_timeline()
+
+    def save_timeline(self) -> None:
+        self.timeline_saved = (len(self.timeline), time.monotonic())
+        Run.objects.filter(pk=self.run.pk).update(timeline=self.timeline)
+
+    def close(self) -> None:
+        self.flush()
+        if len(self.timeline) != self.timeline_saved[0]:
+            self.save_timeline()
 
 
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
@@ -62,29 +101,59 @@ def store_cache_digest(run: Run, text: str) -> None:
 
 
 def handle_event(run: Run, sink: LineSink, kind: str, text: str, state: dict) -> None:
+    """Nach «P» läuft Code aus dem Repository mit derselben Benutzerkennung wie der Runner und kann eigene
+    Zeilen schreiben. Commit und Cache-Digests gelten deshalb nur davor; Digests werden erst bei «P» gespeichert"""
     if kind == "L":
         sink.add(text)
+    elif kind == "P":
+        if not state.get("playbook"):
+            state["playbook"] = True
+            for digest in state.pop("digests", []):
+                store_cache_digest(run, digest)
     elif kind == "C":
-        Run.objects.filter(pk=run.pk).update(commit=text[:64])
+        if not state.get("playbook"):
+            Run.objects.filter(pk=run.pk).update(commit=text[:64])
     elif kind == "S":
         try:
             state["stats"] = json.loads(text)
         except json.JSONDecodeError:
             pass
     elif kind == "Q":
-        store_cache_digest(run, text)
+        if not state.get("playbook"):
+            state.setdefault("digests", []).append(text)
     elif kind == "F":
         from hosts.models import store_facts
 
         store_facts(run, text)
+    elif kind == "N":
+        from runs.lint import add_finding
+
+        add_finding(run, state, text)
     elif kind == "E":
         state["error"] = text[:2000]
-        sink.add(f"[Tachyon] {text}")
+        label = pgettext("job output", "Fehler")
+        sink.add(f"[Tachyon] {label}: {text}")
     elif kind == "X":
         try:
             state["exit"] = int(text)
         except ValueError:
             state["exit"] = RUNNER_ERROR
+    else:
+        # Keine Protokollzeile (z. B. ein Python-Fehler des Runners): merken, damit der Lauf nicht ohne Grund
+        # als Fehler endet. Nicht in die Ausgabe, dort stünden sonst auch harmlose Warnungen
+        stray = state.setdefault("stray", [])
+        stray.append(f"{kind}|{text}" if text else kind)
+        del stray[:-20]
+
+
+def stray_error(state: dict, returncode: int | None) -> None:
+    """Runner ohne Ergebnis (X) beendet: Grund aus seinen letzten Zeilen in die Fehlermeldung"""
+    if "exit" in state or state.get("error") or state.get("canceled"):
+        return
+    lines = [ln for ln in state.get("stray", []) if ln.strip()]
+    detail = lines[-1] if lines else ""
+    msg = _("Der Runner wurde ohne Ergebnis beendet (Exit-Code %(code)s).") % {"code": returncode}
+    state["error"] = f"{msg} {detail}".strip()[:2000]
 
 
 class LocalExecutor:
@@ -123,7 +192,9 @@ class LocalExecutor:
         buf = b""
         last_check = time.monotonic()
         canceled = False
+        heartbeat = Heartbeat(run)
         while True:
+            heartbeat.beat()
             ready, _, _ = select.select([fd], [], [], 0.5)
             if time.monotonic() - last_check > 1.0:
                 last_check = time.monotonic()
@@ -146,8 +217,9 @@ class LocalExecutor:
                 kind, _, text = raw.decode("utf-8", "replace").partition("|")
                 handle_event(run, sink, kind, text, state)
         proc.wait()
-        sink.flush()
+        sink.close()
         state["canceled"] = canceled
+        stray_error(state, proc.returncode)
         return state
 
 
@@ -178,6 +250,8 @@ def finalize(run: Run, state: dict) -> Run:
     )
     run.refresh_from_db()
     from hosts.models import store
+    from runs.lint import store_result
 
     store(run)
+    store_result(run, state)
     return run

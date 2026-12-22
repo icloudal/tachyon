@@ -1,8 +1,12 @@
+import re
+
 from django import template
 from django.templatetags.static import static
 from django.utils.html import format_html
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
+
+from ui.sorting import STATUS_ORDER
 
 register = template.Library()
 
@@ -29,6 +33,31 @@ def info(text: str) -> str:
     )
 
 
+def _tachyon_error_prefixes() -> tuple[str, ...]:
+    """«[Tachyon] Fehler:» in allen Sprachen (ein Job schreibt in der Sprache, in der er gestartet wurde)"""
+    global _ERROR_PREFIXES
+    if _ERROR_PREFIXES is None:
+        from django.conf import settings
+        from django.utils import translation
+
+        found = set()
+        for code, _name in settings.LANGUAGES:
+            with translation.override(code):
+                label = translation.pgettext("job output", "Fehler")
+                found.add(f"[Tachyon] {label}:")
+        _ERROR_PREFIXES = tuple(sorted(found))
+    return _ERROR_PREFIXES
+
+
+_ERROR_PREFIXES = None
+
+
+@register.filter(is_safe=True)
+def num(value):
+    """Grosse Zahlen mit Tausendertrennzeichen, auch in einem fertigen Satz: 12427 wird 12’427"""
+    return re.sub(r"\d(?=(?:\d{3})+(?!\d))", r"\g<0>’", str(value))
+
+
 @register.filter
 def line_class(text: str) -> str:
     """CSS-Klasse für eine Zeile der Ansible-Ausgabe"""
@@ -39,8 +68,12 @@ def line_class(text: str) -> str:
         return "l-task"
     if t.startswith("changed:"):
         return "l-changed"
-    if t.startswith(("fatal:", "failed:", "ERROR!", "[Tachyon]")) or "UNREACHABLE!" in t:
+    if t.startswith(("fatal:", "failed:", "ERROR!", "[ERROR]", *_tachyon_error_prefixes())) or "UNREACHABLE!" in t:
         return "l-failed"
+    if t.startswith(("[WARNING]", "[DEPRECATION WARNING]")):
+        return "l-warn"
+    if t.startswith("[Tachyon]"):
+        return "l-info"
     if t.startswith("ok:"):
         return "l-ok"
     if t.startswith("skipping:"):
@@ -66,7 +99,7 @@ STATUS_ICON = {
     "success": ("check", "ok"),
     "failed": ("x", "fail"),
     "canceled": ("stop", "neutral"),
-    "error": ("alert", "fail"),
+    "error": ("alert-circle", "fail"),
     "active": ("check", "ok"),
     "locked": ("lock", "fail"),
     # Workflows und ihre Schritte
@@ -95,6 +128,14 @@ def status_icon(status: str, label: str) -> str:
         label,
         inner,
     )
+
+
+@register.simple_tag
+def status_badge(status: str, label: str) -> str:
+    """Status mit Symbol und Text, für den Kopf einer Detailseite"""
+    name, tone = STATUS_ICON.get(status, ("info", "neutral"))
+    inner = format_html('<i class="{}" aria-hidden="true"></i>', "spin") if status == "running" else icon(name)
+    return format_html('<span class="st-pill st-{}">{}<span>{}</span></span>', tone, inner, label)
 
 
 @register.simple_tag
@@ -136,6 +177,14 @@ def duration(value) -> str:
         return ""
     s = int(value.total_seconds())
     return f"{s // 3600}:{s % 3600 // 60:02d}:{s % 60:02d}" if s >= 3600 else f"{s // 60}:{s % 60:02d}"
+
+
+@register.filter
+def seconds(value) -> str:
+    """Kurze Dauer aus Sekunden: «3.2 s», «1:05»"""
+    from dashboards.query import fmt
+
+    return fmt(value, "time")
 
 
 @register.filter
@@ -182,3 +231,46 @@ def host_bar(run) -> str:
 def checkbox_fields(fields):
     """Kontrollkästchen eines Abschnitts, im Formular als eigene Zeile unter den übrigen Feldern"""
     return [f for f in fields if f.widget_type == "checkbox"]
+
+
+@register.simple_tag(takes_context=True)
+def nav_sections(context):
+    """Navigation der Seite: Gruppen, Zähler und angeheftete Einträge"""
+    from ui import nav
+
+    return nav.build(context["request"], context)
+
+
+@register.simple_tag
+def sort_th(sorting, name: str, label: str, cls: str = "") -> str:
+    """Spaltenüberschrift einer auf dem Server sortierten Liste, gleiche Optik wie static/js/tables.js"""
+    if not sorting.enabled:
+        return format_html('<th class="{}">{}</th>', cls, label)
+    active = sorting.name == name
+    down = sorting.descending if active else sorting.first_descending(name)
+    aria = format_html(' aria-sort="{}"', "descending" if down else "ascending") if active else ""
+    return format_html(
+        '<th class="{} is-sortable"{}><a class="th-sort{}" href="{}">'
+        '<span>{}<i aria-hidden="true"></i></span></a></th>',
+        cls,
+        aria,
+        " is-down" if down else "",
+        sorting.link(name),
+        label,
+    )
+
+
+@register.filter
+def status_rank(status: str) -> str:
+    """Wert für data-sort: Probleme zuerst. Als Text, damit der erste Klick aufsteigend sortiert"""
+    order = STATUS_ORDER.index(status) if status in STATUS_ORDER else len(STATUS_ORDER)
+    return f"s{order:02d}"
+
+
+SEVERITIES = ("critical", "high", "medium", "low", "unknown")
+
+
+@register.filter
+def severity_rank(level: str) -> str:
+    """Wert für data-sort: kritisch zuerst, ohne Befund ans Ende"""
+    return f"s{SEVERITIES.index(level)}" if level in SEVERITIES else ""

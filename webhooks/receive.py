@@ -11,6 +11,7 @@ from django.http import Http404, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
+from accounts import throttle
 from accounts.client_ip import client_ip
 from audit.record import record
 from runs import service
@@ -53,6 +54,18 @@ def _log(w, request, result, event=None, detail="", run=None, wrun=None):
     Delivery.objects.filter(pk__in=list(old)).delete()
 
 
+def _sender_user(sender: str):
+    """Tachyon-Konto zum Absender (Benutzername oder E-Mail), nur bei eindeutigem Treffer"""
+    from django.contrib.auth import get_user_model
+    from django.db.models import Q
+
+    sender = (sender or "").strip()
+    if not sender:
+        return None
+    users = list(get_user_model().objects.filter(Q(username__iexact=sender) | Q(email__iexact=sender))[:2])
+    return users[0] if len(users) == 1 else None
+
+
 @csrf_exempt
 @require_POST
 def receive(request, uid):
@@ -62,7 +75,11 @@ def receive(request, uid):
     if int(request.headers.get("Content-Length") or 0) > MAX_BODY or len(request.body) > MAX_BODY:
         _log(w, request, Delivery.Result.INVALID, detail="zu gross")
         return JsonResponse({"error": "too large"}, status=413)
+    ip = client_ip(request)
+    if throttle.key_blocked("webhook", ip):
+        return JsonResponse({"error": "too many failed attempts"}, status=429)
     if not w.check_secret(_token(request, w.kind)):
+        throttle.key_failure("webhook", ip)
         _log(w, request, Delivery.Result.DENIED, detail="falsches oder fehlendes Secret")
         return JsonResponse({"error": "unauthorized"}, status=401)
     try:
@@ -86,6 +103,10 @@ def receive(request, uid):
             from workflows import engine
 
             wrun = engine.start(w.workflow, None, request=request)
+            if sender := _sender_user(event.sender):
+                # Vier-Augen-Prinzip: wer den Push ausgelöst hat, darf die Freigaben nicht selbst erteilen
+                type(wrun).objects.filter(pk=wrun.pk).update(created_by=sender)
+                wrun.created_by = sender
             run = None
         else:
             run = service.start_run(

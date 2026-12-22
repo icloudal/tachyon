@@ -18,6 +18,8 @@ from .registry import GROUPS, SECRET_KEYS
 
 # Ändern nur kurz nach der Anmeldung mit dem zweiten Faktor: ein offener, unbeaufsichtigter Browser reicht nicht
 RECENT_LOGIN = 15 * 60
+# Seiten, auf denen eine Einstellungsgruppe eingebettet ist; nach dem Speichern geht es dorthin zurück
+BACK_PAGES = {"backups": "backups:list"}
 
 
 def _admin(request):
@@ -49,11 +51,18 @@ def settings_view(request):
                 request,
                 _("Bitte zuerst neu anmelden: Einstellungen lassen sich nur bis 15 Minuten nach der Anmeldung ändern"),
             )
-            return redirect("systemconfig:settings")
+            return redirect(BACK_PAGES.get(request.POST.get("back"), "systemconfig:settings"))
         if form.is_valid():
             _save(request, form)
             messages.success(request, _("%(group)s gespeichert") % {"group": form.title})
+            # Formular auf einer anderen Seite eingebettet (z. B. Backups): dorthin zurück
+            if request.POST.get("back") in BACK_PAGES:
+                return redirect(BACK_PAGES[request.POST["back"]])
             return redirect(f"{request.path}#g-{group}")
+        if request.POST.get("back") in BACK_PAGES:
+            for errors in form.errors.values():
+                messages.error(request, " ".join(errors))
+            return redirect(BACK_PAGES[request.POST["back"]])
     return render(
         request,
         "systemconfig/settings.html",

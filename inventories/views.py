@@ -47,6 +47,7 @@ def inventory_detail(request, slug, pk):
             "project": project,
             "inv": inv,
             "tree": tree,
+            "sources": list(inv.sources.order_by("name")) if inv.kind == Inventory.Kind.COMBINED else [],
             "error": error,
             "groups": sorted(tree.groups.values(), key=lambda g: (g.name != "all", g.name)) if tree else [],
             "may_edit": can(request.user, project, "edit"),
@@ -97,12 +98,15 @@ def _keyscan_key(inv) -> str:
 def inventory_keyscan(request, slug, pk):
     project = get_project_or_404(request.user, slug, "edit")
     inv = get_object_or_404(Inventory, pk=pk, project=project)
+    if inv.kind == Inventory.Kind.COMBINED:
+        messages.error(request, _("Host-Keys bitte in den einzelnen Quellen scannen"))
+        return redirect("inventories:detail", slug=slug, pk=inv.pk)
     if inv.kind == Inventory.Kind.PLUGIN:
         messages.error(request, _("Bei dynamischen Inventories die Host-Keys bitte unter «Bearbeiten» eintragen"))
         return redirect("inventories:detail", slug=slug, pk=inv.pk)
     try:
         tree = parse_static(inv.content, inv.fmt) if inv.kind == Inventory.Kind.STATIC else load_repo_inventory(inv)
-        found = keyscan.scan(tree.targets)
+        found = keyscan.strongest(keyscan.scan(tree.targets))
     except (InventoryError, keyscan.KeyscanError) as exc:
         messages.error(request, str(exc))
         return redirect("inventories:detail", slug=slug, pk=inv.pk)
@@ -120,6 +124,7 @@ def inventory_keyscan(request, slug, pk):
     for entry in hosts.values():
         states = {k.status for k in entry["keys"]}
         entry["status"] = "changed" if "changed" in states else "new" if "new" in states else "known"
+        entry["extra"] = sum(keyscan.other_entries(inv.ssh_known_hosts, k) for k in entry["keys"])
     groups = list(hosts.values())
     return render(
         request,
@@ -146,10 +151,16 @@ def inventory_keyscan_apply(request, slug, pk):
     if not lines:
         messages.error(request, _("Keine gescannten Host-Keys vorhanden, bitte erneut scannen"))
         return redirect("inventories:detail", slug=slug, pk=inv.pk)
-    before = len([ln for ln in inv.ssh_known_hosts.splitlines() if ln.strip()])
+    if request.POST.get("auswahl") == "1":
+        # Nur die angehakten Hosts übernehmen
+        chosen = set(request.POST.getlist("host"))
+        lines = [ln for ln in lines if ln.split()[0] in chosen]
+        if not lines:
+            messages.error(request, _("Kein Host ausgewählt, nichts übernommen. Bitte erneut scannen"))
+            return redirect("inventories:detail", slug=slug, pk=inv.pk)
     inv.ssh_known_hosts = keyscan.merge(inv.ssh_known_hosts, lines)
     inv.save(update_fields=["ssh_known_hosts"])
-    added = len(inv.ssh_known_hosts.splitlines()) - before
+    added = len(lines)
     record(
         "inventory.host_keys",
         actor=request.user,

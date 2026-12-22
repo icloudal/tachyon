@@ -1,11 +1,12 @@
-{% load i18n %}<div id="run-hosts"{% if oob %} hx-swap-oob="true"{% endif %}>{% if run.is_final %}{% with results=run.host_results.all %}{% if results %}<section class="card">
-  <div class="card-head"><h2>{% translate "Ergebnis pro Host" %}</h2><a href="{% url 'hosts:list' project.slug %}">{% translate "Alle Hosts" %}</a></div>
-  <table class="table">
+{% load ui i18n %}<div id="run-hosts"{% if oob %} hx-swap-oob="true"{% endif %}>{% if run.is_final %}{% with page=run.host_page %}{% if page.rows %}<section class="card">
+  <div class="card-head"><h2>{% translate "Ergebnis pro Host" %}{% info _("Die Zahlen sind Tasks: wie viele auf dem Host ohne Änderung liefen, etwas geändert haben oder fehlgeschlagen sind") %}</h2><a href="{% url 'hosts:list' project.slug %}">{% translate "Alle Hosts" %}</a></div>
+  <table class="table host-results"{% if page.total > page.rows|length %} data-nosort{% endif %}>
     <thead><tr><th>{% translate "Host" %}</th><th>{% translate "Ergebnis" %}</th><th class="c">ok</th><th class="c">changed</th><th class="c">failed</th><th class="c">unreachable</th><th class="c">skipped</th></tr></thead>
-    <tbody>{% for r in results %}<tr class="{% if r.state == 'failed' or r.state == 'unreachable' %}row-fail{% endif %}">
+    <tbody>{% for r in page.rows %}<tr class="{% if r.state == 'failed' or r.state == 'unreachable' %}row-fail{% endif %}">
       <td class="mono"><a href="{% url 'hosts:detail' project.slug %}?name={{ r.host|urlencode }}" data-tip="{% translate "Verlauf dieses Hosts" %}">{{ r.host }}</a></td>
-      <td>{% include "hosts/_state.html" with state=r.state %}</td>
-      <td class="c num">{{ r.ok }}</td><td class="c num">{{ r.changed }}</td><td class="c num">{{ r.failed }}</td><td class="c num">{{ r.unreachable }}</td><td class="c num">{{ r.skipped }}</td>
+      <td data-sort="{{ r.state|status_rank }}">{% include "hosts/_state.html" with state=r.state %}</td>
+      <td class="c num"{% if not r.ok %} data-zero{% endif %}>{{ r.ok }}</td><td class="c num"{% if not r.changed %} data-zero{% endif %}>{{ r.changed }}</td><td class="c num"{% if not r.failed %} data-zero{% endif %}>{{ r.failed }}</td><td class="c num"{% if not r.unreachable %} data-zero{% endif %}>{{ r.unreachable }}</td><td class="c num"{% if not r.skipped %} data-zero{% endif %}>{{ r.skipped }}</td>
     </tr>{% endfor %}</tbody>
   </table>
+  {% if page.total > page.rows|length %}<p class="muted table-note">{% blocktranslate with n=page.rows|length total=page.total %}Gezeigt werden {{ n }} von {{ total }} Hosts, Probleme zuerst{% endblocktranslate %}</p>{% endif %}
 </section>{% endif %}{% endwith %}{% endif %}</div>

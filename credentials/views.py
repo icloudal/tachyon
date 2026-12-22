@@ -1,14 +1,15 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import ValidationError
-from django.db.models import ProtectedError
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db.models import Count, ProtectedError, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods, require_POST
 
 from audit.record import record
-from credentials.forms import CredentialForm
-from credentials.models import Credential
+from credentials.forms import CredentialForm, CredentialTypeForm, CustomCredentialForm
+from credentials.models import Credential, CredentialType, Kind
+from playbooks.models import Template
 from projects.permissions import can, get_project_or_404
 
 
@@ -20,7 +21,7 @@ def credential_list(request, slug):
         "credentials/list.html",
         {
             "project": project,
-            "credentials": project.credentials.select_related("store"),
+            "credentials": project.credentials.select_related("store", "credential_type"),
             "may_edit": can(request.user, project, "edit"),
         },
     )
@@ -31,6 +32,9 @@ def credential_list(request, slug):
 def credential_edit(request, slug, pk=None):
     project = get_project_or_404(request.user, slug, "edit")
     instance = get_object_or_404(Credential, pk=pk, project=project) if pk else None
+    type_id = request.GET.get("typ", "")
+    if (instance and instance.kind == Kind.CUSTOM) or (instance is None and type_id.isdigit()):
+        return _custom_edit(request, project, instance, type_id)
     form = CredentialForm(request.POST or None, instance=instance, project=project)
     if request.method == "POST" and form.is_valid():
         try:
@@ -55,7 +59,29 @@ def credential_edit(request, slug, pk=None):
             request=request,
         )
         return redirect("credentials:list", slug=slug)
-    return render(request, "credentials/edit.html", {"project": project, "form": form})
+    return render(
+        request,
+        "credentials/edit.html",
+        {"project": project, "form": form, "custom_types": CredentialType.objects.all() if instance is None else []},
+    )
+
+
+def _custom_edit(request, project, instance, type_id):
+    ctype = instance.credential_type if instance else get_object_or_404(CredentialType, pk=int(type_id))
+    form = CustomCredentialForm(request.POST or None, project=project, ctype=ctype, instance=instance)
+    if request.method == "POST" and form.is_valid():
+        is_new = instance is None
+        obj = form.save(request.user)
+        record(
+            "credential.create" if is_new else "credential.update",
+            actor=request.user,
+            project=project,
+            target=obj.name,
+            data={"kind": obj.kind, "type": ctype.name, "secret_changed": bool(form.secrets)},
+            request=request,
+        )
+        return redirect("credentials:list", slug=project.slug)
+    return render(request, "credentials/edit.html", {"project": project, "form": form, "ctype": ctype})
 
 
 @login_required
@@ -65,6 +91,10 @@ def credential_delete(request, slug, pk):
     obj = get_object_or_404(Credential, pk=pk, project=project)
     name = obj.name
     try:
+        # Mehrfachauswahl im Template (weitere SSH-Keys, eigene Typen): die Datenbank würde sie still entfernen
+        used = Template.objects.filter(Q(extra_ssh_credentials=obj) | Q(extra_credentials=obj))
+        if used.exists():
+            raise ProtectedError("in use", set(used[:5]))
         obj.delete()
     except ProtectedError:
         messages.error(
@@ -73,3 +103,48 @@ def credential_delete(request, slug, pk):
         return redirect("credentials:list", slug=slug)
     record("credential.delete", actor=request.user, project=project, target=name, request=request)
     return redirect("credentials:list", slug=slug)
+
+
+def _admin(request):
+    if not request.user.is_superuser:
+        raise PermissionDenied
+
+
+@login_required
+def type_list(request):
+    _admin(request)
+    types = CredentialType.objects.annotate(n=Count("credentials"))
+    return render(request, "credentials/type_list.html", {"types": types})
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def type_edit(request, pk=None):
+    _admin(request)
+    instance = get_object_or_404(CredentialType, pk=pk) if pk else None
+    form = CredentialTypeForm(request.POST or None, instance=instance)
+    if request.method == "POST" and form.is_valid():
+        obj = form.save()
+        record(
+            "credential_type.update" if instance else "credential_type.create",
+            actor=request.user,
+            target=obj.name,
+            data={"fields": [f["id"] for f in obj.fields], "env": sorted(obj.injectors.get("env") or {})},
+            request=request,
+        )
+        return redirect("credtypes:list")
+    return render(request, "credentials/type_edit.html", {"form": form})
+
+
+@login_required
+@require_POST
+def type_delete(request, pk):
+    _admin(request)
+    obj = get_object_or_404(CredentialType, pk=pk)
+    try:
+        obj.delete()
+    except ProtectedError:
+        messages.error(request, _("Typ «%(name)s» wird noch von Credentials verwendet") % {"name": obj.name})
+        return redirect("credtypes:list")
+    record("credential_type.delete", actor=request.user, target=obj.name, request=request)
+    return redirect("credtypes:list")

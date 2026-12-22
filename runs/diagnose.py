@@ -38,3 +38,8 @@ def hints(run) -> list[str]:
     if not run.is_final or run.status == Run.Status.SUCCESS:
         return []
     return [text for needle, text in HINTS if run.lines.filter(text__contains=needle).exists()]
+
+
+def hint_for(text: str):
+    """Erster passender Lösungshinweis zu einer einzelnen Fehlermeldung, sonst None"""
+    return next((hint for needle, hint in HINTS if needle in text), None)

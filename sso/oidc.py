@@ -76,6 +76,13 @@ def _username(claims: dict, cfg: dict) -> str:
     return name
 
 
+ENTRA_ISSUERS = ("https://login.microsoftonline.com/", "https://sts.windows.net/")
+
+
+def _is_entra(issuer: str) -> bool:
+    return issuer.startswith(ENTRA_ISSUERS)
+
+
 def _check_domain(claims: dict, cfg: dict) -> None:
     domains = cfg["allowed_domains"]
     if not domains:
@@ -84,7 +91,11 @@ def _check_domain(claims: dict, cfg: dict) -> None:
     # Nur bestätigte Adressen zählen; Entra ID liefert email_verified nicht, dort ist die UPN massgebend
     if claims.get("email_verified") is False:
         email = ""
-    candidates = [email, str(claims.get(cfg["username_claim"]) or "").lower()]
+    candidates = [email]
+    # Den Benutzernamen als Nachweis nur bei Entra ID: dort vergibt die Organisation UPN/preferred_username.
+    # Bei anderen Anbietern (z. B. Keycloak mit änderbarem Benutzernamen) könnte ihn die Person selbst setzen
+    if _is_entra(str(claims.get("iss") or "")):
+        candidates += [str(claims.get("upn") or "").lower(), str(claims.get(cfg["username_claim"]) or "").lower()]
     if not any("@" in c and c.rsplit("@", 1)[1] in domains for c in candidates):
         raise OidcError(_("Dieses Konto gehört nicht zu einer erlaubten Domain"))
 

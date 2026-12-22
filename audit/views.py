@@ -9,6 +9,7 @@ from datetime import timedelta
 
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.db.models import OuterRef, Subquery
 from django.http import HttpResponse, StreamingHttpResponse
 from django.shortcuts import render
 from django.utils import timezone
@@ -19,9 +20,19 @@ from audit.models import AuditEvent
 from audit.record import record
 from projects.models import Project
 from projects.permissions import get_project_or_404
+from ui import sorting
 
 PAGE = 200
 EXPORT_MAX = 100_000
+_project_slug = Subquery(Project.objects.filter(pk=OuterRef("project_id")).values("slug")[:1])
+COLUMNS = {
+    "zeitpunkt": ("created_at", True),
+    "benutzer": (sorting.natural("actor_name"), False),
+    "aktion": (sorting.natural("action"), False),
+    "projekt": (sorting.natural(_project_slug), False),
+    "ziel": (sorting.natural("target"), False),
+    "ip": ("ip", False),
+}
 
 
 PERIODS = {"24h": timedelta(hours=24), "7d": timedelta(days=7), "30d": timedelta(days=30), "90d": timedelta(days=90)}
@@ -100,7 +111,9 @@ def _view(request, project=None):
     if fmt in ("csv", "jsonl"):
         return _export(request, qs, fmt, project)
     projects = dict(Project.objects.values_list("pk", "slug"))
-    events = list(qs[:PAGE])
+    columns = {k: v for k, v in COLUMNS.items() if not (project and k == "projekt")}
+    order = sorting.Sorting(columns, request.GET)
+    events = list(order.order(qs)[:PAGE])
     for e in events:
         e.project_slug = projects.get(e.project_id, "")
     query = "&".join(f"{k}={v}" for k, v in f.items() if v and not (project and k == "projekt"))
@@ -112,6 +125,7 @@ def _view(request, project=None):
             "events": events,
             "f": f,
             "query": query,
+            "sorting": order.shown(events),
             "page_size": PAGE,
             "title": _("Prüfprotokoll"),
             "periods": [

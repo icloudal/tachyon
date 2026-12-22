@@ -1,3 +1,6 @@
 ansible-core>=2.22,<2.23
 # Proxmox-Inventory-Plugin (community.proxmox)
 requests>=2.32
+# Prüfung von Repositorys
+ansible-lint>=26.11
+-c requirements.txt

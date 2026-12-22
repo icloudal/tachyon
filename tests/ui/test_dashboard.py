@@ -5,6 +5,7 @@ from django.contrib.auth import get_user_model
 from django.urls import reverse
 from django.utils import timezone
 
+from hosts.models import store
 from inventories.models import Inventory
 from playbooks.models import Template
 from projects.models import Membership, Project, Role
@@ -41,6 +42,7 @@ def run(env, status, tpl="a", ago=timedelta(hours=1), stats=None):
     )
     Run.objects.filter(pk=r.pk).update(created_at=timezone.now() - ago)
     r.refresh_from_db()
+    store(r)
     return r
 
 
@@ -101,8 +103,7 @@ def test_trend_line_skips_empty_days(env):
     assert [p["rate"] for p in t["points"]] == [50, 100]
     assert t["points"][-1]["last"] and not t["points"][0]["last"]
     assert t["points"][0]["tone"] == "warn"
-    assert t["line"].startswith("M") and " L" in t["line"] and t["area"].endswith("Z")
-    assert t["delta"] == 50
+    assert t["line"].startswith("M") and " C" in t["line"] and t["area"].endswith("Z")
     assert sum(1 for c in t["cols"] if c["axis"]) <= 12 and t["cols"][-1]["axis"] == "Heute"
     assert "50% von 2 Jobs" in t["cols"][-4]["tip"] and "keine Jobs" in t["cols"][0]["tip"]
 
@@ -116,11 +117,12 @@ def test_trend_24h_is_hourly(env):
 
 def test_trend_without_jobs_is_empty(env):
     t = build(env, 7)["trend"]
-    assert t["points"] == [] and t["line"] == "" and t["delta"] is None
+    assert t["points"] == [] and t["line"] == ""
 
 
 def test_hosts_affected(env):
     run(env, S.SUCCESS, stats={"web1": {"ok": 2}, "web2": {"ok": 1}})
+    run(env, S.FAILED, stats={"web2": {"failed": 1}, "web3": {"unreachable": 1}, "web4": {"ok": 1}})
     run(env, S.FAILED, stats={"web2": {"failed": 1}})
     assert build(env)["hosts"] == 2
 
@@ -138,8 +140,8 @@ def test_home_shows_dashboard_only_for_visible_projects(client, env):
 
 def test_home_period_param(client, env):
     run(env, S.FAILED, ago=timedelta(days=20))
-    assert "1 von 1" not in client.get(reverse("home") + "?zeitraum=7").content.decode()
-    assert "von 1 Jobs" in client.get(reverse("home") + "?zeitraum=30").content.decode()
+    assert "Noch keine abgeschlossenen Jobs" in client.get(reverse("home") + "?zeitraum=7").content.decode()
+    assert "Noch keine abgeschlossenen Jobs" not in client.get(reverse("home") + "?zeitraum=30").content.decode()
     assert client.get(reverse("home") + "?zeitraum=evil").status_code == 200
 
 
@@ -147,9 +149,9 @@ def test_home_custom_range_and_memory(client, env):
     run(env, S.FAILED, ago=timedelta(days=20))
     day = (timezone.localtime() - timedelta(days=20)).date().isoformat()
     html = client.get(reverse("home") + f"?zeitraum=eigen&von={day}&bis={day}").content.decode()
-    assert "von 1 Jobs" in html and 'name="von"' in html
+    assert "Noch keine abgeschlossenen Jobs" not in html and 'name="von"' in html
     # ohne Parameter bleibt der gewählte Zeitraum erhalten
-    assert "von 1 Jobs" in client.get(reverse("home")).content.decode()
+    assert "Noch keine abgeschlossenen Jobs" not in client.get(reverse("home")).content.decode()
     bad = client.get(reverse("home") + "?zeitraum=eigen&von=2026-12-10&bis=2026-12-01").content.decode()
     assert "Startdatum liegt nach dem Enddatum" in bad
 
@@ -193,3 +195,31 @@ def test_single_day_shows_hint_and_hourly_link(client, env):
     html = client.get(reverse("home") + "?zeitraum=30").content.decode()
     assert "Nur an einem Tag Jobs" in html and 'href="?zeitraum=24h"' in html
     assert len(build(env, 30)["trend"]["grid"]) == 3
+
+
+def test_trend_dots_are_round_circles():
+    """Punkte als Kreise mit Prozent-Koordinaten, nicht als Linien mit Länge 0 (verzerrt in Firefox und mit Zoom)"""
+    from pathlib import Path
+
+    html = (Path(__file__).resolve().parents[2] / "templates/dashboards/w/trend.html").read_text(encoding="utf-8")
+    assert '<circle class="trend-dot' in html and "l0 0" not in html
+
+
+def test_trend_curve_hits_points_and_never_overshoots():
+    from ui.dashboard import _curve
+
+    xy = [(0, 10), (50, 94), (100, 94), (150, 10), (400, 30), (450, 60)]
+    nums = [[float(v) for v in part.split()] for part in _curve(xy)[1:].split(" C")]
+    assert [tuple(n[-2:]) for n in nums] == xy
+    for (_x0, y0), (_x1, y1), (_ax, a, _bx, b, _x, _y) in zip(xy, xy[1:], nums[1:], strict=False):
+        assert min(y0, y1) <= a <= max(y0, y1) and min(y0, y1) <= b <= max(y0, y1)
+    assert _curve([(1, 2)]) == "M1.0 2.0"
+
+
+def test_list_widgets_have_project_column(client, env):
+    """Listen in Widgets sind Tabellen mit Spaltentiteln, damit klar ist, was «Webserver» neben einem Host bedeutet"""
+    run(env, S.FAILED, stats={"web2": {"failed": 1}})
+    for kind in ("hosts", "fix", "recent"):
+        html = client.post(reverse("dashboards:widget"), {"type": kind, "period": "7"}).content.decode()
+        assert "<table" in html and ">Projekt</th>" in html, kind
+        assert "Webserver" in html, kind

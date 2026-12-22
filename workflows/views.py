@@ -8,10 +8,20 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from audit.record import record
 from projects.permissions import can, get_project_or_404
+from ui import sorting
 
 from . import engine
 from .forms import StepForm, WorkflowForm
 from .models import Step, StepRun, Workflow, WorkflowRun
+
+HISTORY = 50
+RUN_COLUMNS = {
+    "lauf": ("pk", True),
+    "gestartet": ("created_at", True),
+    "workflow": (sorting.natural("workflow_name"), False),
+    "von": (sorting.natural("created_by__username"), False),
+    "status": (sorting.status(), False),
+}
 
 
 @login_required
@@ -19,13 +29,16 @@ from .models import Step, StepRun, Workflow, WorkflowRun
 def workflow_list(request, slug):
     project = get_project_or_404(request.user, slug, "view")
     workflows = project.workflows.prefetch_related("steps__template")
+    order = sorting.Sorting(RUN_COLUMNS, request.GET)
+    wruns = list(order.order(project.workflow_runs.select_related("created_by"))[:HISTORY])
     return render(
         request,
         "workflows/list.html",
         {
             "project": project,
             "workflows": workflows,
-            "wruns": project.workflow_runs.select_related("created_by")[:50],
+            "wruns": wruns,
+            "sorting": order.shown(wruns),
             "may_edit": can(request.user, project, "edit"),
             "may_run": can(request.user, project, "run"),
         },

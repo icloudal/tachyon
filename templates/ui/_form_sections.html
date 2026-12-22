@@ -1,9 +1,10 @@
-{% load ui %}{% for key, title, help, fields in sections %}
-<fieldset class="form-section wide" data-section="{{ key }}">
-  <legend>{{ title }}</legend>
-  {% if help %}<p class="section-help">{{ help }}</p>{% endif %}
+{% load ui i18n %}{% for key, title, help, fields, summary, collapsed in sections %}
+{% if summary %}<details class="form-section form-fold wide" data-section="{{ key }}"{% if not collapsed %} open{% endif %}>
+  <summary><span class="fold-title">{{ title }}{% if help %}{% info help %}{% endif %}</span><span class="fold-summary{% if summary.changed %} is-changed{% endif %}"{% if summary.empty %} data-empty="{{ summary.empty }}" data-off="{% translate "aus" %}"{% endif %}>{{ summary }}</span></summary>
+{% else %}<fieldset class="form-section wide" data-section="{{ key }}">
+  <legend>{{ title }}{% if help %}{% info help %}{% endif %}</legend>{% endif %}
   {% if key == "prompts" %}{% with checks=fields|checkbox_fields %}<div class="form-checks">{% for f in checks %}<div class="is-check">{{ f.as_field_group }}</div>{% endfor %}</div>{% endwith %}{% endif %}
   <div class="form-grid">{% for f in fields %}{% if f.widget_type != 'checkbox' %}<div{% if f.widget_type == 'textarea' %} class="span-all"{% endif %}>{{ f.as_field_group }}</div>{% endif %}{% endfor %}</div>
   {% with checks=fields|checkbox_fields %}{% if checks and key != "prompts" %}<div class="form-checks">{% for f in checks %}<div class="is-check">{{ f.as_field_group }}</div>{% endfor %}</div>{% endif %}{% endwith %}
-</fieldset>
+{% if summary %}</details>{% else %}</fieldset>{% endif %}
 {% endfor %}

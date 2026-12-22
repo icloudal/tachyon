@@ -80,3 +80,11 @@ def test_password_min_length_12(db):
 
     with pytest.raises(ValidationError):
         validate_password("Kurz-1x")
+
+
+def test_login_page_shows_own_ip_and_host(client, db):
+    from django.urls import reverse
+
+    html = client.get(reverse("login"), REMOTE_ADDR="10.0.5.23", HTTP_HOST="testserver:8000").content.decode()
+    assert "10.0.5.23 → testserver<" in html and ":8000" not in html
+    assert "Tachyon-Konto" not in html

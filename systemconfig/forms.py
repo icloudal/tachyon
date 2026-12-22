@@ -2,7 +2,7 @@ from django import forms
 from django.core.exceptions import ImproperlyConfigured
 from django.utils.translation import gettext_lazy as _
 
-from .registry import GROUPS, ITEMS
+from .registry import GROUPS, ITEMS, TIPS
 from .runtime import compute, db_values, server_values
 
 PEM_BEGIN = "-----BEGIN CERTIFICATE-----"
@@ -17,6 +17,7 @@ class GroupForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.group = group
         self.title, self.description, self.items = next((t, d, i) for g, t, d, i in GROUPS if g == group)
+        self.tips = TIPS
         self.locked = server_values()
         self.stored = db_values()
         for item in self.items:
@@ -50,6 +51,14 @@ class GroupForm(forms.Form):
             )
         if item.kind == "int":
             return forms.IntegerField(min_value=1, max_value=65535, initial=current or None, **common)
+        if item.kind == "time":
+            # Ein Zeitfeld zeigt keinen Platzhalter: den Standard als Wert vorbelegen
+            return forms.CharField(
+                max_length=5,
+                initial=current or item.placeholder,
+                widget=forms.TimeInput(attrs={"type": "time", **attrs}, format="%H:%M"),
+                **common,
+            )
         if item.kind == "pem":
             return forms.CharField(
                 widget=forms.Textarea(attrs={"rows": 4, "spellcheck": "false", **attrs}), initial=current, **common

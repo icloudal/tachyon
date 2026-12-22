@@ -103,3 +103,58 @@ def test_management_command(settings):
     for _ in range(3):
         call_command("tachyon_backup")
     assert len(service.list_backups()) == 2
+
+
+@pytest.fixture
+def probe_db():
+    """Eigene leere Datenbank, wie auf einem neuen Server"""
+    db = settings.DATABASES["default"]
+    name = "tachyon_restore_probe2"
+    params = {"host": db["HOST"], "port": db.get("PORT") or 5432, "user": db["USER"], "password": db["PASSWORD"]}
+    try:
+        with psycopg.connect(dbname="postgres", autocommit=True, **params) as c:
+            c.execute(f"DROP DATABASE IF EXISTS {name}")
+            c.execute(f"CREATE DATABASE {name}")
+    except psycopg.Error as exc:
+        pytest.skip(f"keine Rechte für CREATE DATABASE: {exc}")
+    yield name, params
+    with psycopg.connect(dbname="postgres", autocommit=True, **params) as c:
+        c.execute(f"DROP DATABASE IF EXISTS {name}")
+
+
+def test_restore_removes_newer_tables_and_is_atomic(probe_db):
+    """Tabellen einer neueren Version bleiben nicht stehen (sonst scheitern danach die Migrationen)"""
+    name, params = probe_db
+    info = service.create("manuell")
+    service.restore(info, database=name, safety_backup=False)
+    with psycopg.connect(dbname=name, autocommit=True, **params) as c:
+        before = c.execute("SELECT count(*) FROM pg_tables WHERE schemaname='public'").fetchone()[0]
+        c.execute("CREATE TABLE neuer_als_backup (id serial PRIMARY KEY, u int REFERENCES accounts_user(id))")
+    service.restore(info, database=name, safety_backup=False)
+    with psycopg.connect(dbname=name, **params) as c:
+        rows = [r[0] for r in c.execute("SELECT tablename FROM pg_tables WHERE schemaname='public'")]
+    assert "neuer_als_backup" not in rows and len(rows) == before
+
+
+def test_from_file_reads_foreign_folder(tmp_path):
+    info = service.create("manuell")
+    copy = tmp_path / "kopie.tbk"
+    copy.write_bytes(info.path.read_bytes())
+    assert service.from_file(copy).created_at == info.created_at
+    (tmp_path / "x.tbk").write_bytes(b"nichts")
+    with pytest.raises(service.BackupError):
+        service.from_file(tmp_path / "x.tbk")
+
+
+def test_restore_command_needs_confirmation(monkeypatch):
+    from django.core.management import CommandError, call_command
+
+    info = service.create("manuell")
+    called = []
+    monkeypatch.setattr(service, "restore", lambda *a, **k: called.append(k))
+    monkeypatch.setattr("builtins.input", lambda _p: "nein")
+    with pytest.raises(CommandError):
+        call_command("tachyon_restore", info.name)
+    assert not called
+    call_command("tachyon_restore", info.name, "--yes")
+    assert called and called[0]["safety_backup"] is True

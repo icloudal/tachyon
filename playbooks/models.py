@@ -12,6 +12,7 @@ from inventories.models import Inventory, validate_repo_path
 from projects.models import Project
 from repos.models import Repository
 from runner.job import ROLE_PATH, ROLE_TASKS
+from tachyon import safeyaml
 
 # Task-Datei, Handler o. Ä. einer Rolle: kein Playbook, sondern ein Fall für «Rolle ausführen»
 _ROLE_FILE = re.compile(
@@ -98,7 +99,7 @@ def parse_extra_vars(text: str) -> dict:
     if not (text or "").strip():
         return {}
     try:
-        data = yaml.safe_load(text)
+        data = safeyaml.safe_load(text)
     except yaml.YAMLError as exc:
         raise ValidationError(_("YAML ungültig: %(error)s") % {"error": exc}) from exc
     if not isinstance(data, dict):
@@ -165,7 +166,8 @@ def connection_var_problems(data) -> list[str]:
     found = []
     for key, value in data.items():
         name = str(key).lower()
-        if name in HOST_KEY_VARS or (name in SSH_ARG_VARS and _SSH_HOST_KEY_OPTION.search(str(value))):
+        jinja = "{{" in str(value) or "{%" in str(value)
+        if name in HOST_KEY_VARS or (name in SSH_ARG_VARS and (jinja or _SSH_HOST_KEY_OPTION.search(str(value)))):
             found.append(str(key))
     return found
 
@@ -220,6 +222,16 @@ class Template(models.Model):
         related_name="+",
         verbose_name=_("SSH-Key für die Hosts"),
     )
+    extra_ssh_credentials = models.ManyToManyField(
+        "credentials.Credential",
+        blank=True,
+        related_name="+",
+        verbose_name=_("Weitere SSH-Keys"),
+        help_text=_(
+            "Für Hosts mit anderem Schlüssel, höchstens 4. SSH probiert alle Schlüssel der Reihe nach. "
+            "Der Benutzer dieser Credentials zählt nicht: bei verschiedenen Benutzern ansible_user im Inventory setzen"
+        ),
+    )
     vault_credential = models.ForeignKey(
         Credential, null=True, blank=True, on_delete=models.PROTECT, related_name="+", verbose_name=_("Vault-Passwort")
     )
@@ -235,6 +247,14 @@ class Template(models.Model):
         verbose_name=_("Galaxy / Automation Hub"),
         help_text=_("Token für requirements.yml aus Automation Hub oder einem eigenen Galaxy-Server"),
     )
+    extra_credentials = models.ManyToManyField(
+        "credentials.Credential",
+        blank=True,
+        related_name="+",
+        verbose_name=_("Weitere Credentials"),
+        help_text=_("Credentials eigener Typen, z. B. für eine API; ihre Werte kommen als Variablen in den Job"),
+    )
+
     labels = models.CharField(
         _("Labels"),
         max_length=330,
@@ -272,6 +292,18 @@ class Template(models.Model):
         help_text=_(
             "Vor dem Playbook collections/requirements.yml, roles/requirements.yml und requirements.yml aus dem "
             "Repository mit ansible-galaxy installieren"
+        ),
+    )
+    # Provisioning-Callback: neuer Host startet das Template selbst; nur der Hash des Schlüssels wird gespeichert
+    callback_uid = models.UUIDField(null=True, blank=True, unique=True, editable=False)
+    callback_key_hash = models.CharField(max_length=64, blank=True, editable=False)
+    require_check_hours = models.PositiveIntegerField(
+        _("Apply erst nach Check-Mode (Stunden)"),
+        default=0,
+        validators=[MaxValueValidator(24 * 30)],
+        help_text=_(
+            "Apply nur, wenn ein Check-Mode-Lauf seit der letzten Änderung am Template und innerhalb dieser Zeit "
+            "ohne Fehler durchlief. 0: aus"
         ),
     )
     allow_concurrent = models.BooleanField(
@@ -335,6 +367,48 @@ class Template(models.Model):
         from playbooks.survey import parse_survey
 
         return parse_survey(self.survey_spec)
+
+    def new_callback_key(self) -> str:
+        import hashlib
+        import secrets
+        import uuid
+
+        raw = secrets.token_urlsafe(32)
+        self.callback_uid = self.callback_uid or uuid.uuid4()
+        self.callback_key_hash = hashlib.sha256(raw.encode()).hexdigest()
+        return raw
+
+    def check_callback_key(self, raw: str) -> bool:
+        import hashlib
+        import hmac
+
+        if not raw or not self.callback_key_hash:
+            return False
+        return hmac.compare_digest(hashlib.sha256(raw.encode()).hexdigest(), self.callback_key_hash)
+
+    def last_good_check(self, fingerprint: str | None = None):
+        """Erfolgreicher Check-Mode-Lauf, der Apply freigibt; None, wenn keiner gilt. Er muss nach der letzten
+        Änderung am Template gestartet sein. Mit fingerprint nur ein Check mit denselben Startwerten
+        (Inventory, Environment, Limit, Tags, Variablen, Optionen)"""
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        if not self.require_check_hours:
+            return None
+        checks = self.runs.filter(
+            mode="check",
+            status="success",
+            started_at__gte=self.updated_at,
+            finished_at__gte=timezone.now() - timedelta(hours=self.require_check_hours),
+        ).order_by("-finished_at")
+        if fingerprint is None:
+            return checks.first()
+        return next((c for c in checks[:50] if c.fingerprint() == fingerprint), None)
+
+    @property
+    def apply_locked(self) -> bool:
+        return bool(self.require_check_hours) and self.last_good_check() is None
 
     @property
     def needs_prompt(self) -> bool:

@@ -32,12 +32,15 @@ def local_template(project, tmp_path, settings):
     from playbooks.models import Template
     from repos.models import Repository
 
-    def make(playbook: str):
+    def make(playbook: str, extra: dict | None = None):
         bare = tmp_path / "bare.git"
         work = tmp_path / "work"
         subprocess.run(["git", "init", "-q", "--bare", str(bare)], check=True)
         subprocess.run(["git", "init", "-q", "-b", "main", str(work)], check=True)
         (work / "site.yml").write_text(playbook)
+        for rel, text in (extra or {}).items():
+            (work / rel).parent.mkdir(parents=True, exist_ok=True)
+            (work / rel).write_text(text)
         subprocess.run(["git", "-C", str(work), "add", "."], check=True)
         subprocess.run(
             ["git", "-C", str(work), "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "x"], check=True

@@ -6,6 +6,14 @@ from playbooks.models import Template
 from projects.models import Project
 
 
+def launch_fingerprint(inventory_id, environment_name, limit, tags, skip_tags, variables, options) -> str:
+    import hashlib
+    import json
+
+    data = [inventory_id, environment_name or "", limit or "", tags or "", skip_tags or "", variables, options]
+    return hashlib.sha256(json.dumps(data, sort_keys=True, default=str).encode()).hexdigest()
+
+
 class Run(models.Model):
     class Mode(models.TextChoices):
         CHECK = "check", _("Check-Mode")
@@ -34,10 +42,15 @@ class Run(models.Model):
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     started_at = models.DateTimeField(null=True, blank=True)
     finished_at = models.DateTimeField(null=True, blank=True)
+    # Lebenszeichen des Workers, solange der Job läuft; fehlt es, gilt der Job als verloren (runs.tasks.reap)
+    heartbeat_at = models.DateTimeField(null=True, blank=True, editable=False)
     exit_code = models.IntegerField(null=True, blank=True)
     stats = models.JSONField(default=dict, blank=True)
     error = models.TextField(blank=True)
     line_count = models.PositiveIntegerField(default=0)
+    # Beginn jeder Überschrift im Output (PLAY, TASK): [[Zeile, Unix-Zeit], …], daraus die Dauer pro Task
+    timeline = models.JSONField(default=list, blank=True, editable=False)
+    output_deleted = models.BooleanField(default=False, editable=False)
     cancel_requested = models.BooleanField(default=False)
     # Wiederholung: neuer Lauf mit denselben Einstellungen, der alte bleibt im Verlauf
     rerun_of = models.ForeignKey("self", null=True, blank=True, on_delete=models.SET_NULL, related_name="reruns")
@@ -77,11 +90,23 @@ class Run(models.Model):
             return self.finished_at - self.started_at
         return None
 
+    @property
+    def lint_repo(self) -> int | None:
+        """Repository-ID, wenn der Job ein Repository mit ansible-lint prüft"""
+        return (self.adhoc or {}).get("lint")
+
+    def task_seconds(self) -> dict[int, float]:
+        """Dauer pro Überschrift (Zeilennummer → Sekunden); die letzte offene nur, wenn der Job beendet ist"""
+        marks = [(int(n), float(t)) for n, t in self.timeline or []]
+        if self.finished_at:
+            marks.append((0, self.finished_at.timestamp()))
+        return {a[0]: round(max(0.0, b[1] - a[1]), 1) for a, b in zip(marks, marks[1:], strict=False)}
+
     def host_summary(self) -> dict:
+        """Anzahl Hosts pro Zustand (nicht Tasks)"""
         total = {"ok": 0, "changed": 0, "failed": 0, "unreachable": 0}
-        for s in (self.stats or {}).values():
-            for k in total:
-                total[k] += int(s.get(k, 0))
+        for _host, state in self.host_states():
+            total[state] += 1
         return total
 
     def _secret_aad(self) -> bytes:
@@ -99,6 +124,19 @@ class Run(models.Model):
         else:
             self.launch_secret_key, self.launch_secret = "", b""
 
+    def fingerprint(self) -> str:
+        """Startwerte, die ein Check-Mode-Lauf für Apply freigibt"""
+        opts = {k: v for k, v in (self.options or {}).items() if k not in ("check_run", "check_commit")}
+        return launch_fingerprint(
+            self.inventory_id,
+            self.environment_name,
+            self.limit,
+            self.tags,
+            self.skip_tags,
+            {**self.launch_vars, **self.secret_vars()},
+            opts,
+        )
+
     def secret_vars(self) -> dict:
         import json
 
@@ -114,6 +152,14 @@ class Run(models.Model):
         if self.mode != self.Mode.CHECK or not self.is_final or self.status == self.Status.CANCELED:
             return []
         return sorted(h for h, s in (self.stats or {}).items() if int(s.get("changed", 0)))
+
+    HOST_ROWS = 500
+
+    def host_page(self) -> dict:
+        """Ergebnisse für die Job-Seite: Probleme zuerst, höchstens 500 Zeilen (grosse Inventories)"""
+        order = {"unreachable": 0, "failed": 0, "changed": 1}
+        rows = sorted(self.host_results.all(), key=lambda r: (order.get(r.state, 2), r.host))
+        return {"rows": rows[: self.HOST_ROWS], "total": len(rows)}
 
     def host_states(self) -> list[tuple[str, str]]:
         """(Host, Zustand) mit Zustand unreachable > failed > changed > ok"""
@@ -156,6 +202,22 @@ class FailedSeen(models.Model):
 
     def __str__(self) -> str:
         return f"{self.user_id}/{self.project_id}: {self.seen_at}"
+
+
+class SavedFilter(models.Model):
+    """Gespeicherter Filter der Jobliste, pro Person und Projekt"""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="+")
+    name = models.CharField(max_length=60)
+    query = models.CharField(max_length=1000)
+
+    class Meta:
+        ordering = ["name"]
+        constraints = [models.UniqueConstraint(fields=["user", "project", "name"], name="unique_saved_filter")]
+
+    def __str__(self) -> str:
+        return self.name
 
 
 class RequirementsCache(models.Model):

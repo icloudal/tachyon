@@ -301,3 +301,15 @@ def test_registration_challenge_burns_on_failure(client, ana):
     assert post_json(client, "mfa:key_register", {"credential": bad}).status_code == 400
     assert post_json(client, "mfa:key_register", {"credential": key.register(opts)}).status_code == 400
     assert not SecurityKey.objects.exists()
+
+
+def test_only_external_keys_not_windows_hello(client, ana):
+    """Registrierung verlangt einen externen Key (cross-platform); Windows Hello und Co. werden abgelehnt"""
+    client.force_login(ana)
+    opts = post_json(client, "mfa:key_options").json()
+    assert opts["authenticatorSelection"]["authenticatorAttachment"] == "cross-platform"
+    assert opts["hints"] == ["security-key"]
+    cred = SoftKey().register(opts)
+    cred["authenticatorAttachment"] = "platform"
+    r = post_json(client, "mfa:key_register", {"name": "Hello", "credential": cred})
+    assert r.status_code == 400 and "Windows Hello" in r.json()["error"] and not SecurityKey.objects.exists()

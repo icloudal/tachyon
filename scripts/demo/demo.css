@@ -1,0 +1,6 @@
+.demo-note { position: fixed; z-index: 200; left: 50%; bottom: 48px; transform: translateX(-50%); max-width: calc(100vw - 32px); box-sizing: border-box; padding: 9px 16px; border-radius: 4px; background: var(--tip); color: #fff; font-size: 13px; box-shadow: 0 6px 20px rgba(0, 0, 0, .25); }
+.demo-note[hidden] { display: none; }
+.demo-wait { display: none !important; }
+.demo-replay #run-failures, .demo-replay #run-hosts { display: none; }
+.demo-badge { color: var(--acc-dark); font-weight: 600; white-space: nowrap; }
+@media (max-width: 760px) { .statusbar .demo-long { display: none; } }

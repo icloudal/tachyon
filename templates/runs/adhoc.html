@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% load ui i18n %}
 {% block title %}{% translate "Ad-hoc-Befehl" %}{% endblock %}
 {% block content %}
-<div class="page-title"><span class="crumb">{{ project.name }}</span><span class="sep">›</span><h1>{% translate "Ad-hoc-Befehl" %}</h1></div>
+<div class="page-title"><a class="crumb" href="{% url 'projects:detail' project.slug %}">{{ project.name }}</a><span class="sep">›</span><h1>{% translate "Ad-hoc-Befehl" %}</h1></div>
 <p class="lead">{% translate "Ein Ansible-Modul direkt auf Hosts ausführen, ohne Playbook. Jeder Befehl steht im Prüfprotokoll" %}</p>
 <section class="card form-card launch-card">
   <form method="post" class="form" autocomplete="off" novalidate>{% csrf_token %}
@@ -14,7 +14,7 @@
       <label class="mode-option mode-apply"><input type="radio" name="mode" value="run"{% if mode == "run" %} checked{% endif %}>
         <span class="mode-icon">{% icon "terminal" %}</span><span><b>{% translate "Ausführen" %}</b><small>{% translate "Der Befehl läuft wirklich auf den Hosts" %}</small></span></label>
     </fieldset>
-    <div class="actions"><a class="btn" href="{% url 'runs:list' project.slug %}">{% translate "Abbrechen" %}</a><button type="submit" class="btn btn-primary">{% icon "terminal" %}{% translate "Befehl starten" %}</button></div>
+    <div class="actions"><a class="btn btn-act" href="{% url 'runs:list' project.slug %}" aria-label="{% translate "Abbrechen" %}" data-tip="{% translate "Abbrechen" %}">{% icon "x" %}</a><button type="submit" class="btn btn-primary">{% icon "terminal" %}{% translate "Befehl starten" %}</button></div>
   </form>
 </section>
 {% endblock %}

@@ -11,6 +11,7 @@ import os
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from django.core.exceptions import ImproperlyConfigured
+from django.utils.translation import gettext
 
 NONCE_BYTES = 12
 
@@ -55,6 +56,6 @@ def encrypt(plaintext: bytes, *, aad: bytes) -> tuple[str, bytes]:
 def decrypt(key_id: str, blob: bytes, *, aad: bytes) -> bytes:
     keys = _keys()
     if key_id not in keys:
-        raise CredentialKeyError(f"Schlüssel {key_id} fehlt")
+        raise CredentialKeyError(gettext("Schlüssel %(kid)s fehlt in TACHYON_ENCRYPTION_KEYS") % {"kid": key_id})
     blob = bytes(blob)
     return AESGCM(keys[key_id]).decrypt(blob[:NONCE_BYTES], blob[NONCE_BYTES:], aad)

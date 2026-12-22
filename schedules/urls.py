@@ -8,5 +8,8 @@ urlpatterns = [
     path("<slug:slug>/zeitplaene/neu", views.schedule_edit, name="create"),
     path("<slug:slug>/zeitplaene/<int:pk>/", views.schedule_edit, name="edit"),
     path("<slug:slug>/zeitplaene/<int:pk>/loeschen", views.schedule_delete, name="delete"),
+    path("<slug:slug>/zeitplaene/fenster/neu", views.window_edit, name="window_create"),
+    path("<slug:slug>/zeitplaene/fenster/<int:pk>/", views.window_edit, name="window_edit"),
+    path("<slug:slug>/zeitplaene/fenster/<int:pk>/loeschen", views.window_delete, name="window_delete"),
     path("<slug:slug>/drift/", views.drift, name="drift"),
 ]

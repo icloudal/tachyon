@@ -1,0 +1,94 @@
+# Installiert Tachyon in einem echten k3s auf dem GitHub-Runner: Images bauen, Helm-Chart installieren, einen Job im
+# eigenen Pod ausführen, Backup einspielen, Netzwerkregeln prüfen
+name: k3s
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: k3s-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  install-and-run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: azure/setup-helm@v5
+      - name: Build images
+        run: |
+          docker build -f deploy/Dockerfile -t tachyon:ci .
+          docker build -f deploy/Dockerfile.runner --build-arg WITH_AZURE=false -t tachyon-runner:ci .
+      - name: Install k3s
+        run: |
+          curl -sfL https://get.k3s.io | INSTALL_K3S_CHANNEL=stable sh -s - --write-kubeconfig-mode 644
+          echo "KUBECONFIG=/etc/rancher/k3s/k3s.yaml" >> "$GITHUB_ENV"
+          docker save tachyon:ci tachyon-runner:ci | sudo k3s ctr images import -
+          docker image prune -af
+      - name: Install Tachyon
+        run: |
+          until kubectl get nodes 2>/dev/null | grep -q " Ready"; do sleep 2; done
+          kubectl create namespace tachyon
+          kubectl -n tachyon create secret generic tachyon-secrets \
+            --from-literal=DJANGO_SECRET_KEY="$(openssl rand -base64 64 | tr -d '\n')" \
+            --from-literal=DB_PASSWORD="$(openssl rand -hex 24)" \
+            --from-literal=TACHYON_ENCRYPTION_KEYS="k1:$(openssl rand -base64 32 | tr -d '\n')"
+          helm install tachyon deploy/helm/tachyon -n tachyon --timeout 10m \
+            --set host=tachyon.localhost --set tls.createIssuer=false \
+            --set image.repository=tachyon --set image.tag=ci \
+            --set runnerImage.repository=tachyon-runner --set runnerImage.tag=ci
+          for d in web worker beat; do kubectl -n tachyon rollout status "deploy/tachyon-$d" --timeout=5m; done
+      - name: Login page through the ingress
+        run: |
+          for _ in $(seq 60); do
+            code=$(curl -sk -o /tmp/login.html -w '%{http_code}' --resolve tachyon.localhost:443:127.0.0.1 https://tachyon.localhost/anmelden || true)
+            [ "$code" = 200 ] && break; sleep 3
+          done
+          [ "$code" = 200 ] && grep -q Tachyon /tmp/login.html
+      - name: Run a job in its own pod, backup and restore
+        env:
+          SMOKE_TOKEN: ${{ github.token }}
+          SMOKE_URL: ${{ github.server_url }}/${{ github.repository }}.git
+          SMOKE_BRANCH: ${{ github.ref_name }}
+        run: |
+          kubectl -n tachyon exec deploy/tachyon-web -- env SMOKE_TOKEN="$SMOKE_TOKEN" SMOKE_URL="$SMOKE_URL" \
+            SMOKE_BRANCH="$SMOKE_BRANCH" python manage.py shell -c "$(cat deploy/ci/smoke.py)" | tee /tmp/smoke.txt
+          grep -q "SMOKE OK" /tmp/smoke.txt
+          # Nach dem Job bleiben weder Pod noch Secret mit Zugangsdaten zurück
+          sleep 10
+          [ -z "$(kubectl -n tachyon-runs get secrets -l app.kubernetes.io/name=tachyon-run -o name)" ]
+      - name: Job pods cannot reach the database
+        run: |
+          cat <<'YAML' | kubectl apply -f -
+          apiVersion: v1
+          kind: Pod
+          metadata: {name: nettest, namespace: tachyon-runs}
+          spec:
+            restartPolicy: Never
+            automountServiceAccountToken: false
+            securityContext: {runAsNonRoot: true, runAsUser: 10001, seccompProfile: {type: RuntimeDefault}}
+            containers:
+              - name: nettest
+                image: tachyon-runner:ci
+                imagePullPolicy: IfNotPresent
+                command: ["python", "-c", "import socket,sys; s=socket.socket(); s.settimeout(8); sys.exit(0 if s.connect_ex(('tachyon-postgres.tachyon.svc.cluster.local', 5432)) else 1)"]
+                resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {cpu: 200m, memory: 128Mi}}
+                securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: ["ALL"]}}
+          YAML
+          kubectl -n tachyon-runs wait --for=jsonpath='{.status.phase}'=Succeeded pod/nettest --timeout=90s
+      - name: Diagnose
+        if: failure()
+        run: |
+          kubectl get pods,jobs,pvc -A -o wide || true
+          kubectl get events -A --sort-by=.lastTimestamp | tail -40 || true
+          for d in web worker beat; do echo "== $d"; kubectl -n tachyon logs "deploy/tachyon-$d" --tail=80 || true; done
+          kubectl -n tachyon-runs describe pods || true

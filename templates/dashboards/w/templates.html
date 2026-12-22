@@ -1,0 +1,9 @@
+{% load ui i18n %}{% if x.rows %}<table class="table dash-table" data-nosort>
+  <thead><tr><th>{% translate "Job-Template" %}</th><th>{% translate "Projekt" %}</th><th class="opt">{% translate "Inventory" %}</th><th class="c">{% translate "Aktion" %}</th></tr></thead>
+  <tbody>{% for r in x.rows %}<tr>
+    <td>{{ r.t.name }}</td>
+    <td class="muted">{{ r.t.project.name }}</td>
+    <td class="muted opt">{{ r.t.inventory.name }}</td>
+    <td class="c">{% if r.may_run %}<div class="row-actions">{% with t=r.t project=r.t.project may_run=r.may_run %}{% include "playbooks/_run_buttons.html" %}{% endwith %}</div>{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table>{% else %}<p class="note">{% translate "Noch keine Job-Templates" %}</p>{% endif %}

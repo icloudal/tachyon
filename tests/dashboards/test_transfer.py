@@ -1,0 +1,102 @@
+"""Dashboards als Datei weitergeben"""
+
+import json
+
+import pytest
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.urls import reverse
+
+from dashboards.models import Dashboard
+from dashboards.widgets import clean_layout
+from projects.models import Project
+from tests.runs.conftest import PW, make_user, project  # noqa: F401
+from tests.runs.test_views import tpl  # noqa: F401
+
+pytestmark = pytest.mark.django_db
+LOAD = "dashboards:load"
+
+
+def send(client, data):
+    raw = data if isinstance(data, bytes) else json.dumps(data).encode()
+    return client.post(reverse(LOAD), {"file": SimpleUploadedFile("d.json", raw)})
+
+
+@pytest.fixture
+def board(tpl):  # noqa: F811
+    layout = [
+        {"type": "note", "text": "Grüezi <b>"},
+        {
+            "type": "chart",
+            "w": 7,
+            "h": 6,
+            "project": tpl.project_id,
+            "opts": {"visual": "line", "metric": "avg", "color": "3"},
+        },
+    ]
+    return Dashboard.objects.create(
+        user=tpl.project.created_by, name="Büro Zürich", layout=clean_layout(json.dumps(layout)), color="5", slide=60
+    )
+
+
+def test_round_trip(client, board, tpl):  # noqa: F811
+    client.login(username="owner", password=PW)
+    r = client.get(reverse("dashboards:export", args=[board.pk]))
+    assert "tachyon-buro-zurich-" in r["Content-Disposition"] and r["Content-Type"] == "application/json"
+    data = json.loads(r.content)
+    assert data["widgets"][1]["project"] == "web" and str(tpl.project_id) not in str(data["widgets"][1]["project"])
+    page = send(client, r.content)
+    assert page.status_code == 200 and Dashboard.objects.count() == 1  # erst im Editor speichern
+    html = page.content.decode()
+    assert 'value="Büro Zürich 2"' in html and "col-5" in html and "Grüezi &lt;b&gt;" in html
+    assert page.context["widgets"][1]["project"] == tpl.project_id and page.context["widgets"][1]["w"] == 7
+    assert page.context["form"].initial["slide"] == 60
+
+
+def test_foreign_project_and_rights(client, board, make_user):  # noqa: F811
+    secret = Project.objects.create(name="Geheim", slug="geheim")
+    Dashboard.objects.filter(pk=board.pk).update(layout=[{"type": "rate", "w": 3, "h": 5, "project": secret.pk}])
+    make_user("fremd")
+    client.login(username="fremd", password=PW)
+    assert client.get(reverse("dashboards:export", args=[board.pk])).status_code == 404
+    client.login(username="owner", password=PW)
+    out = client.get(reverse("dashboards:export", args=[board.pk])).content.decode()
+    assert "geheim" not in out
+    for slug in ("geheim", "gibtsnicht"):
+        data = {"type": "tachyon-dashboard", "version": 1, "name": "X", "widgets": [{"type": "rate", "project": slug}]}
+        page = send(client, data)
+        assert page.context["widgets"][0]["project"] is None and "Geheim" not in page.content.decode()
+        assert "unbekannten Projekt: 1." in page.content.decode()
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        b"kein json", b"\xff\xfe\x00", b"[]", b"{}", b"[" * 100_000,
+        {"type": "tachyon-dashboard", "version": 2, "widgets": []},
+        {"type": "tachyon-dashboard", "version": 1, "widgets": {}},
+        {"type": "tachyon-dashboard", "version": 1, "widgets": [{"type": "evil"}]},
+        {"type": "tachyon-dashboard", "version": 1, "widgets": ["x"]},
+        {"type": "tachyon-dashboard", "version": 1, "widgets": [{"type": "note"}] * 25},
+        b" " * (256 * 1024 + 1),
+    ],
+)  # fmt: skip
+def test_bad_files(client, tpl, data):  # noqa: F811
+    client.login(username="owner", password=PW)
+    r = send(client, data)
+    assert r.status_code == 422 and 'role="alert"' in r.content.decode()
+
+
+def test_strange_settings_are_ignored(client, tpl):  # noqa: F811
+    client.login(username="owner", password=PW)
+    data = {
+        "type": "tachyon-dashboard", "version": 1, "name": ["x"], "color": "9", "slide": True, "refresh": {}, "period": 7,
+        "widgets": [],
+    }  # fmt: skip
+    r = send(client, data)
+    assert r.status_code == 200 and set(r.context["form"].initial) >= {"name"} and "col-1" in r.content.decode()
+    assert "color" not in transfer_keys(r) and "slide" not in transfer_keys(r)
+    assert client.post(reverse(LOAD)).status_code == 422
+
+
+def transfer_keys(response):
+    return {k for k, v in response.context["form"].initial.items() if v in ("9", True, {})}

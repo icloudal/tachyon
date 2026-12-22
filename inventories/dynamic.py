@@ -9,6 +9,8 @@ import yaml
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext as _
 
+from tachyon import safeyaml
+
 # Quelle -> Plugin, Dateiname (das Plugin erkennt seine Datei an der Endung), Credential-Art, verbotene Schlüssel
 SOURCES = {
     "proxmox": {
@@ -60,7 +62,7 @@ def validate_config(source: str, content: str) -> dict:
     if len(content) > MAX_CONFIG:
         raise ValidationError(_("Konfiguration zu lang"))
     try:
-        data = yaml.safe_load(content)
+        data = safeyaml.safe_load(content)
     except yaml.YAMLError as exc:
         raise ValidationError(_("Kein gültiges YAML: %(e)s") % {"e": str(exc).splitlines()[0]}) from exc
     if not isinstance(data, dict):

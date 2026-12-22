@@ -63,11 +63,62 @@ def test_restore_requires_password_and_confirmation(client, admin, monkeypatch):
     assert AuditEvent.objects.filter(action="backup.restored").exists()
 
 
-def test_scheduled_backup_task_rotates(settings):
+def test_scheduled_backup_task_rotates(settings, monkeypatch):
     from backups.tasks import scheduled_backup
 
+    monkeypatch.setattr(service, "due", lambda now=None: True)
     settings.TACHYON_BACKUP_KEEP = 2
     for _ in range(3):
         scheduled_backup()
     infos = service.list_backups()
     assert len(infos) == 2 and all(i.reason == "automatisch" for i in infos)
+
+
+def test_backup_due_at_configured_time(settings):
+    from datetime import datetime
+
+    from django.utils import timezone
+
+    from systemconfig import runtime
+
+    settings.TACHYON_BACKUP_TIME = "03:30"
+    runtime.clear()
+    tz = timezone.get_current_timezone()
+    assert not service.due(datetime(2026, 12, 21, 3, 29, tzinfo=tz))
+    assert service.due(datetime(2026, 12, 21, 3, 31, tzinfo=tz))
+    # heute nach 03:30 schon automatisch gelaufen: nicht noch einmal; ein Backup von Hand zählt nicht
+    from types import SimpleNamespace
+
+    done = [SimpleNamespace(reason="automatisch", created_at=datetime(2026, 12, 21, 3, 31, tzinfo=tz))]
+    service_list = service.list_backups
+    service.list_backups = lambda: done
+    try:
+        assert not service.due(datetime(2026, 12, 21, 3, 46, tzinfo=tz))
+        done[0].reason = "manuell"
+        assert service.due(datetime(2026, 12, 21, 3, 46, tzinfo=tz))
+    finally:
+        service.list_backups = service_list
+
+
+def test_backup_plan_editable_on_backups_page(client, admin):
+    from systemconfig.models import ConfigValue
+
+    html = client.get(reverse("backups:list")).content.decode()
+    assert 'name="TACHYON_BACKUP_TIME"' in html and 'type="time"' in html
+    # das eingebettete Formular sendet an die Einstellungen, nicht an die Backup-Seite (dort nur GET)
+    assert f'action="{reverse("systemconfig:settings")}"' in html
+    session = client.session
+    import time
+
+    session["auth_at"] = time.time()
+    session.save()
+    r = client.post(
+        reverse("systemconfig:settings"),
+        {"group": "backups", "back": "backups", "TACHYON_BACKUP_TIME": "04:05", "TACHYON_BACKUP_KEEP": "5"},
+    )
+    assert r.status_code == 302 and r.url == reverse("backups:list")
+    assert ConfigValue.objects.get(key="TACHYON_BACKUP_TIME").value == "04:05"
+    r = client.post(
+        reverse("systemconfig:settings"), {"group": "backups", "back": "backups", "TACHYON_BACKUP_TIME": "25:00"}
+    )
+    assert ConfigValue.objects.get(key="TACHYON_BACKUP_TIME").value == "04:05"

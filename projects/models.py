@@ -10,10 +10,33 @@ class Role(models.TextChoices):
     GUEST = "guest", _("Viewer")
 
 
+class RunnerProfile(models.Model):
+    """Wo die Job-Pods von Projekten laufen (nodeSelector, Tolerations, Grenzen); von Admins gepflegt"""
+
+    name = models.CharField(_("Name"), max_length=100, unique=True)
+    slug = models.SlugField(_("Kurzname"), max_length=40, unique=True, help_text=_("Wird als Pod-Label gesetzt"))
+    description = models.TextField(_("Beschreibung"), blank=True, max_length=500)
+    node_selector_yaml = models.TextField(_("nodeSelector (YAML)"), blank=True)
+    tolerations_yaml = models.TextField(_("Tolerations (YAML)"), blank=True)
+    cpu_limit = models.CharField(_("CPU pro Job-Pod"), max_length=10, blank=True)
+    memory_limit = models.CharField(_("Arbeitsspeicher pro Job-Pod"), max_length=10, blank=True)
+    node_selector = models.JSONField(default=dict, editable=False)
+    tolerations = models.JSONField(default=list, editable=False)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self) -> str:
+        return self.name
+
+
 class Project(models.Model):
     name = models.CharField(_("Name"), max_length=100)
     slug = models.SlugField(_("Kurzname"), max_length=60, unique=True)
     description = models.TextField(_("Beschreibung"), blank=True)
+    runner_profile = models.ForeignKey(
+        RunnerProfile, null=True, blank=True, on_delete=models.SET_NULL, related_name="projects"
+    )
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
     created_at = models.DateTimeField(auto_now_add=True)
 

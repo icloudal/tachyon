@@ -49,7 +49,8 @@ def test_full_allows_everything_and_spec_uses_it(tpl, editor, project):  # noqa:
     spec = build_spec(run)
     assert spec["verbosity"] == 2 and spec["forks"] == 20 and spec["diff"] and spec["become"]
     assert spec["timeout"] == 600
-    assert spec["extra_vars"]["stufe"] == "prod" and spec["extra_vars"]["version"] == "2.1"
+    # Startvariablen als «unsafe» (kein Jinja), Environment-Variablen normal
+    assert spec["extra_vars"]["stufe"] == "prod" and spec["unsafe_vars"]["version"] == "2.1"
     # Rerun übernimmt alles
     again = start_run(tpl, "run", editor, answers=answers_of(run), rerun_of=run)
     assert again.options == run.options and again.environment_name == "Prod"
@@ -123,3 +124,48 @@ def test_api_options(client, tpl, editor):  # noqa: F811
     )
     assert r.status_code == 201, r.content
     assert Run.objects.get().options == {"verbosity": 4, "extra_vars": {"release": "1.2"}}
+
+
+def test_runner_launch_vars_are_data_not_code(tpl, runner_user):  # noqa: F811
+    """Ohne Bearbeiterrechte: Jinja wird nicht ausgewertet, ansible_* ist gesperrt"""
+    from django.core.exceptions import ValidationError
+
+    tpl.ask_variables = True
+    tpl.save()
+    jinja = "{{ lookup('pipe', 'id') }}"
+    run = start_run(tpl, "check", runner_user, answers={"extra_vars": {"x": jinja, "n": {"k": [jinja]}}})
+    spec = build_spec(run)
+    assert "x" not in spec["extra_vars"] and spec["unsafe_vars"]["x"] == jinja
+    for bad in ({"ansible_connection": "local"}, {"ANSIBLE_become_exe": "x"}, {"a-b": 1}):
+        with pytest.raises(ValidationError):
+            start_run(tpl, "check", runner_user, answers={"extra_vars": bad})
+
+
+def test_editor_may_set_ansible_vars(tpl, editor):  # noqa: F811
+    run = start_run(
+        tpl, "check", editor, answers={"extra_vars": {"ansible_python_interpreter": "/usr/bin/python3"}}, full=True
+    )
+    assert build_spec(run)["extra_vars"]["ansible_python_interpreter"] == "/usr/bin/python3"
+
+
+def test_password_answers_are_masked(tpl, runner_user):  # noqa: F811
+    tpl.survey_spec = "- var: pw\n  type: password\n  required: true\n"
+    tpl.save()
+    run = start_run(tpl, "check", runner_user, answers={"vars": {"pw": "Geheim-1234"}})
+    assert "Geheim-1234" in build_spec(run)["secrets"]
+
+
+def test_template_with_prompt_same_buttons_mode_asked_once(client, tpl, editor):  # noqa: F811
+    """Mit Fragen beim Start: dieselben Knöpfe wie ohne; der gewählte Modus steht im Formular fest"""
+    from django.urls import reverse
+
+    tpl.ask_limit = True
+    tpl.save()
+    client.force_login(editor)
+    html = client.get(reverse("playbooks:list", args=["web"])).content.decode()
+    launch = reverse("runs:launch", args=["web", tpl.pk])
+    assert f"{launch}?mode=check" in html and f"{launch}?mode=run" in html
+    form = client.get(launch + "?mode=run").content.decode()
+    assert 'name="mode" value="run"' in form and 'type="radio"' not in form and "Mit Apply starten" in form
+    free = client.get(launch).content.decode()  # «Mit Optionen»: Modus wählbar
+    assert 'type="radio" name="mode" value="check" checked' in free

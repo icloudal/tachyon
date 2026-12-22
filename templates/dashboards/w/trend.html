@@ -1,0 +1,18 @@
+{% load ui i18n %}{% with d=x %}<div class="trend">
+    {% with t=d.trend %}
+        <div class="trend-plot">
+      <svg class="trend-chart" viewBox="{{ t.box }}" preserveAspectRatio="none" role="img" aria-label="{{ t.title }}">
+        <defs><linearGradient id="fade-{{ w.uid }}" class="s1" x1="0" y1="0" x2="0" y2="1"><stop class="fo-30" offset="0"/><stop class="fo-end" offset="1"/></linearGradient></defs>
+        {% for g in t.grid %}<line class="grid" x1="0" x2="1000" y1="{{ g }}" y2="{{ g }}" vector-effect="non-scaling-stroke"/>{% endfor %}
+        {% if t.area %}<path class="trend-area" fill="url(#fade-{{ w.uid }})" d="{{ t.area }}"/>{% endif %}
+        {% if t.line %}<path class="trend-line" d="{{ t.line }}" vector-effect="non-scaling-stroke"/>{% endif %}
+      </svg>
+      <svg class="trend-dots" aria-hidden="true">{% for p in t.points %}<circle class="trend-dot dot-{{ p.tone }}{% if p.last %} last{% endif %}" cx="{{ p.px }}" cy="{{ p.py }}" r="{% if p.last %}5{% else %}3.5{% endif %}"/>{% endfor %}</svg>
+      <span class="trend-y y100" aria-hidden="true">100%</span><span class="trend-y y50" aria-hidden="true">50%</span><span class="trend-y y0" aria-hidden="true">0%</span>
+      {% if not t.points %}<p class="trend-empty">{% translate "Keine abgeschlossenen Jobs im Zeitraum" %}</p>
+      {% elif t.single %}<p class="trend-note">{{ t.single_note }}{% if t.unit != "Stunde" %}. <a href="?zeitraum=24h">{% translate "Stündlich ansehen" %}</a>{% endif %}</p>{% endif %}
+      <div class="trend-hit">{% for c in t.cols %}<a href="{% url 'dashboards:jobs' %}?project={{ w.project|default_if_none:"" }}&amp;from={{ c.from }}&amp;to={{ c.to }}" data-tip="{{ c.tip }}" aria-label="{{ c.tip }}"></a>{% endfor %}</div>
+    </div>
+    <div class="trend-axis">{% for c in t.cols %}<span{% if c.minor %} class="minor"{% endif %}>{{ c.axis }}</span>{% endfor %}</div>
+    {% endwith %}
+</div>{% endwith %}

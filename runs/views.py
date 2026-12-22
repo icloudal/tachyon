@@ -1,15 +1,12 @@
-from datetime import timedelta
-
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.http import Http404, StreamingHttpResponse
+from django.http import Http404, JsonResponse, StreamingHttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
-from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from audit.record import record
@@ -18,28 +15,10 @@ from playbooks.models import Template, validate_extra_vars
 from projects.permissions import can, get_project_or_404
 from runs import service
 from runs.diagnose import hints
+from runs.failures import BAD, failures
+from runs.lint import result_of
 from runs.models import Run
 from runs.tasks import blocking_run
-
-FILTERS = {
-    "alle": None,
-    "laufend": [Run.Status.QUEUED, Run.Status.RUNNING],
-    "fehler": [Run.Status.FAILED, Run.Status.ERROR],
-    "erfolgreich": [Run.Status.SUCCESS],
-}
-PERIODS = {"heute": 1, "7-tage": 7, "30-tage": 30, "immer": None}
-STATUS_LABELS = {
-    "alle": gettext_lazy("Alle"),
-    "laufend": gettext_lazy("Laufend"),
-    "fehler": gettext_lazy("Fehler"),
-    "erfolgreich": gettext_lazy("Erfolgreich"),
-}
-PERIOD_LABELS = {
-    "heute": gettext_lazy("Heute"),
-    "7-tage": gettext_lazy("7 Tage"),
-    "30-tage": gettext_lazy("30 Tage"),
-    "immer": gettext_lazy("Immer"),
-}
 
 
 def enqueue(run: Run) -> None:
@@ -104,6 +83,8 @@ def run_launch(request, slug, pk):
 
     project = get_project_or_404(request.user, slug, "run")
     template = get_object_or_404(Template, pk=pk, project=project)
+    # Über Check- oder Apply-Knopf geöffnet: Modus steht fest und wird nicht noch einmal abgefragt
+    fixed = request.POST.get("fixed") == "1" or bool(request.GET.get("mode"))
     mode = request.POST.get("mode") or request.GET.get("mode") or "check"
     if mode not in Run.Mode.values:
         raise Http404
@@ -123,25 +104,34 @@ def run_launch(request, slug, pk):
     return render(
         request,
         "runs/launch.html",
-        {"project": project, "template": template, "form": form, "mode": mode, "full": full},
+        {"project": project, "template": template, "form": form, "mode": mode, "full": full, "fixed": fixed},
     )
 
 
 def _rerun_adhoc(request, project, old):
     from runs.adhoc import start_adhoc
+    from runs.lint import start_lint
 
+    if old.lint_repo:
+        repo = get_object_or_404(project.repositories, pk=old.lint_repo)
+        run = start_lint(project, repo, request.user, request=request, rerun_of=old, enqueue_fn=lambda r: enqueue(r))
+        return redirect("runs:detail", slug=project.slug, pk=run.pk)
     if not can(request.user, project, "edit") or old.inventory is None:
         raise Http404
-    run = start_adhoc(
-        project,
-        old.inventory,
-        old.adhoc,
-        old.mode,
-        request.user,
-        request=request,
-        rerun_of=old,
-        enqueue_fn=lambda r: enqueue(r),
-    )
+    try:
+        run = start_adhoc(
+            project,
+            old.inventory,
+            old.adhoc,
+            old.mode,
+            request.user,
+            request=request,
+            rerun_of=old,
+            enqueue_fn=lambda r: enqueue(r),
+        )
+    except ValidationError as exc:
+        messages.error(request, " ".join(exc.messages))
+        return redirect("runs:detail", slug=project.slug, pk=old.pk)
     return redirect("runs:detail", slug=project.slug, pk=run.pk)
 
 
@@ -176,41 +166,20 @@ def run_rerun(request, slug, pk):
     return redirect("runs:detail", slug=slug, pk=run.pk)
 
 
-@login_required
-@require_GET
-def run_list(request, slug):
-    project = get_project_or_404(request.user, slug, "view")
-    status = request.GET.get("status", "alle")
-    period = request.GET.get("zeitraum", "7-tage")
-    qs = project.runs.select_related("created_by")
-    if FILTERS.get(status):
-        qs = qs.filter(status__in=FILTERS[status])
-    if PERIODS.get(period):
-        qs = qs.filter(created_at__gte=timezone.now() - timedelta(days=PERIODS[period]))
-    return render(
-        request,
-        "runs/list.html",
-        {
-            "project": project,
-            "runs": qs[:200],
-            "status": status if status in FILTERS else "alle",
-            "period": period if period in PERIODS else "7-tage",
-            "filters": STATUS_LABELS,
-            "periods": PERIOD_LABELS,
-        },
-    )
-
-
 def _get_run(request, slug, pk, action="view"):
     project = get_project_or_404(request.user, slug, action)
     return project, get_object_or_404(Run.objects.select_related("template", "created_by"), pk=pk, project=project)
+
+
+DETAIL_LINES = 5000
 
 
 @login_required
 @require_GET
 def run_detail(request, slug, pk):
     project, run = _get_run(request, slug, pk)
-    lines = list(run.lines.values_list("n", "text"))
+    # Nur die letzten Zeilen ins HTML; sehr lange Ausgaben ganz als Datei (sonst wird die Seite zäh)
+    lines = list(run.lines.order_by("-n").values_list("n", "text")[:DETAIL_LINES])[::-1]
     return render(
         request,
         "runs/detail.html",
@@ -218,6 +187,8 @@ def run_detail(request, slug, pk):
             "project": project,
             "run": run,
             "lines": lines,
+            "hidden_lines": lines[0][0] - 1 if lines else 0,
+            "max_lines": DETAIL_LINES,
             "last": lines[-1][0] if lines else 0,
             **_state(request, project, run),
             "reruns": run.reruns.order_by("pk"),
@@ -236,10 +207,13 @@ def _state(request, project, run) -> dict:
         "may_cancel": may_run and not run.is_final,
         "may_rerun": run.is_final
         and (
-            (may_run and run.template_id is not None)
+            (may_run and (run.template_id is not None or bool(run.lint_repo)))
             or (bool(run.adhoc) and run.inventory_id is not None and can(request.user, project, "edit"))
         ),
-        "hints": hints(run),
+        "failure": failures(run),
+        "lint": result_of(run),
+        # Bei Fehlern stehen die Hinweise in der Karte «Was ist schiefgelaufen»
+        "hints": [] if run.status in BAD else hints(run),
         "blocked_by": blocking_run(run) if run.status == Run.Status.QUEUED else None,
     }
 
@@ -270,6 +244,14 @@ def run_lines(request, slug, pk):
     if run.is_final and last >= run.line_count:
         response["HX-Trigger"] = "run-finished"
     return response
+
+
+@login_required
+@require_GET
+def run_tasks(request, slug, pk):
+    """Dauer pro Task in Sekunden, nach Zeilennummer der Überschrift"""
+    _project, run = _get_run(request, slug, pk)
+    return JsonResponse({"tasks": run.task_seconds()})
 
 
 @login_required

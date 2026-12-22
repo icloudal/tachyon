@@ -1,6 +1,7 @@
 """Baut die Spezifikation für runner/job.py; hier werden Zugangsdaten entschlüsselt, nur für die Laufzeit"""
 
 from django.conf import settings
+from django.utils.translation import gettext as _
 
 from credentials.models import Kind
 from inventories.models import Inventory
@@ -14,7 +15,9 @@ def _inventory_spec(inv) -> dict:
         from inventories.dynamic import SOURCES, credential_env
 
         if inv.credential is None:
-            raise ValueError(f"Dynamisches Inventory {inv.name}: kein Credential für die Quelle gewählt")
+            raise ValueError(
+                _("Dynamisches Inventory %(name)s: kein Credential für die Quelle gewählt") % {"name": inv.name}
+            )
         env, secrets = credential_env(inv.source, inv.credential)
         return {
             "kind": "plugin",
@@ -24,11 +27,23 @@ def _inventory_spec(inv) -> dict:
             "env": env,
             "secrets": secrets,
         }
+    if inv.kind == Inventory.Kind.COMBINED:
+        parts = [_inventory_spec(src) for src in inv.sources.order_by("name") if src.kind != Inventory.Kind.COMBINED]
+        return {"kind": "combined", "parts": parts, "pattern": inv.pattern}
     return {"kind": "repo", "path": inv.path}
+
+
+def known_hosts_of(inv) -> str:
+    """Kombiniert: eigene Host-Keys plus die aller Quellen"""
+    if inv.kind != Inventory.Kind.COMBINED:
+        return inv.ssh_known_hosts
+    parts = [inv.ssh_known_hosts, *(src.ssh_known_hosts for src in inv.sources.order_by("name"))]
+    return "\n".join(p.strip() for p in parts if p and p.strip())
 
 
 def _repo_spec(repo) -> dict:
     spec = {"url": repo.url, "branch": repo.branch, "known_hosts": repo.ssh_known_hosts}
+    spec.update(submodules=repo.submodules, lfs=repo.lfs)
     if repo.credential:
         key = "token" if repo.credential.kind == Kind.TOKEN else "ssh_key"
         spec[key] = repo.credential.reveal()
@@ -40,14 +55,16 @@ def build_adhoc_spec(run) -> dict:
     from credentials.models import Credential
 
     a = run.adhoc
+    if a.get("lint"):
+        return build_lint_spec(run)
     inv = run.inventory
     if inv is None:
-        raise ValueError("Inventory des Ad-hoc-Befehls wurde gelöscht")
+        raise ValueError(_("Inventory des Ad-hoc-Befehls wurde gelöscht"))
     creds = Credential.objects.filter(project_id=run.project_id)
     spec = {
         "repo": _repo_spec(inv.repository) if inv.kind == Inventory.Kind.REPO and inv.repository_id else None,
         "inventory": _inventory_spec(inv),
-        "known_hosts": inv.ssh_known_hosts,
+        "known_hosts": known_hosts_of(inv),
         "adhoc": {
             "module": a["module"],
             "args": a.get("args", ""),
@@ -72,7 +89,35 @@ def build_adhoc_spec(run) -> dict:
     return spec
 
 
+def build_lint_spec(run) -> dict:
+    """ansible-lint: nur das Repository, keine Hosts und keine weiteren Zugangsdaten"""
+    from repos.models import Repository
+    from runs.lint import TIMEOUT
+
+    repo = Repository.objects.filter(pk=run.adhoc["lint"], project_id=run.project_id).first()
+    if repo is None:
+        raise ValueError(_("Das Repository wurde gelöscht"))
+    spec = {"repo": _repo_spec(repo), "lint": True, "inventory": {"kind": "static", "content": ""}, "timeout": TIMEOUT}
+    if settings.TACHYON_ENV == "test" and getattr(settings, "TACHYON_GIT_TEST_ALLOW_FILE", False):
+        spec["allow_file_repo"] = True
+    return spec
+
+
+def run_language(run) -> str:
+    """Sprache der Meldungen eines Jobs: die des Benutzers, der ihn gestartet hat, sonst die Standardsprache"""
+    from django.conf import settings
+
+    lang = getattr(run.created_by, "language", "") if run.created_by_id else ""
+    return lang or settings.LANGUAGE_CODE
+
+
 def build_spec(run) -> dict:
+    spec = _build_spec(run)
+    spec["lang"] = run_language(run)
+    return spec
+
+
+def _build_spec(run) -> dict:
     if run.adhoc:
         return build_adhoc_spec(run)
     t = run.template
@@ -81,19 +126,22 @@ def build_spec(run) -> dict:
     inv = run.inventory if run.launched and run.inventory_id else t.inventory
     opts = run.options or {}
     environment = t.environment
+    if opts.get("check_run") and t.updated_at > run.created_at:
+        raise ValueError(_("Das Template wurde nach dem Start geändert; Apply bitte nach einem neuen Check-Mode-Lauf"))
     if "environment" in opts:
         from environments.models import Environment
 
         environment = Environment.objects.filter(pk=opts["environment"], project_id=run.project_id).first()
     spec = {
-        "repo": {"url": repo.url, "branch": repo.branch, "known_hosts": repo.ssh_known_hosts},
+        "repo": _repo_spec(repo),
         "inventory": _inventory_spec(inv),
-        "known_hosts": inv.ssh_known_hosts,
+        "known_hosts": known_hosts_of(inv),
         # Environment zuerst, das Job-Template überschreibt gleichnamige Variablen
         "extra_vars": {
             **(environment.variables_dict() if environment else {}),
             **t.extra_vars_dict(),
-            **(opts.get("extra_vars") or {}),
+            # ansible_* beim Start kommt nur von Bearbeitern (survey.resolve), als normale Variable
+            **{k: v for k, v in (opts.get("extra_vars") or {}).items() if str(k).lower().startswith("ansible_")},
         },
         "env": environment.env_vars_dict() if environment else {},
         "limit": run.limit if run.launched else t.limit,
@@ -110,20 +158,26 @@ def build_spec(run) -> dict:
         "store_facts": t.store_facts,
     }
     # Survey-Antworten zuletzt (gewinnen), als «unsafe»: Ansible wertet kein Jinja darin aus
-    survey = {**run.launch_vars, **run.secret_vars()} if run.launched else {}
+    # Startvariablen ebenfalls «unsafe»: Daten, kein Jinja (sonst Code auf dem Runner, z. B. lookup('pipe'))
+    launch_extra = {
+        k: v for k, v in (opts.get("extra_vars") or {}).items() if not str(k).lower().startswith("ansible_")
+    }
+    survey = {**launch_extra, **run.launch_vars, **run.secret_vars()} if run.launched else dict(launch_extra)
+    spec["secrets"] = [str(v) for v in run.secret_vars().values() if v not in (None, "")] if run.launched else []
     if survey:
         spec["unsafe_vars"] = survey
+    if opts.get("check_commit"):
+        spec["repo"]["expect_commit"] = opts["check_commit"]
     if t.kind == t.Kind.ROLE:
         spec["role"] = {"path": t.role_path, "tasks": t.role_tasks or "main"}
     else:
         spec["playbook"] = t.playbook
-    if repo.credential:
-        key = "token" if repo.credential.kind == Kind.TOKEN else "ssh_key"
-        spec["repo"][key] = repo.credential.reveal()
     if t.ssh_credential:
         spec["ssh_key"] = t.ssh_credential.reveal()
         if t.ssh_credential.username:
             spec["remote_user"] = t.ssh_credential.username
+        extra = t.extra_ssh_credentials.filter(kind=Kind.SSH_KEY).exclude(pk=t.ssh_credential_id).order_by("name")
+        spec["ssh_keys_extra"] = [c.reveal() for c in extra]
     if t.vault_credential:
         spec["vault_password"] = t.vault_credential.reveal()
     if t.become_credential:
@@ -135,9 +189,23 @@ def build_spec(run) -> dict:
             "auth_url": params.get("auth_url", ""),
             "token": t.galaxy_credential.reveal(),
         }
+    _custom_credentials(t, spec)
     if settings.TACHYON_ENV == "test" and getattr(settings, "TACHYON_GIT_TEST_ALLOW_FILE", False):
         spec["allow_file_repo"] = True
     return spec
+
+
+def _custom_credentials(t, spec) -> None:
+    """Werte der Credentials eigener Typen: Umgebungsvariablen, Variablen (als unsafe, ohne Jinja), Maskierung"""
+    from credentials import custom
+
+    for cred in t.extra_credentials.filter(kind=Kind.CUSTOM).select_related("credential_type").order_by("name"):
+        env, extra, secrets = custom.inject(cred.credential_type, cred.custom_values())
+        spec["env"] = {**spec.get("env", {}), **env}
+        # Eigene Datei vor den Survey-Antworten (eine Antwort kann sie bewusst überschreiben); hier ist ansible_*
+        # erlaubt, z. B. ansible_user, weil nur Bearbeiter Credential-Typen anlegen
+        spec["credential_vars"] = {**spec.get("credential_vars", {}), **extra}
+        spec["secrets"] = [*spec.get("secrets", []), *secrets]
 
 
 def requirements_cache_spec(run, directory: str) -> dict | None:
@@ -150,7 +218,7 @@ def requirements_cache_spec(run, directory: str) -> dict | None:
     from systemconfig import runtime
 
     hours = runtime.get().requirements_cache_hours
-    if not directory or hours <= 0 or run.adhoc:
+    if not directory or hours <= 0 or (run.adhoc and not run.lint_repo):
         return None
     since = timezone.now() - timedelta(hours=hours)
     trusted = dict(

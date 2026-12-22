@@ -1,21 +1,22 @@
 {% extends "base.html" %}{% load ui i18n %}
 {% block title %}{% blocktranslate with name=template.name %}{{ name }} starten{% endblocktranslate %}{% endblock %}
 {% block content %}
-<div class="page-title"><span class="crumb">{% translate "Job-Templates" %}</span><span class="sep">›</span><h1>{{ template.name }}</h1></div>
+<div class="page-title"><a class="crumb" href="{% url 'playbooks:list' project.slug %}">{% translate "Job-Templates" %}</a><span class="sep">›</span><h1>{{ template.name }}</h1></div>
 <p class="lead">{% blocktranslate with inv=template.inventory.name target=template.target_label %}{{ target }} auf «{{ inv }}». Werte gelten nur für diesen Job{% endblocktranslate %}</p>
 <section class="card form-card launch-card">
   <form method="post" class="form sectioned" autocomplete="off" novalidate>{% csrf_token %}
     {% if form.non_field_errors %}<div class="alert wide" role="alert">{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
     {% if full and not template.needs_prompt %}<p class="muted wide launch-note">{% translate "Als Bearbeiter kannst du alle Werte für diesen Job ändern. Vorgaben aus dem Template sind eingetragen" %}</p>{% endif %}
     {% include "ui/_form_sections.html" with sections=form.sections %}
-    <fieldset class="mode-choice wide">
+    {% if fixed %}<input type="hidden" name="mode" value="{{ mode }}"><input type="hidden" name="fixed" value="1">
+    {% else %}<fieldset class="mode-choice wide">
       <legend>{% translate "Modus" %}</legend>
       <label class="mode-option"><input type="radio" name="mode" value="check"{% if mode == "check" %} checked{% endif %}>
         <span class="mode-icon">{% icon "flask" %}</span><span><b>{% translate "Check-Mode" %}</b><small>{% translate "--check --diff, ändert nichts" %}</small></span></label>
       <label class="mode-option mode-apply"><input type="radio" name="mode" value="run"{% if mode == "run" %} checked{% endif %}>
-        <span class="mode-icon">{% icon "play" %}</span><span><b>{% translate "Apply" %}</b><small>{% translate "Änderungen werden auf den Hosts durchgeführt" %}</small></span></label>
-    </fieldset>
-    <div class="actions"><a class="btn" href="{% url 'playbooks:list' project.slug %}">{% translate "Abbrechen" %}</a><button type="submit" class="btn btn-primary">{% icon "play" %}{% translate "Job starten" %}</button></div>
+        <span class="mode-icon">{% icon "play" %}</span><span><b>{% translate "Apply" %}</b><small>{% if template.apply_locked %}{% translate "Erst nach einem erfolgreichen Check-Mode mit denselben Werten" %}{% else %}{% translate "Änderungen werden auf den Hosts durchgeführt" %}{% endif %}</small></span></label>
+    </fieldset>{% endif %}
+    <div class="actions"><a class="btn btn-act" href="{% url 'playbooks:list' project.slug %}" aria-label="{% translate "Abbrechen" %}" data-tip="{% translate "Abbrechen" %}">{% icon "x" %}</a>{% if fixed and mode == "check" %}<button type="submit" class="btn btn-primary">{% icon "flask" %}{% translate "Im Check-Mode starten" %}</button>{% elif fixed %}<button type="submit" class="btn btn-primary"{% if template.apply_locked %} data-tip="{% translate "Erst nach einem erfolgreichen Check-Mode mit denselben Werten" %}"{% endif %}>{% icon "play" %}{% translate "Mit Apply starten" %}</button>{% else %}<button type="submit" class="btn btn-primary">{% icon "play" %}{% translate "Job starten" %}</button>{% endif %}</div>
   </form>
 </section>
 {% endblock %}

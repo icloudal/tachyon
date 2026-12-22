@@ -2,14 +2,14 @@
 {% block title %}{% translate "Prüfprotokoll" %}{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><div class="page-title"><span class="crumb">{% if project %}{{ project.name }}{% else %}{% translate "Administration" %}{% endif %}</span><span class="sep">›</span><h1>{% translate "Prüfprotokoll" %}</h1></div>
+  <div><div class="page-title">{% if project %}<a class="crumb" href="{% url 'projects:detail' project.slug %}">{{ project.name }}</a>{% else %}<span class="crumb">{% translate "Administration" %}</span>{% endif %}<span class="sep">›</span><h1>{% translate "Prüfprotokoll" %}</h1></div>
   </div>
   <div class="row-actions">
     <a class="btn btn-md" href="?{{ query }}{% if query %}&amp;{% endif %}format=csv">{% icon "download" %}CSV</a>
     <a class="btn btn-md" href="?{{ query }}{% if query %}&amp;{% endif %}format=jsonl" data-tip="{% translate "Eine JSON-Zeile pro Eintrag, z. B. für ein SIEM" %}">{% icon "download" %}JSON Lines</a>
   </div>
 </div>
-<form method="get" class="card toolbar audit-filter">
+<form method="get" class="card toolbar audit-filter">{% if sorting.value %}<input type="hidden" name="sort" value="{{ sorting.value }}">{% endif %}
   <label class="lbl" for="f-aktion">{% translate "Aktion" %}</label><input id="f-aktion" type="search" name="aktion" value="{{ f.aktion }}" placeholder="run." class="mono">
   <label class="lbl" for="f-benutzer">{% translate "Benutzer" %}</label><input id="f-benutzer" type="search" name="benutzer" value="{{ f.benutzer }}">
   {% if not project %}<label class="lbl" for="f-projekt">{% translate "Projekt" %}</label><input id="f-projekt" type="search" name="projekt" value="{{ f.projekt }}" placeholder="{% translate "Kurzname" %}">{% endif %}
@@ -20,7 +20,7 @@
 <section class="card">
   {% if events %}
   <table class="table audit-table">
-    <thead><tr><th>{% translate "Zeitpunkt" %}</th><th>{% translate "Benutzer" %}</th><th>{% translate "Aktion" %}</th>{% if not project %}<th>{% translate "Projekt" %}</th>{% endif %}<th>{% translate "Ziel" %}</th><th>{% translate "Details" %}</th><th>IP</th></tr></thead>
+    <thead><tr>{% sort_th sorting "zeitpunkt" _("Zeitpunkt") %}{% sort_th sorting "benutzer" _("Benutzer") %}{% sort_th sorting "aktion" _("Aktion") %}{% if not project %}{% sort_th sorting "projekt" _("Projekt") %}{% endif %}{% sort_th sorting "ziel" _("Ziel") %}<th>{% translate "Details" %}</th>{% sort_th sorting "ip" "IP" %}</tr></thead>
     <tbody>{% for e in events %}<tr>
       <td class="nowrap">{{ e.created_at|date:"d.m.Y H:i:s" }}</td>
       <td>{{ e.actor_name|default:"–" }}</td>
@@ -31,7 +31,7 @@
       <td class="mono muted">{{ e.ip|default:"" }}</td>
     </tr>{% endfor %}</tbody>
   </table>
-  {% if events|length == page_size %}<p class="muted table-note">{% blocktranslate with n=page_size %}Die neuesten {{ n }} Einträge. Für mehr den Filter eingrenzen oder exportieren{% endblocktranslate %}</p>{% endif %}
+  {% if events|length == page_size %}<p class="muted table-note">{% if sorting.value %}{% blocktranslate with n=page_size %}Die ersten {{ n }} Einträge in dieser Sortierung. Für mehr den Filter eingrenzen oder exportieren{% endblocktranslate %}{% else %}{% blocktranslate with n=page_size %}Die neuesten {{ n }} Einträge. Für mehr den Filter eingrenzen oder exportieren{% endblocktranslate %}{% endif %}</p>{% endif %}
   {% else %}
   <p class="empty">{% translate "Keine Einträge für diesen Filter" %}</p>
   {% endif %}

@@ -89,7 +89,9 @@ class AdhocForm(forms.Form):
 
 def start_adhoc(project, inventory, options: dict, mode: str, user, *, request=None, rerun_of=None, enqueue_fn=None):
     from runs.service import enqueue
+    from schedules import windows
 
+    windows.check(project, inventory, mode)
     with transaction.atomic():
         run = Run.objects.create(
             project=project,
@@ -134,16 +136,21 @@ def adhoc_view(request, slug):
     if request.method == "POST" and form.is_valid():
         from runs import views
 
-        run = start_adhoc(
-            project,
-            form.cleaned_data["inventory"],
-            form.options(),
-            mode,
-            request.user,
-            request=request,
-            enqueue_fn=lambda r: views.enqueue(r),
-        )
-        return redirect("runs:detail", slug=slug, pk=run.pk)
+        try:
+            run = start_adhoc(
+                project,
+                form.cleaned_data["inventory"],
+                form.options(),
+                mode,
+                request.user,
+                request=request,
+                enqueue_fn=lambda r: views.enqueue(r),
+            )
+        except ValidationError as exc:
+            for msg in exc.messages:
+                form.add_error(None, msg)
+        else:
+            return redirect("runs:detail", slug=slug, pk=run.pk)
     if not project.inventories.exists():
         messages.info(request, _("Lege zuerst ein Inventory an"))
     return render(request, "runs/adhoc.html", {"project": project, "form": form, "mode": mode})

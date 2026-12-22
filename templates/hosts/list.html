@@ -1,8 +1,8 @@
 {% extends "base.html" %}{% load ui i18n %}
 {% block title %}{% translate "Hosts" %}{% endblock %}
 {% block content %}
-<div class="page-title"><span class="crumb">{{ project.name }}</span><span class="sep">›</span><h1>{% translate "Hosts" %}</h1></div>
-<form method="get" class="card toolbar">
+<div class="page-title"><a class="crumb" href="{% url 'projects:detail' project.slug %}">{{ project.name }}</a><span class="sep">›</span><h1>{% translate "Hosts" %}</h1></div>
+<form method="get" class="card toolbar">{% if sorting.value %}<input type="hidden" name="sort" value="{{ sorting.value }}">{% endif %}
   <span class="lbl">{% translate "Letztes Ergebnis" %}</span>
   <div class="seg">{% for key, label in states.items %}<button type="submit" name="zustand" value="{{ key }}" class="{% if state == key %}on{% endif %}">{{ label }}</button>{% endfor %}</div>
   <label class="search-box">{% icon "search" %}<input type="search" name="q" value="{{ q }}" placeholder="{% translate "Host suchen" %}" aria-label="{% translate "Host suchen" %}"></label>
@@ -10,7 +10,7 @@
 <section class="card">
   {% if hosts %}
   <table class="table">
-    <thead><tr><th>{% translate "Host" %}</th><th>{% translate "Letztes Ergebnis" %}</th><th>{% translate "Letzter Job" %}</th><th>{% translate "Beendet" %}</th><th class="c">{% translate "Jobs" %}</th></tr></thead>
+    <thead><tr>{% sort_th sorting "host" _("Host") %}{% sort_th sorting "ergebnis" _("Letztes Ergebnis") %}{% sort_th sorting "job" _("Letzter Job") %}{% sort_th sorting "beendet" _("Beendet") %}{% sort_th sorting "jobs" _("Jobs") "c" %}</tr></thead>
     <tbody>{% for h in hosts %}<tr class="{% if h.state == 'failed' or h.state == 'unreachable' %}row-fail{% endif %}">
       <td class="mono"><a href="{% url 'hosts:detail' project.slug %}?name={{ h.host|urlencode }}">{{ h.host }}</a></td>
       <td>{% include "hosts/_state.html" with state=h.state %}<span class="host-counts">{{ h.result.ok }} ok{% if h.result.changed %} · {{ h.result.changed }} changed{% endif %}{% if h.result.failed %} · {{ h.result.failed }} failed{% endif %}{% if h.result.unreachable %} · {{ h.result.unreachable }} unreachable{% endif %}</span></td>
@@ -20,7 +20,7 @@
     </tr>{% endfor %}</tbody>
   </table>
   {% else %}
-  <p class="empty">{% if q or state != "alle" %}{% translate "Keine Hosts für diesen Filter" %}{% else %}{% translate "Noch keine Ergebnisse. Hosts erscheinen hier, sobald ein Job auf ihnen gelaufen ist" %}{% endif %}</p>
+  {% if q or state != "alle" %}<p class="empty">{% translate "Keine Hosts für diesen Filter" %}</p>{% else %}{% include "ui/_empty.html" with icon="monitor" title=_("Noch keine Hosts") text=_("Hosts erscheinen hier von selbst, sobald ein Job auf ihnen gelaufen ist") only %}{% endif %}
   {% endif %}
 </section>
 {% endblock %}

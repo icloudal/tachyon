@@ -235,3 +235,59 @@ def test_scan_page_groups_hosts_and_warns_on_change(client, project, manager, in
     assert "Geändert" in html and 'data-copy="' + FPR + '"' in html
     assert "ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub" in html
     assert html.count('class="ks-host') == 3
+
+
+def test_apply_only_selected_hosts(client, project, manager, inv, fake_keyscan):
+    """Nur angehakte Hosts werden vertraut; ohne Auswahl wird nichts übernommen"""
+    client.login(username=manager.username, password=PW)
+    url = reverse("inventories:keyscan", args=[project.slug, inv.pk])
+    apply = reverse("inventories:keyscan_apply", args=[project.slug, inv.pk])
+    html = client.post(url).content.decode()
+    assert 'name="host" value="[10.0.0.12]:2222"' in html and 'form="ks-apply"' in html
+    client.post(apply, {"auswahl": "1", "host": ["[10.0.0.12]:2222"]})
+    inv.refresh_from_db()
+    assert inv.ssh_known_hosts.splitlines() == [f"[10.0.0.12]:2222 ssh-ed25519 {BLOB}"]
+    client.post(url)
+    r = client.post(apply, {"auswahl": "1"})
+    assert r.status_code == 302
+    inv.refresh_from_db()
+    assert len(inv.ssh_known_hosts.splitlines()) == 1
+
+
+def test_only_strongest_key_per_host_and_weaker_entries_removed():
+    """Pro Host nur der stärkste Schlüssel (Ed25519 > ECDSA > RSA); beim Übernehmen verschwinden schwächere Einträge"""
+    found = [
+        keyscan.FoundKey("a", "[10.0.0.14]:2222 ssh-rsa RSAKEY", "ssh-rsa", "x"),
+        keyscan.FoundKey("a", "[10.0.0.14]:2222 ecdsa-sha2-nistp256 ECKEY", "ecdsa-sha2-nistp256", "y"),
+        keyscan.FoundKey("a", "[10.0.0.14]:2222 ssh-ed25519 EDKEY", "ssh-ed25519", "z"),
+        keyscan.FoundKey("b", "10.0.0.15 ssh-rsa ONLYRSA", "ssh-rsa", "w"),
+    ]
+    best = keyscan.strongest(found)
+    assert [f.key_type for f in best] == ["ssh-ed25519", "ssh-rsa"]
+    existing = "[10.0.0.14]:2222 ssh-rsa RSAKEY\n[10.0.0.14]:2222 ecdsa-sha2-nistp256 ECKEY\nother ssh-ed25519 K"
+    merged = keyscan.merge(existing, [f.line for f in best]).splitlines()
+    assert merged == ["other ssh-ed25519 K", "[10.0.0.14]:2222 ssh-ed25519 EDKEY", "10.0.0.15 ssh-rsa ONLYRSA"]
+    # Erneut übernehmen ändert nichts
+    assert keyscan.merge("\n".join(merged), [best[0].line]).splitlines() == merged
+
+
+def test_other_key_type_of_known_host_is_changed_not_new():
+    """Ein fremder Ed25519-Schlüssel darf den hinterlegten RSA-Schlüssel nicht als «neu» verdrängen"""
+    ed = keyscan.FoundKey("a", "10.0.0.14 ssh-ed25519 FREMD", "ssh-ed25519", "x")
+    assert keyscan.classify("10.0.0.14 ssh-rsa ECHT", ed) == "changed"
+    assert keyscan.classify("10.0.0.15 ssh-rsa ANDERER", ed) == "new"
+    both = "10.0.0.14 ssh-ed25519 FREMD\n10.0.0.14 ssh-rsa ECHT"
+    assert keyscan.classify(both, ed) == "known" and keyscan.other_entries(both, ed) == 1
+
+
+def test_known_host_with_extra_entries_can_be_tidied(client, project, manager, inv, fake_keyscan):
+    inv.ssh_known_hosts = f"10.0.0.11 ssh-ed25519 {BLOB}\n10.0.0.11 ssh-rsa AAAA\n10.0.0.12 ssh-rsa BBBB"
+    inv.save()
+    client.login(username=manager.username, password=PW)
+    html = client.post(reverse("inventories:keyscan", args=[project.slug, inv.pk])).content.decode()
+    assert 'value="10.0.0.11" form="ks-apply" checked' in html
+    client.post(
+        reverse("inventories:keyscan_apply", args=[project.slug, inv.pk]), {"auswahl": "1", "host": ["10.0.0.11"]}
+    )
+    inv.refresh_from_db()
+    assert set(inv.ssh_known_hosts.splitlines()) == {f"10.0.0.11 ssh-ed25519 {BLOB}", "10.0.0.12 ssh-rsa BBBB"}

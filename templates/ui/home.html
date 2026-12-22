@@ -1,15 +1,40 @@
-{% extends "base.html" %}{% load ui i18n %}
-{% block title %}{% translate "Übersicht" %}{% endblock %}
+{% extends "base.html" %}{% load ui i18n static %}
+{% block title %}{% if board %}{{ board.name }}{% else %}{% translate "Dashboards" %}{% endif %}{% endblock %}
+{% block scripts %}<script src="{% static 'js/dashboard.js' %}" defer></script>{% endblock %}
 {% block content %}
-<div class="page-head">
-  <div class="page-title"><span class="crumb">{% translate "Start" %}</span><span class="sep">›</span><h1>{% translate "Übersicht" %}</h1></div>
-  <div class="head-actions">
+<div class="page-head dash-head">
+  <div class="page-title">{% if editing %}<a class="crumb" href="{% if board %}{% url 'dashboards:show' board.pk %}{% else %}{% url 'home' %}{% endif %}">{% translate "Dashboards" %}</a><span class="sep">›</span><h1>{% if board %}{{ board.name }}{% else %}{% translate "Neues Dashboard" %}{% endif %}</h1>{% else %}<h1>{% translate "Dashboards" %}</h1>{% endif %}</div>
+  {% if not editing %}<button type="button" class="btn btn-act" id="dash-actions" aria-expanded="false" aria-label="{% translate "Zeitraum und Aktionen" %}">{% icon "menu" %}</button>
+  <div class="head-actions" id="dash-head-actions">
     {% include "ui/_range.html" %}
-    {% if may_create %}<a class="btn btn-primary btn-md" href="{% url 'projects:create' %}">{% icon "plus" %}{% translate "Neues Projekt" %}</a>{% endif %}
-  </div>
+    {% if board and board.user_id != request.user.pk %}<form method="post" action="{% url 'dashboards:set_home' board.pk %}">{% csrf_token %}{% if board.pk != home_id %}<input type="hidden" name="on" value="1">{% endif %}<button type="submit" class="btn btn-md{% if board.pk == home_id %} on{% endif %}" aria-pressed="{% if board.pk == home_id %}true{% else %}false{% endif %}">{% icon "home" %}{% translate "Startseite" %}</button></form>{% endif %}
+    {% if has_slides %}<button type="button" class="btn btn-md btn-icon" data-tv="pause" aria-label="{% translate "Diashow: Dashboards nacheinander zeigen" %}" data-tip="{% translate "Diashow: Dashboards nacheinander zeigen" %}">{% icon "play" %}{% icon "pause" %}</button>{% endif %}
+    <button type="button" class="btn btn-md btn-icon" id="dash-tv" data-tv="on" aria-label="{% translate "Vollbild für einen Wandbildschirm (Esc beendet)" %}" data-tip="{% translate "Vollbild für einen Wandbildschirm (Esc beendet)" %}">{% icon "maximize" %}</button>
+    {% if board %}<a class="btn btn-act btn-md" href="{% url 'dashboards:export' board.pk %}" download aria-label="{% translate "Dashboard als Datei herunterladen (JSON)" %}" data-tip="{% translate "Dashboard als Datei herunterladen (JSON)" %}">{% icon "download" %}</a>{% endif %}
+    {% if may_edit_board %}<a class="btn btn-act btn-md" href="{% if board %}{% url 'dashboards:edit' board.pk %}{% else %}{% url 'dashboards:create' %}?vorlage=overview{% endif %}" aria-label="{% translate "Anpassen" %}" data-tip="{% translate "Anpassen" %}">{% icon "edit" %}</a>{% endif %}
+  </div>{% endif %}
 </div>
 
-{% if components_alert %}<a class="alert-bar" href="{% url 'components:list' %}">{% icon "shield" %}<b>{% blocktranslate count n=components_alert %}{{ n }} Schwachstelle{% plural %}{{ n }} Schwachstellen{% endblocktranslate %}</b> {% translate "in installierten Komponenten. Details und verfügbare Fixes ansehen" %}</a>{% endif %}
+{% if editing %}{% include "dashboards/_editor.html" %}{% else %}
+<div class="dash-pick" id="dash-pick-box"><select id="dash-pick" aria-label="{% translate "Dashboards" %}">
+  <option value="{% url 'dashboards:standard' %}"{% if not board %} selected{% endif %}>{% translate "Übersicht" %}</option>
+  {% for b in boards %}<option value="{% url 'dashboards:show' b.pk %}"{% if board.pk == b.pk %} selected{% endif %}>{{ b.name }}</option>{% endfor %}
+  <option value="{% url 'dashboards:create' %}">+ {% translate "Neues Dashboard" %}</option></select></div>
+<div id="dash-tabs" class="dash-tabs">
+  <nav aria-label="{% translate "Dashboards" %}" data-more="{% translate "Weitere Dashboards" %}" data-filter="{% translate "Filtern …" %}">
+    <a href="{% url 'dashboards:standard' %}" data-slide="{{ standard_slide }}"{% if not board %} aria-current="page"{% endif %}>{% translate "Übersicht" %}</a>
+    {% for b in boards %}<a href="{% url 'dashboards:show' b.pk %}" data-slide="{{ b.slide }}"{% if board.pk == b.pk %} aria-current="page"{% if may_edit_board %} data-rename="{% url 'dashboards:rename' b.pk %}" title="{% translate "Klicken zum Umbenennen" %}"{% endif %}{% endif %}>{% if b.pk == home_id %}{% icon "home" %}{% endif %}<span>{{ b.name }}</span>{% if b.user_id != request.user.pk %}<small>{{ b.user.get_username }}</small>{% elif b.is_shared %}<small>{% translate "geteilt" %}</small>{% endif %}</a>
+    {% endfor %}
+    <a class="dash-tab-new" href="{% url 'dashboards:create' %}" aria-label="{% translate "Neues Dashboard" %}" title="{% translate "Neues Dashboard" %}">{% icon "plus" %}</a>
+  </nav>
+  <div class="dash-tv-tools">
+    {% if has_slides %}<label class="dash-tv-secs">{% translate "Dauer pro Dashboard" %}<select data-native data-tv-secs><option value="0">{% translate "Wie eingestellt" %}</option>{% for n in slide_seconds %}<option value="{{ n }}">{{ n }} s</option>{% endfor %}</select></label>{% endif %}
+    {% if has_slides %}<button type="button" class="btn btn-small btn-icon" data-tv="pause" aria-label="{% translate "Diashow anhalten oder fortsetzen (Leertaste)" %}" title="{% translate "Diashow anhalten oder fortsetzen (Leertaste)" %}">{% icon "play" %}{% icon "pause" %}</button>{% endif %}
+    <button type="button" class="btn btn-small btn-icon" data-tv="off" aria-label="{% translate "Vollbild beenden (Esc)" %}" title="{% translate "Vollbild beenden (Esc)" %}">{% icon "minimize" %}</button>
+  </div>
+</div>
+{% if components_alert %}<div class="alert-bar">{% icon "shield" %}<a href="{% url 'components:list' %}"><b>{% blocktranslate count n=components_alert %}{{ n }} neue Schwachstelle{% plural %}{{ n }} neue Schwachstellen{% endblocktranslate %}</b> {% translate "in installierten Komponenten. Details und verfügbare Fixes ansehen" %}</a>
+  <form method="post" action="{% url 'components:seen' %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-icon" aria-label="{% translate "Als gelesen markieren" %}" data-tip="{% translate "Als gelesen markieren" %}">{% icon "x" %}</button></form></div>{% endif %}
 {% if onboarding %}
 <section class="card onboarding" aria-labelledby="onb-title">
   <div class="card-head">
@@ -35,84 +60,9 @@
   <h2>{% translate "Erste Schritte" %}</h2>
   <p class="muted">{% if may_create %}{% translate "Lege ein Projekt an, verbinde ein Git-Repository mit deinen Playbooks und starte den ersten Job" %}{% else %}{% translate "Du bist noch in keinem Projekt Mitglied. Bitte eine Person mit Admin-Rechten, dich hinzuzufügen" %}{% endif %}</p>
 </section>
-{% else %}
-
-<section class="card kpi">
-  <div class="kpi-top">
-    <div class="donut-wrap">
-      <svg class="donut" viewBox="0 0 128 128" role="img" aria-label="{% if d.rate is None %}{% translate "Keine abgeschlossenen Jobs" %}{% else %}{% blocktranslate with rate=d.rate %}Erfolgsquote {{ rate }} Prozent{% endblocktranslate %}{% endif %}">
-        <circle class="donut-track" cx="64" cy="64" r="52"/>
-        {% for a in d.donut %}<circle class="donut-arc arc-{{ a.cls }}" cx="64" cy="64" r="52" stroke-dasharray="{{ a.dash }}" stroke-dashoffset="{{ a.offset }}" transform="rotate(-90 64 64)"/>{% endfor %}
-      </svg>
-      <div class="donut-center">
-        {% if d.rate is None %}<b class="donut-rate">–</b><span>{% translate "Noch keine abgeschlossenen Jobs" %}</span>
-        {% else %}<b class="donut-rate">{{ d.rate }}%</b><span>{% translate "Erfolgsquote" %}<br>{% blocktranslate with ok=d.counts.success total=d.scored %}{{ ok }} von {{ total }} Jobs{% endblocktranslate %}</span>{% endif %}
-      </div>
-    </div>
-    <dl class="kpi-grid">
-      <div><dt><i class="dot dot-ok"></i>{% translate "Erfolgreich" %}</dt><dd>{{ d.counts.success }}</dd></div>
-      <div><dt><i class="dot dot-fail"></i>{% translate "Fehlgeschlagen" %}</dt><dd>{{ d.counts.failed }}</dd></div>
-      <div><dt><i class="dot dot-error"></i>{% translate "Runner-Fehler" %}</dt><dd>{{ d.counts.error }}</dd></div>
-      <div><dt><i class="dot dot-run"></i>{% translate "Läuft" %}</dt><dd>{{ d.counts.running }}</dd></div>
-      <div><dt><i class="dot dot-wait"></i>{% translate "Wartend" %}</dt><dd>{{ d.counts.queued }}</dd></div>
-      <div><dt><i class="dot dot-neutral"></i>{% translate "Abgebrochen" %}</dt><dd>{{ d.counts.canceled }}</dd></div>
-    </dl>
-  </div>
-  <div class="kpi-chips">
-    <span class="chip">{% if d.delta_failures > 0 %}<b class="up-bad">+{{ d.delta_failures }}</b> {% translate "Fehler mehr als im Vorzeitraum" %}{% elif d.delta_failures < 0 %}<b class="down-good">{{ d.delta_failures }}</b> {% translate "Fehler weniger als im Vorzeitraum" %}{% else %}<b>±0</b> {% translate "Fehler wie im Vorzeitraum" %}{% endif %}</span>
-    <span class="chip"><b class="down-good">{{ d.fixed }}</b> {% translate "behoben" %}</span>
-    <span class="chip">{% blocktranslate count n=d.hosts %}<b>{{ n }}</b> Host betroffen{% plural %}<b>{{ n }}</b> Hosts betroffen{% endblocktranslate %}</span>
-  </div>
-  <div class="trend">
-    {% with t=d.trend %}
-    <div class="trend-head"><span>{{ t.title }}{% info _("Jeder Punkt ist ein Abschnitt mit abgeschlossenen Jobs. Abschnitte ohne Jobs werden übersprungen. Grün ab 80 Prozent, gelb ab 50 Prozent, rot darunter") %}</span>{% if t.delta is not None %}<span class="trend-delta {% if t.delta >= 0 %}up{% else %}down{% endif %}">{% if t.delta >= 0 %}↗ +{% else %}↘ {% endif %}{% blocktranslate with delta=t.delta since=t.since %}{{ delta }} Punkte seit {{ since }}{% endblocktranslate %}</span>{% endif %}</div>
-    <div class="trend-plot">
-      <svg class="trend-chart" viewBox="{{ t.box }}" preserveAspectRatio="none" role="img" aria-label="{{ t.title }}">
-        {% for g in t.grid %}<line class="grid" x1="0" x2="1000" y1="{{ g }}" y2="{{ g }}" vector-effect="non-scaling-stroke"/>{% endfor %}
-        {% if t.area %}<path class="trend-area" d="{{ t.area }}"/>{% endif %}
-        {% if t.line %}<path class="trend-line" d="{{ t.line }}" vector-effect="non-scaling-stroke"/>{% endif %}
-        {% for p in t.points %}<path class="trend-dot dot-{{ p.tone }}{% if p.last %} last{% endif %}" d="M{{ p.x }} {{ p.y }} l0 0" vector-effect="non-scaling-stroke"/>{% if not p.last %}<path class="trend-dot-in" d="M{{ p.x }} {{ p.y }} l0 0" vector-effect="non-scaling-stroke"/>{% endif %}{% endfor %}
-      </svg>
-      <span class="trend-y y100" aria-hidden="true">100%</span><span class="trend-y y50" aria-hidden="true">50%</span><span class="trend-y y0" aria-hidden="true">0%</span>
-      {% if not t.points %}<p class="trend-empty">{% translate "Keine abgeschlossenen Jobs im Zeitraum" %}</p>
-      {% elif t.single %}<p class="trend-note">{{ t.single_note }}{% if t.unit != "Stunde" %}. <a href="?zeitraum=24h">{% translate "Stündlich ansehen" %}</a>{% endif %}</p>{% endif %}
-      <div class="trend-hit">{% for c in t.cols %}<span data-tip="{{ c.tip }}" tabindex="0" aria-label="{{ c.tip }}"></span>{% endfor %}</div>
-    </div>
-    <div class="trend-axis">{% for c in t.cols %}<span>{{ c.axis }}</span>{% endfor %}</div>
-    {% endwith %}
-  </div>
-</section>
-
-<div class="cols-2 dash-cols">
-  <section class="card">
-    <div class="card-head"><h2>{% translate "Zuerst beheben" %}{% info _("Job-Templates, deren letzter abgeschlossener Job im Zeitraum fehlgeschlagen ist, neueste zuerst") %}</h2><span class="muted">{{ d.fix_first|length }}</span></div>
-    {% if d.fix_first %}<ul class="fix-list">{% for r in d.fix_first %}
-      <li>{% status_icon r.status r.get_status_display %}
-        <div><a href="{% url 'runs:detail' r.project.slug r.pk %}">{{ r.template_name }}</a> <span class="muted">#{{ r.pk }}, {{ r.project.name }}, {{ r.created_at|ago }}</span>
-        {% if r.hint %}<p class="fix-hint">{{ r.hint }}</p>{% endif %}</div>
-      </li>{% endfor %}</ul>
-    {% else %}<p class="empty-ok">{% status_icon "success" _("Alles in Ordnung") %}{% translate "Keine fehlgeschlagenen Job-Templates im Zeitraum" %}</p>{% endif %}
-  </section>
-  <section class="card">
-    <div class="card-head"><h2>{% translate "Letzte Jobs" %}</h2></div>
-    {% if d.recent %}<table class="table">
-      <thead><tr><th class="c">{% translate "Status" %}</th><th>{% translate "Job" %}</th><th>{% translate "Projekt" %}</th><th>{% translate "Gestartet" %}</th></tr></thead>
-      <tbody>{% for r in d.recent %}<tr>
-        <td class="c">{% status_icon r.status r.get_status_display %}</td>
-        <td><a href="{% url 'runs:detail' r.project.slug r.pk %}">#{{ r.pk }} {{ r.template_name }}</a></td>
-        <td class="muted">{{ r.project.name }}</td>
-        <td class="muted nowrap" data-tip="{{ r.created_at|date:'d.m.Y H:i' }}">{{ r.created_at|ago }}</td>
-      </tr>{% endfor %}</tbody>
-    </table>{% else %}<p class="note">{% translate "Noch keine Jobs" %}</p>{% endif %}
-  </section>
-</div>
-
-<section class="card">
-  <div class="card-head"><h2>{% translate "Deine Projekte" %}</h2><span class="muted">{{ project_count }}</span></div>
-  <table class="table">
-    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Beschreibung" %}</th></tr></thead>
-    <tbody>{% for p in projects %}<tr><td><a href="{% url 'projects:detail' p.slug %}">{{ p.name }}</a></td><td class="muted">{{ p.description|default:"" }}</td></tr>{% endfor %}</tbody>
-  </table>
-</section>
+{% endif %}
+{% endif %}
+{% if project_count or onboarding or editing %}
+<div id="dash-grid" class="dash-grid col-{{ color }}{% if editing %} is-editing{% endif %}"{% if not editing %} data-refresh="{{ board.refresh|default:0 }}" hx-get="{{ request.get_full_path }}" hx-trigger="dash-refresh" hx-select="#dash-grid" hx-swap="outerHTML"{% endif %}>{% for w in widgets %}{% include "dashboards/_widget.html" %}{% empty %}<p class="empty dash-empty">{% translate "Noch keine Widgets" %}</p>{% endfor %}</div>
 {% endif %}
 {% endblock %}

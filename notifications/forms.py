@@ -27,6 +27,7 @@ class ChannelForm(forms.ModelForm):
             "on_success",
             "on_start",
             "on_approval",
+            "on_alert",
             "language",
             "enabled",
         ]
@@ -68,7 +69,7 @@ class ChannelForm(forms.ModelForm):
                 validate_recipients(data.get("recipients", ""))
             except ValidationError as exc:
                 self.add_error("recipients", exc)
-        events = ("on_failure", "on_drift", "on_success", "on_start", "on_approval")
+        events = ("on_failure", "on_drift", "on_success", "on_start", "on_approval", "on_alert")
         if not any(data.get(e) for e in events):
             raise ValidationError(_("Mindestens ein Ereignis wählen"))
         return data

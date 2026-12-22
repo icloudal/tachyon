@@ -13,7 +13,7 @@ from django.utils.translation import gettext_lazy as _
 class Item:
     key: str
     label: str
-    kind: str = "text"  # text, secret, bool, int, choice, list, pem
+    kind: str = "text"  # text, secret, bool, int, choice, list, pem, time
     help: str = ""
     choices: tuple = field(default_factory=tuple)
     placeholder: str = ""
@@ -111,6 +111,20 @@ GROUPS = [
                 _("Installierte Collections und Rollen so lange wiederverwenden. 0: bei jedem Job neu installieren"),
                 placeholder="24",
             ),
+            Item(
+                "TACHYON_OUTPUT_KEEP_DAYS",
+                _("Job-Output löschen nach (Tage)"),
+                "int",
+                _("0: nie löschen"),
+                placeholder="0",
+            ),
+            Item(
+                "TACHYON_JOB_KEEP_DAYS",
+                _("Jobs löschen nach (Tage)"),
+                "int",
+                _("0: nie löschen"),
+                placeholder="0",
+            ),
         ],
     ),
     (
@@ -118,12 +132,25 @@ GROUPS = [
         _("Backups"),
         "",
         [
-            Item("TACHYON_BACKUP_KEEP", _("Anzahl aufbewahrter Backups"), "int"),
             Item(
                 "TACHYON_BEAT_BACKUP",
-                _("Tägliches Backup um 02:17"),
+                _("Tägliches Backup"),
                 "bool",
-                _("In Kubernetes macht das der CronJob des Helm-Charts"),
+                _("Automatisch einmal pro Tag. In Kubernetes startet es der CronJob des Helm-Charts"),
+            ),
+            Item(
+                "TACHYON_BACKUP_TIME",
+                _("Uhrzeit des Backups"),
+                "time",
+                _("Zeitzone von Tachyon. Das Backup startet spätestens 15 Minuten danach"),
+                placeholder="02:17",
+            ),
+            Item(
+                "TACHYON_BACKUP_KEEP",
+                _("Anzahl aufbewahrter Backups"),
+                "int",
+                _("1 bis 10; ältere werden gelöscht"),
+                placeholder="10",
             ),
         ],
     ),
@@ -158,3 +185,131 @@ GROUPS = [
 
 ITEMS = {i.key: i for _g, _l, _d, items in GROUPS for i in items}
 SECRET_KEYS = {k for k, i in ITEMS.items() if i.kind == "secret"}
+
+
+# Erklärung hinter dem Info-Symbol: was in das Feld gehört, mit Beispiel
+TIPS = {
+    "TACHYON_SMTP_HOST": _(
+        "Name oder IP des Mailservers, über den Tachyon E-Mails verschickt, z. B. smtp.office365.com oder "
+        "der interne Relay-Server"
+    ),
+    "TACHYON_SMTP_PORT": _(
+        "Port des Mailservers. Üblich: 587 mit STARTTLS, 465 mit SSL, 25 für ein internes Relay ohne Anmeldung"
+    ),
+    "TACHYON_SMTP_SECURITY": _(
+        "starttls: Verbindung wird nach dem Start verschlüsselt (Port 587). ssl: von Anfang an verschlüsselt "
+        "(Port 465). none: unverschlüsselt, nur im internen Netz"
+    ),
+    "TACHYON_SMTP_USER": _(
+        "Konto für die Anmeldung am Mailserver, oft die Absenderadresse. Leer, wenn der Server keine Anmeldung verlangt"
+    ),
+    "TACHYON_SMTP_PASSWORD": _("Passwort des Mailkontos. Wird verschlüsselt gespeichert und nie wieder angezeigt"),
+    "TACHYON_SMTP_FROM": _(
+        "Adresse, die als Absender in den E-Mails steht. Der Mailserver muss diese Adresse erlauben"
+    ),
+    "TACHYON_OIDC_NAME": _("Text auf dem Knopf der Anmeldeseite, z. B. «Microsoft» oder «Firmenkonto»"),
+    "TACHYON_OIDC_ISSUER": _(
+        "Adresse des Anmeldedienstes. Entra ID: https://login.microsoftonline.com/<Tenant-ID>/v2.0, "
+        "Keycloak: https://<server>/realms/<realm>, GitLab: https://<gitlab-server>"
+    ),
+    "TACHYON_OIDC_METADATA_URL": _(
+        "Nur ausfüllen, wenn die Metadaten nicht unter <Issuer>/.well-known/openid-configuration liegen"
+    ),
+    "TACHYON_OIDC_CLIENT_ID": _(
+        "Kennung der App-Registrierung beim Anmeldedienst (Entra ID: «Anwendungs-ID (Client)»)"
+    ),
+    "TACHYON_OIDC_CLIENT_SECRET": _(
+        "Geheimer Schlüssel der App-Registrierung. Als Weiterleitungs-URL dort "
+        "<Tachyon-Adresse>/anmelden/oidc/callback eintragen"
+    ),
+    "TACHYON_OIDC_SCOPES": _("Welche Angaben Tachyon anfragt. Meist reicht «openid email profile»"),
+    "TACHYON_OIDC_USERNAME_CLAIM": _(
+        "Feld im Token, das zum Benutzernamen in Tachyon wird. Leer: preferred_username (Entra ID: UPN)"
+    ),
+    "TACHYON_OIDC_GROUPS_CLAIM": _(
+        "Feld im Token mit den Gruppen der Person. Damit ordnet Tachyon sie automatisch Teams zu. Leer: groups"
+    ),
+    "TACHYON_OIDC_ALLOWED_DOMAINS": _(
+        "Nur Konten dieser Domains dürfen sich anmelden, z. B. «firma.ch». Mehrere durch Komma trennen"
+    ),
+    "TACHYON_OIDC_CREATE_USERS": _(
+        "Ja: Wer sich zum ersten Mal anmeldet, bekommt automatisch ein Konto (ohne Projekte). Nein: Konten "
+        "legt die Administration vorher an"
+    ),
+    "TACHYON_LDAP_NAME": _("Text auf der Anmeldeseite, z. B. «Active Directory» oder «Firmenkonto»"),
+    "TACHYON_LDAP_TYPE": _(
+        "ad: Microsoft Active Directory (Benutzername sAMAccountName, verschachtelte Gruppen). generic: "
+        "OpenLDAP, 389 DS, FreeIPA (Benutzername uid)"
+    ),
+    "TACHYON_LDAP_URL": _(
+        "Adresse des Domänencontrollers. Empfohlen ldaps://dc01.firma.local (Port 636, verschlüsselt)"
+    ),
+    "TACHYON_LDAP_STARTTLS": _(
+        "Nur bei einer Adresse mit ldap:// (Port 389): Ja verschlüsselt die Verbindung nach dem Start. Bei "
+        "ldaps:// nicht nötig"
+    ),
+    "TACHYON_LDAP_CA_PEM": _(
+        "Zertifikat der internen Zertifizierungsstelle im PEM-Format (beginnt mit -----BEGIN "
+        "CERTIFICATE-----). Ohne passendes Zertifikat lehnt Tachyon die Verbindung ab"
+    ),
+    "TACHYON_LDAP_BIND_DN": _(
+        "Dienstkonto, mit dem Tachyon Benutzer sucht, z. B. "
+        "CN=svc-tachyon,OU=Dienstkonten,DC=firma,DC=local. Leserechte reichen"
+    ),
+    "TACHYON_LDAP_BIND_PASSWORD": _(
+        "Passwort des Dienstkontos. Wird verschlüsselt gespeichert und nie wieder angezeigt"
+    ),
+    "TACHYON_LDAP_USER_BASE": _(
+        "Ab dieser OU sucht Tachyon nach Benutzern (inkl. Unter-OUs), z. B. OU=Benutzer,DC=firma,DC=local"
+    ),
+    "TACHYON_LDAP_USER_FILTER": _(
+        "Leer lassen passt meistens. AD-Standard: (&(objectClass=user)(sAMAccountName={username})). "
+        "{username} ist der eingegebene Name"
+    ),
+    "TACHYON_LDAP_USERNAME_ATTR": _("Leer lassen passt meistens. Standard: sAMAccountName (AD) oder uid (generic)"),
+    "TACHYON_LDAP_ID_ATTR": _(
+        "Feste ID, die sich bei Umbenennungen nicht ändert. Leer lassen: objectGUID (AD) oder entryUUID (generic)"
+    ),
+    "TACHYON_LDAP_REQUIRED_GROUP": _(
+        "Nur Mitglieder dieser Gruppe dürfen sich anmelden (auch verschachtelt in AD), z. B. "
+        "CN=Tachyon-Benutzer,OU=Gruppen,DC=firma,DC=local. Leer: alle Benutzer der Suchbasis"
+    ),
+    "TACHYON_ADHOC_MODULES": _(
+        "Ansible-Module, die bei Ad-hoc-Befehlen erlaubt sind, z. B. ping, setup, service, shell. Leer: "
+        "sichere Standardliste"
+    ),
+    "TACHYON_RUN_CPU_LIMIT": _("Höchstens so viel CPU darf ein Job verbrauchen. 1 = ein Kern, 500m = ein halber Kern"),
+    "TACHYON_RUN_MEMORY_LIMIT": _(
+        "Höchstens so viel Arbeitsspeicher darf ein Job verbrauchen, z. B. 512Mi oder 2Gi. Bei zu wenig "
+        "bricht Kubernetes den Job ab"
+    ),
+    "TACHYON_REQUIREMENTS_CACHE_HOURS": _(
+        "Collections und Rollen aus requirements.yml werden so lange wiederverwendet statt bei jedem Job neu "
+        "geladen. 0 schaltet den Cache aus"
+    ),
+    "TACHYON_OUTPUT_KEEP_DAYS": _(
+        "Löscht jede Nacht den Output älterer Jobs. Der Job selbst bleibt mit Status, Dauer und Ergebnis pro Host "
+        "erhalten. Gelöschter Output lässt sich nur aus einem Backup zurückholen"
+    ),
+    "TACHYON_JOB_KEEP_DAYS": _(
+        "Löscht jede Nacht ältere Jobs ganz, auch aus dem Verlauf der Hosts und der Übersicht. Der letzte Check-Mode- "
+        "und Apply-Job jedes Templates und das Prüfprotokoll bleiben erhalten"
+    ),
+    "TACHYON_BEAT_BACKUP": _(
+        "Ja: Tachyon erstellt einmal pro Tag ein verschlüsseltes Backup der Datenbank. Nein: nur noch Backups von Hand"
+    ),
+    "TACHYON_BACKUP_TIME": _("Uhrzeit für das tägliche Backup, am besten nachts, wenn keine Jobs laufen"),
+    "TACHYON_BACKUP_KEEP": _(
+        "So viele Backups bleiben gespeichert (1 bis 10). Beim nächsten Backup wird das älteste gelöscht"
+    ),
+    "TACHYON_METRICS_TOKEN": _(
+        "Prometheus schickt dieses Token als «Authorization: Bearer …». Leer: /metrics ist ausgeschaltet"
+    ),
+    "TACHYON_GIT_ALLOWED_HOSTS": _(
+        "Nur von diesen Servern dürfen Repositories geklont werden, z. B. gitlab.firma.ch, github.com. Leer: alle"
+    ),
+    "TACHYON_NOTIFY_ALLOWED_HOSTS": _(
+        "Nur an diese Domains darf Tachyon Benachrichtigungen schicken (Teams, Slack, Webhooks). Schützt "
+        "davor, Daten an fremde Server zu senden"
+    ),
+}

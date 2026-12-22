@@ -11,7 +11,7 @@ One setting decides it: `TACHYON_EXECUTOR`.
 | Development on your PC (WSL, `scripts/wsl-start.sh`) | `local` | in the Celery worker process on your PC, in a temporary folder `/tmp/tachyon-run-…` |
 | Production (Helm chart on k3s) | `kubernetes` | in its own short-lived pod in the namespace `tachyon-runs` |
 
-In production `local` is refused at start (`TACHYON_ENV=production` only accepts `kubernetes`), so a job can never
+In production `local` is refused at start (`TACHYON_ENV=prod` only accepts `kubernetes`), so a job can never
 run inside the web or worker pod. The target hosts are reached over SSH (or WinRM) from where the job runs: in
 development from your PC, in production from the job pod.
 

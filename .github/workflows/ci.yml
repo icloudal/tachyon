@@ -24,14 +24,23 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U tachyon" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
       - name: Install system packages
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends openssh-client git
+        # python-ldap wird gebaut (Header), slapd und ldap-utils für die LDAP-Integrationstests
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git-lfs \
+            openssh-client git gcc libldap-dev libsasl2-dev slapd ldap-utils
+          # AppArmor erlaubt slapd sonst keine Konfiguration unter /tmp
+          if [ -f /etc/apparmor.d/usr.sbin.slapd ]; then sudo apparmor_parser -R /etc/apparmor.d/usr.sbin.slapd || true; fi
+      - uses: azure/setup-helm@v5
+      - name: Helm chart lint
+        run: helm lint deploy/helm/tachyon --set tls.email=ci@example.com
       - name: Install dependencies (pinned with hashes)
         run: pip install --require-hashes -r requirements.txt -r requirements-dev.txt
       - name: Ruff

@@ -12,11 +12,11 @@
     <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Art" %}</th><th>{% translate "Adresse" %}</th><th>{% translate "Projekte" %}</th><th class="c">{% translate "Credentials" %}</th><th>{% translate "Letzte Prüfung" %}</th><th class="c">{% translate "Aktion" %}</th></tr></thead>
     <tbody>{% for s in stores %}<tr>
       <td><b>{{ s.name }}</b></td>
-      <td>{{ s.get_kind_display }}<span class="key-meta">{{ s.get_auth_display }}</span></td>
-      <td class="mono desc">{{ s.address }}{% if s.kind == "vault" %}<span class="key-meta">{{ s.mount }}{% if s.namespace %} · {{ s.namespace }}{% endif %}</span>{% endif %}</td>
+      <td data-sort="{{ s.get_kind_display }}">{{ s.get_kind_display }}<span class="key-meta">{{ s.get_auth_display }}</span></td>
+      <td class="mono desc" data-sort="{{ s.address }}">{{ s.address }}{% if s.kind == "vault" %}<span class="key-meta">{{ s.mount }}{% if s.namespace %} · {{ s.namespace }}{% endif %}</span>{% endif %}</td>
       <td>{% for p in s.projects.all %}<span class="pill">{{ p.name }}</span> {% empty %}<span class="muted">–</span>{% endfor %}</td>
       <td class="c num">{{ s.credential_count }}</td>
-      <td>{% if s.last_check_error %}<span class="pill pill-fail" data-tip="{{ s.last_check_error }}" tabindex="0">{% translate "Fehler" %}</span>{% elif s.last_check_at %}<span class="pill pill-ok">{% translate "OK" %}</span> <span class="muted">{{ s.last_check_at|date:"d.m.Y H:i" }}</span>{% else %}<span class="muted">–</span>{% endif %}</td>
+      <td data-sort="{{ s.last_check_at|date:"U" }}">{% if s.last_check_error %}<span class="pill pill-fail" data-tip="{{ s.last_check_error }}" tabindex="0">{% translate "Fehler" %}</span>{% elif s.last_check_at %}<span class="pill pill-ok">{% translate "OK" %}</span> <span class="muted">{{ s.last_check_at|date:"d.m.Y H:i" }}</span>{% else %}<span class="muted">–</span>{% endif %}</td>
       <td class="c"><div class="row-actions">
         <form method="post" action="{% url 'secretstores:check' s.pk %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-icon" aria-label="{% translate "Anmeldung prüfen" %}" data-tip="{% translate "Anmeldung prüfen" %}">{% icon "check" %}</button></form>
         <a class="btn btn-small btn-icon" href="{% url 'secretstores:edit' s.pk %}" aria-label="{% translate "Bearbeiten" %}" data-tip="{% translate "Bearbeiten" %}">{% icon "edit" %}</a>
@@ -24,7 +24,7 @@
     </tr>{% endfor %}</tbody>
   </table>
   {% else %}
-  <p class="empty">{% translate "Noch keine Secret-Stores" %}</p>
+  {% url 'secretstores:create' as empty_url %}{% include "ui/_empty.html" with icon="lock" title=_("Noch keine Secret-Stores") text=_("Nur nötig, wenn deine Passwörter schon in Vault, OpenBao oder Azure liegen. Sonst genügen Credentials") url=empty_url label=_("Neuer Secret-Store") only %}
   {% endif %}
 </section>
 {% endblock %}

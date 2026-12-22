@@ -1,13 +1,14 @@
 import json
 
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count
+from django.db.models import Case, CharField, Count, F, Value, When
 from django.http import Http404
 from django.shortcuts import render
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_GET
 
 from projects.permissions import get_project_or_404
+from ui import sorting
 
 from .models import HostFacts, HostResult
 
@@ -16,7 +17,31 @@ MAX_HOSTS = 1000
 MAX_HISTORY = 100
 
 
-def latest_per_host(project, state: str = "", query: str = "") -> list[dict]:
+_ORDER = {"unreachable": 0, "failed": 1, "changed": 2, "ok": 3}
+HOST_COLUMNS = {
+    "host": (lambda h: sorting.natural_key(h["host"]), False),
+    "ergebnis": (lambda h: _ORDER[h["state"]], False),
+    "job": (lambda h: h["run"], True),
+    "beendet": (lambda h: h["finished_at"], True),
+    "jobs": (lambda h: h["runs"], True),
+}
+_started_by = Case(
+    When(run__created_by__isnull=False, then=F("run__created_by__username")),
+    When(run__schedule__isnull=False, then=Value(_("Zeitplan"), output_field=CharField())),
+    output_field=CharField(),
+)
+RESULT_COLUMNS = {
+    "job": ("run_id", True),
+    "beendet": ("finished_at", True),
+    "template": (sorting.natural("run__template_name"), False),
+    "von": (sorting.natural(_started_by), False),
+    "modus": ("run__mode", False),
+    "ergebnis": (sorting.status("state"), False),
+    **{k: (k, True) for k in ("ok", "changed", "failed", "skipped")},
+}
+
+
+def latest_per_host(project, state: str = "", query: str = "", order: sorting.Sorting | None = None) -> list[dict]:
     """Letztes Ergebnis jedes Hosts (PostgreSQL DISTINCT ON), dazu Anzahl Jobs und letzter Zeitpunkt"""
     qs = HostResult.objects.filter(project=project)
     if query:
@@ -44,10 +69,7 @@ def latest_per_host(project, state: str = "", query: str = "") -> list[dict]:
             }
         )
     out.sort(key=lambda h: (_ORDER[h["state"]], h["host"]))
-    return out[:MAX_HOSTS]
-
-
-_ORDER = {"unreachable": 0, "failed": 1, "changed": 2, "ok": 3}
+    return (order.order_rows(out) if order else out)[:MAX_HOSTS]
 
 
 @login_required
@@ -58,11 +80,19 @@ def host_list(request, slug):
     if state not in STATES:
         state = "alle"
     query = request.GET.get("q", "").strip()[:255]
-    hosts = latest_per_host(project, "" if state == "alle" else state, query)
+    order = sorting.Sorting(HOST_COLUMNS, request.GET)
+    hosts = latest_per_host(project, "" if state == "alle" else state, query, order)
     return render(
         request,
         "hosts/list.html",
-        {"project": project, "hosts": hosts, "state": state, "states": STATES, "q": query},
+        {
+            "project": project,
+            "hosts": hosts,
+            "state": state,
+            "states": STATES,
+            "q": query,
+            "sorting": order.shown(hosts),
+        },
     )
 
 
@@ -71,9 +101,9 @@ def host_list(request, slug):
 def host_detail(request, slug):
     project = get_project_or_404(request.user, slug, "view")
     name = request.GET.get("name", "")
-    results = list(
-        HostResult.objects.filter(project=project, host=name).select_related("run", "run__created_by")[:MAX_HISTORY]
-    )
+    order = sorting.Sorting(RESULT_COLUMNS, request.GET)
+    history = HostResult.objects.filter(project=project, host=name).select_related("run", "run__created_by")
+    results = list(order.order(history)[:MAX_HISTORY])
     facts = HostFacts.objects.filter(project=project, host=name).select_related("run").first() if name else None
     if not name or not (results or facts):
         raise Http404
@@ -81,5 +111,13 @@ def host_detail(request, slug):
     return render(
         request,
         "hosts/detail.html",
-        {"project": project, "name": name, "results": results, "facts": facts, "facts_json": pretty},
+        {
+            "project": project,
+            "name": name,
+            "results": results,
+            "sorting": order.shown(results),
+            "partial": bool(order.value) and len(results) == MAX_HISTORY,
+            "facts": facts,
+            "facts_json": pretty,
+        },
     )

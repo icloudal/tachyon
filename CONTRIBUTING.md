@@ -44,7 +44,7 @@ python manage.py migrate
   translate the new entries in `locale/*/LC_MESSAGES/django.po` and run `python manage.py compilemessages`.
   A test fails if a language is incomplete or a placeholder such as `%(name)s` is missing.
 - **No inline scripts or styles** in templates: the Content Security Policy forbids them. JavaScript goes into
-  `static/js/tachyon.js`.
+  `static/js/` (`tachyon.js` for all pages, `dashboard.js` for dashboards, `tables.js` for sorting).
 - **Dependencies** are pinned with hashes. Add new ones to `requirements.in` and regenerate `requirements.txt`
   with `pip-compile --generate-hashes` (pip-tools). Explain in the pull request why the dependency is needed.
 - **Migrations** are part of the pull request. `python manage.py makemigrations --check` must report no changes.

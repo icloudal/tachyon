@@ -18,6 +18,14 @@ class TachyonLoginView(LoginView):
         ctx["sso_error"] = self.request.session.pop("sso_error", "")
         ldap = get().ldap
         ctx["ldap_name"] = ldap["name"] if ldap else ""
+        from accounts.client_ip import client_ip
+
+        # Eigene Adresse anzeigen (hinter Traefik die echte Client-IP): zeigt, von wo die Anmeldung kommt
+        ctx["client_ip"] = client_ip(self.request)
+        # Servername ohne Port: der Port verrät nichts Nützliches für die Person, aber etwas über den Aufbau
+        import re
+
+        ctx["server_name"] = re.sub(r":\d+$", "", self.request.get_host())
         return ctx
 
     def form_valid(self, form):

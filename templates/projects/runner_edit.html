@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}{% translate "Runner-Profil" %}{% endblock %}
+{% block content %}
+<div class="page-title"><a class="crumb" href="{% url 'runnerprofiles:list' %}">{% translate "Runner-Profile" %}</a><span class="sep">›</span><h1>{% if form.instance.pk %}{{ form.instance.name }}{% else %}{% translate "Neu" %}{% endif %}</h1></div>
+<section class="card form-card">
+  <form method="post" class="form" autocomplete="off">{% csrf_token %}
+    {% if form.non_field_errors %}<div class="wide">{{ form.non_field_errors }}</div>{% endif %}
+    <div>{{ form.name.as_field_group }}</div>
+    <div>{{ form.slug.as_field_group }}</div>
+    <div class="wide">{{ form.description.as_field_group }}</div>
+    <div>{{ form.node_selector_yaml.as_field_group }}</div>
+    <div>{{ form.tolerations_yaml.as_field_group }}</div>
+    <div>{{ form.cpu_limit.as_field_group }}</div>
+    <div>{{ form.memory_limit.as_field_group }}</div>
+    <fieldset class="checks"><legend>{% translate "Projekte" %}</legend>{% for c in form.projects %}<div class="is-check">{{ c.tag }}<label for="{{ c.id_for_label }}">{{ c.choice_label }}</label></div>{% empty %}<span class="muted">{% translate "Noch keine Projekte" %}</span>{% endfor %}</fieldset>
+    <p class="muted wide">{% translate "Job-Pods tragen die Labels tachyon/project und tachyon/runner-profile. Damit lassen sich eigene NetworkPolicies pro Projekt oder Profil schreiben, z. B. Zugriff nur auf das DMZ-Netz" %}</p>
+    <div class="actions"><a class="btn btn-act" href="{% url 'runnerprofiles:list' %}" aria-label="{% translate "Abbrechen" %}" data-tip="{% translate "Abbrechen" %}">{% icon "x" %}</a><button type="submit" class="btn btn-act btn-primary" aria-label="{% translate "Speichern" %}" data-tip="{% translate "Speichern" %}">{% icon "save" %}</button></div>
+  </form>
+</section>
+{% endblock %}

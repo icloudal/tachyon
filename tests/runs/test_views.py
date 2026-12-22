@@ -207,14 +207,14 @@ def test_status_icon_in_facts_strip_and_live_updated(client, tpl, runner_user):
     client.login(username="runner", password=PW)
     detail = client.get(reverse("runs:detail", args=["web", run.pk])).content.decode()
     strip = detail.split('class="card facts-strip"', 1)[1].split("</section>", 1)[0]
-    assert 'id="run-state"' in strip and 'aria-label="Läuft"' in strip
+    assert 'id="run-state"' in strip and "st-pill st-run" in strip and "<span>Läuft</span>" in strip
     head = detail.split('class="page-head run-head"', 1)[1].split("</div>\n<section", 1)[0]
     assert "pill" not in head
     Run.objects.filter(pk=run.pk).update(status=Run.Status.FAILED)
     html = client.get(reverse("runs:status", args=["web", run.pk])).content.decode()
     state = html.split('id="run-state"', 1)[1].split(">", 1)[0]
     assert 'hx-swap-oob="true"' in html.split('id="run-state"', 1)[0].rsplit("<", 1)[1] + state
-    assert 'aria-label="Fehlgeschlagen"' in html
+    assert "<span>Fehlgeschlagen</span>" in html
 
 
 def _forms(html):
@@ -339,3 +339,20 @@ def test_download_output(client, tpl, runner_user, make_user):
     client.logout()
     client.login(username="fremd", password=PW)
     assert client.get(reverse("runs:download", args=["web", run.pk])).status_code == 404
+
+
+def test_detail_shows_only_last_lines(client, tpl, runner_user, monkeypatch):
+    monkeypatch.setattr("runs.views.DETAIL_LINES", 5)
+    run = make_run(tpl, n=0)
+    RunLine.objects.bulk_create([RunLine(run=run, n=i, text=f"zeile {i}") for i in range(1, 13)])
+    client.login(username="runner", password=PW)
+    html = client.get(reverse("runs:detail", args=["web", run.pk])).content.decode()
+    assert "zeile 12" in html and "zeile 8<" in html and "zeile 7<" not in html
+    assert 'data-hidden="7"' in html and 'data-max="5"' in html
+
+
+def test_log_can_be_enlarged(client, tpl, runner_user):
+    run = make_run(tpl)
+    client.login(username="runner", password=PW)
+    html = client.get(reverse("runs:detail", args=["web", run.pk])).content.decode()
+    assert 'id="log-max"' in html and "#maximize" in html

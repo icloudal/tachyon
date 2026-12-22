@@ -63,7 +63,7 @@ def user_create(request):
                 data={"admin": user.is_superuser, "can_create_projects": user.is_staff},
                 request=request,
             )
-        messages.success(request, f"Benutzer {user.get_username()} angelegt")
+        messages.success(request, _("Benutzer %(name)s angelegt") % {"name": user.get_username()})
         return redirect("accounts:user_list")
     return render(request, "accounts/user_edit.html", {"form": form, "target": None})
 
@@ -99,7 +99,7 @@ def user_edit(request, pk):
         record(
             "user.update", actor=request.user, target=user.get_username(), data={"changed": changed}, request=request
         )
-    messages.success(request, f"Benutzer {user.get_username()} gespeichert")
+    messages.success(request, _("Benutzer %(name)s gespeichert") % {"name": user.get_username()})
     return redirect("accounts:user_list")
 
 

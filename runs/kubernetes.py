@@ -6,11 +6,14 @@ wird. Netzwerkregeln (kein Zugriff auf Datenbank, Redis, Kubernetes-API) liefert
 """
 
 import json
+import re
 import threading
+import time
 
 from django.conf import settings
+from django.utils.translation import gettext
 
-from runs.executors import LineSink, handle_event
+from runs.executors import Heartbeat, LineSink, handle_event
 from runs.models import Run
 from runs.spec import build_spec, requirements_cache_spec
 from systemconfig import runtime
@@ -18,6 +21,9 @@ from systemconfig import runtime
 SPEC_DIR = "/run/tachyon"
 LABEL = "tachyon.run/id"
 CACHE_DIR = "/cache"  # PVC für den requirements.yml-Cache, nur wenn TACHYON_RUNNER_CACHE_CLAIM gesetzt
+# Zeitstempel, den Kubernetes jeder Protokollzeile voranstellt (timestamps=True), ohne das «Z»
+LOG_TIMESTAMP = re.compile(r"^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?)Z ")
+MAX_RECONNECTS = 60
 POD_TMP = "/scratch"  # eigenes emptyDir im Arbeitsspeicher als TMPDIR
 
 
@@ -37,7 +43,14 @@ def secret_manifest(run: Run, spec: dict) -> dict:
 
 def job_manifest(run: Run, timeout: int) -> dict:
     s = settings
-    labels = {"app.kubernetes.io/name": "tachyon-run", LABEL: str(run.pk)}
+    profile = run.project.runner_profile
+    labels = {
+        "app.kubernetes.io/name": "tachyon-run",
+        LABEL: str(run.pk),
+        # Für eigene NetworkPolicies pro Projekt oder Runner-Profil
+        "tachyon/project": run.project.slug[:63],
+        **({"tachyon/runner-profile": profile.slug} if profile else {}),
+    }
     manifest = {
         "apiVersion": "batch/v1",
         "kind": "Job",
@@ -97,10 +110,18 @@ def job_manifest(run: Run, timeout: int) -> dict:
             },
         },
     }
+    if profile:
+        from projects import runner as runner_profiles
+
+        runner_profiles.apply(manifest["spec"]["template"]["spec"], profile)
     claim = getattr(s, "TACHYON_RUNNER_CACHE_CLAIM", "")
     if claim:
         pod = manifest["spec"]["template"]["spec"]
-        pod["containers"][0]["volumeMounts"].append({"name": "cache", "mountPath": CACHE_DIR})
+        # Nur der Ordner des eigenen Projekts, nicht der ganze Cache aller Projekte
+        sub = f"project-{run.project_id}"
+        pod["containers"][0]["volumeMounts"].append(
+            {"name": "cache", "mountPath": f"{CACHE_DIR}/{sub}", "subPath": sub}
+        )
         pod["volumes"].append({"name": "cache", "persistentVolumeClaim": {"claimName": claim}})
     return manifest
 
@@ -132,7 +153,9 @@ class KubernetesExecutor:
         return None
 
     def _watch_cancel(self, run: Run, stop: threading.Event, state: dict) -> None:
+        heartbeat = Heartbeat(run)
         while not stop.wait(1.0):
+            heartbeat.beat()
             if Run.objects.filter(pk=run.pk, cancel_requested=True).exists():
                 state["canceled"] = True
                 self.delete(run)
@@ -147,6 +170,44 @@ class KubernetesExecutor:
                 fn()
             except Exception:  # noqa: BLE001, S110 (schon gelöscht ist in Ordnung)
                 pass
+
+    def _follow(self, run: Run, pod: str, sink: LineSink, state: dict) -> None:
+        """Ausgabe mitlesen. Bricht die Verbindung ab (API-Server neu gestartet, lange Jobs), während der Pod noch
+        läuft, wird neu verbunden; der Zeitstempel jeder Zeile verhindert doppelte Ausgaben"""
+        last = ""
+        for attempt in range(MAX_RECONNECTS):
+            if attempt:
+                time.sleep(min(attempt, 10))
+            try:
+                stream = self.core.read_namespaced_pod_log(
+                    pod, self.ns, follow=True, timestamps=True, _preload_content=False
+                )
+                buf = b""
+                for chunk in stream.stream():
+                    buf += chunk
+                    while b"\n" in buf:
+                        raw, buf = buf.split(b"\n", 1)
+                        line = raw.decode("utf-8", "replace")
+                        if m := LOG_TIMESTAMP.match(line):
+                            # Kubernetes lässt Nullen am Ende weg («…:02Z»): auf gleiche Länge bringen, sonst stimmt
+                            # der Vergleich nicht
+                            stamp = (m.group(1) if "." in m.group(1) else m.group(1) + ".").ljust(30, "0")
+                            if stamp <= last:
+                                continue
+                            last, line = stamp, line[m.end() :]
+                        kind, _, text = line.partition("|")
+                        handle_event(run, sink, kind, text, state)
+            except Exception:  # noqa: BLE001 (Verbindung abgebrochen: unten entscheiden, ob neu verbunden wird)
+                if state.get("canceled"):
+                    return
+            if "exit" in state or state.get("canceled") or not self._pod_running(pod):
+                return
+
+    def _pod_running(self, pod: str) -> bool:
+        try:
+            return self.core.read_namespaced_pod(pod, self.ns).status.phase == "Running"
+        except Exception:  # noqa: BLE001 (Pod gelöscht oder API nicht erreichbar)
+            return False
 
     def execute(self, run: Run) -> dict:
         spec = build_spec(run)
@@ -176,18 +237,14 @@ class KubernetesExecutor:
         try:
             pod = self._pod_name(run)
             if pod is None:
-                state["error"] = "Der Lauf-Pod ist nicht gestartet (Image, Ressourcen oder Richtlinien prüfen)"
+                state["error"] = gettext("Der Lauf-Pod ist nicht gestartet (Image, Ressourcen oder Richtlinien prüfen)")
                 return state
-            stream = self.core.read_namespaced_pod_log(pod, self.ns, follow=True, _preload_content=False)
-            buf = b""
-            for chunk in stream.stream():
-                buf += chunk
-                while b"\n" in buf:
-                    raw, buf = buf.split(b"\n", 1)
-                    kind, _, text = raw.decode("utf-8", "replace").partition("|")
-                    handle_event(run, sink, kind, text, state)
+            self._follow(run, pod, sink, state)
         finally:
             stop.set()
-            sink.flush()
+            sink.close()
             self.delete(run)
+        from runs.executors import stray_error
+
+        stray_error(state, None)
         return state

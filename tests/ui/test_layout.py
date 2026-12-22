@@ -68,7 +68,7 @@ def test_project_context_in_nav_header_and_crumb(client, member):
 
 def test_header_shows_user(client, member):
     html = client.get(reverse("home")).content.decode()
-    assert re.search(r"Benutzer</small>\s*<b>ana</b>", html)
+    assert re.search(r"<span class=\"userbar-name\">ana</span>", html) and ">AN</span>" in html
 
 
 def test_nav_toggle_script_is_external():
@@ -119,7 +119,7 @@ def test_project_nav_stays_on_overview(client, member):
     client.get(reverse("projects:detail", args=["web"]))
     html = client.get(reverse("home")).content.decode()
     assert tpl_url in html
-    assert re.search(r'href="/" data-label="Übersicht" aria-current="page"', html)
+    assert re.search(r'href="/" data-label="Dashboards" aria-current="page"', html)
 
 
 def test_remembered_project_dropped_without_access(client, member):
@@ -133,4 +133,34 @@ def test_remembered_project_dropped_without_access(client, member):
 def test_login_fields_never_hidden_by_animation():
     """Eingabefelder dürfen nie unsichtbar sein, sonst tippt man blind (Autofokus, Passwortmanager, schnelles Tippen)"""
     css = (settings.BASE_DIR / "static" / "css" / "tachyon.css").read_text()
-    assert ".play-sheet .field, .play-sheet .run { opacity: 1; animation: none; }" in css
+    rules = [ln for ln in css.splitlines() if ln.startswith((".auth-form", ".auth-submit", ".auth-panel"))]
+    assert rules and not any("animation" in r or "opacity: 0" in r for r in rules)
+
+
+def test_log_line_classes():
+    from ui.templatetags.ui import line_class
+
+    assert line_class("[Tachyon] Abhängigkeiten aus dem Cache") == "l-info"
+    assert line_class("[Tachyon] Fehler: git nicht erreichbar") == "l-failed"
+    assert line_class("[ERROR]: The role 'x' was not found") == "l-failed"
+    assert line_class("[WARNING]: Platform linux") == "l-warn"
+
+
+def test_pinned_pages(client, member):
+    url = reverse("nav_pin")
+    client.get(reverse("projects:detail", args=["web"]))
+    assert 'data-sec="pins" hidden' in client.get(reverse("help")).content.decode()
+    assert client.post(url, {"key": "runs:list", "on": "1"}).status_code == 204
+    html = client.get(reverse("help")).content.decode()
+    assert 'data-sec="pins" hidden' not in html and html.count('data-key="runs:list"') == 2
+    assert client.post(url, {"key": "x" * 80, "on": "1"}).status_code == 400
+    assert client.post(url, {"key": "evil", "on": "1"}).status_code == 400
+    # Unbekannte Namen und Seiten ohne Recht erscheinen nie
+    client.post(url, {"key": "accounts:user_list", "on": "1"})
+    assert "accounts:user_list" not in client.get(reverse("help")).content.decode()
+    codes = [client.post(url, {"key": f"a:{i}", "on": "1"}).status_code for i in range(8)]
+    assert codes[-1] == 409
+    client.post(url, {"key": "runs:list", "on": "0"})
+    assert client.get(reverse("help")).content.decode().count('data-key="runs:list"') == 1
+    client.logout()
+    assert client.post(url, {"key": "help", "on": "1"}).status_code in (302, 403)

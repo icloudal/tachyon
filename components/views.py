@@ -7,7 +7,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from accounts.admin_views import admin_required
 from audit.record import record
-from components.models import Scan
+from components.models import Scan, mark_seen
 from components.service import run_scan
 
 LEVEL_LABELS = {
@@ -24,6 +24,7 @@ LEVEL_LABELS = {
 @admin_required
 @require_GET
 def component_list(request):
+    mark_seen(request.user)  # wer die Liste öffnet, hat den Hinweis gelesen
     last = Scan.objects.first()
     ok = Scan.objects.filter(ok=True).first()
     report = ok.results if ok else {}
@@ -73,3 +74,10 @@ def component_check(request):
     else:
         messages.error(request, _("Prüfung fehlgeschlagen: %(error)s") % {"error": scan.error})
     return redirect("components:list")
+
+
+@admin_required
+@require_POST
+def component_seen(request):
+    mark_seen(request.user)
+    return redirect("home")

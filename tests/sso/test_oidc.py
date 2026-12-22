@@ -96,9 +96,14 @@ def test_domain_filter(cfg):
     cfg["allowed_domains"] = ["firma.ch"]
     with pytest.raises(oidc.OidcError, match="Domain"):
         oidc.user_for_claims(claims(sub="x", preferred_username="eve@evil.com", email="eve@evil.com"))
-    # nicht bestätigte E-Mail zählt nicht, die UPN schon
+    # nicht bestätigte E-Mail zählt nicht
     with pytest.raises(oidc.OidcError, match="Domain"):
         oidc.user_for_claims(claims(sub="y", preferred_username="eve", email="eve@firma.ch", email_verified=False))
+    # Benutzername zählt nur bei Entra ID (dort von der Organisation vergeben), nicht z. B. bei Keycloak
+    with pytest.raises(oidc.OidcError, match="Domain"):
+        oidc.user_for_claims(claims(sub="k", preferred_username="eve@firma.ch", email=""))
+    entra = "https://login.microsoftonline.com/tid/v2.0"
+    assert oidc.user_for_claims(claims(iss=entra, sub="e", preferred_username="eve@firma.ch", email=""))[1]
     assert oidc.user_for_claims(claims())[1]
 
 
@@ -200,7 +205,7 @@ def test_callback_rejects_invalid_token(client, cfg, provider, bad):
     assert not get_user_model().objects.filter(username="anna@firma.ch").exists()
     assert "_auth_user_id" not in client.session
     html = client.get(reverse("login")).content.decode()
-    assert "fatal: [sso]" in html
+    assert 'class="auth-alert" role="alert"' in html
     assert AuditEvent.objects.filter(action="login.oidc_failed").exists()
 
 

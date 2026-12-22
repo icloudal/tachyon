@@ -21,6 +21,8 @@ class InventoryForm(forms.ModelForm):
             "content",
             "repository",
             "path",
+            "sources",
+            "pattern",
             "ssh_known_hosts",
             "description",
         ]
@@ -53,6 +55,14 @@ class InventoryForm(forms.ModelForm):
         self.fields["credential"].queryset = Credential.objects.filter(project=project, kind__in=["proxmox", "azure"])
         self.fields["credential"].empty_label = _("Bitte wählen")
         self.fields["source"].choices = [("", _("Bitte wählen")), *Inventory.Source.choices]
+        sources = Inventory.objects.filter(project=project, kind__in=[Inventory.Kind.STATIC, Inventory.Kind.PLUGIN])
+        if self.instance.pk:
+            sources = sources.exclude(pk=self.instance.pk)
+        self.fields["sources"].queryset = sources
+        self.fields["sources"].widget = forms.CheckboxSelectMultiple(attrs={"data-inv-kind": "combined"})
+        self.fields["sources"].widget.choices = self.fields["sources"].choices
+        self.fields["sources"].help_text = _("Statische und dynamische Inventories dieses Projekts")
+        self.fields["pattern"].widget.attrs.update({"spellcheck": "false", "placeholder": "webserver:&prod"})
 
     def clean_name(self):
         name = self.cleaned_data["name"].strip()
@@ -87,6 +97,19 @@ class InventoryForm(forms.ModelForm):
             except ValidationError as exc:
                 self.add_error("path", exc)
             data["content"] = ""
+        if data.get("kind") == Inventory.Kind.COMBINED:
+            from playbooks.models import validate_limit
+
+            if not data.get("sources"):
+                self.add_error("sources", _("Bitte mindestens eine Quelle wählen"))
+            if data.get("pattern"):
+                try:
+                    validate_limit(data["pattern"])
+                except ValidationError as exc:
+                    self.add_error("pattern", exc)
+            data["repository"], data["path"], data["content"] = None, "", ""
+        else:
+            data["sources"], data["pattern"] = [], ""
         if data.get("kind") == Inventory.Kind.PLUGIN:
             from inventories.dynamic import SOURCES, validate_config
 
@@ -115,10 +138,13 @@ class InventoryForm(forms.ModelForm):
         obj = super().save(commit=False)
         obj.project = self.project
         obj.host_count = self.tree.host_count if self.tree else 0
+        if obj.kind == Inventory.Kind.COMBINED:
+            obj.host_count = 0
         if obj.kind == Inventory.Kind.REPO:
             obj.content = ""
         else:
             obj.repository, obj.path = None, ""
         if commit:
             obj.save()
+            self._save_m2m()
         return obj

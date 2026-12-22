@@ -1,28 +1,26 @@
 {% extends "base.html" %}
-{% load static i18n %}
+{% load static ui i18n %}
 {% block title %}{% translate "Anmelden" %}{% endblock %}
-{% block body_class %}auth{% endblock %}
+{% block body_class %}auth-body{% endblock %}
 {% block body %}
-<main class="play">
-  <header class="play-brand"><img src="{% static 'brand/logo.svg' %}" alt="" width="28" height="28"><span>{{ APP_NAME }}</span></header>
-  <form method="post" class="play-sheet" novalidate>
-    {% csrf_token %}
-    <p class="ln d1"><span class="prompt">$</span> {% translate "tachyon anmelden" %}</p>
-    <p class="ln d2 head">{% blocktranslate %}PLAY [Anmeldung bei {{ APP_NAME }}]{% endblocktranslate %} <span class="stars"></span></p>
-    <p class="ln d3 head">{% translate "TASK [Verbindung prüfen]" %} <span class="stars"></span></p>
-    <p class="ln d4 ok">ok: [{{ request.get_host }}]</p>
-    <p class="ln d5 head"><label for="id_username">{% translate "TASK [Benutzername]" %}</label> <span class="stars"></span></p>
-    <div class="field d6"><span class="caret">&gt;</span>{{ form.username }}</div>
-    <p class="ln d7 head"><label for="id_password">{% translate "TASK [Passwort]" %}</label> <span class="stars"></span></p>
-    <div class="field d8"><span class="caret">&gt;</span>{{ form.password }}</div>
-    {% if ldap_name %}<p class="ln ldap-hint">{% blocktranslate with name=ldap_name %}# Lokales Konto oder {{ name }}-Konto{% endblocktranslate %}</p>{% endif %}
-    {% if sso_error %}<p class="ln fatal" role="alert">fatal: [sso]: FAILED! =&gt; {{ sso_error }}</p>{% endif %}
-    {% if form.non_field_errors %}
-    <p class="ln fatal" role="alert">fatal: [{% translate "anmeldung" %}]: FAILED! =&gt; {% for e in form.non_field_errors %}{{ e }}{% endfor %}</p>
-    {% endif %}
-    <div class="run d9"><button type="submit" class="play-button">{% translate "Anmelden" %}</button><span class="hint">{% translate "oder Enter drücken" %}</span></div>
-    {% if oidc_name %}<div class="run d10 sso-run"><a class="play-button play-sso" href="{% url 'sso:oidc_login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{% blocktranslate with name=oidc_name %}Mit {{ name }} anmelden{% endblocktranslate %}</a></div>{% endif %}
-  </form>
-  <footer class="play-foot">{{ APP_NAME }} {{ APP_VERSION }}, {{ APP_AUTHOR }}. {% translate "Ansible ist eine Marke von Red Hat" %}{% include "ui/_language.html" %}</footer>
-</main>
+{% include "accounts/_auth_shell_top.html" %}
+  <section class="auth-panel">
+    <form method="post" class="auth-form" novalidate>
+      {% csrf_token %}
+      <h1>{% translate "Anmelden" %}</h1>
+      {% if sso_error %}<div class="auth-alert" role="alert">{% icon "alert" %}<span>{{ sso_error }}</span></div>{% endif %}
+      {% if form.non_field_errors %}<div class="auth-alert" role="alert">{% icon "alert" %}<span>{% for e in form.non_field_errors %}{{ e }}{% endfor %}</span></div>{% endif %}
+      <label for="id_username">{% translate "Benutzername" %}</label>
+      {{ form.username }}
+      <label for="id_password">{% translate "Passwort" %}</label>
+      {{ form.password }}
+      <button type="submit" class="btn btn-primary auth-submit">{% translate "Anmelden" %}</button>
+      {% if oidc_name %}
+      <div class="auth-or"><span>{% translate "oder" %}</span></div>
+      <a class="btn auth-submit" href="{% url 'sso:oidc_login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{% icon "key" %}{% blocktranslate with name=oidc_name %}Mit {{ name }} anmelden{% endblocktranslate %}</a>
+      {% endif %}
+      <p class="auth-conn">{% icon "shield" %}<span>{% translate "Verbindung" %}: <span class="mono">{% if client_ip %}{{ client_ip }} → {% endif %}{{ server_name }}</span></span></p>
+    </form>
+  </section>
+{% include "accounts/_auth_shell_bottom.html" %}
 {% endblock %}

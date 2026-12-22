@@ -1,0 +1,10 @@
+{% load ui i18n %}{% with d=x %}
+    <dl class="kpi-grid">
+      <div><dt><i class="dot dot-ok"></i>{% translate "Erfolgreich" %}</dt><dd><a href="{% url 'dashboards:jobs' %}?project={{ w.project|default_if_none:"" }}&amp;from={{ w.from }}&amp;to={{ w.to }}&amp;status=success">{{ d.counts.success|num }}</a></dd></div>
+      <div><dt><i class="dot dot-fail"></i>{% translate "Fehlgeschlagen" %}</dt><dd><a href="{% url 'dashboards:jobs' %}?project={{ w.project|default_if_none:"" }}&amp;from={{ w.from }}&amp;to={{ w.to }}&amp;status=failed">{{ d.counts.failed|num }}</a></dd></div>
+      <div><dt><i class="dot dot-error"></i>{% translate "Runner-Fehler" %}</dt><dd><a href="{% url 'dashboards:jobs' %}?project={{ w.project|default_if_none:"" }}&amp;from={{ w.from }}&amp;to={{ w.to }}&amp;status=error">{{ d.counts.error|num }}</a></dd></div>
+      <div><dt><i class="dot dot-run"></i>{% translate "Läuft" %}</dt><dd><a href="{% url 'dashboards:jobs' %}?project={{ w.project|default_if_none:"" }}&amp;from={{ w.from }}&amp;to={{ w.to }}&amp;status=running">{{ d.counts.running|num }}</a></dd></div>
+      <div><dt><i class="dot dot-wait"></i>{% translate "Wartend" %}</dt><dd><a href="{% url 'dashboards:jobs' %}?project={{ w.project|default_if_none:"" }}&amp;from={{ w.from }}&amp;to={{ w.to }}&amp;status=queued">{{ d.counts.queued|num }}</a></dd></div>
+      <div><dt><i class="dot dot-neutral"></i>{% translate "Abgebrochen" %}</dt><dd><a href="{% url 'dashboards:jobs' %}?project={{ w.project|default_if_none:"" }}&amp;from={{ w.from }}&amp;to={{ w.to }}&amp;status=canceled">{{ d.counts.canceled|num }}</a></dd></div>
+    </dl>
+{% endwith %}

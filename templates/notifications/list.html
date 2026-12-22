@@ -2,21 +2,21 @@
 {% block title %}{% translate "Benachrichtigungen" %}{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><div class="page-title"><span class="crumb">{{ project.name }}</span><span class="sep">›</span><h1>{% translate "Benachrichtigungen" %}</h1></div>
-  <p class="lead">{% translate "Meldungen per E-Mail oder in einen Microsoft-Teams-Kanal, wenn Jobs fehlschlagen, Drift finden oder erfolgreich sind" %}</p></div>
+  <div><div class="page-title"><a class="crumb" href="{% url 'projects:detail' project.slug %}">{{ project.name }}</a><span class="sep">›</span><h1>{% translate "Benachrichtigungen" %}</h1></div>
+  <p class="lead">{% translate "Meldungen per E-Mail, Teams, Slack, Mattermost oder Webhook: bei Fehlern, Drift, Erfolg, Start oder offener Freigabe" %}</p></div>
   {% if may_edit %}<a class="btn btn-primary" href="{% url 'notifications:create' project.slug %}">{% icon "plus" %}{% translate "Neuer Kanal" %}</a>{% endif %}
 </div>
-{% if not smtp_ready %}<p class="msg page-msg">{% icon "info" %}{% translate "E-Mail ist nicht eingerichtet. Die Administration setzt dafür TACHYON_SMTP_HOST und die weiteren SMTP-Einstellungen" %}</p>{% endif %}
+{% if not smtp_ready %}<p class="msg page-msg">{% icon "info" %}{% translate "E-Mail ist noch nicht eingerichtet" %}{% if user.is_superuser %} <a href="{% url 'systemconfig:settings' %}">{% translate "Einstellungen öffnen" %}</a>{% endif %}</p>{% endif %}
 <section class="card">
   {% if channels %}
   <table class="table">
     <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Art" %}</th><th>{% translate "Ziel" %}</th><th>{% translate "Ereignisse" %}</th><th>{% translate "Zuletzt gesendet" %}</th>{% if may_edit %}<th class="c">{% translate "Aktion" %}</th>{% endif %}</tr></thead>
     <tbody>{% for c in channels %}<tr{% if not c.enabled %} class="row-off"{% endif %}>
-      <td><b>{{ c.name }}</b>{% if not c.enabled %} <span class="pill">{% translate "Inaktiv" %}</span>{% endif %}</td>
+      <td data-sort="{{ c.name }}"><b>{{ c.name }}</b>{% if not c.enabled %} <span class="pill">{% translate "Inaktiv" %}</span>{% endif %}</td>
       <td>{{ c.get_kind_display }}</td>
       <td class="desc">{% if c.kind == "email" %}{{ c.recipients|truncatechars:80 }}{% else %}<span class="muted">{% translate "Webhook-URL (verschlüsselt)" %}</span>{% endif %}</td>
-      <td class="pills">{% if c.on_failure %}<span class="pill pill-fail">{% translate "Fehlgeschlagen" %}</span>{% endif %}{% if c.on_drift %}<span class="pill pill-wait">{% translate "Drift" %}</span>{% endif %}{% if c.on_success %}<span class="pill pill-ok">{% translate "Erfolgreich" %}</span>{% endif %}</td>
-      <td>{% if c.last_error %}<span class="pill pill-fail" data-tip="{{ c.last_error }}" tabindex="0">{% translate "Fehler" %}</span>{% elif c.last_sent_at %}<span class="muted">{{ c.last_sent_at|date:"d.m.Y H:i" }}</span>{% else %}<span class="muted">–</span>{% endif %}</td>
+      <td><div class="pills">{% if c.on_failure %}<span class="pill pill-fail">{% translate "Fehlgeschlagen" %}</span>{% endif %}{% if c.on_drift %}<span class="pill pill-wait">{% translate "Drift" %}</span>{% endif %}{% if c.on_success %}<span class="pill pill-ok">{% translate "Erfolgreich" %}</span>{% endif %}{% if c.on_start %}<span class="pill">{% translate "Start" %}</span>{% endif %}{% if c.on_approval %}<span class="pill">{% translate "Freigabe" %}</span>{% endif %}{% if c.on_alert %}<span class="pill">{% translate "Alarm" %}</span>{% endif %}</div></td>
+      <td data-sort="{{ c.last_sent_at|date:"U" }}">{% if c.last_error %}<span class="pill pill-fail" data-tip="{{ c.last_error }}" tabindex="0">{% translate "Fehler" %}</span>{% elif c.last_sent_at %}<span class="muted">{{ c.last_sent_at|date:"d.m.Y H:i" }}</span>{% else %}<span class="muted">–</span>{% endif %}</td>
       {% if may_edit %}<td class="c"><div class="row-actions">
         <form method="post" action="{% url 'notifications:test' project.slug c.pk %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-icon" aria-label="{% translate "Testnachricht senden" %}" data-tip="{% translate "Testnachricht senden" %}">{% icon "send" %}</button></form>
         <a class="btn btn-small btn-icon" href="{% url 'notifications:edit' project.slug c.pk %}" aria-label="{% translate "Bearbeiten" %}" data-tip="{% translate "Bearbeiten" %}">{% icon "edit" %}</a>
@@ -24,7 +24,25 @@
     </tr>{% endfor %}</tbody>
   </table>
   {% else %}
-  <p class="empty">{% translate "Noch keine Kanäle" %}</p>
+  {% url 'notifications:create' project.slug as empty_url %}{% if may_edit %}{% include "ui/_empty.html" with icon="bell" title=_("Noch keine Kanäle") text=_("Beginne mit einem Kanal nur für Fehler, sonst liest bald niemand mehr mit") url=empty_url label=_("Neuer Kanal") only %}{% else %}{% include "ui/_empty.html" with icon="bell" title=_("Noch keine Kanäle") text=_("Beginne mit einem Kanal nur für Fehler, sonst liest bald niemand mehr mit") only %}{% endif %}
   {% endif %}
+</section>
+<section class="card">
+  <div class="card-head"><h2>{% translate "Alarme" %}{% info _("Tachyon prüft alle 5 Minuten und meldet nur den Wechsel: wenn der Alarm auslöst und wenn der Wert wieder in Ordnung ist") %}</h2>{% if may_edit %}<a class="btn btn-small" href="{% url 'dashboards:alert_create' project.slug %}">{% icon "plus" %}{% translate "Neuer Alarm" %}</a>{% endif %}</div>
+  {% if alerts %}
+  <table class="table">
+    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Bedingung" %}</th><th>{% translate "Zeitraum" %}</th><th>{% translate "Aktueller Wert" %}</th><th>{% translate "Status" %}</th>{% if may_edit %}<th class="c">{% translate "Aktion" %}</th>{% endif %}</tr></thead>
+    <tbody>{% for r in alerts %}<tr{% if not r.a.enabled %} class="row-off"{% endif %}>
+      <td><b>{{ r.a.name }}</b></td>
+      <td><span>{{ r.metric }} {{ r.a.get_direction_display }} {{ r.limit }}{% if r.a.template or r.a.inventory %} <span class="muted">({{ r.a.template }}{% if r.a.template and r.a.inventory %}, {% endif %}{{ r.a.inventory }})</span>{% endif %}</span></td>
+      <td data-sort="{{ r.a.hours }}">{{ r.a.get_hours_display }}</td>
+      <td>{{ r.value }}</td>
+      <td data-sort="{% if not r.a.enabled %}{% elif not r.a.checked_at %}c{% elif r.a.state == "firing" %}a{% else %}b{% endif %}">{% if not r.a.enabled %}<span class="pill">{% translate "Inaktiv" %}</span>{% elif not r.a.checked_at %}<span class="muted">{% translate "Noch nicht geprüft" %}</span>{% elif r.a.state == "firing" %}<div class="pills"><span class="pill pill-fail">{{ r.a.get_state_display }}</span> <span class="muted">{{ r.a.changed_at|ago }}</span></div>{% else %}<span class="pill pill-ok">{{ r.a.get_state_display }}</span>{% endif %}</td>
+      {% if may_edit %}<td class="c"><div class="row-actions"><a class="btn btn-small btn-icon" href="{% url 'dashboards:alert_edit' project.slug r.a.pk %}" aria-label="{% translate "Bearbeiten" %}" data-tip="{% translate "Bearbeiten" %}">{% icon "edit" %}</a>
+        <form method="post" action="{% url 'dashboards:alert_delete' project.slug r.a.pk %}" data-confirm="{% blocktranslate with name=r.a.name %}Alarm «{{ name }}» löschen?{% endblocktranslate %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Löschen" %}" data-tip="{% translate "Löschen" %}">{% icon "trash" %}</button></form></div></td>{% endif %}
+    </tr>{% endfor %}</tbody>
+  </table>
+  {% if not channels %}<p class="muted table-note">{% translate "Ohne Kanal wird nichts gesendet, der Status ist nur hier sichtbar" %}</p>{% endif %}
+  {% else %}<p class="empty">{% translate "Noch keine Alarme" %}</p>{% endif %}
 </section>
 {% endblock %}

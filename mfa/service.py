@@ -18,9 +18,11 @@ from webauthn.helpers import base64url_to_bytes, bytes_to_base64url
 from webauthn.helpers.exceptions import WebAuthnException
 from webauthn.helpers.structs import (
     AttestationConveyancePreference,
+    AuthenticatorAttachment,
     AuthenticatorSelectionCriteria,
     AuthenticatorTransport,
     PublicKeyCredentialDescriptor,
+    PublicKeyCredentialHint,
     ResidentKeyRequirement,
     UserVerificationRequirement,
 )
@@ -82,10 +84,14 @@ def key_registration_options(user) -> tuple[str, bytes]:
         timeout=KEY_TIMEOUT_MS,
         attestation=AttestationConveyancePreference.NONE,
         authenticator_selection=AuthenticatorSelectionCriteria(
+            # Nur externe Keys (YubiKey usw.), nicht Windows Hello oder Touch ID: der Faktor soll ein Gerät sein,
+            # das man in der Hand hat und berühren muss
+            authenticator_attachment=AuthenticatorAttachment.CROSS_PLATFORM,
             resident_key=ResidentKeyRequirement.DISCOURAGED,
             user_verification=UserVerificationRequirement.PREFERRED,
         ),
         exclude_credentials=_descriptors(user),
+        hints=[PublicKeyCredentialHint.SECURITY_KEY],
     )
     return webauthn.options_to_json(opts), opts.challenge
 
@@ -100,6 +106,11 @@ def register_key(user, credential, challenge: bytes, name: str) -> SecurityKey:
         )
     except (WebAuthnException, ValueError, TypeError, KeyError) as exc:
         raise KeyRejected(_("Security-Key konnte nicht registriert werden")) from exc
+    # Windows Hello, Touch ID und Passkeys im Handy-Speicher melden sich als «platform»: nur externe Keys zulassen
+    if isinstance(credential, dict) and credential.get("authenticatorAttachment") == "platform":
+        raise KeyRejected(
+            _("Das war Windows Hello oder ein eingebauter Schlüssel. Bitte einen externen Security-Key verwenden")
+        )
     cred_id = bytes_to_base64url(v.credential_id)
     transports = []
     if isinstance(credential, dict) and isinstance(credential.get("response"), dict):

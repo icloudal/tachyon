@@ -1,6 +1,7 @@
 from django.contrib.auth.decorators import login_required
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
@@ -8,7 +9,7 @@ from audit.record import record
 from playbooks.forms import TemplateForm
 from playbooks.models import Template
 from projects.permissions import can, get_project_or_404
-from repos.git import GitError, list_role_tasks
+from repos.git import GitError
 from repos.models import Repository
 
 
@@ -50,7 +51,10 @@ def template_copy(request, slug, pk):
     copy.pk = copy.id = None
     copy._state.adding = True
     copy.name, copy.created_by = name, request.user
+    copy.callback_uid, copy.callback_key_hash = None, ""  # jede Kopie braucht eine eigene Adresse und Schlüssel
     copy.save()
+    copy.extra_credentials.set(src.extra_credentials.all())
+    copy.extra_ssh_credentials.set(src.extra_ssh_credentials.all())
     record(
         "template.copy",
         actor=request.user,
@@ -74,6 +78,7 @@ def template_edit(request, slug, pk=None):
         if is_new:
             obj.created_by = request.user
         obj.save()
+        form.save_m2m()  # Mehrfachauswahl: weitere SSH-Keys und Credentials eigener Typen
         record(
             "template.create" if is_new else "template.update",
             actor=request.user,
@@ -100,21 +105,65 @@ def template_delete(request, slug, pk):
 @login_required
 @require_GET
 def template_roles(request, slug):
-    """Rollen und Task-Dateien des gewählten Repositorys als Auswahllisten (htmx)"""
+    """Auswahlwerte aus dem gewählten Repository (Playbooks, Rollen, Task-Dateien, Tags) und Gruppen/Hosts
+    des gewählten Inventories (htmx). Lädt automatisch, sobald Repository oder Inventory wechseln"""
+    from inventories.models import Inventory
+    from repos.options import inventory_patterns, template_options
+    from repos.views import _snapshot
+
     project = get_project_or_404(request.user, slug, "edit")
+    if not request.GET.get("repository"):
+        return render(request, "playbooks/_roles.html", {"project": project})
     try:
         repo_id = int(request.GET.get("repository", ""))
     except ValueError:
         raise Http404 from None
     repo = get_object_or_404(Repository, pk=repo_id, project=project)
-    error, roles = "", {}
+    error, opts = "", {"playbooks": [], "roles": {}, "tags": [], "missing": 0, "commit": ""}
     try:
-        roles = list_role_tasks(repo)
+        opts = template_options(_snapshot(repo, refresh=request.GET.get("neu") == "1"))
     except GitError as exc:
         error = str(exc)
-    tasks = sorted({t for files in roles.values() for t in files})
+    inv = None
+    if (inv_id := request.GET.get("inventory", "")).isdigit():
+        inv = Inventory.objects.filter(pk=int(inv_id), project=project).first()
+    patterns = inventory_patterns(inv, lambda r: _snapshot(r, refresh=False)) if inv else []
+    tasks = sorted({t for files in opts["roles"].values() for t in files})
     return render(
         request,
         "playbooks/_roles.html",
-        {"repo": repo, "roles": roles, "tasks": tasks, "error": error},
+        {
+            "project": project,
+            "repo": repo,
+            "roles": opts["roles"],
+            "tasks": tasks,
+            "playbooks": opts["playbooks"],
+            "tags": opts["tags"],
+            "missing": opts["missing"],
+            "commit": opts["commit"],
+            "inv": inv,
+            "patterns": patterns,
+            "error": error,
+        },
     )
+
+
+@login_required
+@require_POST
+def template_callback(request, slug, pk):
+    """Provisioning-Callback einschalten, neuen Schlüssel erzeugen oder ausschalten"""
+    project = get_project_or_404(request.user, slug, "edit")
+    t = get_object_or_404(Template, pk=pk, project=project)
+    action = request.POST.get("action")
+    if action == "disable":
+        t.callback_key_hash = ""
+        t.save(update_fields=["callback_key_hash"])
+        record("template.callback_disable", actor=request.user, project=project, target=t.name, request=request)
+        return redirect("playbooks:edit", slug=slug, pk=pk)
+    if action not in ("enable", "rotate"):
+        raise Http404
+    raw = t.new_callback_key()
+    t.save(update_fields=["callback_uid", "callback_key_hash"])
+    record("template.callback_key", actor=request.user, project=project, target=t.name, request=request)
+    url = request.build_absolute_uri(reverse("callback", args=[t.callback_uid]))
+    return render(request, "playbooks/callback.html", {"project": project, "t": t, "key": raw, "callback_url": url})

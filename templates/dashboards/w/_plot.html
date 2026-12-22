@@ -1,0 +1,8 @@
+{% load ui i18n %}<div class="chart-plot">
+    <svg viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="{{ w.heading }}"><defs><linearGradient id="f{{ x.uid }}" class="s1" x1="0" y1="0" x2="0" y2="1"><stop class="fo-{{ x.fade }}" offset="0"/><stop class="fo-end" offset="1"/></linearGradient></defs>
+      <line class="grid" x1="0" x2="1000" y1="0" y2="0" vector-effect="non-scaling-stroke"/><line class="grid" x1="0" x2="1000" y1="50" y2="50" vector-effect="non-scaling-stroke"/><line class="grid base" x1="0" x2="1000" y1="100" y2="100" vector-effect="non-scaling-stroke"/>
+      {% for b in c.bars %}<rect class="fill {{ b.cls }}" x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" vector-effect="non-scaling-stroke"/>{% endfor %}{% for p in c.paths %}{% if p.area %}<path {% if c.single %}fill="url(#f{{ x.uid }})"{% else %}class="fill layer {{ p.cls }} fa-{{ w.opts.fill }}"{% endif %} d="{{ p.area }}"/>{% endif %}{% if c.single or not p.area or w.opts.fill %}<path class="line {{ p.cls }}" d="{{ p.line }}" vector-effect="non-scaling-stroke"/>{% endif %}{% endfor %}</svg>
+    <svg class="chart-dots" aria-hidden="true">{% for p in c.paths %}{% for d in p.dots %}<circle class="{{ p.cls }}" cx="{{ d.x }}" cy="{{ d.y }}" r="3.5"/>{% endfor %}{% endfor %}</svg>
+    {% for t in c.ticks %}<span class="tick {{ t.cls }}" aria-hidden="true">{{ t.text }}</span>{% endfor %}
+    <div class="trend-hit">{% for a in c.cols %}<a href="{{ a.url }}" data-tip="{{ a.tip }}"{% if not c.single %} data-marks="{{ a.marks }}"{% endif %} aria-label="{{ a.tip }}"></a>{% endfor %}</div>
+  </div>

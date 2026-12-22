@@ -18,6 +18,8 @@ import yaml
 from django.conf import settings
 from django.utils.translation import gettext as _
 
+from tachyon import safeyaml
+
 
 class InventoryError(Exception):
     pass
@@ -44,7 +46,7 @@ class InventoryTree:
 
 def _check_yaml(content: str) -> None:
     try:
-        data = yaml.safe_load(content)
+        data = safeyaml.safe_load(content)
     except yaml.YAMLError as exc:
         raise InventoryError(_("YAML ungültig: %(error)s") % {"error": exc}) from exc
     if isinstance(data, dict) and "plugin" in data:

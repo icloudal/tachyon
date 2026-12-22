@@ -164,3 +164,94 @@ def list_role_tasks(repo) -> dict[str, list[str]]:
         if m := ROLE_TASK_FILE.fullmatch(path):
             roles.setdefault(m.group("role"), set()).add(m.group("tasks"))
     return {role: sorted(tasks) for role, tasks in sorted(roles.items())}
+
+
+SNAPSHOT_MAX_FILES = 5000
+SNAPSHOT_TEXT_MAX = 256 * 1024  # einzelne Datei
+SNAPSHOT_TEXT_TOTAL = 6 * 1024 * 1024  # alle Texte zusammen
+TEXT_SUFFIXES = (
+    ".yml", ".yaml", ".cfg", ".ini", ".j2", ".json", ".md", ".txt", ".py", ".sh", ".ps1", ".conf", ".toml",
+    ".rst", ".service", ".xml", ".csv", ".tmpl", ".env.example",
+)  # fmt: skip
+TEXT_NAMES = (
+    "hosts",
+    "inventory",
+    "Makefile",
+    "LICENSE",
+    "README",
+    ".gitignore",
+    ".gitattributes",
+    ".ansible-lint",
+    ".yamllint",
+)
+
+
+def _is_text_name(path: str) -> bool:
+    name = path.rsplit("/", 1)[-1]
+    return name.endswith(TEXT_SUFFIXES) or name in TEXT_NAMES or "." not in name
+
+
+def snapshot(repo) -> dict:
+    """Stand des Branches zum Anschauen: Commit, alle Dateien mit Grösse und die Inhalte kleiner Textdateien.
+    Nur lesen (clone ohne checkout, ls-tree, cat-file): nichts aus dem Repository wird ausgeführt"""
+    _check_url(repo.url)
+    timeout = int(getattr(settings, "TACHYON_GIT_CLONE_TIMEOUT", 120))
+    with git_env(repo) as (env, work, secrets):
+        dest = work / "repo"
+        run_git(
+            ["clone", "--quiet", "--depth", "1", "--single-branch", "--no-checkout", "--branch", repo.branch, "--",
+             repo.url, str(dest)],
+            env, work, secrets, timeout=timeout,
+        )  # fmt: skip
+        commit = run_git(["-C", str(dest), "rev-parse", "HEAD"], env, work, secrets).strip()
+        listing = run_git(["-C", str(dest), "ls-tree", "-r", "-l", "--full-tree", "HEAD"], env, work, secrets)
+        files: list[tuple[str, int]] = []
+        wanted: list[tuple[str, str]] = []
+        total = 0
+        truncated = False
+        modules: list[str] = []
+        for line in listing.splitlines():
+            meta, _sep, path = line.partition("\t")
+            parts = meta.split()
+            if len(parts) == 4 and parts[0] == "160000":
+                modules.append(path)
+            if len(parts) != 4 or parts[1] != "blob":
+                continue
+            if len(files) >= SNAPSHOT_MAX_FILES:
+                truncated = True
+                break
+            size = int(parts[3]) if parts[3].isdigit() else 0
+            files.append((path, size))
+            if (
+                parts[0] != "120000"
+                and size <= SNAPSHOT_TEXT_MAX
+                and _is_text_name(path)
+                and total + size <= SNAPSHOT_TEXT_TOTAL
+            ):
+                wanted.append((parts[2], path))
+                total += size
+        texts: dict[str, str] = {}
+        if wanted:
+            binary = shutil.which(getattr(settings, "TACHYON_GIT_BINARY", "git"), path=env.get("PATH")) or "git"
+            proc = subprocess.run(  # noqa: S603 (feste Argumente, Objekt-IDs aus ls-tree)
+                [binary, "-C", str(dest), "cat-file", "--batch"],
+                input="".join(f"{oid}\n" for oid, _p in wanted).encode(),
+                capture_output=True, env=env, cwd=work, timeout=timeout, check=False,
+            )  # fmt: skip
+            data = proc.stdout
+            pos = 0
+            for _oid, path in wanted:
+                end = data.find(b"\n", pos)
+                if end < 0:
+                    break
+                header = data[pos:end].split()
+                if len(header) != 3 or header[1] != b"blob":
+                    break
+                size = int(header[2])
+                blob = data[end + 1 : end + 1 + size]
+                pos = end + 1 + size + 1
+                if b"\0" in blob[:8000]:
+                    continue
+                texts[path] = blob.decode("utf-8", "replace")
+    return {"commit": commit, "files": files, "texts": texts, "truncated": truncated,
+            "submodules": modules, "load_submodules": repo.submodules, "load_lfs": repo.lfs}  # fmt: skip
