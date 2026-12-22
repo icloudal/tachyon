@@ -119,7 +119,7 @@ def template_roles(request, slug):
     except ValueError:
         raise Http404 from None
     repo = get_object_or_404(Repository, pk=repo_id, project=project)
-    error, opts = "", {"playbooks": [], "roles": {}, "tags": [], "missing": 0, "commit": ""}
+    error, opts = "", {"playbooks": [], "systems": {}, "roles": {}, "tags": [], "missing": 0, "commit": ""}
     try:
         opts = template_options(_snapshot(repo, refresh=request.GET.get("neu") == "1"))
     except GitError as exc:
@@ -135,6 +135,7 @@ def template_roles(request, slug):
         {
             "project": project,
             "repo": repo,
+            "systems": opts["systems"],
             "roles": opts["roles"],
             "tasks": tasks,
             "playbooks": opts["playbooks"],

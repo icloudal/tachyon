@@ -62,7 +62,7 @@ def credential_edit(request, slug, pk=None):
     return render(
         request,
         "credentials/edit.html",
-        {"project": project, "form": form, "custom_types": CredentialType.objects.all() if instance is None else []},
+        {"project": project, "form": form},
     )
 
 

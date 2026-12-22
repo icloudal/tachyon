@@ -6,7 +6,7 @@
       </svg>
       <div class="donut-center">
         {% if d.rate is None %}<b class="donut-rate">–</b><span>{% translate "Noch keine abgeschlossenen Jobs" %}</span>
-        {% else %}<b class="donut-rate">{{ d.rate }}%</b><span>{% translate "Erfolgsquote" %}<br>{% blocktranslate with ok=d.counts.success total=d.scored %}{{ ok }} von {{ total }} Jobs{% endblocktranslate %}</span>{% endif %}
+        {% else %}<b class="donut-rate">{{ d.rate }} %</b><span>{% translate "Erfolgsquote" %}<br>{% blocktranslate with ok=d.counts.success total=d.scored %}{{ ok }} von {{ total }} Jobs{% endblocktranslate %}</span>{% endif %}
       </div>
     </div>
 </div>{% endwith %}

@@ -10,6 +10,21 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ### Added
 
+- **All jobs**: one list over all projects with status, period, project and search, in the navigation.
+- Select several jobs to rerun or stop them, or several schedules to pause them. Every job is checked and logged one by
+  one; the dialog lists what is affected.
+- Forms ask before you leave them with unsaved changes.
+- Job page: optional browser notification when the job is done, and the result in the tab title.
+- Choose hosts by group: groups open to show their hosts, a selected group covers all of them.
+- Search shows results while typing; a job template opens the start form directly.
+- Inventories from a repository: the path field suggests the inventory files.
+- Job templates have a **target system** (Linux, Windows, macOS, network devices, mixed): the form only shows the
+  sign-in fields that fit. Roles are marked as Linux or Windows, with a warning if they do not match the target.
+- Windows: credential type **Windows (WinRM)** and the package `pywinrm` in the runner. Custom credential types are now
+  part of the list of kinds.
+- Dashboards: up to three styles per chart type that alternate automatically, one color per metric, errors always red, and
+  details (previous period, highest, lowest, average) in tall number widgets.
+- Account › Security shows your recent sign-ins. The repository page starts with the README.
 - Releases: `scripts/release.py` sets the version everywhere and closes the changelog; a tag creates the images and the
   GitHub release. Branches, pull requests and tags are described in `docs/operations/releasing.md`.
 - Schedules: suggestions for the cron expression, the next three runs while typing, and the expression in words in the list.
@@ -277,6 +292,9 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ### Fixed
 
+- Tall number widgets stretched their curve, and the marker under the mouse did not match it.
+- Tooltips: one design everywhere instead of the box of the browser, never cut off at an edge.
+- Slideshow: the progress bar runs evenly and pauses without jumping.
 - The start page asked the database five times per project for the first steps; now once for all projects.
 - «Hosts affected» in the overview counted every host with a job instead of the hosts with errors.
 - Workflow editor: labels of the new step were centred above their fields.

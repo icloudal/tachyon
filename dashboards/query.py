@@ -76,7 +76,13 @@ COLORS = {
     "5": gettext_lazy("Pink"), "6": gettext_lazy("Violett"), "7": gettext_lazy("Grün"),
 }  # fmt: skip
 STYLES = {
-    "color": {"": gettext_lazy("Wie Dashboard"), **COLORS},
+    "look": {
+        "": gettext_lazy("Automatisch"),
+        "1": gettext_lazy("Variante 1"),
+        "2": gettext_lazy("Variante 2"),
+        "3": gettext_lazy("Variante 3"),
+    },
+    "color": {"": gettext_lazy("Automatisch"), **COLORS},
     "curve": {"smooth": gettext_lazy("Weich"), "linear": gettext_lazy("Gerade"), "step": gettext_lazy("Stufen")},
     "width": {"1": "1", "2": "2", "3": "3", "4": "4"},
     "dash": {
@@ -95,10 +101,15 @@ STYLES = {
     "points": {"auto": gettext_lazy("Automatisch"), "on": gettext_lazy("Immer"), "off": gettext_lazy("Nie")},
     "legend": {"bottom": gettext_lazy("Unten"), "right": gettext_lazy("Rechts"), "off": gettext_lazy("Ausblenden")},
 }
+# So viele Darstellungen gibt es pro Diagrammtyp. «Automatisch» wechselt sie innerhalb eines Dashboards ab
+LOOKS = {"number": 3, "ranking": 3, "donut": 2, "gauge": 2, "timeline": 2}
+# Automatische Farbe: jeder Messwert hat überall dieselbe, Fehler sind immer rot
+METRIC_COLOR = {"failed": "bad", "changed": "4", "avg": "6", "max": "6", "sum": "6", "wait": "3"}
 DEFAULTS = {
     "visual": "bars", "metric": "jobs", "group": "", "top": 5, "status": "", "mode": "", "template": "",
     "inventory": "", "host": "", "warn": None, "crit": None,
-    "color": "", "curve": "smooth", "width": "2", "dash": "solid", "fill": "", "points": "auto", "legend": "bottom",
+    "look": "", "color": "",
+    "curve": "smooth", "width": "2", "dash": "solid", "fill": "", "points": "auto", "legend": "bottom",
 }  # fmt: skip
 
 
@@ -145,6 +156,15 @@ def clean_opts(raw) -> dict:
     if out["visual"] in ("line", "area", "bars", "donut"):
         out["top"] = min(out["top"], MAX_COLORS)
     return out
+
+
+def color_of(opts: dict) -> str:
+    """Automatische Farbe eines Diagramms; mit Gruppierung im Verlauf hat jede Reihe schon ihre eigene"""
+    if opts.get("color") or opts.get("visual") in ("donut", "timeline", "table"):
+        return ""
+    if opts.get("group") and opts.get("visual") != "ranking":
+        return ""
+    return METRIC_COLOR.get(opts.get("metric"), "")
 
 
 def title(opts: dict) -> str:
@@ -510,6 +530,7 @@ def _over_time(q: Query, opts, unit) -> dict:
         "paths": paths,
         "bars": bars,
         "single": not opts["group"],
+        "points": [(v, _labels(q.rng, *spans[i])[0]) for i, v in enumerate(values[""])] if not opts["group"] else [],
         "ticks": [{"cls": c, "text": fmt(peak * f, unit)} for c, f in (("t0", 0), ("t1", 0.5), ("t2", 1))],
         "legend": [
             {
@@ -590,7 +611,9 @@ def _donut(q, opts, unit) -> dict:
         arcs.append(
             {
                 "cls": colors[k], "dash": f"{length - gap:.2f} {DONUT_C - length + gap:.2f}",
-                "offset": f"{-offset:.2f}", "tip": f"{tip}\n{share}: {round(100 * values[k] / whole)} %",
+                "offset": f"{-offset:.2f}", "x": f"{100 * offset / DONUT_C:.2f}",
+                "w": f"{max(0.4, 100 * length / DONUT_C - (0.4 if len(keys) > 1 else 0)):.2f}",
+                "tip": f"{tip}\n{share}: {round(100 * values[k] / whole)} %",
             }
         )  # fmt: skip
         offset += length
@@ -642,11 +665,28 @@ def _number(q, opts, unit) -> dict:
             "text": sign + (f"{abs(round(diff))}" if unit == "percent" else fmt(abs(diff), unit)),
             "cls": "" if not direction or not round(diff, 1) else "is-good" if diff * direction > 0 else "is-bad",
         }
-    spark = _over_time(q, {**opts, "visual": "area", "group": "", "points": "off"}, unit)
+    look = opts["look"]
+    style = {"2": {"visual": "bars"}, "3": {"visual": "line", "curve": "step"}}.get(look, {"visual": "area"})
+    spark = _over_time(q, {**opts, "group": "", "points": "off", **style}, unit)
     return {
+        "more": _number_more(spark["points"], before, unit),
         "value": fmt(now, unit), "tone": _tone(now, opts, unit), "delta": delta, "spark": spark, "empty": False,
         "url": q.link(), "data": spark["data"],
     }  # fmt: skip
+
+
+def _number_more(points, before, unit) -> list[dict]:
+    """Einordnung der Zahl, sichtbar sobald das Widget hoch genug ist"""
+    known = [p for p in points if p[0] is not None]
+    rows = [{"name": _("Vorzeitraum"), "value": fmt(before, unit), "at": ""}]
+    if len(known) > 1:
+        high, low = max(known, key=lambda p: p[0]), min(known, key=lambda p: p[0])
+        rows += [
+            {"name": _("Höchster Wert"), "value": fmt(high[0], unit), "at": high[1]},
+            {"name": _("Tiefster Wert"), "value": fmt(low[0], unit), "at": low[1]},
+            {"name": _("Durchschnitt"), "value": fmt(sum(p[0] for p in known) / len(known), unit), "at": ""},
+        ]
+    return rows
 
 
 def _gauge(q, opts, unit) -> dict:

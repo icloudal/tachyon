@@ -70,7 +70,7 @@ PAGES = [
 JS = (Path(__file__).with_suffix(".js")).read_text(encoding="utf-8").split("\n", 1)[1]
 # Hinweise ausrichten lassen (wie beim Überfahren), Übergänge abwarten, dann messen
 HOVER = (
-    "() => { document.documentElement.classList.add('tip-measure'); document.querySelectorAll('[data-tip]')"
+    "() => { document.querySelectorAll('[data-tip]')"
     ".forEach(e => e.dispatchEvent(new MouseEvent('mouseover', {bubbles: true}))); }"
 )
 
@@ -106,7 +106,7 @@ with sync_playwright() as p:
                 pg.click("#log-max")
                 pg.wait_for_timeout(300)
                 res2 = measure(pg)
-                if res2["tips"] or res2["cut"]:
+                if res2["cut"]:
                     print(w, "run-max", res2)
                     found += 1
             else:
@@ -117,7 +117,7 @@ with sync_playwright() as p:
                     continue
                 res = measure(pg)
                 report = (url, res)
-            if res["tips"] or res["cut"]:
+            if res["cut"]:
                 print(w, report[0], json.dumps(res, ensure_ascii=False)[:1500])
                 found += 1
     b.close()

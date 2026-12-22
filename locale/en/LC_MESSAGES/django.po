@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 18:58+0100\n"
+"POT-Creation-Date: 2026-12-22 20:16+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: en\n"
@@ -854,15 +854,6 @@ msgstr "Host"
 msgid "Gestartet von"
 msgstr "Started by"
 
-msgid "Job-Template enthält"
-msgstr "Job template contains"
-
-msgid "Inventory enthält"
-msgstr "Inventory contains"
-
-msgid "Host enthält"
-msgstr "Host contains"
-
 msgid "Wochentag"
 msgstr "Weekday"
 
@@ -986,6 +977,12 @@ msgstr "Notify when the value is"
 msgid "Quote in Prozent, Dauer in Minuten, sonst eine Anzahl"
 msgstr "Rate in percent, duration in minutes, otherwise a count"
 
+msgid "Job-Template enthält"
+msgstr "Job template contains"
+
+msgid "Inventory enthält"
+msgstr "Inventory contains"
+
 msgid "Erst ab so vielen Jobs"
 msgstr "Only from this many jobs"
 
@@ -1046,8 +1043,14 @@ msgstr "Run time (total)"
 msgid "Wartezeit bis zum Start"
 msgstr "Waiting time before start"
 
-msgid "Wie Dashboard"
-msgstr "Same as dashboard"
+msgid "Variante 1"
+msgstr "Style 1"
+
+msgid "Variante 2"
+msgstr "Style 2"
+
+msgid "Variante 3"
+msgstr "Style 3"
 
 msgid "Weich"
 msgstr "Smooth"
@@ -1108,6 +1111,18 @@ msgstr "Start"
 
 msgid "Anteil"
 msgstr "Share"
+
+msgid "Vorzeitraum"
+msgstr "Previous period"
+
+msgid "Höchster Wert"
+msgstr "Highest"
+
+msgid "Tiefster Wert"
+msgstr "Lowest"
+
+msgid "Durchschnitt"
+msgstr "Average"
 
 msgid "Warnung ab"
 msgstr "Warning at"
@@ -1632,6 +1647,18 @@ msgstr "Sign-in expired, please sign in again"
 msgid "Für dieses Konto ist kein Security-Key registriert"
 msgstr "No security key is registered for this account"
 
+msgid "Authenticator"
+msgstr "Authenticator"
+
+msgid "Recovery-Code"
+msgstr "Recovery code"
+
+msgid "Security-Key"
+msgstr "Security key"
+
+msgid "Single Sign-on"
+msgstr "Single sign-on"
+
 #, python-format
 msgid "%(app)s Recovery-Codes für %(user)s"
 msgstr "%(app)s recovery codes for %(user)s"
@@ -1816,6 +1843,13 @@ msgstr ""
 "File from tasks/ without .yml, e.g. audit. Empty: main. The role's defaults "
 "and vars apply"
 
+msgid ""
+"Zeigt nur die passenden Felder. Linux gilt für alle Distributionen (Debian, "
+"Ubuntu, RHEL, SUSE …). Gemischt zeigt alles"
+msgstr ""
+"Shows only the fields that fit. Linux covers all distributions (Debian, "
+"Ubuntu, RHEL, SUSE …). Mixed shows everything"
+
 msgid "Optional, z. B. web-0* oder web:!web-03"
 msgstr "Optional, e.g. web-0* or web:!web-03"
 
@@ -1841,6 +1875,14 @@ msgid "Bei gleichem Namen gilt der Wert hier vor dem aus dem Environment"
 msgstr ""
 "If a name exists in both, the value here wins over the one from the "
 "environment"
+
+msgid "Anmeldung mit Benutzer und Passwort"
+msgstr "Sign-in with user and password"
+
+msgid ""
+"Credential eines Typs, der ansible_password setzt, z. B. «Windows (WinRM)»"
+msgstr ""
+"Credential of a type that sets ansible_password, e.g. “Windows (WinRM)”"
 
 msgid "Was ausführen"
 msgstr "What to run"
@@ -2001,6 +2043,12 @@ msgstr "Run a playbook"
 msgid "Rolle ausführen"
 msgstr "Run a role"
 
+msgid "Netzwerkgeräte"
+msgstr "Network devices"
+
+msgid "Gemischt"
+msgstr "Mixed"
+
 msgid "Playbook"
 msgstr "Playbook"
 
@@ -2009,6 +2057,9 @@ msgstr "Role"
 
 msgid "Task-Datei der Rolle"
 msgstr "Task file of the role"
+
+msgid "Zielsystem"
+msgstr "Target system"
 
 msgid "SSH-Key für die Hosts"
 msgstr "SSH key for the hosts"
@@ -2616,6 +2667,32 @@ msgstr "Invalid host pattern"
 msgid "Lege zuerst ein Inventory an"
 msgstr "Create an inventory first"
 
+#, python-format
+msgid "%(n)s weiterer"
+msgid_plural "%(n)s weitere"
+msgstr[0] "%(n)s more"
+msgstr[1] "%(n)s more"
+
+#, python-format
+msgid "Nicht möglich: %(list)s"
+msgstr "Not possible: %(list)s"
+
+#, python-format
+msgid "Bitte 1 bis %(n)s Einträge auswählen"
+msgstr "Please select 1 to %(n)s entries"
+
+#, python-format
+msgid "%(n)s Job gestartet"
+msgid_plural "%(n)s Jobs gestartet"
+msgstr[0] "%(n)s job started"
+msgstr[1] "%(n)s jobs started"
+
+#, python-format
+msgid "%(n)s Job wird gestoppt"
+msgid_plural "%(n)s Jobs werden gestoppt"
+msgstr[0] "%(n)s job is being stopped"
+msgstr[1] "%(n)s jobs are being stopped"
+
 msgid "Commit"
 msgstr "Commit"
 
@@ -2656,6 +2733,36 @@ msgid ""
 msgstr ""
 "DNS resolution failed: set ansible_host in the inventory to an IP address or"
 " FQDN"
+
+msgid ""
+"Kein Host passt zum Limit: Schreibweise mit dem Inventory vergleichen. «Aus "
+"Inventory wählen» beim Feld Limit zeigt die richtigen Namen"
+msgstr ""
+"No host matches the limit: compare the spelling with the inventory. “Choose "
+"from inventory” at the Limit field shows the correct names"
+
+msgid ""
+"No route to host: Der Host ist ausgeschaltet, hat eine andere IP-Adresse "
+"oder eine Firewall lehnt ab"
+msgstr ""
+"No route to host: the host is turned off, has a different IP address, or a "
+"firewall rejects the connection"
+
+msgid ""
+"WinRM über HTTPS (Port 5986) antwortet nicht. Zeigt «winrm enumerate "
+"winrm/config/listener» auf dem Server nur HTTP, im Inventory ansible_port: "
+"5985 setzen oder einen HTTPS-Listener einrichten"
+msgstr ""
+"WinRM over HTTPS (port 5986) does not answer. If “winrm enumerate "
+"winrm/config/listener” on the server only shows HTTP, set ansible_port: 5985"
+" in the inventory or create an HTTPS listener"
+
+msgid ""
+"WinRM lehnt die Anmeldung ab: Benutzer (DOMÄNE\\Benutzer) und Passwort im "
+"Credential prüfen, das Konto braucht Administratorrechte auf dem Server"
+msgstr ""
+"WinRM rejects the sign-in: check user (DOMAIN\\user) and password in the "
+"credential; the account needs administrator rights on the server"
 
 msgctxt "job output"
 msgid "Fehler"
@@ -2733,11 +2840,20 @@ msgstr ""
 msgid "Der Job ist noch nicht beendet"
 msgstr "The job has not finished yet"
 
+msgid "Das Repository wurde gelöscht, Rerun nicht möglich"
+msgstr "The repository was deleted, rerun is not possible"
+
+msgid "Das Inventory wurde gelöscht, Rerun nicht möglich"
+msgstr "The inventory was deleted, rerun is not possible"
+
 msgid "Das Job-Template wurde gelöscht, Rerun nicht möglich"
 msgstr "The job template was deleted, rerun not possible"
 
 msgid "Keine fehlgeschlagenen Hosts in diesem Job"
 msgstr "No failed hosts in this job"
+
+msgid "Der Job ist schon beendet"
+msgstr "The job has already finished"
 
 msgid "leerer Eintrag"
 msgstr "empty entry"
@@ -2839,6 +2955,21 @@ msgstr "Earlier than or equal to the start time: ends on the next day"
 
 msgid "Ende"
 msgstr "End"
+
+msgid "Nichts geändert"
+msgstr "Nothing changed"
+
+#, python-format
+msgid "%(n)s Zeitplan eingeschaltet"
+msgid_plural "%(n)s Zeitpläne eingeschaltet"
+msgstr[0] "%(n)s schedule turned on"
+msgstr[1] "%(n)s schedules turned on"
+
+#, python-format
+msgid "%(n)s Zeitplan pausiert"
+msgid_plural "%(n)s Zeitpläne pausiert"
+msgstr[0] "%(n)s schedule paused"
+msgstr[1] "%(n)s schedules paused"
 
 #, python-format
 msgid "Apply ist gesperrt durch die Sperrzeit «%(name)s»"
@@ -3667,9 +3798,6 @@ msgstr "Action"
 msgid "Authenticator (TOTP)"
 msgstr "Authenticator (TOTP)"
 
-msgid "Security-Key"
-msgstr "Security key"
-
 msgid "Anmeldung über OIDC, den zweiten Faktor prüft der Anmeldedienst"
 msgstr "Signs in via OIDC, the sign-in service checks the second factor"
 
@@ -3893,6 +4021,9 @@ msgstr "Search"
 msgid "Suchen (Taste /)"
 msgstr "Search (key /)"
 
+msgid "Suchergebnisse"
+msgstr "Search results"
+
 msgid "Aktives Projekt"
 msgstr "Active project"
 
@@ -4007,9 +4138,6 @@ msgstr "Project %(name)s"
 #, python-format
 msgid "Typ %(t)s"
 msgstr "Type %(t)s"
-
-msgid "Eigene Typen"
-msgstr "Custom types"
 
 msgid "Geheimnisse werden verschlüsselt gespeichert und nie wieder angezeigt"
 msgstr "Secrets are stored encrypted and never shown again"
@@ -4144,6 +4272,9 @@ msgstr "Chart type"
 msgid "Alle Projekte"
 msgstr "All projects"
 
+msgid "Wie Dashboard"
+msgstr "Same as dashboard"
+
 msgid "Text"
 msgstr "Text"
 
@@ -4165,8 +4296,21 @@ msgstr "Only status"
 msgid "Nur Modus"
 msgstr "Only mode"
 
+msgid "Host enthält"
+msgstr "Host contains"
+
 msgid "Aussehen"
 msgstr "Style"
+
+msgid "Variante"
+msgstr "Style"
+
+msgid ""
+"Automatisch wechselt die Darstellung ab, wenn derselbe Diagrammtyp mehrmals "
+"auf dem Dashboard steht"
+msgstr ""
+"Automatic alternates the style when the same chart type appears more than "
+"once on the dashboard"
 
 msgid "Leitfarbe"
 msgstr "Main colour"
@@ -4265,6 +4409,15 @@ msgstr "Open an exported dashboard (JSON), check it and save it as your own"
 
 msgid "Laden"
 msgstr "Load"
+
+msgid "Alle Jobs"
+msgstr "All jobs"
+
+msgid "Alle Modi"
+msgstr "All modes"
+
+msgid "Suche zurücksetzen"
+msgstr "Reset search"
 
 msgid "Filter entfernen"
 msgstr "Remove filter"
@@ -4831,6 +4984,28 @@ msgstr ""
 msgid "Neue Codes erzeugen"
 msgstr "Create new codes"
 
+msgid "Letzte Anmeldungen"
+msgstr "Recent sign-ins"
+
+msgid ""
+"Die letzten Anmeldungen mit deinem Konto. Erkennst du eine nicht, ändere "
+"sofort dein Passwort und melde dich bei der Administration"
+msgstr ""
+"The most recent sign-ins with your account. If you do not recognize one, "
+"change your password right away and contact your administrator"
+
+msgid "Faktor"
+msgstr "Factor"
+
+msgid "IP-Adresse"
+msgstr "IP address"
+
+msgid "Angemeldet"
+msgstr "Signed in"
+
+msgid "Faktor falsch"
+msgstr "Wrong factor"
+
 msgid ""
 "Scanne den QR-Code mit deinem Authenticator und gib den TOTP-Code ein. Erst "
 "danach ist die Registrierung aktiv"
@@ -4871,9 +5046,6 @@ msgstr "or with a code"
 
 msgid "Code aus der Authenticator-App"
 msgstr "Code from the authenticator app"
-
-msgid "Recovery-Code"
-msgstr "Recovery code"
 
 msgid "Code bestätigen"
 msgstr "Confirm code"
@@ -5011,6 +5183,14 @@ msgstr "Tags in the repository"
 msgid "Aus Repository wählen"
 msgstr "Choose from repository"
 
+#, python-brace-format
+msgid "Benutzt Linux-Module ({m}), die auf Windows nicht laufen"
+msgstr "Uses Linux modules ({m}) that do not run on Windows"
+
+#, python-brace-format
+msgid "Benutzt Windows-Module ({m}), die nur auf Windows laufen"
+msgstr "Uses Windows modules ({m}) that only run on Windows"
+
 msgid "Nicht im Repository gefunden"
 msgstr "Not found in the repository"
 
@@ -5021,8 +5201,8 @@ msgstr "Groups and hosts in %(name)s"
 msgid "Aus Inventory wählen"
 msgstr "Choose from inventory"
 
-msgid "Gruppen"
-msgstr "Groups"
+msgid "Ohne Gruppe"
+msgstr "Without a group"
 
 msgid ""
 "Check-Mode (--check --diff), ändert nichts. Zuerst die Fragen beantworten"
@@ -5386,12 +5566,6 @@ msgid_plural "%(n)s Hinweise"
 msgstr[0] "%(n)s note"
 msgstr[1] "%(n)s notes"
 
-#, python-format
-msgid "%(n)s weiterer"
-msgid_plural "%(n)s weitere"
-msgstr[0] "%(n)s more"
-msgstr[1] "%(n)s more"
-
 msgid "Links eine Datei anklicken, um sie anzusehen"
 msgstr "Click a file on the left to view it"
 
@@ -5433,6 +5607,34 @@ msgid ""
 msgstr ""
 "Connect the Git repository with your playbooks. Its playbooks and roles can "
 "then be selected"
+
+msgid "Jobs stoppen"
+msgstr "Stop jobs"
+
+msgid ""
+"Diese Jobs werden abgebrochen. Bereits ausgeführte Tasks werden nicht "
+"zurückgenommen"
+msgstr ""
+"These jobs will be canceled. Tasks that have already run are not undone"
+
+msgid "Stoppen"
+msgstr "Stop"
+
+msgid "Stop"
+msgstr "Stop"
+
+msgid "Jobs erneut starten"
+msgstr "Rerun jobs"
+
+msgid ""
+"Diese Jobs starten mit denselben Einstellungen neu. Mit Apply werden die "
+"Änderungen auf den Hosts wirklich durchgeführt"
+msgstr ""
+"These jobs start again with the same settings. With Apply, the changes are "
+"really made on the hosts"
+
+msgid "Rerun"
+msgstr "Rerun"
 
 msgid "Was ist schiefgelaufen"
 msgstr "What went wrong"
@@ -5499,6 +5701,10 @@ msgstr "View findings in the repository"
 msgid "ansible-lint prüft nur den Code, auf den Hosts lief nichts"
 msgstr "ansible-lint only checks the code, nothing ran on the hosts"
 
+#, python-format
+msgid "Job #%(n)s auswählen"
+msgstr "Select job #%(n)s"
+
 msgid "Mit dem letzten erfolgreichen Job davor vergleichen"
 msgstr "Compare with the last successful job before it"
 
@@ -5516,14 +5722,8 @@ msgstr ""
 "Job #%(n)s will be canceled. Tasks already run are not rolled back, hosts "
 "can remain in an intermediate state"
 
-msgid "Stoppen"
-msgstr "Stop"
-
 msgid "Wird abgebrochen"
 msgstr "Canceling"
-
-msgid "Stop"
-msgstr "Stop"
 
 msgid "Rerun mit Apply"
 msgstr "Rerun with apply"
@@ -5535,9 +5735,6 @@ msgid ""
 msgstr ""
 "Job #%(n)s will run again with the same settings using apply. The changes "
 "are really made on the hosts"
-
-msgid "Rerun"
-msgstr "Rerun"
 
 msgid "Neuer Job mit denselben Einstellungen, dieser bleibt in der Historie"
 msgstr "New job with the same settings, this one stays in the history"
@@ -5674,6 +5871,9 @@ msgstr "Only changed and failed"
 msgid "Auto-Scroll"
 msgstr "Auto-scroll"
 
+msgid "Im Browser melden, wenn ein Job fertig ist"
+msgstr "Notify in the browser when a job is done"
+
 msgid "Ganzen Output kopieren"
 msgstr "Copy entire output"
 
@@ -5737,9 +5937,6 @@ msgid "%(n)s Fehler als gelesen markieren"
 msgid_plural "%(n)s Fehler als gelesen markieren"
 msgstr[0] "Mark %(n)s failure as read"
 msgstr[1] "Mark %(n)s failures as read"
-
-msgid "Alle Modi"
-msgstr "All modes"
 
 msgid "Suche leeren"
 msgstr "Clear search"
@@ -5870,8 +6067,18 @@ msgstr ""
 msgid "Neuer Zeitplan"
 msgstr "New schedule"
 
+#, python-format
+msgid "Zeitplan %(name)s (%(cron)s) auswählen"
+msgstr "Select schedule %(name)s (%(cron)s)"
+
 msgid "Zeitplan löschen?"
 msgstr "Delete schedule?"
+
+msgid "Pausieren"
+msgstr "Pause"
+
+msgid "Einschalten"
+msgstr "Turn on"
 
 msgid ""
 "Guter Anfang: jede Nacht ein Job im Check-Mode. Er ändert nichts und zeigt "
@@ -6052,6 +6259,27 @@ msgstr "Valid YAML"
 msgid "Prüfung nicht erreichbar"
 msgstr "Check not reachable"
 
+#, python-brace-format
+msgid "{n} ausgewählt"
+msgstr "{n} selected"
+
+#, python-brace-format
+msgid "{n} weiterer"
+msgstr "{n} more"
+
+#, python-brace-format
+msgid "{n} weitere"
+msgstr "{n} more"
+
+msgid ""
+"Meldungen sind im Browser gesperrt. Erlaube sie in den Einstellungen der "
+"Seite"
+msgstr ""
+"Notifications are blocked in the browser. Allow them in the site settings"
+
+msgid "Hosts der Gruppe anzeigen"
+msgstr "Show the hosts of the group"
+
 msgid "Wechseln"
 msgstr "Switch"
 
@@ -6060,6 +6288,16 @@ msgstr "Pin to top"
 
 msgid "Oben anheften oder lösen"
 msgstr "Pin to top or unpin"
+
+msgid "Starten"
+msgstr "Start"
+
+msgid "Alle Treffer"
+msgstr "All results"
+
+#, python-format
+msgid "Nichts gefunden für «%(query)s»"
+msgstr "Nothing found for “%(query)s”"
 
 msgid "Eigenen Zeitraum wählen"
 msgstr "Choose a custom period"
@@ -6332,9 +6570,6 @@ msgstr ""
 "Ansible is a trademark of Red Hat, Inc. %(APP_NAME)s is an independent "
 "project"
 
-msgid "Suchergebnisse"
-msgstr "Search results"
-
 msgid "Name eines Templates, Hosts, Inventories … oder #Jobnummer"
 msgstr "Name of a template, host, inventory … or #job number"
 
@@ -6344,10 +6579,6 @@ msgstr "Search term"
 #, python-format
 msgid "Bitte mindestens %(min_length)s Zeichen eingeben"
 msgstr "Please enter at least %(min_length)s characters"
-
-#, python-format
-msgid "Nichts gefunden für «%(query)s»"
-msgstr "Nothing found for “%(query)s”"
 
 #, python-format
 msgid "erste %(n)s"
@@ -6525,9 +6756,6 @@ msgid ""
 "«%(name)s» wird gestartet. Die Job-Templates laufen mit ihren Standardwerten"
 msgstr ""
 "“%(name)s” will be started. The job templates run with their default values"
-
-msgid "Starten"
-msgstr "Start"
 
 msgid "Workflow löschen? Der Verlauf bleibt erhalten"
 msgstr "Delete workflow? The history is kept"

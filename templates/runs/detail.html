@@ -33,6 +33,7 @@
       <button type="button" class="btn btn-small" id="log-fold" aria-pressed="false" data-fold="{% translate "Tasks zuklappen" %}" data-unfold="{% translate "Tasks aufklappen" %}" hidden>{% translate "Tasks zuklappen" %}</button>
       <label class="toggle"><input type="checkbox" id="log-important"> {% translate "Nur changed und failed" %}</label>
       <label class="toggle"><input type="checkbox" id="log-follow" checked> {% translate "Auto-Scroll" %}</label>
+      {% if not run.is_final %}<button type="button" class="btn btn-small btn-icon" id="job-notify" aria-pressed="false" data-title="#{{ run.pk }} {{ run.template_name }}" data-tip="{% translate "Im Browser melden, wenn ein Job fertig ist" %}" aria-label="{% translate "Im Browser melden, wenn ein Job fertig ist" %}" hidden>{% icon "bell" %}</button>{% endif %}
       <button type="button" class="btn btn-small btn-icon" data-copy-from="#log" data-tip="{% translate "Ganzen Output kopieren" %}" aria-label="{% translate "Ganzen Output kopieren" %}">{% icon "copy" %}</button>
       <button type="button" class="btn btn-small btn-icon" id="log-max" aria-pressed="false" data-tip="{% translate "Vergrössern (Esc schliesst)" %}" aria-label="{% translate "Output vergrössern" %}">{% icon "maximize" %}</button>
       <a class="btn btn-small btn-icon" href="{% url 'runs:download' project.slug run.pk %}" data-tip="{% translate "Output als Textdatei herunterladen" %}" aria-label="{% translate "Output als Textdatei herunterladen" %}">{% icon "download" %}</a>

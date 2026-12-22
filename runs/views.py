@@ -1,6 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.http import Http404, JsonResponse, StreamingHttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -108,31 +108,28 @@ def run_launch(request, slug, pk):
     )
 
 
-def _rerun_adhoc(request, project, old):
+def rerun(request, old: Run, answers=None) -> Run:
+    """Job mit denselben Einstellungen neu starten. ValidationError: geht nicht, PermissionDenied: keine Berechtigung"""
     from runs.adhoc import start_adhoc
     from runs.lint import start_lint
 
+    common = {"request": request, "rerun_of": old, "enqueue_fn": lambda run: enqueue(run)}
+    if not old.is_final:
+        raise ValidationError(_("Der Job ist noch nicht beendet"))
     if old.lint_repo:
-        repo = get_object_or_404(project.repositories, pk=old.lint_repo)
-        run = start_lint(project, repo, request.user, request=request, rerun_of=old, enqueue_fn=lambda r: enqueue(r))
-        return redirect("runs:detail", slug=project.slug, pk=run.pk)
-    if not can(request.user, project, "edit") or old.inventory is None:
-        raise Http404
-    try:
-        run = start_adhoc(
-            project,
-            old.inventory,
-            old.adhoc,
-            old.mode,
-            request.user,
-            request=request,
-            rerun_of=old,
-            enqueue_fn=lambda r: enqueue(r),
-        )
-    except ValidationError as exc:
-        messages.error(request, " ".join(exc.messages))
-        return redirect("runs:detail", slug=project.slug, pk=old.pk)
-    return redirect("runs:detail", slug=project.slug, pk=run.pk)
+        repo = old.project.repositories.filter(pk=old.lint_repo).first()
+        if repo is None:
+            raise ValidationError(_("Das Repository wurde gelöscht, Rerun nicht möglich"))
+        return start_lint(old.project, repo, request.user, **common)
+    if old.adhoc:
+        if not can(request.user, old.project, "edit"):
+            raise PermissionDenied
+        if old.inventory is None:
+            raise ValidationError(_("Das Inventory wurde gelöscht, Rerun nicht möglich"))
+        return start_adhoc(old.project, old.inventory, old.adhoc, old.mode, request.user, **common)
+    if old.template is None:
+        raise ValidationError(_("Das Job-Template wurde gelöscht, Rerun nicht möglich"))
+    return _start(request, old.template, old.mode, answers or service.answers_of(old), rerun_of=old)
 
 
 @login_required
@@ -140,30 +137,28 @@ def _rerun_adhoc(request, project, old):
 def run_rerun(request, slug, pk):
     project = get_project_or_404(request.user, slug, "run")
     old = get_object_or_404(Run, pk=pk, project=project)
-    if not old.is_final:
-        messages.error(request, _("Der Job ist noch nicht beendet"))
-        return redirect("runs:detail", slug=slug, pk=old.pk)
-    if old.adhoc:
-        return _rerun_adhoc(request, project, old)
-    template = old.template
-    if template is None:
-        messages.error(request, _("Das Job-Template wurde gelöscht, Rerun nicht möglich"))
-        return redirect("runs:detail", slug=slug, pk=old.pk)
-    if blocked := _secret_block(request, template):
-        return blocked
-    answers = service.answers_of(old)
-    if request.POST.get("nur") == "fehler":
+    answers = None
+    if request.POST.get("nur") == "fehler" and old.is_final and old.template and not old.adhoc:
         hosts = failed_hosts(old)
         if not hosts:
             messages.error(request, _("Keine fehlgeschlagenen Hosts in diesem Job"))
             return redirect("runs:detail", slug=slug, pk=old.pk)
-        answers["limit"] = ",".join(hosts)
+        answers = {**service.answers_of(old), "limit": ",".join(hosts)}
     try:
-        run = _start(request, template, old.mode, answers, rerun_of=old)
+        run = rerun(request, old, answers)
+    except PermissionDenied:
+        raise Http404 from None
     except ValidationError as exc:
         messages.error(request, " ".join(exc.messages))
         return redirect("runs:detail", slug=slug, pk=old.pk)
     return redirect("runs:detail", slug=slug, pk=run.pk)
+
+
+def cancel(request, run: Run) -> None:
+    if run.is_final:
+        raise ValidationError(_("Der Job ist schon beendet"))
+    Run.objects.filter(pk=run.pk).update(cancel_requested=True)
+    record("run.cancel", actor=request.user, project=run.project, target=str(run.pk), request=request)
 
 
 def _get_run(request, slug, pk, action="view"):
@@ -274,10 +269,9 @@ def run_status(request, slug, pk):
 @login_required
 @require_POST
 def run_cancel(request, slug, pk):
-    project, run = _get_run(request, slug, pk, "run")
+    _project, run = _get_run(request, slug, pk, "run")
     if not run.is_final:
-        Run.objects.filter(pk=run.pk).update(cancel_requested=True)
-        record("run.cancel", actor=request.user, project=project, target=str(run.pk), request=request)
+        cancel(request, run)
     return redirect("runs:detail", slug=slug, pk=run.pk)
 
 

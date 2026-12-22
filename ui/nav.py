@@ -103,8 +103,10 @@ def build(request, ctx) -> list[dict]:
     match = request.resolver_match
     url, app = (match.url_name or "", match.app_name or "") if match else ("", "")
     alert_page = app == "dashboards" and "alert" in url
+    boards = url == "home" or (app == "dashboards" and not alert_page and url != "jobs")
     start = [
-        _item("home", _("Dashboards"), "home", url == "home" or (app == "dashboards" and not alert_page)),
+        _item("home", _("Dashboards"), "home", boards),
+        _item("dashboards:jobs", _("Alle Jobs"), "play", (app, url) == ("dashboards", "jobs")),
         _item("projects:list", _("Projekte"), "folder", app == "projects" and url in ("list", "create")),
     ]
     sections = [("start", _("Start"), start)]

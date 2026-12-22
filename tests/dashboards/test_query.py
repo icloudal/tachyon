@@ -218,3 +218,23 @@ def test_many_groups_are_bounded_and_sums_stay_right(tpl, django_assert_max_num_
         "c"
     ]
     assert Counter(r["value"] for r in ranked["rows"]) == {"1": 40}
+
+
+def test_looks_and_colors_vary_within_a_dashboard():
+    """Gleiche Diagrammtypen wechseln sich ab, eine gewählte Variante bleibt; Fehler sind immer rot"""
+    from dashboards.widgets import Builder
+
+    b = Builder(None, None)
+    auto = query.clean_opts({"visual": "number"})
+    assert [b._look(auto) for _n in range(4)] == ["1", "2", "3", "1"]
+    assert b._look({**auto, "look": "2"}) == "2"
+    assert b._look(query.clean_opts({"visual": "donut", "look": "3"})) == "2"
+    assert query.color_of(query.clean_opts({"visual": "number", "metric": "failed"})) == "bad"
+    assert query.color_of(query.clean_opts({"visual": "number", "metric": "failed", "color": "3"})) == ""
+    assert query.color_of(query.clean_opts({"visual": "bars", "metric": "failed", "group": "template"})) == ""
+
+
+def test_number_more():
+    rows = query._number_more([(3, "Mo"), (None, "Di"), (9, "Mi")], 4, "count")
+    assert [(r["value"], r["at"]) for r in rows] == [("4", ""), ("9", "Mi"), ("3", "Mo"), ("6", "")]
+    assert len(query._number_more([], None, "count")) == 1

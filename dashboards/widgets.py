@@ -5,6 +5,7 @@ Rasterzeilen). Daten kommen immer nur aus Projekten, die die Person jetzt sehen 
 """
 
 import json
+from collections import Counter
 from dataclasses import dataclass
 from functools import cached_property
 from math import ceil
@@ -146,6 +147,7 @@ class Builder:
     def __init__(self, user, rng):
         self.user, self.rng = user, rng
         self._stats: dict[tuple, dict] = {}
+        self._seen: Counter = Counter()
 
     @cached_property
     def projects(self) -> list:
@@ -167,8 +169,18 @@ class Builder:
             self._stats[key] = dashboard.build(self._runs(item["project"]), self.range_of(item))
         return self._stats[key]
 
+    def _look(self, opts: dict) -> str:
+        """Darstellung: gewählt oder reihum, damit gleiche Diagrammtypen auf einem Dashboard verschieden aussehen"""
+        visual = opts.get("visual")
+        count = query.LOOKS.get(visual, 1)
+        turn = self._seen[visual] % count + 1
+        self._seen[visual] += 1
+        return str(min(int(opts.get("look") or turn), count))
+
     def build(self, item: dict) -> dict:
         spec = CATALOG[item["type"]]
+        opts_json = json.dumps(item["opts"])
+        item = {**item, "opts": {**item["opts"], "look": self._look(item["opts"])}} if item["opts"] else item
         scope = self._scope(item["project"])
         minimum = VISUAL_MIN.get(item["opts"].get("visual"), (spec.min_w, spec.min_h))
         out = {
@@ -182,7 +194,8 @@ class Builder:
             "template": f"dashboards/w/{item['type']}.html",
             "from": str(int(self.range_of(item).start.timestamp())),
             "to": str(ceil(self.range_of(item).end.timestamp())),
-            "opts_json": json.dumps(item["opts"]),
+            "opts_json": opts_json,
+            "color": query.color_of(item["opts"]),
             "period_label": timerange.PRESETS.get(item["period"], ""),
         }
         if item["project"] and not scope:

@@ -203,6 +203,15 @@ class Template(models.Model):
         PLAYBOOK = "playbook", _("Playbook ausführen")
         ROLE = "role", _("Rolle ausführen")
 
+    class Platform(models.TextChoices):
+        """Zielsystem: bestimmt nur, welche Anmeldung das Formular anbietet"""
+
+        LINUX = "linux", "Linux"
+        WINDOWS = "windows", "Windows"
+        MACOS = "macos", "macOS"
+        NETWORK = "network", _("Netzwerkgeräte")
+        MIXED = "", _("Gemischt")
+
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="templates")
     name = models.CharField(_("Name"), max_length=100)
     description = models.TextField(_("Beschreibung"), blank=True)
@@ -212,6 +221,9 @@ class Template(models.Model):
     role_path = models.CharField(_("Rolle"), max_length=300, blank=True, validators=[validate_role_path])
     role_tasks = models.CharField(
         _("Task-Datei der Rolle"), max_length=100, blank=True, validators=[validate_role_tasks]
+    )
+    platform = models.CharField(
+        _("Zielsystem"), max_length=10, choices=Platform.choices, blank=True, default=Platform.MIXED
     )
     inventory = models.ForeignKey(Inventory, on_delete=models.PROTECT, related_name="+", verbose_name=_("Inventory"))
     ssh_credential = models.ForeignKey(

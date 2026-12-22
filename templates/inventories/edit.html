@@ -5,6 +5,7 @@
 <p class="lead">{% blocktranslate %}Beim Speichern prüft {{ APP_NAME }} das Inventory mit ansible-inventory{% endblocktranslate %}</p>
 <section class="card form-card">
   <form method="post" class="form" autocomplete="off">{% csrf_token %}{{ form.as_div }}
+    <div id="repo-files" hidden hx-get="{% url 'inventories:files' project.slug %}" hx-trigger="load, change from:#id_repository" hx-include="#id_repository" hx-sync="this:replace"></div>
     <div class="actions"><a class="btn btn-act" href="{% url 'inventories:list' project.slug %}" aria-label="{% translate "Abbrechen" %}" data-tip="{% translate "Abbrechen" %}">{% icon "x" %}</a><button type="submit" class="btn btn-act btn-primary" aria-label="{% translate "Prüfen und speichern" %}" data-tip="{% translate "Prüfen und speichern" %}">{% icon "save" %}</button></div>
   </form>
 </section>

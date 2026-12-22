@@ -5,7 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from audit.record import record
 from inventories import keyscan
@@ -76,6 +76,26 @@ def inventory_edit(request, slug, pk=None):
     from inventories.dynamic import EXAMPLES
 
     return render(request, "inventories/edit.html", {"project": project, "form": form, "plugin_examples": EXAMPLES})
+
+
+@login_required
+@require_GET
+def inventory_files(request, slug):
+    """Inventory-Dateien des gewählten Repositorys als Vorschläge für den Pfad (htmx)"""
+    from repos.browse import analyze
+    from repos.git import GitError
+    from repos.models import Repository
+    from repos.views import _snapshot
+
+    project = get_project_or_404(request.user, slug, "edit")
+    pk, files = request.GET.get("repository", ""), []
+    repo = Repository.objects.filter(pk=int(pk), project=project).first() if pk.isdecimal() and len(pk) < 19 else None
+    if repo:
+        try:
+            files = analyze(_snapshot(repo, refresh=False)).inventories
+        except GitError:
+            files = []  # Vorschläge sind freiwillig, den Fehler zeigt das Speichern
+    return render(request, "inventories/_files.html", {"files": files})
 
 
 @login_required

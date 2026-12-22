@@ -253,7 +253,31 @@ def verify_key(request):
 @login_required
 @require_GET
 def setup(request):
-    return render(request, "mfa/setup.html", {"status": service.status(request.user)})
+    return render(request, "mfa/setup.html", {"status": service.status(request.user), "logins": _logins(request.user)})
+
+
+LOGINS = 10
+
+
+def _logins(user) -> list[dict]:
+    """Letzte Anmeldungen dieses Kontos aus dem Prüfprotokoll, damit fremde Zugriffe auffallen"""
+    from audit.models import AuditEvent
+
+    names = {
+        "totp": _("Authenticator"),
+        "recovery_code": _("Recovery-Code"),
+        "security_key": _("Security-Key"),
+    }
+    rows = AuditEvent.objects.filter(
+        actor_id=user.pk, action__in=["login.mfa", "login.mfa_failed", "login.oidc"]
+    ).order_by("-created_at", "-id")[:LOGINS]
+    out = []
+    for e in rows:
+        how = _("Single Sign-on") if e.action == "login.oidc" else names.get(e.data.get("factor"), "")
+        if device := e.data.get("device"):
+            how = f"{how}: {device}"
+        out.append({"at": e.created_at, "how": how, "ip": e.ip, "ok": e.action != "login.mfa_failed"})
+    return out
 
 
 def _totp_page(request, secret: str, error=None):

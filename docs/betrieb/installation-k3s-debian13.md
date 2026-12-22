@@ -208,6 +208,12 @@ stärksten Key (Ed25519, ECDSA, RSA).
 - **Passwörter pro Host:** `ansible_password` oder `ansible_become_password` in `host_vars`, verschlüsselt mit Ansible Vault,
   dazu das Vault-Passwort als Credential im Template.
 
+## Windows-Hosts
+
+Verbindung in `group_vars/windows.yml` (`ansible_connection: winrm`, `ansible_winrm_transport: ntlm`), Benutzer und Passwort
+als Credential vom Typ **Windows (WinRM)**, im Job-Template das Zielsystem **Windows** und das Credential wählen.
+Zeigt `winrm enumerate winrm/config/listener` nur HTTP, braucht es `ansible_port: 5985` oder einen HTTPS-Listener. `ansible.windows` gehört in `collections/requirements.yml`. Zuerst mit `ansible.windows.win_ping` testen.
+
 ## Repositorys
 
 - **Inhalt und Struktur** (Ordner-Symbol in der Liste) zeigt Dateien, Playbooks, Rollen und Suchpfade. **Prüfung** meldet

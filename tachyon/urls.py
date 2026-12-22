@@ -6,6 +6,7 @@ from accounts.language import set_language
 from accounts.views import TachyonLoginView, TachyonLogoutView
 from dashboards import views as dashboard_views
 from playbooks import callback as playbook_callback
+from runs import bulk
 from tachyon.health import healthz
 from tachyon.metrics import metrics
 from ui import nav
@@ -20,6 +21,7 @@ urlpatterns = [
     path("navigation/anheften", nav.pin, name="nav_pin"),
     path("hilfe", ui_views.help_page, name="help"),
     path("suche", ui_views.search_page, name="search"),
+    path("jobs/auswahl", bulk.jobs, name="jobs_bulk"),
     path("healthz", healthz, name="healthz"),
     path("metrics", metrics, name="metrics"),
     path("sprache", set_language, name="set_language"),

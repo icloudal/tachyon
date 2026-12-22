@@ -489,6 +489,20 @@ The check must have run with the same values as the apply: inventory, environmen
 options. Apply then runs on the commit that was checked; if the branch has moved on, or the template was changed
 after apply was started, the job stops and asks for a new check.
 
+## Windows hosts
+
+1. In the inventory, set the connection for the Windows group, for example in `group_vars/windows.yml`:
+   `ansible_connection: winrm`, `ansible_winrm_transport: ntlm`. Ansible uses HTTPS on port 5986. If
+   `winrm enumerate winrm/config/listener` on the server only shows HTTP, set `ansible_port: 5985` or create an HTTPS
+   listener. SSH host keys are not needed for WinRM.
+2. **Credentials**: create one of the type **Windows (WinRM)** with user and password. It sets `ansible_user` and
+   `ansible_password` for the job; the password is encrypted and masked in the output.
+3. In the job template, choose the target system **Windows** and select the credential. The form then hides sudo.
+4. Add `ansible.windows` to `collections/requirements.yml` in your repository. Test with `ansible.windows.win_ping`.
+
+With `ansible_winrm_server_cert_validation: ignore` nobody checks which server answers. Use a certificate of your own CA
+in production.
+
 ## Custom credential types
 
 Administrators define their own kinds of credentials under **Administration › Credential types**, for example for a

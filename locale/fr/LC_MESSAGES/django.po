@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 18:58+0100\n"
+"POT-Creation-Date: 2026-12-22 20:16+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: fr\n"
@@ -867,15 +867,6 @@ msgstr "Hôte"
 msgid "Gestartet von"
 msgstr "Lancé par"
 
-msgid "Job-Template enthält"
-msgstr "Le modèle contient"
-
-msgid "Inventory enthält"
-msgstr "L'inventaire contient"
-
-msgid "Host enthält"
-msgstr "L'hôte contient"
-
 msgid "Wochentag"
 msgstr "Jour"
 
@@ -999,6 +990,12 @@ msgstr "Avertir si la valeur est"
 msgid "Quote in Prozent, Dauer in Minuten, sonst eine Anzahl"
 msgstr "Taux en pour cent, durée en minutes, sinon un nombre"
 
+msgid "Job-Template enthält"
+msgstr "Le modèle contient"
+
+msgid "Inventory enthält"
+msgstr "L'inventaire contient"
+
 msgid "Erst ab so vielen Jobs"
 msgstr "Seulement à partir de ce nombre de jobs"
 
@@ -1059,8 +1056,14 @@ msgstr "Temps d'exécution (total)"
 msgid "Wartezeit bis zum Start"
 msgstr "Attente avant le démarrage"
 
-msgid "Wie Dashboard"
-msgstr "Comme le tableau de bord"
+msgid "Variante 1"
+msgstr "Variante 1"
+
+msgid "Variante 2"
+msgstr "Variante 2"
+
+msgid "Variante 3"
+msgstr "Variante 3"
 
 msgid "Weich"
 msgstr "Lisse"
@@ -1121,6 +1124,18 @@ msgstr "Début"
 
 msgid "Anteil"
 msgstr "Part"
+
+msgid "Vorzeitraum"
+msgstr "Période précédente"
+
+msgid "Höchster Wert"
+msgstr "Maximum"
+
+msgid "Tiefster Wert"
+msgstr "Minimum"
+
+msgid "Durchschnitt"
+msgstr "Moyenne"
 
 msgid "Warnung ab"
 msgstr "Alerte à partir de"
@@ -1655,6 +1670,18 @@ msgstr "Connexion expirée, veuillez vous reconnecter"
 msgid "Für dieses Konto ist kein Security-Key registriert"
 msgstr "Aucune clé de sécurité n'est enregistrée pour ce compte"
 
+msgid "Authenticator"
+msgstr "Authenticator"
+
+msgid "Recovery-Code"
+msgstr "Code de récupération"
+
+msgid "Security-Key"
+msgstr "Clé de sécurité"
+
+msgid "Single Sign-on"
+msgstr "Authentification unique"
+
 #, python-format
 msgid "%(app)s Recovery-Codes für %(user)s"
 msgstr "Codes de récupération %(app)s pour %(user)s"
@@ -1843,6 +1870,13 @@ msgstr ""
 "Fichier de tasks/ sans .yml, p. ex. audit. Vide : main. Les defaults et vars"
 " du rôle s'appliquent"
 
+msgid ""
+"Zeigt nur die passenden Felder. Linux gilt für alle Distributionen (Debian, "
+"Ubuntu, RHEL, SUSE …). Gemischt zeigt alles"
+msgstr ""
+"Affiche seulement les champs utiles. Linux vaut pour toutes les "
+"distributions (Debian, Ubuntu, RHEL, SUSE …). Mixte affiche tout"
+
 msgid "Optional, z. B. web-0* oder web:!web-03"
 msgstr "Facultatif, p. ex. web-0* ou web:!web-03"
 
@@ -1869,6 +1903,15 @@ msgid "Bei gleichem Namen gilt der Wert hier vor dem aus dem Environment"
 msgstr ""
 "Si un nom existe des deux côtés, la valeur ici l'emporte sur celle de "
 "l'environnement"
+
+msgid "Anmeldung mit Benutzer und Passwort"
+msgstr "Connexion avec utilisateur et mot de passe"
+
+msgid ""
+"Credential eines Typs, der ansible_password setzt, z. B. «Windows (WinRM)»"
+msgstr ""
+"Identifiant d’un type qui définit ansible_password, p. ex. « Windows (WinRM)"
+" »"
 
 msgid "Was ausführen"
 msgstr "Quoi exécuter"
@@ -2034,6 +2077,12 @@ msgstr "Exécuter un playbook"
 msgid "Rolle ausführen"
 msgstr "Exécuter un rôle"
 
+msgid "Netzwerkgeräte"
+msgstr "Équipements réseau"
+
+msgid "Gemischt"
+msgstr "Mixte"
+
 msgid "Playbook"
 msgstr "Playbook"
 
@@ -2042,6 +2091,9 @@ msgstr "Rôle"
 
 msgid "Task-Datei der Rolle"
 msgstr "Fichier de tâches du rôle"
+
+msgid "Zielsystem"
+msgstr "Système cible"
 
 msgid "SSH-Key für die Hosts"
 msgstr "Clé SSH pour les hôtes"
@@ -2667,6 +2719,32 @@ msgstr "Motif d'hôtes invalide"
 msgid "Lege zuerst ein Inventory an"
 msgstr "Créez d'abord un inventaire"
 
+#, python-format
+msgid "%(n)s weiterer"
+msgid_plural "%(n)s weitere"
+msgstr[0] "%(n)s de plus"
+msgstr[1] "%(n)s de plus"
+
+#, python-format
+msgid "Nicht möglich: %(list)s"
+msgstr "Impossible : %(list)s"
+
+#, python-format
+msgid "Bitte 1 bis %(n)s Einträge auswählen"
+msgstr "Sélectionne de 1 à %(n)s entrées"
+
+#, python-format
+msgid "%(n)s Job gestartet"
+msgid_plural "%(n)s Jobs gestartet"
+msgstr[0] "%(n)s job lancé"
+msgstr[1] "%(n)s jobs lancés"
+
+#, python-format
+msgid "%(n)s Job wird gestoppt"
+msgid_plural "%(n)s Jobs werden gestoppt"
+msgstr[0] "%(n)s job en cours d’arrêt"
+msgstr[1] "%(n)s jobs en cours d’arrêt"
+
 msgid "Commit"
 msgstr "Commit"
 
@@ -2707,6 +2785,38 @@ msgid ""
 msgstr ""
 "Échec de la résolution DNS : indiquez ansible_host comme adresse IP ou FQDN "
 "dans l'inventaire"
+
+msgid ""
+"Kein Host passt zum Limit: Schreibweise mit dem Inventory vergleichen. «Aus "
+"Inventory wählen» beim Feld Limit zeigt die richtigen Namen"
+msgstr ""
+"Aucun hôte ne correspond à la limite : compare l’orthographe avec "
+"l’inventaire. « Choisir dans l’inventaire » près du champ Limit montre les "
+"bons noms"
+
+msgid ""
+"No route to host: Der Host ist ausgeschaltet, hat eine andere IP-Adresse "
+"oder eine Firewall lehnt ab"
+msgstr ""
+"No route to host : l’hôte est éteint, a une autre adresse IP ou un pare-feu "
+"refuse la connexion"
+
+msgid ""
+"WinRM über HTTPS (Port 5986) antwortet nicht. Zeigt «winrm enumerate "
+"winrm/config/listener» auf dem Server nur HTTP, im Inventory ansible_port: "
+"5985 setzen oder einen HTTPS-Listener einrichten"
+msgstr ""
+"WinRM via HTTPS (port 5986) ne répond pas. Si « winrm enumerate "
+"winrm/config/listener » sur le serveur n’affiche que HTTP, définis "
+"ansible_port: 5985 dans l’inventaire ou crée un listener HTTPS"
+
+msgid ""
+"WinRM lehnt die Anmeldung ab: Benutzer (DOMÄNE\\Benutzer) und Passwort im "
+"Credential prüfen, das Konto braucht Administratorrechte auf dem Server"
+msgstr ""
+"WinRM refuse la connexion : vérifie l’utilisateur (DOMAINE\\utilisateur) et "
+"le mot de passe dans l’identifiant ; le compte doit être administrateur du "
+"serveur"
 
 msgctxt "job output"
 msgid "Fehler"
@@ -2787,11 +2897,20 @@ msgstr "Le worker s'est arrêté pendant le job. Vérifiez l'état des hôtes"
 msgid "Der Job ist noch nicht beendet"
 msgstr "Le job n'est pas encore terminé"
 
+msgid "Das Repository wurde gelöscht, Rerun nicht möglich"
+msgstr "Le dépôt a été supprimé, relance impossible"
+
+msgid "Das Inventory wurde gelöscht, Rerun nicht möglich"
+msgstr "L’inventaire a été supprimé, relance impossible"
+
 msgid "Das Job-Template wurde gelöscht, Rerun nicht möglich"
 msgstr "Le modèle de job a été supprimé, relance impossible"
 
 msgid "Keine fehlgeschlagenen Hosts in diesem Job"
 msgstr "Aucun hôte en échec dans ce job"
+
+msgid "Der Job ist schon beendet"
+msgstr "Le job est déjà terminé"
 
 msgid "leerer Eintrag"
 msgstr "entrée vide"
@@ -2895,6 +3014,21 @@ msgstr "Antérieure ou égale à l'heure de début : se termine le lendemain"
 
 msgid "Ende"
 msgstr "Fin"
+
+msgid "Nichts geändert"
+msgstr "Aucun changement"
+
+#, python-format
+msgid "%(n)s Zeitplan eingeschaltet"
+msgid_plural "%(n)s Zeitpläne eingeschaltet"
+msgstr[0] "%(n)s planification activée"
+msgstr[1] "%(n)s planifications activées"
+
+#, python-format
+msgid "%(n)s Zeitplan pausiert"
+msgid_plural "%(n)s Zeitpläne pausiert"
+msgstr[0] "%(n)s planification en pause"
+msgstr[1] "%(n)s planifications en pause"
 
 #, python-format
 msgid "Apply ist gesperrt durch die Sperrzeit «%(name)s»"
@@ -3738,9 +3872,6 @@ msgstr "Action"
 msgid "Authenticator (TOTP)"
 msgstr "Authentificateur (TOTP)"
 
-msgid "Security-Key"
-msgstr "Clé de sécurité"
-
 msgid "Anmeldung über OIDC, den zweiten Faktor prüft der Anmeldedienst"
 msgstr "Connexion via OIDC, le service de connexion vérifie le second facteur"
 
@@ -3973,6 +4104,9 @@ msgstr "Rechercher"
 msgid "Suchen (Taste /)"
 msgstr "Rechercher (touche /)"
 
+msgid "Suchergebnisse"
+msgstr "Résultats de la recherche"
+
 msgid "Aktives Projekt"
 msgstr "Projet actif"
 
@@ -4087,9 +4221,6 @@ msgstr "Projet %(name)s"
 #, python-format
 msgid "Typ %(t)s"
 msgstr "Type %(t)s"
-
-msgid "Eigene Typen"
-msgstr "Types personnalisés"
 
 msgid "Geheimnisse werden verschlüsselt gespeichert und nie wieder angezeigt"
 msgstr "Les secrets sont enregistrés chiffrés et ne sont jamais réaffichés"
@@ -4225,6 +4356,9 @@ msgstr "Type de graphique"
 msgid "Alle Projekte"
 msgstr "Tous les projets"
 
+msgid "Wie Dashboard"
+msgstr "Comme le tableau de bord"
+
 msgid "Text"
 msgstr "Texte"
 
@@ -4246,8 +4380,21 @@ msgstr "Statut uniquement"
 msgid "Nur Modus"
 msgstr "Mode uniquement"
 
+msgid "Host enthält"
+msgstr "L'hôte contient"
+
 msgid "Aussehen"
 msgstr "Style"
+
+msgid "Variante"
+msgstr "Variante"
+
+msgid ""
+"Automatisch wechselt die Darstellung ab, wenn derselbe Diagrammtyp mehrmals "
+"auf dem Dashboard steht"
+msgstr ""
+"Automatique alterne le style quand le même type de graphique apparaît "
+"plusieurs fois sur le tableau de bord"
 
 msgid "Leitfarbe"
 msgstr "Couleur principale"
@@ -4349,6 +4496,15 @@ msgstr ""
 
 msgid "Laden"
 msgstr "Charger"
+
+msgid "Alle Jobs"
+msgstr "Tous les jobs"
+
+msgid "Alle Modi"
+msgstr "Tous les modes"
+
+msgid "Suche zurücksetzen"
+msgstr "Réinitialiser la recherche"
 
 msgid "Filter entfernen"
 msgstr "Retirer le filtre"
@@ -4925,6 +5081,28 @@ msgstr ""
 msgid "Neue Codes erzeugen"
 msgstr "Générer de nouveaux codes"
 
+msgid "Letzte Anmeldungen"
+msgstr "Dernières connexions"
+
+msgid ""
+"Die letzten Anmeldungen mit deinem Konto. Erkennst du eine nicht, ändere "
+"sofort dein Passwort und melde dich bei der Administration"
+msgstr ""
+"Les dernières connexions à ton compte. Si tu n’en reconnais pas une, change "
+"tout de suite ton mot de passe et préviens l’administration"
+
+msgid "Faktor"
+msgstr "Facteur"
+
+msgid "IP-Adresse"
+msgstr "Adresse IP"
+
+msgid "Angemeldet"
+msgstr "Connecté"
+
+msgid "Faktor falsch"
+msgstr "Facteur incorrect"
+
 msgid ""
 "Scanne den QR-Code mit deinem Authenticator und gib den TOTP-Code ein. Erst "
 "danach ist die Registrierung aktiv"
@@ -4967,9 +5145,6 @@ msgstr "ou avec un code"
 
 msgid "Code aus der Authenticator-App"
 msgstr "Code de l’application d’authentification"
-
-msgid "Recovery-Code"
-msgstr "Code de récupération"
 
 msgid "Code bestätigen"
 msgstr "Confirmer le code"
@@ -5107,6 +5282,15 @@ msgstr "Tags du dépôt"
 msgid "Aus Repository wählen"
 msgstr "Choisir dans le dépôt"
 
+#, python-brace-format
+msgid "Benutzt Linux-Module ({m}), die auf Windows nicht laufen"
+msgstr "Utilise des modules Linux ({m}) qui ne fonctionnent pas sous Windows"
+
+#, python-brace-format
+msgid "Benutzt Windows-Module ({m}), die nur auf Windows laufen"
+msgstr ""
+"Utilise des modules Windows ({m}) qui ne fonctionnent que sous Windows"
+
 msgid "Nicht im Repository gefunden"
 msgstr "Introuvable dans le dépôt"
 
@@ -5117,8 +5301,8 @@ msgstr "Groupes et hôtes de %(name)s"
 msgid "Aus Inventory wählen"
 msgstr "Choisir dans l'inventaire"
 
-msgid "Gruppen"
-msgstr "Groupes"
+msgid "Ohne Gruppe"
+msgstr "Sans groupe"
 
 msgid ""
 "Check-Mode (--check --diff), ändert nichts. Zuerst die Fragen beantworten"
@@ -5486,12 +5670,6 @@ msgid_plural "%(n)s Hinweise"
 msgstr[0] "%(n)s remarque"
 msgstr[1] "%(n)s remarques"
 
-#, python-format
-msgid "%(n)s weiterer"
-msgid_plural "%(n)s weitere"
-msgstr[0] "%(n)s de plus"
-msgstr[1] "%(n)s de plus"
-
 msgid "Links eine Datei anklicken, um sie anzusehen"
 msgstr "Cliquez sur un fichier à gauche pour l’afficher"
 
@@ -5533,6 +5711,34 @@ msgid ""
 msgstr ""
 "Connecte le dépôt Git contenant tes playbooks. Ses playbooks et rôles seront"
 " ensuite proposés"
+
+msgid "Jobs stoppen"
+msgstr "Arrêter les jobs"
+
+msgid ""
+"Diese Jobs werden abgebrochen. Bereits ausgeführte Tasks werden nicht "
+"zurückgenommen"
+msgstr ""
+"Ces jobs seront annulés. Les tâches déjà exécutées ne sont pas annulées"
+
+msgid "Stoppen"
+msgstr "Arrêter"
+
+msgid "Stop"
+msgstr "Arrêter"
+
+msgid "Jobs erneut starten"
+msgstr "Relancer les jobs"
+
+msgid ""
+"Diese Jobs starten mit denselben Einstellungen neu. Mit Apply werden die "
+"Änderungen auf den Hosts wirklich durchgeführt"
+msgstr ""
+"Ces jobs redémarrent avec les mêmes paramètres. Avec Apply, les "
+"modifications sont réellement effectuées sur les hôtes"
+
+msgid "Rerun"
+msgstr "Relancer"
 
 msgid "Was ist schiefgelaufen"
 msgstr "Ce qui a échoué"
@@ -5600,6 +5806,10 @@ msgid "ansible-lint prüft nur den Code, auf den Hosts lief nichts"
 msgstr ""
 "ansible-lint vérifie seulement le code, rien n’a été exécuté sur les hôtes"
 
+#, python-format
+msgid "Job #%(n)s auswählen"
+msgstr "Sélectionner le job n° %(n)s"
+
 msgid "Mit dem letzten erfolgreichen Job davor vergleichen"
 msgstr "Comparer avec le dernier job réussi précédent"
 
@@ -5617,14 +5827,8 @@ msgstr ""
 "Le job #%(n)s va être interrompu. Les tâches déjà exécutées ne sont pas "
 "annulées, les hôtes peuvent rester dans un état intermédiaire"
 
-msgid "Stoppen"
-msgstr "Arrêter"
-
 msgid "Wird abgebrochen"
 msgstr "Interruption en cours"
-
-msgid "Stop"
-msgstr "Arrêter"
 
 msgid "Rerun mit Apply"
 msgstr "Relancer en mode Appliquer"
@@ -5636,9 +5840,6 @@ msgid ""
 msgstr ""
 "Le job #%(n)s sera relancé avec les mêmes paramètres en mode Appliquer. Les "
 "modifications seront réellement effectuées sur les hôtes"
-
-msgid "Rerun"
-msgstr "Relancer"
 
 msgid "Neuer Job mit denselben Einstellungen, dieser bleibt in der Historie"
 msgstr ""
@@ -5776,6 +5977,9 @@ msgstr "Seulement changed et failed"
 msgid "Auto-Scroll"
 msgstr "Défilement auto"
 
+msgid "Im Browser melden, wenn ein Job fertig ist"
+msgstr "Notifier dans le navigateur quand un job est terminé"
+
 msgid "Ganzen Output kopieren"
 msgstr "Copier toute la sortie"
 
@@ -5839,9 +6043,6 @@ msgid "%(n)s Fehler als gelesen markieren"
 msgid_plural "%(n)s Fehler als gelesen markieren"
 msgstr[0] "Marquer %(n)s échec comme lu"
 msgstr[1] "Marquer %(n)s échecs comme lus"
-
-msgid "Alle Modi"
-msgstr "Tous les modes"
 
 msgid "Suche leeren"
 msgstr "Effacer la recherche"
@@ -5973,8 +6174,18 @@ msgstr ""
 msgid "Neuer Zeitplan"
 msgstr "Nouvelle planification"
 
+#, python-format
+msgid "Zeitplan %(name)s (%(cron)s) auswählen"
+msgstr "Sélectionner la planification %(name)s (%(cron)s)"
+
 msgid "Zeitplan löschen?"
 msgstr "Supprimer la planification ?"
+
+msgid "Pausieren"
+msgstr "Mettre en pause"
+
+msgid "Einschalten"
+msgstr "Activer"
 
 msgid ""
 "Guter Anfang: jede Nacht ein Job im Check-Mode. Er ändert nichts und zeigt "
@@ -6159,6 +6370,28 @@ msgstr "YAML valide"
 msgid "Prüfung nicht erreichbar"
 msgstr "Vérification injoignable"
 
+#, python-brace-format
+msgid "{n} ausgewählt"
+msgstr "{n} sélectionnés"
+
+#, python-brace-format
+msgid "{n} weiterer"
+msgstr "{n} de plus"
+
+#, python-brace-format
+msgid "{n} weitere"
+msgstr "{n} de plus"
+
+msgid ""
+"Meldungen sind im Browser gesperrt. Erlaube sie in den Einstellungen der "
+"Seite"
+msgstr ""
+"Les notifications sont bloquées dans le navigateur. Autorise-les dans les "
+"paramètres du site"
+
+msgid "Hosts der Gruppe anzeigen"
+msgstr "Afficher les hôtes du groupe"
+
 msgid "Wechseln"
 msgstr "Changer"
 
@@ -6167,6 +6400,16 @@ msgstr "Épingler en haut"
 
 msgid "Oben anheften oder lösen"
 msgstr "Épingler en haut ou détacher"
+
+msgid "Starten"
+msgstr "Lancer"
+
+msgid "Alle Treffer"
+msgstr "Tous les résultats"
+
+#, python-format
+msgid "Nichts gefunden für «%(query)s»"
+msgstr "Rien trouvé pour « %(query)s »"
 
 msgid "Eigenen Zeitraum wählen"
 msgstr "Choisir une période"
@@ -6444,9 +6687,6 @@ msgstr ""
 "Ansible est une marque de Red Hat, Inc. %(APP_NAME)s est un projet "
 "indépendant"
 
-msgid "Suchergebnisse"
-msgstr "Résultats de la recherche"
-
 msgid "Name eines Templates, Hosts, Inventories … oder #Jobnummer"
 msgstr "Nom d’un template, hôte, inventaire … ou #numéro de job"
 
@@ -6456,10 +6696,6 @@ msgstr "Terme de recherche"
 #, python-format
 msgid "Bitte mindestens %(min_length)s Zeichen eingeben"
 msgstr "Veuillez saisir au moins %(min_length)s caractères"
-
-#, python-format
-msgid "Nichts gefunden für «%(query)s»"
-msgstr "Rien trouvé pour « %(query)s »"
 
 #, python-format
 msgid "erste %(n)s"
@@ -6642,9 +6878,6 @@ msgid ""
 msgstr ""
 "« %(name)s » va être lancé. Les job templates s'exécutent avec leurs valeurs"
 " par défaut"
-
-msgid "Starten"
-msgstr "Lancer"
 
 msgid "Workflow löschen? Der Verlauf bleibt erhalten"
 msgstr "Supprimer le workflow ? L'historique est conservé"

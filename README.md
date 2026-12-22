@@ -24,7 +24,7 @@
   <img alt="Django 5.2" src="https://img.shields.io/badge/django-5.2-0f6e7e">
   <img alt="ansible-core 2.22" src="https://img.shields.io/badge/ansible--core-2.22-0f6e7e">
   <img alt="Runs on k3s" src="https://img.shields.io/badge/runs%20on-k3s-0f6e7e">
-  <img alt="Tests: 1307" src="https://img.shields.io/badge/tests-1307-1a7f37">
+  <img alt="Tests: 1326" src="https://img.shields.io/badge/tests-1326-1a7f37">
   <img alt="MFA: TOTP and FIDO2" src="https://img.shields.io/badge/MFA-TOTP%20%7C%20FIDO2%20%7C%20YubiKey-0f6e7e">
   <img alt="8 languages" src="https://img.shields.io/badge/languages-8-0f6e7e">
 </p>

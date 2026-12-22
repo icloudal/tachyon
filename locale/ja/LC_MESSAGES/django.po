@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 18:58+0100\n"
+"POT-Creation-Date: 2026-12-22 20:16+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: ja\n"
@@ -839,15 +839,6 @@ msgstr "ホスト"
 msgid "Gestartet von"
 msgstr "開始者"
 
-msgid "Job-Template enthält"
-msgstr "テンプレート名に含む"
-
-msgid "Inventory enthält"
-msgstr "インベントリ名に含む"
-
-msgid "Host enthält"
-msgstr "ホスト名に含む"
-
 msgid "Wochentag"
 msgstr "曜日"
 
@@ -971,6 +962,12 @@ msgstr "通知する条件"
 msgid "Quote in Prozent, Dauer in Minuten, sonst eine Anzahl"
 msgstr "率はパーセント、時間は分、それ以外は件数"
 
+msgid "Job-Template enthält"
+msgstr "テンプレート名に含む"
+
+msgid "Inventory enthält"
+msgstr "インベントリ名に含む"
+
 msgid "Erst ab so vielen Jobs"
 msgstr "最低ジョブ数"
 
@@ -1031,8 +1028,14 @@ msgstr "実行時間（合計）"
 msgid "Wartezeit bis zum Start"
 msgstr "開始までの待ち時間"
 
-msgid "Wie Dashboard"
-msgstr "ダッシュボードと同じ"
+msgid "Variante 1"
+msgstr "スタイル 1"
+
+msgid "Variante 2"
+msgstr "スタイル 2"
+
+msgid "Variante 3"
+msgstr "スタイル 3"
 
 msgid "Weich"
 msgstr "なめらか"
@@ -1093,6 +1096,18 @@ msgstr "開始"
 
 msgid "Anteil"
 msgstr "割合"
+
+msgid "Vorzeitraum"
+msgstr "前の期間"
+
+msgid "Höchster Wert"
+msgstr "最大"
+
+msgid "Tiefster Wert"
+msgstr "最小"
+
+msgid "Durchschnitt"
+msgstr "平均"
 
 msgid "Warnung ab"
 msgstr "警告のしきい値"
@@ -1601,6 +1616,18 @@ msgstr "サインインの有効期限が切れました。もう一度サイン
 msgid "Für dieses Konto ist kein Security-Key registriert"
 msgstr "このアカウントにはセキュリティキーが登録されていません"
 
+msgid "Authenticator"
+msgstr "認証アプリ"
+
+msgid "Recovery-Code"
+msgstr "リカバリーコード"
+
+msgid "Security-Key"
+msgstr "セキュリティキー"
+
+msgid "Single Sign-on"
+msgstr "シングルサインオン"
+
 #, python-format
 msgid "%(app)s Recovery-Codes für %(user)s"
 msgstr "%(user)s の %(app)s リカバリーコード"
@@ -1776,6 +1803,13 @@ msgid ""
 msgstr ""
 "tasks/ 内のファイル名（.yml なし、例: audit）。空欄: main。ロールの defaults と vars が適用されます"
 
+msgid ""
+"Zeigt nur die passenden Felder. Linux gilt für alle Distributionen (Debian, "
+"Ubuntu, RHEL, SUSE …). Gemischt zeigt alles"
+msgstr ""
+"該当する項目だけを表示します。Linux はすべてのディストリビューション（Debian、Ubuntu、RHEL、SUSE "
+"など）が対象です。「混在」はすべて表示します"
+
 msgid "Optional, z. B. web-0* oder web:!web-03"
 msgstr "任意（例: web-0* または web:!web-03）"
 
@@ -1799,6 +1833,13 @@ msgstr "このテンプレートのすべてのジョブで使う変数と環境
 
 msgid "Bei gleichem Namen gilt der Wert hier vor dem aus dem Environment"
 msgstr "同じ名前がある場合、環境の値よりここの値が優先されます"
+
+msgid "Anmeldung mit Benutzer und Passwort"
+msgstr "ユーザー名とパスワードでのサインイン"
+
+msgid ""
+"Credential eines Typs, der ansible_password setzt, z. B. «Windows (WinRM)»"
+msgstr "ansible_password を設定する種類の認証情報（例:「Windows (WinRM)」）"
 
 msgid "Was ausführen"
 msgstr "実行内容"
@@ -1949,6 +1990,12 @@ msgstr "playbook を実行"
 msgid "Rolle ausführen"
 msgstr "ロールを実行"
 
+msgid "Netzwerkgeräte"
+msgstr "ネットワーク機器"
+
+msgid "Gemischt"
+msgstr "混在"
+
 msgid "Playbook"
 msgstr "Playbook"
 
@@ -1957,6 +2004,9 @@ msgstr "ロール"
 
 msgid "Task-Datei der Rolle"
 msgstr "ロールのタスクファイル"
+
+msgid "Zielsystem"
+msgstr "対象システム"
 
 msgid "SSH-Key für die Hosts"
 msgstr "ホスト用の SSH 鍵"
@@ -2550,6 +2600,29 @@ msgstr "無効なホストパターンです"
 msgid "Lege zuerst ein Inventory an"
 msgstr "先にインベントリを作成してください"
 
+#, python-format
+msgid "%(n)s weiterer"
+msgid_plural "%(n)s weitere"
+msgstr[0] "ほか %(n)s 件"
+
+#, python-format
+msgid "Nicht möglich: %(list)s"
+msgstr "実行できません: %(list)s"
+
+#, python-format
+msgid "Bitte 1 bis %(n)s Einträge auswählen"
+msgstr "1~%(n)s 件を選択してください"
+
+#, python-format
+msgid "%(n)s Job gestartet"
+msgid_plural "%(n)s Jobs gestartet"
+msgstr[0] "%(n)s 件のジョブを開始しました"
+
+#, python-format
+msgid "%(n)s Job wird gestoppt"
+msgid_plural "%(n)s Jobs werden gestoppt"
+msgstr[0] "%(n)s 件のジョブを停止しています"
+
 msgid "Commit"
 msgstr "コミット"
 
@@ -2586,6 +2659,31 @@ msgid ""
 "DNS-Auflösung fehlgeschlagen: im Inventory ansible_host als IP-Adresse oder "
 "FQDN angeben"
 msgstr "DNS の名前解決に失敗しました: インベントリで ansible_host を IP アドレスまたは FQDN にしてください"
+
+msgid ""
+"Kein Host passt zum Limit: Schreibweise mit dem Inventory vergleichen. «Aus "
+"Inventory wählen» beim Feld Limit zeigt die richtigen Namen"
+msgstr "制限に一致するホストがありません。インベントリの表記と比べてください。制限欄の「インベントリから選択」で正しい名前を確認できます"
+
+msgid ""
+"No route to host: Der Host ist ausgeschaltet, hat eine andere IP-Adresse "
+"oder eine Firewall lehnt ab"
+msgstr "No route to host: ホストの電源が切れている、IP アドレスが違う、またはファイアウォールが拒否しています"
+
+msgid ""
+"WinRM über HTTPS (Port 5986) antwortet nicht. Zeigt «winrm enumerate "
+"winrm/config/listener» auf dem Server nur HTTP, im Inventory ansible_port: "
+"5985 setzen oder einen HTTPS-Listener einrichten"
+msgstr ""
+"HTTPS の WinRM（ポート 5986）が応答しません。サーバーの「winrm enumerate winrm/config/listener」が"
+" HTTP だけを示す場合は、インベントリで ansible_port: 5985 を設定するか、HTTPS リスナーを作成してください"
+
+msgid ""
+"WinRM lehnt die Anmeldung ab: Benutzer (DOMÄNE\\Benutzer) und Passwort im "
+"Credential prüfen, das Konto braucht Administratorrechte auf dem Server"
+msgstr ""
+"WinRM "
+"がサインインを拒否しました。認証情報のユーザー（ドメイン\\ユーザー）とパスワードを確認してください。アカウントにはサーバーの管理者権限が必要です"
 
 msgctxt "job output"
 msgid "Fehler"
@@ -2659,11 +2757,20 @@ msgstr "ジョブの実行中に Worker が停止しました。ホストの状�
 msgid "Der Job ist noch nicht beendet"
 msgstr "ジョブはまだ終了していません"
 
+msgid "Das Repository wurde gelöscht, Rerun nicht möglich"
+msgstr "リポジトリが削除されたため再実行できません"
+
+msgid "Das Inventory wurde gelöscht, Rerun nicht möglich"
+msgstr "インベントリが削除されたため再実行できません"
+
 msgid "Das Job-Template wurde gelöscht, Rerun nicht möglich"
 msgstr "ジョブテンプレートが削除されたため、再実行できません"
 
 msgid "Keine fehlgeschlagenen Hosts in diesem Job"
 msgstr "このジョブに失敗したホストはありません"
+
+msgid "Der Job ist schon beendet"
+msgstr "ジョブはすでに終了しています"
 
 msgid "leerer Eintrag"
 msgstr "空の項目"
@@ -2765,6 +2872,19 @@ msgstr "開始時刻以前の場合は翌日に終了"
 
 msgid "Ende"
 msgstr "終了"
+
+msgid "Nichts geändert"
+msgstr "変更はありません"
+
+#, python-format
+msgid "%(n)s Zeitplan eingeschaltet"
+msgid_plural "%(n)s Zeitpläne eingeschaltet"
+msgstr[0] "%(n)s 件のスケジュールを有効にしました"
+
+#, python-format
+msgid "%(n)s Zeitplan pausiert"
+msgid_plural "%(n)s Zeitpläne pausiert"
+msgstr[0] "%(n)s 件のスケジュールを一時停止しました"
 
 #, python-format
 msgid "Apply ist gesperrt durch die Sperrzeit «%(name)s»"
@@ -3512,9 +3632,6 @@ msgstr "操作"
 msgid "Authenticator (TOTP)"
 msgstr "認証アプリ（TOTP）"
 
-msgid "Security-Key"
-msgstr "セキュリティキー"
-
 msgid "Anmeldung über OIDC, den zweiten Faktor prüft der Anmeldedienst"
 msgstr "OIDC でサインインします。2 つ目の認証要素はサインインサービスが確認します"
 
@@ -3733,6 +3850,9 @@ msgstr "検索"
 msgid "Suchen (Taste /)"
 msgstr "検索（/ キー）"
 
+msgid "Suchergebnisse"
+msgstr "検索結果"
+
 msgid "Aktives Projekt"
 msgstr "アクティブなプロジェクト"
 
@@ -3846,9 +3966,6 @@ msgstr "プロジェクト %(name)s"
 #, python-format
 msgid "Typ %(t)s"
 msgstr "型 %(t)s"
-
-msgid "Eigene Typen"
-msgstr "カスタム型"
 
 msgid "Geheimnisse werden verschlüsselt gespeichert und nie wieder angezeigt"
 msgstr "シークレットは暗号化して保存され、二度と表示されません"
@@ -3973,6 +4090,9 @@ msgstr "グラフの種類"
 msgid "Alle Projekte"
 msgstr "すべてのプロジェクト"
 
+msgid "Wie Dashboard"
+msgstr "ダッシュボードと同じ"
+
 msgid "Text"
 msgstr "テキスト"
 
@@ -3994,8 +4114,19 @@ msgstr "状態で絞り込み"
 msgid "Nur Modus"
 msgstr "モードで絞り込み"
 
+msgid "Host enthält"
+msgstr "ホスト名に含む"
+
 msgid "Aussehen"
 msgstr "スタイル"
+
+msgid "Variante"
+msgstr "スタイル"
+
+msgid ""
+"Automatisch wechselt die Darstellung ab, wenn derselbe Diagrammtyp mehrmals "
+"auf dem Dashboard steht"
+msgstr "同じ種類のグラフがダッシュボードに複数あるとき、「自動」は表示を交互に変えます"
 
 msgid "Leitfarbe"
 msgstr "メインカラー"
@@ -4091,6 +4222,15 @@ msgstr "書き出したダッシュボード（JSON）を開き、確認して�
 
 msgid "Laden"
 msgstr "読み込む"
+
+msgid "Alle Jobs"
+msgstr "すべてのジョブ"
+
+msgid "Alle Modi"
+msgstr "すべてのモード"
+
+msgid "Suche zurücksetzen"
+msgstr "検索をリセット"
 
 msgid "Filter entfernen"
 msgstr "フィルターを外す"
@@ -4616,6 +4756,26 @@ msgstr "以前のリカバリーコードはすべて直ちに無効になりま
 msgid "Neue Codes erzeugen"
 msgstr "新しいコードを作成"
 
+msgid "Letzte Anmeldungen"
+msgstr "最近のサインイン"
+
+msgid ""
+"Die letzten Anmeldungen mit deinem Konto. Erkennst du eine nicht, ändere "
+"sofort dein Passwort und melde dich bei der Administration"
+msgstr "このアカウントの最近のサインインです。心当たりがないものがあれば、すぐにパスワードを変更して管理者に連絡してください"
+
+msgid "Faktor"
+msgstr "要素"
+
+msgid "IP-Adresse"
+msgstr "IP アドレス"
+
+msgid "Angemeldet"
+msgstr "サインイン済み"
+
+msgid "Faktor falsch"
+msgstr "要素が不正"
+
 msgid ""
 "Scanne den QR-Code mit deinem Authenticator und gib den TOTP-Code ein. Erst "
 "danach ist die Registrierung aktiv"
@@ -4653,9 +4813,6 @@ msgstr "またはコードで"
 
 msgid "Code aus der Authenticator-App"
 msgstr "認証アプリのコード"
-
-msgid "Recovery-Code"
-msgstr "リカバリーコード"
 
 msgid "Code bestätigen"
 msgstr "コードを確認"
@@ -4782,6 +4939,14 @@ msgstr "リポジトリ内のタグ"
 msgid "Aus Repository wählen"
 msgstr "リポジトリから選択"
 
+#, python-brace-format
+msgid "Benutzt Linux-Module ({m}), die auf Windows nicht laufen"
+msgstr "Windows では動かない Linux モジュール（{m}）を使っています"
+
+#, python-brace-format
+msgid "Benutzt Windows-Module ({m}), die nur auf Windows laufen"
+msgstr "Windows でのみ動く Windows モジュール（{m}）を使っています"
+
 msgid "Nicht im Repository gefunden"
 msgstr "リポジトリに見つかりません"
 
@@ -4792,8 +4957,8 @@ msgstr "%(name)s のグループとホスト"
 msgid "Aus Inventory wählen"
 msgstr "インベントリから選択"
 
-msgid "Gruppen"
-msgstr "グループ"
+msgid "Ohne Gruppe"
+msgstr "グループなし"
 
 msgid ""
 "Check-Mode (--check --diff), ändert nichts. Zuerst die Fragen beantworten"
@@ -5127,11 +5292,6 @@ msgid "%(n)s Hinweis"
 msgid_plural "%(n)s Hinweise"
 msgstr[0] "%(n)s 件の注意"
 
-#, python-format
-msgid "%(n)s weiterer"
-msgid_plural "%(n)s weitere"
-msgstr[0] "ほか %(n)s 件"
-
 msgid "Links eine Datei anklicken, um sie anzusehen"
 msgstr "左のファイルをクリックすると表示されます"
 
@@ -5168,6 +5328,31 @@ msgid ""
 "Verbinde das Git-Repository mit deinen Playbooks. Danach stehen Playbooks "
 "und Rollen zur Auswahl"
 msgstr "Playbook のある Git リポジトリを接続すると、Playbook とロールを選べるようになります"
+
+msgid "Jobs stoppen"
+msgstr "ジョブを停止"
+
+msgid ""
+"Diese Jobs werden abgebrochen. Bereits ausgeführte Tasks werden nicht "
+"zurückgenommen"
+msgstr "これらのジョブを中止します。実行済みのタスクは元に戻りません"
+
+msgid "Stoppen"
+msgstr "停止"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "Jobs erneut starten"
+msgstr "ジョブを再実行"
+
+msgid ""
+"Diese Jobs starten mit denselben Einstellungen neu. Mit Apply werden die "
+"Änderungen auf den Hosts wirklich durchgeführt"
+msgstr "これらのジョブを同じ設定で再び開始します。Apply ではホストに実際の変更が加えられます"
+
+msgid "Rerun"
+msgstr "再実行"
 
 msgid "Was ist schiefgelaufen"
 msgstr "失敗の内容"
@@ -5227,6 +5412,10 @@ msgstr "リポジトリで指摘を見る"
 msgid "ansible-lint prüft nur den Code, auf den Hosts lief nichts"
 msgstr "ansible-lint はコードのみを確認し、ホスト上では何も実行していません"
 
+#, python-format
+msgid "Job #%(n)s auswählen"
+msgstr "ジョブ #%(n)s を選択"
+
 msgid "Mit dem letzten erfolgreichen Job davor vergleichen"
 msgstr "直前の成功したジョブと比較"
 
@@ -5242,14 +5431,8 @@ msgid ""
 "zurückgenommen, Hosts können in einem Zwischenstand bleiben"
 msgstr "ジョブ #%(n)s を中止します。実行済みのタスクは元に戻らず、ホストが途中の状態のままになる場合があります"
 
-msgid "Stoppen"
-msgstr "停止"
-
 msgid "Wird abgebrochen"
 msgstr "中止中"
-
-msgid "Stop"
-msgstr "停止"
 
 msgid "Rerun mit Apply"
 msgstr "適用で再実行"
@@ -5259,9 +5442,6 @@ msgid ""
 "Job #%(n)s wird mit denselben Einstellungen erneut mit Apply ausgeführt. Die"
 " Änderungen werden auf den Hosts wirklich durchgeführt"
 msgstr "ジョブ #%(n)s を同じ設定で適用モードで再実行します。変更は実際にホストに反映されます"
-
-msgid "Rerun"
-msgstr "再実行"
 
 msgid "Neuer Job mit denselben Einstellungen, dieser bleibt in der Historie"
 msgstr "同じ設定の新しいジョブ。このジョブは履歴に残ります"
@@ -5393,6 +5573,9 @@ msgstr "changed と failed のみ"
 msgid "Auto-Scroll"
 msgstr "自動スクロール"
 
+msgid "Im Browser melden, wenn ein Job fertig ist"
+msgstr "ジョブの完了をブラウザーで通知"
+
 msgid "Ganzen Output kopieren"
 msgstr "出力をすべてコピー"
 
@@ -5453,9 +5636,6 @@ msgstr "ジョブを開始"
 msgid "%(n)s Fehler als gelesen markieren"
 msgid_plural "%(n)s Fehler als gelesen markieren"
 msgstr[0] "%(n)s 件の失敗を既読にする"
-
-msgid "Alle Modi"
-msgstr "すべてのモード"
 
 msgid "Suche leeren"
 msgstr "検索をクリア"
@@ -5572,8 +5752,18 @@ msgstr ""
 msgid "Neuer Zeitplan"
 msgstr "新しいスケジュール"
 
+#, python-format
+msgid "Zeitplan %(name)s (%(cron)s) auswählen"
+msgstr "スケジュール %(name)s（%(cron)s）を選択"
+
 msgid "Zeitplan löschen?"
 msgstr "スケジュールを削除しますか？"
+
+msgid "Pausieren"
+msgstr "一時停止"
+
+msgid "Einschalten"
+msgstr "有効にする"
 
 msgid ""
 "Guter Anfang: jede Nacht ein Job im Check-Mode. Er ändert nichts und zeigt "
@@ -5744,6 +5934,26 @@ msgstr "YAML は有効です"
 msgid "Prüfung nicht erreichbar"
 msgstr "チェックに接続できません"
 
+#, python-brace-format
+msgid "{n} ausgewählt"
+msgstr "{n} 件を選択"
+
+#, python-brace-format
+msgid "{n} weiterer"
+msgstr "他 {n} 件"
+
+#, python-brace-format
+msgid "{n} weitere"
+msgstr "他 {n} 件"
+
+msgid ""
+"Meldungen sind im Browser gesperrt. Erlaube sie in den Einstellungen der "
+"Seite"
+msgstr "ブラウザーで通知がブロックされています。サイトの設定で許可してください"
+
+msgid "Hosts der Gruppe anzeigen"
+msgstr "グループのホストを表示"
+
 msgid "Wechseln"
 msgstr "切り替え"
 
@@ -5752,6 +5962,16 @@ msgstr "上部に固定"
 
 msgid "Oben anheften oder lösen"
 msgstr "上部に固定・解除"
+
+msgid "Starten"
+msgstr "開始"
+
+msgid "Alle Treffer"
+msgstr "すべての結果"
+
+#, python-format
+msgid "Nichts gefunden für «%(query)s»"
+msgstr "「%(query)s」に一致するものはありません"
 
 msgid "Eigenen Zeitraum wählen"
 msgstr "期間を指定"
@@ -6005,9 +6225,6 @@ msgid ""
 "Projekt"
 msgstr "Ansible は Red Hat, Inc. の商標です。%(APP_NAME)s は独立したプロジェクトです"
 
-msgid "Suchergebnisse"
-msgstr "検索結果"
-
 msgid "Name eines Templates, Hosts, Inventories … oder #Jobnummer"
 msgstr "テンプレート、ホスト、インベントリの名前…または #ジョブ番号"
 
@@ -6017,10 +6234,6 @@ msgstr "検索語"
 #, python-format
 msgid "Bitte mindestens %(min_length)s Zeichen eingeben"
 msgstr "%(min_length)s 文字以上入力してください"
-
-#, python-format
-msgid "Nichts gefunden für «%(query)s»"
-msgstr "「%(query)s」に一致するものはありません"
 
 #, python-format
 msgid "erste %(n)s"
@@ -6183,9 +6396,6 @@ msgstr "ワークフローを開始"
 msgid ""
 "«%(name)s» wird gestartet. Die Job-Templates laufen mit ihren Standardwerten"
 msgstr "「%(name)s」を開始します。ジョブテンプレートは既定値で実行されます"
-
-msgid "Starten"
-msgstr "開始"
 
 msgid "Workflow löschen? Der Verlauf bleibt erhalten"
 msgstr "ワークフローを削除しますか？履歴は残ります"

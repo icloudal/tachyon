@@ -1,0 +1,5 @@
+{% load ui i18n %}<form method="post" id="bulk" class="bulk-bar" action="{% url 'jobs_bulk' %}" autocomplete="off" hidden>{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <label class="toggle"><input type="checkbox" data-bulk-all> {% translate "Alle" %}</label><b class="bulk-count" aria-live="polite"></b>
+  <button type="submit" name="action" value="cancel" class="btn btn-md btn-outline-danger" data-confirm-title="{% translate "Jobs stoppen" %}" data-confirm="{% translate "Diese Jobs werden abgebrochen. Bereits ausgeführte Tasks werden nicht zurückgenommen" %}" data-confirm-ok="{% translate "Stoppen" %}">{% icon "stop" %}{% translate "Stop" %} <span></span></button>
+  <button type="submit" name="action" value="rerun" class="btn btn-md btn-outline-acc" data-confirm-title="{% translate "Jobs erneut starten" %}" data-confirm="{% translate "Diese Jobs starten mit denselben Einstellungen neu. Mit Apply werden die Änderungen auf den Hosts wirklich durchgeführt" %}" data-confirm-ok="{% translate "Rerun" %}" data-confirm-tone="primary">{% icon "rotate" %}{% translate "Rerun" %} <span></span></button>
+</form>

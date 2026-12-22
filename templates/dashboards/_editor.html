@@ -54,6 +54,7 @@
           <div data-for="chart"><label for="ds-host">{% translate "Host enthält" %}</label><input id="ds-host" type="text" maxlength="100" data-opt="host"></div>
         </div></fieldset>
         <fieldset class="form-section" data-for="chart" data-need="style"><legend>{% translate "Aussehen" %}</legend><div class="form-grid ds-look">
+          <div data-for="chart" data-need="look"><div class="label-row"><label for="ds-look">{% translate "Variante" %}</label>{% info _("Automatisch wechselt die Darstellung ab, wenn derselbe Diagrammtyp mehrmals auf dem Dashboard steht") %}</div><select id="ds-look" data-opt="look" data-choice="">{% for k, l in choices.look %}<option value="{{ k }}"{% if k == "3" %} data-third{% endif %}>{{ l }}</option>{% endfor %}</select></div>
           <div data-for="chart" data-need="color"><label for="ds-color">{% translate "Leitfarbe" %}</label><select id="ds-color" data-opt="color" data-choice="color">{% for k, l in choices.color %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></div>
           <div data-for="chart" data-need="line"><label for="ds-curve">{% translate "Linienform" %}</label><select id="ds-curve" data-opt="curve" data-choice="">{% for k, l in choices.curve %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></div>
           <div data-for="chart" data-need="line"><label for="ds-width">{% translate "Linienbreite" %}</label><select id="ds-width" data-opt="width" data-choice="width">{% for k, l in choices.width %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></div>

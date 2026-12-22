@@ -85,7 +85,7 @@ def test_type_pages_admin_only(client, admin, project):
         {"name": "Fortinet", "fields_yaml": FIELDS, "injectors_yaml": INJ, "description": ""},
     )
     assert r.status_code == 302
-    t = CredentialType.objects.get()
+    t = CredentialType.objects.get(name="Fortinet")
     assert [f["id"] for f in t.fields] == ["url", "token"] and "FORTI_TOKEN" in t.injectors["env"]
     assert "Fortinet" in client.get(reverse("credtypes:list")).content.decode()
 
@@ -146,4 +146,21 @@ def test_type_in_use_cannot_be_deleted(client, admin, project, ctype):
     Credential.objects.create(project=project, name="fw", kind=Kind.CUSTOM, credential_type=ctype)
     client.login(username="admin", password=PW)
     client.post(reverse("credtypes:delete", args=[ctype.pk]))
-    assert CredentialType.objects.exists()
+    assert CredentialType.objects.filter(pk=ctype.pk).exists()
+
+
+def test_windows_type_is_ready(db):
+    from credentials.custom import inject, parse_fields, parse_injectors
+
+    t = CredentialType.objects.get(name="Windows (WinRM)")
+    assert t.fields == parse_fields(t.fields_yaml) and t.injectors == parse_injectors(t.injectors_yaml, t.fields)
+    _env, variables, secrets = inject(t, {"user": "Informatik", "password": "S3hr-geheim"})
+    assert variables == {"ansible_user": "Informatik", "ansible_password": "S3hr-geheim"} and secrets == ["S3hr-geheim"]
+
+
+def test_custom_types_are_in_the_kind_list(client, admin, project, ctype):
+    client.login(username="admin", password=PW)
+    url = reverse("credentials:create", args=["web"])
+    assert f'<option value="typ-{ctype.pk}">{ctype.name}</option>' in client.get(url).content.decode()
+    client.post(url, {"name": "x", "kind": f"typ-{ctype.pk}", "secret": "geheim"})
+    assert not Credential.objects.exists()

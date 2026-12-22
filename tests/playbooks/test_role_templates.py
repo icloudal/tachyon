@@ -184,6 +184,16 @@ def test_options_tags_and_inventory_patterns(client, setup, project, tmp_path, s
     assert 'data-for="id_limit"' in html and 'data-value="web"' in html and 'data-value="w1"' in html
 
 
+def test_groups_know_their_hosts(setup):
+    from repos.options import inventory_patterns
+
+    inv = setup[2]
+    inv.content = "frei\n[web]\nw1\nw2\n[db]\nd1\n[prod:children]\nweb\ndb\n"
+    found = {p["value"]: p.get("hosts") for p in inventory_patterns(inv)}
+    assert found["web"] == ["w1", "w2"] and sorted(found["prod"]) == ["d1", "w1", "w2"]
+    assert found["frei"] is None and found["d1"] is None
+
+
 def test_options_inventory_of_other_project_ignored(client, setup, project, tmp_path, settings, make_user):
     from inventories.models import Inventory
     from projects.models import Project

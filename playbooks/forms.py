@@ -31,6 +31,7 @@ class TemplateForm(forms.ModelForm):
             "playbook",
             "role_path",
             "role_tasks",
+            "platform",
             "inventory",
             "ssh_credential",
             "extra_ssh_credentials",
@@ -62,6 +63,7 @@ class TemplateForm(forms.ModelForm):
             "survey_spec",
         ]
         widgets = {
+            "platform": forms.Select(attrs={"data-choice": ""}),
             "description": forms.Textarea(attrs={"rows": 2}),
             "extra_vars": forms.Textarea(attrs={"rows": 5, "spellcheck": "false", "data-yaml": "extra_vars"}),
             "survey_spec": forms.Textarea(
@@ -86,6 +88,10 @@ class TemplateForm(forms.ModelForm):
             "playbook": _("Pfad im Repository. Die Liste zeigt die Playbooks des gewählten Repositorys"),
             "role_path": _("Pfad zur Rolle. Die Liste zeigt die Rollen des gewählten Repositorys"),
             "role_tasks": _("Datei aus tasks/ ohne .yml, z. B. audit. Leer: main. defaults und vars der Rolle gelten"),
+            "platform": _(
+                "Zeigt nur die passenden Felder. Linux gilt für alle Distributionen (Debian, Ubuntu, RHEL, SUSE …). "
+                "Gemischt zeigt alles"
+            ),
             "limit": _("Optional, z. B. web-0* oder web:!web-03"),
             "tags": _("Optional, durch Komma getrennt"),
             "skip_tags": _("Diese Tags auslassen, durch Komma getrennt"),
@@ -95,6 +101,22 @@ class TemplateForm(forms.ModelForm):
             "environment": _("Variablen und Umgebungsvariablen für alle Jobs dieses Templates"),
             "extra_vars": _("Bei gleichem Namen gilt der Wert hier vor dem aus dem Environment"),
         }
+
+    login_credential = forms.ModelChoiceField(
+        Credential.objects.none(),
+        label=_("Anmeldung mit Benutzer und Passwort"),
+        required=False,
+        empty_label=_("Keine"),
+        help_text=_("Credential eines Typs, der ansible_password setzt, z. B. «Windows (WinRM)»"),
+    )
+    # Was zu einem Zielsystem nicht passt: im Formular ausgeblendet (tachyon.js), beim Speichern geleert
+    NOT_FOR = {
+        "linux": ("login_credential",),
+        "macos": ("login_credential",),
+        "windows": ("become_credential", "become_user", "become"),
+        "network": (),
+        "": (),
+    }
 
     # Abschnitte des Bearbeiten-Formulars: zuerst das Nötige, der Rest zugeklappt (siehe FOLDED)
     SECTIONS = (
@@ -108,7 +130,7 @@ class TemplateForm(forms.ModelForm):
             "where",
             _("Wo und mit welcher Anmeldung"),
             _("Hosts aus dem Inventory, Anmeldung per Credential"),
-            ("inventory", "ssh_credential"),
+            ("platform", "inventory", "ssh_credential", "login_credential"),
         ),
         (
             "access",
@@ -259,6 +281,14 @@ class TemplateForm(forms.ModelForm):
         self.fields["require_check_hours"].required = False
         self.fields["galaxy_credential"].queryset = creds.filter(kind=Kind.GALAXY)
         custom_creds = creds.filter(kind=Kind.CUSTOM)
+        # Anmeldungen mit Passwort stehen bei der Anmeldung, nicht unter «Weitere Credentials»
+        logins = custom_creds.filter(credential_type__injectors__extra_vars__has_key="ansible_password")
+        self.fields["login_credential"].queryset = logins
+        if self.instance.pk:
+            self.initial["login_credential"] = self.instance.extra_credentials.filter(pk__in=logins).first()
+        elif "platform" not in self.initial:
+            self.initial["platform"] = Template.Platform.LINUX
+        custom_creds = custom_creds.exclude(pk__in=logins)
         self.fields["extra_credentials"].queryset = custom_creds
         self.fields["extra_credentials"].widget = forms.CheckboxSelectMultiple()
         self.fields["extra_credentials"].widget.choices = self.fields["extra_credentials"].choices
@@ -269,6 +299,13 @@ class TemplateForm(forms.ModelForm):
         self.fields["environment"].empty_label = _("Keines")
         for f in ("ssh_credential", "vault_credential", "become_credential", "galaxy_credential"):
             self.fields[f].empty_label = _("Keine")
+        self.fields["platform"].required = False
+        self.fields["platform"].choices = Template.Platform.choices
+        for platform, names in self.NOT_FOR.items():
+            for f in names:
+                if f in self.fields:
+                    attrs = self.fields[f].widget.attrs
+                    attrs["data-not-for"] = f"{attrs.get('data-not-for', '')} {platform}".strip()
         for f in ("repository", "inventory"):
             self.fields[f].empty_label = _("Bitte wählen")
         self._mark_folded()
@@ -314,8 +351,19 @@ class TemplateForm(forms.ModelForm):
             self.errors.pop("role_tasks", None)
             if not data.get("playbook") and "playbook" not in self.errors:
                 self.add_error("playbook", _("Bitte den Pfad zum Playbook angeben"))
+        self._fit_platform(data)
         self._check_in_repository(data)
         return data
+
+    def _fit_platform(self, data) -> None:
+        for name in self.NOT_FOR.get(data.get("platform") or "", ()):
+            data[name] = {"become": False, "become_user": ""}.get(name)
+            self.errors.pop(name, None)
+        extra = data.get("extra_credentials")
+        chosen = {c.pk for c in extra} if extra is not None else set()
+        if login := data.get("login_credential"):
+            chosen.add(login.pk)
+        data["extra_credentials"] = Credential.objects.filter(project=self.project, pk__in=chosen)
 
     @staticmethod
     def _files_exist(data, snap) -> bool:

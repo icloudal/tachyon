@@ -11,7 +11,7 @@
   <table class="table">
     <thead><tr><th>{% translate "Job-Template" %}</th><th>{% translate "Cron-Ausdruck" %}</th><th class="c">{% translate "Modus" %}</th><th>{% translate "Nächster Start" %}</th><th>{% translate "Letzter Job" %}</th><th class="c">{% translate "Status" %}</th>{% if may_edit %}<th class="c">{% translate "Aktion" %}</th>{% endif %}</tr></thead>
     <tbody>{% for s in schedules %}<tr{% if not s.enabled %} class="row-off"{% endif %}>
-      <td><b>{{ s.template.name }}</b></td>
+      <td>{% if may_edit %}<input type="checkbox" class="row-pick" name="ids" value="{{ s.pk }}" form="bulk" autocomplete="off" data-kind="{% if s.enabled %}off{% else %}on{% endif %}" aria-label="{% blocktranslate with name=s.template.name cron=s.cron %}Zeitplan {{ name }} ({{ cron }}) auswählen{% endblocktranslate %}">{% endif %}<b>{{ s.template.name }}</b></td>
       <td><span class="mono">{{ s.cron }}</span>{% if s.words %}<span class="cron-words">{{ s.words }}</span>{% endif %}</td>
       <td class="c" data-sort="{{ s.mode }}">{% mode_icon s.mode s.get_mode_display %}</td>
       <td data-sort="{% if s.enabled %}{{ s.next_run_at|date:"U" }}{% endif %}">{% if s.enabled %}{{ s.next_run_at|date:"d.m.Y H:i" }}{% else %}<span class="pill">{% translate "Inaktiv" %}</span>{% endif %}</td>
@@ -21,6 +21,11 @@
         <form method="post" action="{% url 'schedules:delete' project.slug s.pk %}" data-confirm="{% translate "Zeitplan löschen?" %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Löschen" %}" data-tip="{% translate "Löschen" %}">{% icon "trash" %}</button></form></div></td>{% endif %}
     </tr>{% endfor %}</tbody>
   </table>
+  {% if may_edit %}<form method="post" id="bulk" class="bulk-bar" action="{% url 'schedules:bulk' project.slug %}" autocomplete="off" hidden>{% csrf_token %}
+    <label class="toggle"><input type="checkbox" data-bulk-all> {% translate "Alle" %}</label><b class="bulk-count" aria-live="polite"></b>
+    <button type="submit" name="action" value="off" class="btn btn-md">{% icon "pause" %}{% translate "Pausieren" %} <span></span></button>
+    <button type="submit" name="action" value="on" class="btn btn-md btn-outline-acc">{% icon "play" %}{% translate "Einschalten" %} <span></span></button>
+  </form>{% endif %}
   {% else %}
   {% url 'schedules:create' project.slug as empty_url %}{% if may_edit %}{% include "ui/_empty.html" with icon="clock" title=_("Noch keine Zeitpläne") text=_("Guter Anfang: jede Nacht ein Job im Check-Mode. Er ändert nichts und zeigt am Morgen, wo etwas abweicht") url=empty_url label=_("Neuer Zeitplan") only %}{% else %}{% include "ui/_empty.html" with icon="clock" title=_("Noch keine Zeitpläne") text=_("Guter Anfang: jede Nacht ein Job im Check-Mode. Er ändert nichts und zeigt am Morgen, wo etwas abweicht") only %}{% endif %}
   {% endif %}

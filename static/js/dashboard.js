@@ -6,6 +6,11 @@
 
   var PART = { 3: "¼ · ", 4: "⅓ · ", 6: "½ · ", 8: "⅔ · ", 9: "¾ · ", 12: "1/1 · " };  // Anteil an der Breite
 
+  function word(key, fallback) {
+    var el = document.getElementById("i18n");
+    return (el && el.getAttribute("data-" + key)) || fallback;
+  }
+
   function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
 
   var TV_REFRESH = 60;
@@ -16,7 +21,7 @@
     var body = el.querySelector(".dash-body"), old = el.querySelector(".dash-more");
     if (!body) { return; }
     if (old) { old.remove(); }
-    el.classList.remove("has-more");
+    el.classList.remove("has-more", "is-all");
     var rows = Array.prototype.slice.call(body.querySelectorAll("tbody > tr, ul:not(.chart-legend):not(.donut-legend) > li, ol > li, .tl-row:not(.tl-axis)"));
     rows.forEach(function (r) { r.classList.remove("is-over"); });
     if (rows.length < 2 || window.matchMedia("(max-width: 760px)").matches || body.scrollHeight <= body.clientHeight + 1) { return; }
@@ -29,8 +34,17 @@
     while (lo < hi) { var mid = Math.ceil((lo + hi) / 2); if (keep(mid)) { lo = mid; } else { hi = mid - 1; } }
     keep(lo);
     if (counted) {
-      var more = document.createElement("span");
-      more.className = "dash-more"; more.textContent = "+" + (rows.length - lo + (note ? parseInt((/\d+/.exec(note.textContent) || ["0"])[0], 10) : 0));
+      var left = rows.length - lo + (note ? parseInt((/\d+/.exec(note.textContent) || ["0"])[0], 10) : 0);
+      var more = document.createElement("button");
+      more.type = "button"; more.className = "dash-more";
+      more.textContent = word(left === 1 ? "more-one" : "more-many", "{n} weitere").replace("{n}", left);
+      // Alle Zeilen zeigen, das Widget scrollt dann innen; nochmals klicken stellt es zurück
+      more.addEventListener("click", function () {
+        if (el.classList.contains("is-all")) { fit(el); return; }
+        rows.forEach(function (r) { r.classList.remove("is-over"); });
+        el.classList.add("is-all");
+        more.textContent = word("more-less", "Weniger");
+      });
       el.appendChild(more);
     }
   }
@@ -168,55 +182,6 @@
     document.addEventListener("change", function (e) { if (e.target.id === "dash-pick" && e.target.value) { window.location.assign(e.target.value); } });
   }
 
-  // Hinweis am Mauszeiger mit allen Reihen und ihren Farben. Auch im Bearbeiten-Modus und in der Vorschau
-  function setupTips() {
-    var box = document.createElement("div"), shown = null;
-    box.className = "chart-tip"; box.setAttribute("role", "tooltip"); box.hidden = true;
-    function hide() { box.hidden = true; shown = null; }
-    function fill(el) {
-      var lines = el.getAttribute("data-tip").split("\n"), marks = (el.getAttribute("data-marks") || "").split(" ");
-      box.replaceChildren();
-      lines.forEach(function (text, i) {
-        var row = document.createElement("div"), cut = i ? text.lastIndexOf(": ") : -1;
-        if (!i && lines.length > 1) { row.className = "tip-title"; }
-        if (i && marks[i - 1]) { var sw = document.createElement("i"); sw.className = "sw " + marks[i - 1]; row.appendChild(sw); }
-        var name = document.createElement("span");
-        name.textContent = cut > 0 ? text.slice(0, cut) : text;
-        row.appendChild(name);
-        if (cut > 0) { var b = document.createElement("b"); b.textContent = text.slice(cut + 2); row.appendChild(b); }
-        box.appendChild(row);
-      });
-      // Farben des Widgets übernehmen (eigene Leitfarbe)
-      var owner = el.closest("[class*=col-]"), col = owner && /(^| )(col-\d)( |$)/.exec(owner.className);
-      box.className = "chart-tip" + (col ? " " + col[2] : "");
-      (el.closest("dialog") || document.body).appendChild(box);
-    }
-    function place(x, y) {
-      var z = parseFloat(window.getComputedStyle(document.documentElement).zoom) || 1, gap = 14 * z;
-      var r = box.getBoundingClientRect();
-      var left = x + gap + r.width > window.innerWidth - 8 ? x - gap - r.width : x + gap;
-      var top = y + gap + r.height > window.innerHeight - 8 ? y - gap - r.height : y + gap;
-      box.style.left = Math.max(8, left) / z + "px"; box.style.top = Math.max(8, top) / z + "px";
-    }
-    function show(el, x, y) {
-      if (el !== shown) { fill(el); shown = el; box.hidden = false; }
-      place(x, y);
-    }
-    document.addEventListener("pointermove", function (e) {
-      var el = e.target.closest && e.target.closest(".dash-body [data-tip]");
-      if (el && !e.buttons) { show(el, e.clientX, e.clientY); } else if (shown) { hide(); }
-    });
-    document.addEventListener("focusin", function (e) {
-      if (!e.target.matches || !e.target.matches(".dash-body [data-tip]:focus-visible")) { return; }
-      var r = e.target.getBoundingClientRect();
-      show(e.target, r.left + r.width / 2, r.top + Math.min(r.height / 2, 60));
-    });
-    document.addEventListener("focusout", hide);
-    document.addEventListener("scroll", hide, true);
-    document.addEventListener("htmx:afterSettle", function () { if (shown && !shown.isConnected) { hide(); } });
-    document.addEventListener("dash-shown", hide);
-  }
-
   // Wandbildschirm: Zeilenhöhe so wählen, dass das Dashboard den Bildschirm füllt und möglichst nichts scrollt
   // Lücken füllen: Widgets nach rechts, links und unten vergrössern, wo sonst nichts steht
   function closeGaps(items, most) {
@@ -297,7 +262,7 @@
   function setupTv() {
     if (!document.getElementById("dash-tabs")) { return; }
     var body = document.body, param = (/[?&]tv=(1|slides)(&|$)/.exec(window.location.search) || [])[1];
-    var playing = false, shown = Date.now(), loading = false;
+    var playing = false, loading = false;
 
     // In der Reihenfolge der Seite, auch wenn ein Teil gerade im Menü «+N» steckt
     function tabs() { return Array.prototype.slice.call(document.querySelectorAll("#dash-tabs a[data-slide]")).sort(function (a, b) { return a.getAttribute("data-i") - b.getAttribute("data-i"); }); }
@@ -318,15 +283,35 @@
       if (!e.target.matches("[data-tv-secs]")) { return; }
       own = parseInt(e.target.value, 10) || 0; fixed = false;
       try { window.localStorage.setItem("tachyon-slide-seconds", String(own)); } catch (err) { /* privat */ }
-      e.target.blur(); shown = Date.now(); progress();
+      e.target.blur(); restart();
     });
+    // Der Balken im Tab ist zugleich die Uhr: er läuft gleichmässig durch, und wenn er voll ist, kommt das nächste Dashboard
+    var clock = null;
+    function restart() {
+      if (clock) { clock.onfinish = null; clock.cancel(); clock = null; }
+      document.querySelectorAll(".slide-bar").forEach(function (old) { old.remove(); });
+      var tab = active();
+      if (!playing || !tab) { return; }
+      var bar = document.createElement("i");
+      bar.className = "slide-bar"; bar.appendChild(document.createElement("i"));
+      tab.appendChild(bar);
+      clock = bar.firstChild.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: (seconds(tab) || 30) * 1000, fill: "both", easing: "linear" });
+      clock.onfinish = function () { if (playing) { step(1); } };
+      hold();
+    }
+    // Anhalten und weiterlaufen, ohne zu springen
+    function hold() {
+      if (!clock || clock.playState === "finished") { return; }
+      var wait = loading || document.hidden || busy();
+      if (wait && clock.playState === "running") { clock.pause(); } else if (!wait && clock.playState === "paused") { clock.play(); }
+    }
     function play(on) {
-      playing = on; shown = Date.now();
+      playing = on;
       body.classList.toggle("dash-playing", on);
       // Im normalen Fenster verschwindet die Leiste beim Anhalten, im Vollbild bleibt sie zum Fortsetzen
       if (on || !body.classList.contains("dash-tv")) { body.classList.toggle("dash-slides", on); }
       fitTabs();
-      progress();
+      restart();
     }
     function set(on) {
       body.classList.toggle("dash-tv", on);
@@ -334,10 +319,6 @@
       window.dispatchEvent(new Event("resize"));
       if (on) { return; }
       play(false);
-    }
-    function progress() {
-      var tab = active();
-      if (tab) { tab.style.setProperty("--done", playing ? String(clamp((Date.now() - shown) / (seconds(tab) || 30) / 1000, 0, 1)) : "0"); }
     }
     function show(tab) {
       if (loading || !tab) { return; }
@@ -375,7 +356,7 @@
         .then(function () {
           var stuck = document.querySelector("#dash-grid.is-leaving");
           if (stuck) { stuck.classList.remove("is-leaving"); }
-          loading = false; shown = Date.now(); progress();
+          loading = false; restart();
         });
     }
     // Im normalen Fenster wartet die Diashow, solange jemand liest, wählt oder schreibt
@@ -387,7 +368,7 @@
       var all = tabs(), slides = all.filter(function (t) { return seconds(t) > 0; }), i = all.indexOf(active());
       var next = by > 0 ? slides.filter(function (t) { return all.indexOf(t) > i; })[0] || slides[0]
         : slides.filter(function (t) { return all.indexOf(t) < i; }).pop() || slides[slides.length - 1];
-      if (next && next !== active()) { show(next); } else { shown = Date.now(); }
+      if (next && next !== active()) { show(next); } else { restart(); }
     }
 
     document.addEventListener("click", function (e) {
@@ -413,12 +394,8 @@
       else if (e.key === "ArrowLeft") { step(-1); }
       else if (e.key === " " && !e.target.closest("button, a, select") && document.querySelector("[data-tv=pause]")) { e.preventDefault(); play(!playing); }
     });
-    window.setInterval(function () {
-      if (!playing || loading || document.hidden) { return; }
-      if (busy()) { shown += 250; return; }
-      progress();
-      if (Date.now() - shown >= (seconds(active()) || 30) * 1000) { step(1); }
-    }, 250);
+    window.setInterval(hold, 200);
+    document.addEventListener("visibilitychange", hold);
     showSeconds();
     if (param) { set(true); play(param === "slides"); }
     fitTabs();
@@ -442,7 +419,7 @@
     var room = nav.clientWidth - plus.offsetWidth - 1, widths = all.map(function (a) { return a.offsetWidth; });
     if (widths.reduce(function (x, y) { return x + y; }, 0) <= room) { return; }
     var more = document.createElement("details"), head = document.createElement("summary"), list = document.createElement("div");
-    more.className = "tab-more"; head.setAttribute("aria-label", nav.getAttribute("data-more")); head.title = nav.getAttribute("data-more");
+    more.className = "tab-more"; head.setAttribute("aria-label", nav.getAttribute("data-more")); head.setAttribute("data-tip", nav.getAttribute("data-more"));
     more.append(head, list);
     head.textContent = "+" + all.length;
     nav.insertBefore(more, plus);
@@ -767,8 +744,15 @@
       var lines = visual === "line" || visual === "area";
       function need(name, on) { setDialog.querySelectorAll("[data-need=" + name + "]").forEach(function (f) { f.hidden = !on; }); }
       need("line", lines);
+      var looks = { number: 3, ranking: 3, donut: 2, gauge: 2, timeline: 2 }[visual] || 0, third = setDialog.querySelector("#ds-look [data-third]");
+      need("look", looks > 0);
+      third.hidden = looks < 3; third.disabled = looks < 3;
+      var pill = third.closest("div").querySelector(".seg.choice button:last-of-type");
+      if (pill) { pill.hidden = looks < 3; }
+      if (looks < 3 && third.selected) { third.parentNode.value = ""; third.parentNode.dispatchEvent(new Event("change", { bubbles: true })); }
       need("legend", lines || visual === "bars" || visual === "donut");
-      need("style", visual !== "table" && visual !== "timeline");
+      need("style", visual !== "table");
+      need("color", visual !== "table" && visual !== "timeline");
       var must = ["ranking", "donut", "timeline", "table"].indexOf(visual) >= 0;
       group.options[0].disabled = must;
       if (must && !group.value) { group.value = "template"; group.dispatchEvent(new Event("change", { bubbles: true })); }
@@ -833,5 +817,5 @@
     window.addEventListener("beforeunload", function (e) { if (dirty && !leaving) { e.preventDefault(); } });
   }
 
-  document.addEventListener("DOMContentLoaded", function () { setupFit(); setupTips(); setupFocus(); setupPhone(); setupRename(); setupRefresh(); setupTv(); setupEditor(); });
+  document.addEventListener("DOMContentLoaded", function () { setupFit(); setupFocus(); setupPhone(); setupRename(); setupRefresh(); setupTv(); setupEditor(); });
 })();

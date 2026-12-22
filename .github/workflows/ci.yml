@@ -35,14 +35,18 @@ jobs:
         run: |
           sudo apt-get update
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git-lfs \
-            openssh-client git gcc libldap-dev libsasl2-dev slapd ldap-utils
+            openssh-client git gcc libldap-dev libsasl2-dev slapd ldap-utils postgresql-common
+          # pg_dump muss zur Version des Servers passen (17), auf dem Runner ist eine ältere installiert
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends postgresql-client-17
+          echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
           # AppArmor erlaubt slapd sonst keine Konfiguration unter /tmp
           if [ -f /etc/apparmor.d/usr.sbin.slapd ]; then sudo apparmor_parser -R /etc/apparmor.d/usr.sbin.slapd || true; fi
       - uses: azure/setup-helm@v5
       - name: Helm chart lint
         run: helm lint deploy/helm/tachyon --set tls.email=ci@example.com
       - name: Install dependencies (pinned with hashes)
-        run: pip install --require-hashes -r requirements.txt -r requirements-dev.txt
+        run: pip install --require-hashes -r requirements.txt -r requirements-runner.txt -r requirements-dev.txt
       - name: Ruff
         run: ruff check . && ruff format --check .
       - name: Bandit

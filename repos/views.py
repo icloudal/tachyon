@@ -214,7 +214,7 @@ def repo_browse(request, slug, pk):
             "repo": repo,
             "a": analysis,
             "error": error,
-            "file": request.GET.get("datei", ""),
+            "file": request.GET.get("datei", "") or (_readme(analysis) if analysis else ""),
             "line": _line(request),
             "lint": lint.grouped(repo),
             "lint_run": project.runs.filter(pk=(repo.lint_result or {}).get("run") or 0).first(),
@@ -232,6 +232,12 @@ def repo_browse(request, slug, pk):
             },
         },
     )
+
+
+def _readme(analysis) -> str:
+    """README im Hauptordner, damit die Vorschau nicht leer beginnt"""
+    names = [path for path, *_rest in analysis.files if "/" not in path and path.lower().startswith("readme")]
+    return min(names, key=lambda n: (not n.lower().endswith(".md"), len(n), n), default="")
 
 
 @login_required

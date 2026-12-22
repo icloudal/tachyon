@@ -1,0 +1,1 @@
+{% load i18n %}<input type="checkbox" class="row-pick" name="ids" value="{{ r.pk }}" form="bulk" autocomplete="off" data-name="#{{ r.pk }} {{ r.template_name }} · {{ r.get_mode_display }}" data-kind="{% if r.is_final %}rerun{% else %}cancel{% endif %}" aria-label="{% blocktranslate with n=r.pk %}Job #{{ n }} auswählen{% endblocktranslate %}">
