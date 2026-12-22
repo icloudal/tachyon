@@ -13,7 +13,8 @@ We want everybody to be able to use it.
   confirmations use a native dialog, and the badge of failed jobs has a text for screen readers.
 - **Not by color alone:** job states use icons and text in addition to color; failed, changed and unreachable
   hosts are also named in words.
-- **Contrast:** light and dark mode; a script checks the contrast of all buttons in both (WCAG AA).
+- **Contrast:** light and dark mode; text, links and buttons meet WCAG AA. 47 pages were
+  checked with axe-core in both modes.
 - **Reduced motion:** with *reduce motion* enabled in the operating system, animations and transitions are
   switched off.
 
@@ -22,6 +23,8 @@ We want everybody to be able to use it.
 - Ansible job output and stored names (templates, inventories) are shown as entered, not translated.
 - Tested in Chrome only so far; Firefox and Safari have not been tested systematically.
 - Zoom and text scaling have not been tested systematically.
+- In a few collapsible headings the info button sits inside the heading; screen readers may announce both together.
+- Some cells of charts are smaller than 24 pixels; the same numbers are available as CSV.
 - Accessibility has not yet been checked by an independent audit against WCAG 2.2.
 
 ## Feedback

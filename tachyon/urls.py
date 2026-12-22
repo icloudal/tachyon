@@ -52,3 +52,8 @@ urlpatterns = [
     path("projekte/", include("hosts.urls")),
     path("projekte/", include("workflows.urls")),
 ]
+
+handler400 = "ui.errors.bad_request"
+handler403 = "ui.errors.forbidden"
+handler404 = "ui.errors.not_found"
+handler500 = "ui.errors.server_error"

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 17:56+0100\n"
+"POT-Creation-Date: 2026-12-22 18:58+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: zh_Hans\n"
@@ -2682,6 +2682,26 @@ msgstr "必须正好 5 个字段：分 时 日 月 星期"
 msgid "kein passender Zeitpunkt in den nächsten Jahren"
 msgstr "未来几年内没有匹配的时间"
 
+#, python-format
+msgid "alle %(n)s Minuten"
+msgstr "每 %(n)s 分钟"
+
+#, python-format
+msgid "jede Stunde um :%(m)02d"
+msgstr "每小时的 :%(m)02d"
+
+#, python-format
+msgid "täglich um %(time)s"
+msgstr "每天 %(time)s"
+
+#, python-format
+msgid "%(days)s um %(time)s"
+msgstr "%(days)s %(time)s"
+
+#, python-format
+msgid "am %(day)s. jedes Monats um %(time)s"
+msgstr "每月 %(day)s 日 %(time)s"
+
 msgid "Wochentage"
 msgstr "星期"
 
@@ -3686,6 +3706,9 @@ msgstr "折叠或展开导航（Ctrl+B）"
 msgid "Navigation (Strg+B)"
 msgstr "导航（Ctrl+B）"
 
+msgid "Suche"
+msgstr "搜索"
+
 msgid "Suchen"
 msgstr "搜索"
 
@@ -4193,6 +4216,12 @@ msgid ""
 "Zum Beispiel «Test» und «Produktion» mit je eigenem Proxy oder eigenen NTP-"
 "Servern"
 msgstr "例如“测试”和“生产”，各自使用自己的代理或 NTP 服务器"
+
+msgid "Zur Startseite"
+msgstr "返回首页"
+
+msgid "Noch einmal versuchen"
+msgstr "重试"
 
 #, python-format
 msgid "Die ersten %(n)s Ergebnisse dieses Hosts in dieser Sortierung"
@@ -5429,6 +5458,9 @@ msgstr "以检查模式启动作业模板：可以看到会发生什么，而不
 msgid "Zu den Job-Templates"
 msgstr "前往作业模板"
 
+msgid "Nächste Termine"
+msgstr "接下来的执行时间"
+
 msgid "Passt der Zustand der Hosts noch zum Playbook?"
 msgstr "主机状态是否仍与 Playbook 一致？"
 
@@ -5551,24 +5583,6 @@ msgstr "删除时间窗口“%(name)s”？"
 
 msgid "Keine Zeitfenster: Apply ist jederzeit erlaubt"
 msgstr "没有时间窗口：可随时执行 Apply"
-
-#, python-format
-msgid ""
-"Fünf Felder: Minute, Stunde, Tag, Monat, Wochentag (0 oder 7 = Sonntag). "
-"Zeitzone: %(tz)s"
-msgstr "五个字段：分、时、日、月、星期（0 或 7 = 星期日）。时区：%(tz)s"
-
-msgid "täglich um 03:00"
-msgstr "每天 03:00"
-
-msgid "Montag bis Freitag um 06:30"
-msgstr "周一至周五 06:30"
-
-msgid "alle 15 Minuten"
-msgstr "每 15 分钟"
-
-msgid "sonntags um 22:00"
-msgstr "每周日 22:00"
 
 msgid "Zeitfenster"
 msgstr "时间窗口"
@@ -5795,6 +5809,9 @@ msgstr "Ansible 在主机上收集的系统信息（操作系统、IP、内存�
 msgid "Rollen im Projekt"
 msgstr "项目中的角色"
 
+msgid "Recht"
+msgstr "权限"
+
 msgid "Jobs, Hosts und Output ansehen"
 msgstr "查看作业、主机和输出"
 
@@ -5948,8 +5965,8 @@ msgid ""
 "Projekt"
 msgstr "Ansible 是 Red Hat, Inc. 的商标。%(APP_NAME)s 是一个独立项目"
 
-msgid "Suche"
-msgstr "搜索"
+msgid "Suchergebnisse"
+msgstr "搜索结果"
 
 msgid "Name eines Templates, Hosts, Inventories … oder #Jobnummer"
 msgstr "模板、主机、清单的名称……或 #作业编号"
@@ -6182,6 +6199,38 @@ msgstr "仅有一天有作业（%(rate)s%%），至少需要两个才能显示�
 msgid "Nur in einer Woche Jobs (%(rate)s%%), ein Verlauf entsteht ab zwei"
 msgstr "仅有一周有作业（%(rate)s%%），至少需要两个才能显示趋势"
 
+msgid "Ungültige Anfrage"
+msgstr "无效请求"
+
+msgid "Der Browser hat etwas geschickt, das Tachyon nicht versteht"
+msgstr "浏览器发送了 Tachyon 无法理解的内容"
+
+msgid "Kein Zugriff"
+msgstr "无权访问"
+
+msgid ""
+"Dein Konto darf das nicht. Frage eine Person mit Admin-Rechten oder den "
+"Owner"
+msgstr "你的账户无权执行此操作。请联系管理员或所有者"
+
+msgid "Die Seite gibt es nicht mehr, oder du bist nicht Mitglied des Projekts"
+msgstr "该页面已不存在，或者你不是该项目的成员"
+
+msgid ""
+"Tachyon hat einen Fehler gemacht. Einzelheiten stehen im Log des Servers"
+msgstr "Tachyon 出现错误。详细信息请查看服务器日志"
+
+msgid "Etwas ist schiefgelaufen"
+msgstr "出了点问题"
+
+msgid ""
+"Das Formular war zu lange offen, oder du hast dich in einem anderen Tab neu "
+"angemeldet. Lade die Seite neu"
+msgstr "表单打开时间过长，或者你在其他标签页中重新登录了。请重新加载页面"
+
+msgid "Seite abgelaufen"
+msgstr "页面已过期"
+
 #, python-format
 msgid "%(n)s fehlgeschlagener Job in 24 h"
 msgid_plural "%(n)s fehlgeschlagene Jobs in 24 h"
@@ -6370,9 +6419,6 @@ msgstr "未安装"
 
 msgid "Text zu lang"
 msgstr "文本过长"
-
-msgid "Ungültige Anfrage"
-msgstr "无效请求"
 
 msgid "Einrückung mit Tabulator, YAML erlaubt nur Leerzeichen"
 msgstr "使用了制表符缩进，YAML 只允许空格"

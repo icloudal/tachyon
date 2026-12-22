@@ -14,7 +14,7 @@
     <tbody>{% for h in hosts %}<tr class="{% if h.state == 'failed' or h.state == 'unreachable' %}row-fail{% endif %}">
       <td class="mono"><a href="{% url 'hosts:detail' project.slug %}?name={{ h.host|urlencode }}">{{ h.host }}</a></td>
       <td>{% include "hosts/_state.html" with state=h.state %}<span class="host-counts">{{ h.result.ok }} ok{% if h.result.changed %} · {{ h.result.changed }} changed{% endif %}{% if h.result.failed %} · {{ h.result.failed }} failed{% endif %}{% if h.result.unreachable %} · {{ h.result.unreachable }} unreachable{% endif %}</span></td>
-      <td><a href="{% url 'runs:detail' project.slug h.run %}">#{{ h.run }}</a> {{ h.template }}</td>
+      <td><a href="{% url 'runs:detail' project.slug h.run %}">#{{ h.run }} {{ h.template }}</a></td>
       <td class="nowrap">{{ h.finished_at|date:"d.m.Y H:i" }}</td>
       <td class="c num">{{ h.runs }}</td>
     </tr>{% endfor %}</tbody>

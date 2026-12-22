@@ -12,7 +12,7 @@
     <thead><tr><th>{% translate "Job-Template" %}</th><th>{% translate "Cron-Ausdruck" %}</th><th class="c">{% translate "Modus" %}</th><th>{% translate "Nächster Start" %}</th><th>{% translate "Letzter Job" %}</th><th class="c">{% translate "Status" %}</th>{% if may_edit %}<th class="c">{% translate "Aktion" %}</th>{% endif %}</tr></thead>
     <tbody>{% for s in schedules %}<tr{% if not s.enabled %} class="row-off"{% endif %}>
       <td><b>{{ s.template.name }}</b></td>
-      <td class="mono">{{ s.cron }}</td>
+      <td><span class="mono">{{ s.cron }}</span>{% if s.words %}<span class="cron-words">{{ s.words }}</span>{% endif %}</td>
       <td class="c" data-sort="{{ s.mode }}">{% mode_icon s.mode s.get_mode_display %}</td>
       <td data-sort="{% if s.enabled %}{{ s.next_run_at|date:"U" }}{% endif %}">{% if s.enabled %}{{ s.next_run_at|date:"d.m.Y H:i" }}{% else %}<span class="pill">{% translate "Inaktiv" %}</span>{% endif %}</td>
       <td data-sort="{{ s.last_run.pk|default:"" }}">{% if s.last_run %}<a href="{% url 'runs:detail' project.slug s.last_run.pk %}">#{{ s.last_run.pk }}</a> <span class="muted">{{ s.last_run.created_at|date:"d.m.Y H:i" }}</span>{% else %}<span class="muted">–</span>{% endif %}</td>
@@ -41,15 +41,5 @@
     </tr>{% endfor %}</tbody>
   </table>
   {% else %}<p class="empty">{% translate "Keine Zeitfenster: Apply ist jederzeit erlaubt" %}</p>{% endif %}
-</section>
-<section class="card cron-help">
-  <h2>{% translate "Cron-Ausdruck" %}</h2>
-  <p class="muted">{% blocktranslate with tz=time_zone %}Fünf Felder: Minute, Stunde, Tag, Monat, Wochentag (0 oder 7 = Sonntag). Zeitzone: {{ tz }}{% endblocktranslate %}</p>
-  <dl class="cron-examples">
-    <dt class="mono">0 3 * * *</dt><dd>{% translate "täglich um 03:00" %}</dd>
-    <dt class="mono">30 6 * * 1-5</dt><dd>{% translate "Montag bis Freitag um 06:30" %}</dd>
-    <dt class="mono">*/15 * * * *</dt><dd>{% translate "alle 15 Minuten" %}</dd>
-    <dt class="mono">0 22 * * 0</dt><dd>{% translate "sonntags um 22:00" %}</dd>
-  </dl>
 </section>
 {% endblock %}

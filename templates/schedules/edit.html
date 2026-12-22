@@ -4,7 +4,10 @@
 <div class="page-title"><a class="crumb" href="{% url 'schedules:list' project.slug %}">{% translate "Zeitpläne" %}</a><span class="sep">›</span><h1>{% if form.instance.pk %}{{ form.instance.template.name }}{% else %}{% translate "Neu" %}{% endif %}</h1></div>
 <p class="lead">{% blocktranslate with name=project.name %}Projekt {{ name }}{% endblocktranslate %}</p>
 <section class="card form-card">
-  <form method="post" class="form" autocomplete="off">{% csrf_token %}{{ form.as_div }}
+  <form method="post" class="form" autocomplete="off">{% csrf_token %}{{ form.non_field_errors }}
+    {% for f in form %}<div{% if f.name == "cron" %} class="wide"{% endif %}>{{ f.as_field_group }}{% if f.name == "cron" %}
+      <div class="cron-presets">{% for expr, words in presets %}<button type="button" class="btn btn-small" data-cron="{{ expr }}">{{ words }}</button>{% endfor %}</div>
+      <div id="cron-next" aria-live="polite" hx-get="{% url 'schedules:preview' project.slug %}" hx-include="#id_cron" hx-trigger="load, input changed delay:300ms from:#id_cron"></div>{% endif %}</div>{% endfor %}
     <div class="actions"><a class="btn btn-act" href="{% url 'schedules:list' project.slug %}" aria-label="{% translate "Abbrechen" %}" data-tip="{% translate "Abbrechen" %}">{% icon "x" %}</a><button type="submit" class="btn btn-act btn-primary" aria-label="{% translate "Speichern" %}" data-tip="{% translate "Speichern" %}">{% icon "save" %}</button></div>
   </form>
 </section>

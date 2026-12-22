@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 17:56+0100\n"
+"POT-Creation-Date: 2026-12-22 18:58+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: it\n"
@@ -2784,6 +2784,26 @@ msgstr "esattamente 5 campi: minuto ora giorno mese giorno della settimana"
 msgid "kein passender Zeitpunkt in den nächsten Jahren"
 msgstr "nessun momento corrispondente nei prossimi anni"
 
+#, python-format
+msgid "alle %(n)s Minuten"
+msgstr "ogni %(n)s minuti"
+
+#, python-format
+msgid "jede Stunde um :%(m)02d"
+msgstr "ogni ora a :%(m)02d"
+
+#, python-format
+msgid "täglich um %(time)s"
+msgstr "ogni giorno alle %(time)s"
+
+#, python-format
+msgid "%(days)s um %(time)s"
+msgstr "%(days)s alle %(time)s"
+
+#, python-format
+msgid "am %(day)s. jedes Monats um %(time)s"
+msgstr "il giorno %(day)s di ogni mese alle %(time)s"
+
 msgid "Wochentage"
 msgstr "Giorni della settimana"
 
@@ -3898,6 +3918,9 @@ msgstr "Riduci o espandi la navigazione (Ctrl+B)"
 msgid "Navigation (Strg+B)"
 msgstr "Navigazione (Ctrl+B)"
 
+msgid "Suche"
+msgstr "Ricerca"
+
 msgid "Suchen"
 msgstr "Cerca"
 
@@ -4434,6 +4457,12 @@ msgid ""
 msgstr ""
 "Per esempio «Test» e «Produzione», ciascuno con il proprio proxy o i propri "
 "server NTP"
+
+msgid "Zur Startseite"
+msgstr "Vai alla pagina iniziale"
+
+msgid "Noch einmal versuchen"
+msgstr "Riprova"
 
 #, python-format
 msgid "Die ersten %(n)s Ergebnisse dieses Hosts in dieser Sortierung"
@@ -5789,6 +5818,9 @@ msgstr ""
 msgid "Zu den Job-Templates"
 msgstr "Vai ai template"
 
+msgid "Nächste Termine"
+msgstr "Prossime esecuzioni"
+
 msgid "Passt der Zustand der Hosts noch zum Playbook?"
 msgstr "Lo stato degli host corrisponde ancora al playbook?"
 
@@ -5934,26 +5966,6 @@ msgstr "Eliminare la finestra oraria «%(name)s»?"
 
 msgid "Keine Zeitfenster: Apply ist jederzeit erlaubt"
 msgstr "Nessuna finestra oraria: Apply è sempre consentito"
-
-#, python-format
-msgid ""
-"Fünf Felder: Minute, Stunde, Tag, Monat, Wochentag (0 oder 7 = Sonntag). "
-"Zeitzone: %(tz)s"
-msgstr ""
-"Cinque campi: minuto, ora, giorno, mese, giorno della settimana (0 o 7 = "
-"domenica). Fuso orario: %(tz)s"
-
-msgid "täglich um 03:00"
-msgstr "ogni giorno alle 03:00"
-
-msgid "Montag bis Freitag um 06:30"
-msgstr "dal lunedì al venerdì alle 06:30"
-
-msgid "alle 15 Minuten"
-msgstr "ogni 15 minuti"
-
-msgid "sonntags um 22:00"
-msgstr "la domenica alle 22:00"
 
 msgid "Zeitfenster"
 msgstr "Finestra oraria"
@@ -6200,6 +6212,9 @@ msgstr ""
 msgid "Rollen im Projekt"
 msgstr "Ruoli nel progetto"
 
+msgid "Recht"
+msgstr "Permesso"
+
 msgid "Jobs, Hosts und Output ansehen"
 msgstr "Vedere job, host e output"
 
@@ -6365,8 +6380,8 @@ msgstr ""
 "Ansible è un marchio di Red Hat, Inc. %(APP_NAME)s è un progetto "
 "indipendente"
 
-msgid "Suche"
-msgstr "Ricerca"
+msgid "Suchergebnisse"
+msgstr "Risultati della ricerca"
 
 msgid "Name eines Templates, Hosts, Inventories … oder #Jobnummer"
 msgstr "Nome di un template, host, inventario … o #numero di job"
@@ -6620,6 +6635,41 @@ msgid "Nur in einer Woche Jobs (%(rate)s%%), ein Verlauf entsteht ab zwei"
 msgstr ""
 "Job in una sola settimana (%(rate)s%%), un andamento richiede almeno due"
 
+msgid "Ungültige Anfrage"
+msgstr "Richiesta non valida"
+
+msgid "Der Browser hat etwas geschickt, das Tachyon nicht versteht"
+msgstr "Il browser ha inviato qualcosa che Tachyon non capisce"
+
+msgid "Kein Zugriff"
+msgstr "Nessun accesso"
+
+msgid ""
+"Dein Konto darf das nicht. Frage eine Person mit Admin-Rechten oder den "
+"Owner"
+msgstr ""
+"Il tuo account non può farlo. Chiedi a un amministratore o al proprietario"
+
+msgid "Die Seite gibt es nicht mehr, oder du bist nicht Mitglied des Projekts"
+msgstr "La pagina non esiste più oppure non sei membro del progetto"
+
+msgid ""
+"Tachyon hat einen Fehler gemacht. Einzelheiten stehen im Log des Servers"
+msgstr "Tachyon ha riscontrato un errore. I dettagli sono nel log del server"
+
+msgid "Etwas ist schiefgelaufen"
+msgstr "Qualcosa è andato storto"
+
+msgid ""
+"Das Formular war zu lange offen, oder du hast dich in einem anderen Tab neu "
+"angemeldet. Lade die Seite neu"
+msgstr ""
+"Il modulo è rimasto aperto troppo a lungo oppure hai effettuato di nuovo "
+"l’accesso in un’altra scheda. Ricarica la pagina"
+
+msgid "Seite abgelaufen"
+msgstr "Pagina scaduta"
+
 #, python-format
 msgid "%(n)s fehlgeschlagener Job in 24 h"
 msgid_plural "%(n)s fehlgeschlagene Jobs in 24 h"
@@ -6820,9 +6870,6 @@ msgstr "non installato"
 
 msgid "Text zu lang"
 msgstr "Testo troppo lungo"
-
-msgid "Ungültige Anfrage"
-msgstr "Richiesta non valida"
 
 msgid "Einrückung mit Tabulator, YAML erlaubt nur Leerzeichen"
 msgstr "Rientro con tabulazione, YAML ammette solo spazi"

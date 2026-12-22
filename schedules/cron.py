@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from datetime import datetime, time, timedelta
 
 from django.utils import timezone
+from django.utils.dates import WEEKDAYS_ABBR
 from django.utils.translation import gettext as _
 
 FIELDS = (("minute", 0, 59), ("hour", 0, 23), ("day", 1, 31), ("month", 1, 12), ("weekday", 0, 7))
@@ -92,3 +93,38 @@ class Cron:
                             return candidate
             day += timedelta(days=1)
         raise CronError(_("kein passender Zeitpunkt in den nächsten Jahren"))
+
+
+def describe(expr: str) -> str:
+    """Häufige Ausdrücke in Worten («Mo–Fr um 03:00»), sonst leer"""
+    try:
+        cron = Cron.parse(expr)
+    except CronError:
+        return ""
+    minute, hour, _day, month, _weekday = expr.split()
+    if month != "*" or not (cron.day_any or cron.weekday_any):
+        return ""
+    every_day = cron.day_any and cron.weekday_any
+    if every_day and hour == "*":
+        if minute.startswith("*/") and 60 % int(minute[2:]) == 0:
+            return _("alle %(n)s Minuten") % {"n": int(minute[2:])}
+        return _("jede Stunde um :%(m)02d") % {"m": int(minute)} if minute.isdigit() else ""
+    if not (minute.isdigit() and hour.isdigit()):
+        return ""
+    at = {"time": f"{int(hour):02d}:{int(minute):02d}"}
+    if every_day:
+        return _("täglich um %(time)s") % at
+    if cron.day_any:
+        return _("%(days)s um %(time)s") % {**at, "days": _days(cron)}
+    if len(cron.days) == 1:
+        return _("am %(day)s. jedes Monats um %(time)s") % {**at, "day": min(cron.days)}
+    return ""
+
+
+def _days(cron: Cron) -> str:
+    # Python zählt ab Montag, cron ab Sonntag
+    days = sorted((d - 1) % 7 for d in cron.weekdays)
+    names = [str(WEEKDAYS_ABBR[d]) for d in days]
+    if len(days) > 2 and days == list(range(days[0], days[-1] + 1)):
+        return f"{names[0]}–{names[-1]}"
+    return ", ".join(names)

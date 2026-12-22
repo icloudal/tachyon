@@ -8,7 +8,7 @@ from django.utils.translation import gettext_lazy as _
 
 from playbooks.models import Template
 from projects.models import Project
-from schedules.cron import Cron, CronError
+from schedules.cron import Cron, CronError, describe
 
 
 def validate_cron(value: str) -> None:
@@ -50,6 +50,10 @@ class Schedule(models.Model):
         if self.next_run_at is None:
             self.next_run_at = self.compute_next()
         super().save(*args, **kwargs)
+
+    @property
+    def words(self) -> str:
+        return describe(self.cron)
 
     def compute_next(self, after=None):
         return Cron.parse(self.cron).next_after(after or timezone.now())

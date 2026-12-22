@@ -19,7 +19,7 @@
 <header class="appbar">
   <button type="button" id="nav-toggle" class="icon-button" aria-label="{% translate "Navigation minimieren oder erweitern (Strg+B)" %}" data-tip="{% translate "Navigation (Strg+B)" %}" aria-expanded="{% if nav_mini %}false{% else %}true{% endif %}">{% icon "sidebar" %}</button>
   <a class="brand" href="{% url 'home' %}"><img src="{% static 'brand/logo.svg' %}" alt="" width="26" height="26"><span>{{ APP_NAME }}</span></a>
-  <form class="appbar-search" method="get" action="{% url 'search' %}" role="search"><span class="appbar-search-icon">{% icon "search" %}</span><input type="search" name="q" id="global-search" placeholder="{% translate "Suchen" %}" aria-label="{% translate "Suchen (Taste /)" %}" data-tip="{% translate "Suchen (Taste /)" %}" autocomplete="off"></form>
+  <form class="appbar-search" method="get" action="{% url 'search' %}" role="search" aria-label="{% translate "Suche" %}"><span class="appbar-search-icon">{% icon "search" %}</span><input type="search" name="q" id="global-search" placeholder="{% translate "Suchen" %}" aria-label="{% translate "Suchen (Taste /)" %}" data-tip="{% translate "Suchen (Taste /)" %}" autocomplete="off"></form>
   <div class="facts">
     {% if current_project %}
     <a class="project-button" href="{% url 'projects:detail' current_project.slug %}" data-tip="{% translate "Aktives Projekt" %}">{% icon "folder" %}<span>{{ current_project.name }}</span></a>

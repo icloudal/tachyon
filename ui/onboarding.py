@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 
+from django.db.models import Exists, OuterRef
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
@@ -18,22 +19,25 @@ class Step:
     action: str = ""
 
 
+def _parts() -> dict:
+    from credentials.models import Credential
+    from inventories.models import Inventory
+    from playbooks.models import Template
+    from repos.models import Repository
+    from runs.models import Run
+
+    return {"repo": Repository, "credential": Credential, "inventory": Inventory, "template": Template, "run": Run}
+
+
 def _project_for(user):
     """Projekt, das die Person einrichten darf; sonst das erste sichtbare"""
-    projects = list(visible_projects(user).order_by("-created_at")[:20])
+    have = {f"has_{name}": Exists(model.objects.filter(project=OuterRef("pk"))) for name, model in _parts().items()}
+    projects = list(visible_projects(user).annotate(**have).order_by("-created_at")[:20])
     editable = [p for p in projects if can(user, p, "edit")]
     if editable:
         # Das am weitesten eingerichtete Projekt; bei Gleichstand das neueste
         def progress(p):
-            return sum(
-                (
-                    p.repositories.exists(),
-                    p.credentials.exists(),
-                    p.inventories.exists(),
-                    p.templates.exists(),
-                    p.runs.exists(),
-                )
-            )
+            return sum(getattr(p, name) for name in have)
 
         return max(editable, key=progress), True
     return (projects[0], False) if projects else (None, False)
