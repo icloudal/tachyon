@@ -1,12 +1,22 @@
 # Tachyon Runner: führt genau einen Ansible-Lauf aus (ein Pod pro Lauf)
+
+# Git LFS selbst gebaut: das Paket in Debian 13 (3.6.1) hat bekannte Lücken, ein präpariertes Repository kann damit Befehle
+# ausführen (CVE-2026-105802, CVE-2026-105803, behoben in 3.8.1). Fester Commit, Abhängigkeiten prüft Go über go.sum
+FROM golang:1.27-trixie AS lfs
+ARG LFS_COMMIT=a662a6dbfedf706cfa9fc7a5b7bcc7ba2e2c8a65
+RUN git init -q /src && cd /src \
+ && git fetch -q --depth 1 https://github.com/git-lfs/git-lfs "$LFS_COMMIT" && git checkout -q FETCH_HEAD \
+ && CGO_ENABLED=0 go build -trimpath -o /git-lfs . && /git-lfs version
+
 FROM python:3.13-slim-trixie
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 RUN apt-get update \
- && apt-get install -y --no-install-recommends git git-lfs openssh-client \
+ && apt-get install -y --no-install-recommends git openssh-client \
  && rm -rf /var/lib/apt/lists/* \
  && useradd --uid 10001 --no-create-home tachyon
 
+COPY --from=lfs /git-lfs /usr/local/bin/git-lfs
 WORKDIR /opt/tachyon
 COPY requirements-runner.txt .
 RUN pip install --require-hashes -r requirements-runner.txt

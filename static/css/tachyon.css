@@ -2340,7 +2340,7 @@ tr.is-picked > td { background: var(--acc-light); }
 .kb-col[data-column=todo] { --hue: var(--q3); } .kb-col[data-column=doing] { --hue: var(--q4); } .kb-col[data-column=done] { --hue: var(--q7); }
 .kb-col.is-over { border-color: var(--hue); background: color-mix(in srgb, var(--hue) 11%, var(--canvas)); }
 .kb-col-head { position: relative; display: flex; align-items: center; gap: 9px; padding: 12px 12px 10px; }
-.kb-col-head h2 { margin: 0; font-size: 15px; font-weight: 600; } .kb-col-head .info-tip { margin-left: -4px; }
+.kb-col-head h2 { margin: 0; font-size: 15px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .kb-col-head .info-tip { margin-left: -4px; }
 .kb-icon { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 4px; background: color-mix(in srgb, var(--hue) 20%, var(--canvas)); color: color-mix(in srgb, var(--hue) 78%, var(--text)); } .kb-icon .i { width: 15px; height: 15px; }
 .kb-num, .kb-limit { margin-left: auto; } .kb-num, .kb-limit > summary { min-width: 26px; box-sizing: border-box; padding: 2px 8px; border-radius: 4px; background: color-mix(in srgb, var(--text) 8%, transparent); font-size: 12.5px; font-weight: 600; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .kb-limit > summary { cursor: pointer; list-style: none; } .kb-limit > summary::-webkit-details-marker { display: none; } .kb-limit > summary:hover { background: color-mix(in srgb, var(--text) 15%, transparent); }

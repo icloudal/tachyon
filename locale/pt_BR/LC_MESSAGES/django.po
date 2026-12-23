@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 14:14+0100\n"
+"POT-Creation-Date: 2026-12-23 15:13+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: pt_BR\n"
@@ -4535,6 +4535,16 @@ msgstr "Aumenta widgets com espaço livre ao lado ou abaixo"
 
 msgid "Lücken füllen"
 msgstr "Preencher espaços"
+
+msgid "Übersicht zurücksetzen"
+msgstr "Redefinir a visão geral"
+
+msgid ""
+"Eigene Anpassungen verwerfen und die mitgelieferte Übersicht wieder zeigen?"
+msgstr "Descartar suas alterações e mostrar novamente a visão geral original?"
+
+msgid "Zurücksetzen"
+msgstr "Redefinir"
 
 msgid "Dashboard löschen"
 msgstr "Excluir dashboard"

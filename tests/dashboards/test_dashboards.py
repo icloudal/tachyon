@@ -238,3 +238,31 @@ def test_rename_in_tab(client, user, tpl):  # noqa: F811
     a.refresh_from_db()
     html = client.get(reverse("dashboards:show", args=[a.pk])).content.decode()
     assert a.name == "Neu <b>" and "Neu &lt;b&gt;" in html and f'data-rename="{url}"' in html
+
+
+def test_overview_is_edited_in_place(client, user, tpl):  # noqa: F811
+    start = reverse("dashboards:create") + "?uebersicht=1"
+    page = client.get(start).content.decode()
+    assert 'name="overview" value="1"' in page and 'value="Übersicht"' in page
+    data = {
+        "name": "Übersicht",
+        "refresh": "0",
+        "overview": "1",
+        "layout": layout({"type": "note", "w": 8, "h": 8, "text": "Meins"}),
+    }
+    for _ in range(2):  # zweimal gespeichert, trotzdem nur eine
+        r = client.post(reverse("dashboards:save_new"), data)
+        assert r.status_code == 302, r.context["form"].errors
+    board = Dashboard.objects.get(user=user)
+    assert board.is_overview
+    for url in (reverse("home"), reverse("dashboards:standard")):
+        html = client.get(url).content.decode()
+        assert "Meins" in html and html.count(f'href="{reverse("dashboards:standard")}"') == 0
+    assert client.get(start).url == reverse("dashboards:edit", args=[board.pk])
+    # Eine Kopie ist ein gewöhnliches Dashboard
+    client.post(reverse("dashboards:save", args=[board.pk]), {**data, "copy": "1"})
+    assert Dashboard.objects.filter(user=user, is_overview=True).count() == 1 and user.dashboards.count() == 2
+    # Zurücksetzen: die mitgelieferte erscheint wieder
+    client.post(reverse("dashboards:delete", args=[board.pk]))
+    html = client.get(reverse("dashboards:standard")).content.decode()
+    assert "Meins" not in html and "is-projects" in html

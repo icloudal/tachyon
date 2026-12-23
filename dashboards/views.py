@@ -76,11 +76,19 @@ class DashboardForm(forms.ModelForm):
         return Dashboard._meta.get_field("slide").default if value in (None, "") else value
 
 
-def _page(request, board, *, layout=None, editing=False, form=None, status=200):
+def _overview(user) -> Dashboard | None:
+    return user.dashboards.filter(is_overview=True).first()
+
+
+def _page(request, board, *, layout=None, editing=False, form=None, status=200, overview=False):
     user = request.user
     rng, range_error = pick_range(request, board.period if board else "")
     builder = Builder(user, rng)
-    boards = visible_to(user).select_related("user").order_by("name", "pk")
+    # Die eigene Übersicht zuerst, an der Stelle der mitgelieferten
+    boards = sorted(
+        visible_to(user).select_related("user").order_by("name", "pk"),
+        key=lambda b: not (b.is_overview and b.user_id == user.pk),
+    )
     # Die mitgelieferte Übersicht läuft in der Diashow nur mit, solange es keine zwei anderen Dashboards dafür gibt
     slides = sum(1 for b in boards if b.slide)
     items = layout if layout is not None else board.layout if board else catalog.standard()
@@ -91,6 +99,8 @@ def _page(request, board, *, layout=None, editing=False, form=None, status=200):
         {
             "board": board,
             "boards": boards,
+            "own_overview": bool(boards) and boards[0].is_overview and boards[0].user_id == user.pk,
+            "overview": overview or (board is not None and board.is_overview and board.user_id == user.pk),
             "standard_slide": 30 if slides < 2 else 0,
             "has_slides": slides > 0,
             "slide_seconds": (5, 10, 15, 20, 30, 45, 60, 120, 300),
@@ -146,7 +156,7 @@ def _set_home(user, board, on: bool) -> None:
 def home(request):
     """Startseite: das gewählte Dashboard, sonst die mitgelieferte Übersicht (auch wenn es nicht mehr geteilt ist)"""
     chosen = HomeDashboard.objects.filter(user=request.user).values("board")
-    return _page(request, visible_to(request.user).filter(pk__in=chosen).first())
+    return _page(request, visible_to(request.user).filter(pk__in=chosen).first() or _overview(request.user))
 
 
 @login_required
@@ -165,7 +175,7 @@ def set_home(request, pk):
 @login_required
 @require_GET
 def standard(request):
-    return _page(request, None)
+    return _page(request, _overview(request.user))
 
 
 @login_required
@@ -173,7 +183,12 @@ def standard(request):
 def edit(request, pk=None):
     """Bearbeiten; ohne pk ein neues Dashboard: zuerst die Vorlage wählen, dann anpassen"""
     layout, start = None, {}
-    if pk is None:
+    overview = pk is None and request.GET.get("uebersicht") == "1"
+    if overview:
+        if own := _overview(request.user):
+            return redirect("dashboards:edit", pk=own.pk)
+        layout, start = catalog.standard(), {"name": _free_name(request.user, _("Übersicht"))}
+    elif pk is None:
         key = request.GET.get("vorlage", "")
         if key not in catalog.TEMPLATES:
             return render(request, "dashboards/choose.html", {"templates": catalog.template_cards()})
@@ -191,7 +206,7 @@ def edit(request, pk=None):
         owner=board is None or board.user_id == user.pk,
         initial={"is_default": is_home, **start},
     )
-    return _page(request, board, layout=layout, editing=True, form=form)
+    return _page(request, board, layout=layout, editing=True, form=form, overview=overview)
 
 
 @login_required
@@ -249,7 +264,9 @@ def _free_name(user, name: str) -> str:
 @require_POST
 def save(request, pk=None):
     user = request.user
-    current = _visible(request, pk) if pk else None
+    overview = pk is None and request.POST.get("overview") == "1"
+    # Zweimal geöffnet und zweimal gespeichert: es bleibt bei einer eigenen Übersicht
+    current = _visible(request, pk) if pk else _overview(user) if overview else None
     is_copy = current is not None and request.POST.get("copy") == "1"
     # Kopieren darf, wer es sieht; ändern nur, wer es bearbeiten darf
     if current is not None and not is_copy and not current.may_edit(user):
@@ -275,10 +292,11 @@ def save(request, pk=None):
         form.add_error("name", _("Ein Dashboard mit diesem Namen gibt es schon"))
     if not form.is_valid():
         # Eingaben behalten: die Seite zeigt wieder den Bearbeiten-Modus mit der gesendeten Anordnung
-        return _page(request, current, layout=layout, editing=True, form=form, status=422)
+        return _page(request, current, layout=layout, editing=True, form=form, status=422, overview=overview)
     with transaction.atomic():
         obj = form.save(commit=False)
         obj.layout = layout
+        obj.is_overview = obj.is_overview or overview
         obj.save()
         _set_home(user, obj, form.cleaned_data["is_default"])
     messages.success(request, _("Dashboard «%(name)s» gespeichert") % {"name": obj.name})

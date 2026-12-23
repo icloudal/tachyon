@@ -3,7 +3,7 @@
 {% block scripts %}<script src="{% static 'js/dashboard.js' %}" defer blocking="render"></script>{% endblock %}
 {% block content %}
 <div class="page-head dash-head">
-  <div class="page-title">{% if editing %}<a class="crumb" href="{% if board %}{% url 'dashboards:show' board.pk %}{% else %}{% url 'home' %}{% endif %}">{% translate "Dashboards" %}</a><span class="sep">›</span><h1>{% if board %}{{ board.name }}{% else %}{% translate "Neues Dashboard" %}{% endif %}</h1>{% else %}<h1>{% translate "Dashboards" %}</h1>{% endif %}</div>
+  <div class="page-title">{% if editing %}<a class="crumb" href="{% if board %}{% url 'dashboards:show' board.pk %}{% else %}{% url 'home' %}{% endif %}">{% translate "Dashboards" %}</a><span class="sep">›</span><h1>{% if board %}{{ board.name }}{% elif overview %}{% translate "Übersicht" %}{% else %}{% translate "Neues Dashboard" %}{% endif %}</h1>{% else %}<h1>{% translate "Dashboards" %}</h1>{% endif %}</div>
   {% if not editing %}<button type="button" class="btn btn-act" id="dash-actions" aria-expanded="false" aria-label="{% translate "Zeitraum und Aktionen" %}">{% icon "menu" %}</button>
   <div class="head-actions" id="dash-head-actions">
     {% include "ui/_range.html" %}
@@ -11,18 +11,18 @@
     {% if has_slides %}<button type="button" class="btn btn-md btn-icon" data-tv="pause" aria-label="{% translate "Diashow: Dashboards nacheinander zeigen" %}" data-tip="{% translate "Diashow: Dashboards nacheinander zeigen" %}">{% icon "play" %}{% icon "pause" %}</button>{% endif %}
     <button type="button" class="btn btn-md btn-icon" id="dash-tv" data-tv="on" aria-label="{% translate "Vollbild für einen Wandbildschirm (Esc beendet)" %}" data-tip="{% translate "Vollbild für einen Wandbildschirm (Esc beendet)" %}">{% icon "maximize" %}</button>
     {% if board %}<a class="btn btn-act btn-md" href="{% url 'dashboards:export' board.pk %}" download aria-label="{% translate "Dashboard als Datei herunterladen (JSON)" %}" data-tip="{% translate "Dashboard als Datei herunterladen (JSON)" %}">{% icon "download" %}</a>{% endif %}
-    {% if may_edit_board %}<a class="btn btn-act btn-md" href="{% if board %}{% url 'dashboards:edit' board.pk %}{% else %}{% url 'dashboards:create' %}?vorlage=overview{% endif %}" aria-label="{% translate "Anpassen" %}" data-tip="{% translate "Anpassen" %}">{% icon "edit" %}</a>{% endif %}
+    {% if may_edit_board %}<a class="btn btn-act btn-md" href="{% if board %}{% url 'dashboards:edit' board.pk %}{% else %}{% url 'dashboards:create' %}?uebersicht=1{% endif %}" aria-label="{% translate "Anpassen" %}" data-tip="{% translate "Anpassen" %}">{% icon "edit" %}</a>{% endif %}
   </div>{% endif %}
 </div>
 
 {% if editing %}{% include "dashboards/_editor.html" %}{% else %}
 <div class="dash-pick" id="dash-pick-box"><select id="dash-pick" aria-label="{% translate "Dashboards" %}">
-  <option value="{% url 'dashboards:standard' %}"{% if not board %} selected{% endif %}>{% translate "Übersicht" %}</option>
+  {% if not own_overview %}<option value="{% url 'dashboards:standard' %}"{% if not board %} selected{% endif %}>{% translate "Übersicht" %}</option>{% endif %}
   {% for b in boards %}<option value="{% url 'dashboards:show' b.pk %}"{% if board.pk == b.pk %} selected{% endif %}>{{ b.name }}</option>{% endfor %}
   <option value="{% url 'dashboards:create' %}">+ {% translate "Neues Dashboard" %}</option></select></div>
 <div id="dash-tabs" class="dash-tabs">
   <nav aria-label="{% translate "Dashboards" %}" data-more="{% translate "Weitere Dashboards" %}" data-filter="{% translate "Filtern …" %}">
-    <a href="{% url 'dashboards:standard' %}" data-slide="{{ standard_slide }}"{% if not board %} aria-current="page"{% endif %}>{% translate "Übersicht" %}</a>
+    {% if not own_overview %}<a href="{% url 'dashboards:standard' %}" data-slide="{{ standard_slide }}"{% if not board %} aria-current="page"{% endif %}>{% translate "Übersicht" %}</a>{% endif %}
     {% for b in boards %}<a href="{% url 'dashboards:show' b.pk %}" data-slide="{{ b.slide }}"{% if board.pk == b.pk %} aria-current="page"{% if may_edit_board %} data-rename="{% url 'dashboards:rename' b.pk %}" title="{% translate "Klicken zum Umbenennen" %}"{% endif %}{% endif %}>{% if b.pk == home_id %}{% icon "home" %}{% endif %}<span>{{ b.name }}</span>{% if b.user_id != request.user.pk %}<small>{{ b.user.get_username }}</small>{% elif b.is_shared %}<small>{% translate "geteilt" %}</small>{% endif %}</a>
     {% endfor %}
     <a class="dash-tab-new" href="{% url 'dashboards:create' %}" aria-label="{% translate "Neues Dashboard" %}" title="{% translate "Neues Dashboard" %}">{% icon "plus" %}</a>

@@ -48,6 +48,8 @@ class Dashboard(models.Model):
         verbose_name=_("Mit Team teilen"),
     )  # fmt: skip
     share_edit = models.BooleanField(_("Andere dürfen bearbeiten"), default=False)
+    # Die angepasste Übersicht einer Person: steht an der Stelle der mitgelieferten. Gelöscht erscheint wieder jene
+    is_overview = models.BooleanField(default=False, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -55,6 +57,7 @@ class Dashboard(models.Model):
         ordering = ["name", "pk"]
         constraints = [
             models.UniqueConstraint(fields=["user", "name"], name="unique_dashboard_name"),
+            models.UniqueConstraint(fields=["user"], condition=Q(is_overview=True), name="one_overview_per_user"),
         ]
 
     def __str__(self) -> str:

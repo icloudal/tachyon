@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 14:14+0100\n"
+"POT-Creation-Date: 2026-12-23 15:13+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: ja\n"
@@ -4324,6 +4324,16 @@ msgstr "横や下が空いているウィジェットを拡大"
 
 msgid "Lücken füllen"
 msgstr "隙間を埋める"
+
+msgid "Übersicht zurücksetzen"
+msgstr "概要をリセット"
+
+msgid ""
+"Eigene Anpassungen verwerfen und die mitgelieferte Übersicht wieder zeigen?"
+msgstr "変更を破棄して元の概要を再表示しますか？"
+
+msgid "Zurücksetzen"
+msgstr "リセット"
 
 msgid "Dashboard löschen"
 msgstr "ダッシュボードを削除"

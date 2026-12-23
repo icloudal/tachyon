@@ -23,11 +23,15 @@ WORKDIR /app
 COPY --from=wheels /wheels /tmp/wheels
 RUN pip install --no-index --no-deps /tmp/wheels/*.whl && rm -rf /tmp/wheels
 COPY --chown=10001:10001 . .
-# Statische Dateien zur Bauzeit sammeln (Platzhalter-Werte nur für diesen Schritt)
-RUN TACHYON_ENV=dev DJANGO_SECRET_KEY=build-only-$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n') \
-    DB_NAME=x DB_USER=x DB_PASSWORD=x DB_HOST=x \
+# Statische Dateien wie in Produktion sammeln, mit dem Verzeichnis der Dateinamen (staticfiles.json). Ohne dieses startet
+# Tachyon nicht, darum prüft «check» gleich mit denselben Werten. Alle Werte sind Platzhalter nur für diesen Schritt
+RUN export TACHYON_ENV=prod TACHYON_EXECUTOR=kubernetes TACHYON_REDIS_URL=redis://x:6379/0 HOME=/tmp \
+    DJANGO_SECRET_KEY=build-only-$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n') \
+    DB_NAME=x DB_USER=x DB_PASSWORD=x DB_HOST=x TACHYON_RUNNER_IMAGE=x:x TACHYON_RUN_NAMESPACE=x \
+    TACHYON_ALLOWED_HOSTS=build.invalid TACHYON_CSRF_TRUSTED_ORIGINS=https://build.invalid TACHYON_BASE_URL=https://build.invalid \
     TACHYON_ENCRYPTION_KEYS=k1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= \
-    python manage.py collectstatic --noinput -v0 \
+ && python manage.py collectstatic --noinput -v0 \
+ && python manage.py check \
  && rm -rf tests .venv .superpowers
 
 USER 10001

@@ -15,6 +15,7 @@ file from a colleague. Then:
 - **Add widget** shows all widgets by topic. **Custom chart** lets you choose metric, grouping and display yourself.
 - Drag the title to move a widget. It stays exactly where you drop it, widgets underneath move down. Drag the right or
   bottom edge or the corner to change the size. By keyboard: arrows move, Shift and arrows resize.
+- The pencil on **Overview** edits it for you alone. The reset button in the editor brings the original back.
 - Empty places show a **+**. A click adds a widget exactly there.
 - **Fill gaps** enlarges widgets that have empty space next to them.
 - Undo with `Ctrl+Z`, redo with `Ctrl+Y`.
