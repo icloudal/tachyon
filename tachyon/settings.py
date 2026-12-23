@@ -64,6 +64,7 @@ MIDDLEWARE = [
     "ui.middleware.RejectNulMiddleware",
     "ui.feedback.FeedbackMiddleware",
     "mfa.middleware.RequireSecondFactorMiddleware",
+    "ui.middleware.OldProjectNameMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
@@ -211,6 +212,8 @@ CELERY_BEAT_SCHEDULE = {
     },
     # Alte Jobs und Outputs löschen (Einstellungen › Jobs, Standard: nie)
     "alte-jobs-taeglich": {"task": "runs.cleanup", "schedule": crontab(hour=3, minute=37)},
+    # Hosts der Inventories aus Repositories nachführen
+    "inventory-hosts": {"task": "inventories.hosts", "schedule": crontab(minute="11,41"), "options": {"expires": 900}},
     "komponenten-taeglich": {"task": "components.scan", "schedule": crontab(hour=6, minute=41)},
 }
 # Ob das tägliche Backup läuft, entscheidet der Task selbst (Einstellung «Tägliches Backup»)

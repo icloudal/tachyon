@@ -25,7 +25,7 @@ Tick several jobs to rerun or stop them together. Shift and click selects everyt
 
 ## Change values for one job
 
-In the list of job templates, **Launch with options** opens the start form. What you enter there applies to this job
+In the list of job templates, click the play button, then **More options**. What you enter there applies to this job
 only.
 
 To let operators change certain values, tick them in the job template under **Prompt on launch**. A **Survey** asks your
@@ -60,7 +60,8 @@ name exists in both, the job template wins. Passwords do not belong here, use a 
 
 ## Hosts
 
-**Resources › Hosts** lists every server a job has run on, problems first. A click shows its history and, if **Store
+**Resources › Hosts** lists every server a job has run on, problems first. The line at the top counts the servers in your
+inventories; servers that are no longer in one are marked. A click shows its history and, if **Store
 facts** is on in the job template, its operating system, memory and more.
 
 ## Updates

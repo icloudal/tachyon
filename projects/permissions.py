@@ -7,7 +7,7 @@ from django.core.exceptions import PermissionDenied
 from django.http import Http404
 from django.utils.translation import gettext as _
 
-from projects.models import Membership, Project, Role
+from projects.models import Membership, Project, ProjectAlias, Role
 
 ACTIONS = ("view", "run", "edit", "manage_members", "delete")
 
@@ -44,8 +44,17 @@ def can(user, project, action: str) -> bool:
     return role is not None and action in _ALLOWED[Role(role)]
 
 
-def get_project_or_404(user, slug: str, action: str) -> Project:
+def find(slug: str) -> Project | None:
+    """Projekt zu einem Kurznamen, auch zu einem früheren. Prüft keine Rechte"""
     project = Project.objects.filter(slug=slug).first()
+    if project is None:
+        alias = ProjectAlias.objects.filter(slug=slug).select_related("project").first()
+        project = alias.project if alias else None
+    return project
+
+
+def get_project_or_404(user, slug: str, action: str) -> Project:
+    project = find(slug)
     if project is None or not can(user, project, "view"):
         raise Http404(_("Projekt nicht gefunden"))
     if not can(user, project, action):

@@ -44,6 +44,8 @@ colors, line shape, fill and legend.
 ## Use it
 
 - A click on a bar, a line or a number opens the jobs behind it.
+- **All projects** at the top shows the whole dashboard for one project. Tachyon remembers your choice. A widget with its own
+  project keeps it.
 - The download button at the top saves the data of all charts in one CSV file, for the period you see.
 - Long tables scroll inside the widget, the column titles stay in place. Rankings, and everything on a wall display, show
   as many rows as fit and say how many more there are.

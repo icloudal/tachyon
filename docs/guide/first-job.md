@@ -66,8 +66,8 @@ click **Trust selected**. Without this step Ansible refuses the connection, beca
 
 ## 6. Start it
 
-In the list of job templates, click the flask for **Check mode**. It shows what would change and changes nothing. If the
-result looks right, click the play button for **Apply**.
+In the list of job templates, click the play button. **Check mode** is preselected: it shows what would change and
+changes nothing. If the result looks right, start again with **Apply**.
 
 At the end of the output is the summary:
 

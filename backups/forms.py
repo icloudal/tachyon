@@ -52,7 +52,7 @@ PER_KIND = {
     "port": {K.SFTP: ("", "", "22"), K.SMB: ("", "", "445")},
 }  # fmt: skip
 # Nur bei Bedarf: steht zugeklappt unter «Weitere Optionen»
-MORE = ("port", "folder", "keep", "keep_months", "host_key", "ca_pem", "enabled")
+MORE = ("port", "folder", "keep", "keep_months", "host_key", "ca_pem")
 REQUIRED = ("endpoint", "bucket", "access_key", "host", "share", "login")
 # Ändert sich eines davon, muss das Geheimnis neu eingegeben werden: sonst ginge es an einen anderen Server
 BOUND = ("kind", "endpoint", "host", "port", "login", "access_key")
@@ -126,7 +126,7 @@ class BackupTargetForm(forms.ModelForm):
             self.fields["secret"].widget.attrs["placeholder"] = _("gespeichert, leer lassen = unverändert")
 
     def main(self) -> list:
-        return [f for f in self if f.name not in (*MORE, "kind")]
+        return [f for f in self if f.name not in (*MORE, "kind", "enabled")]
 
     def more(self) -> list:
         return [self[name] for name in MORE]

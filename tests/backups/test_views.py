@@ -106,6 +106,8 @@ def test_backup_plan_editable_on_backups_page(client, admin):
 
     html = client.get(reverse("backups:list")).content.decode()
     assert 'name="TACHYON_BACKUP_TIME"' in html and 'type="time"' in html
+    # und nur dort: in den Einstellungen steht es nicht noch einmal
+    assert "TACHYON_BACKUP_TIME" not in client.get(reverse("systemconfig:settings")).content.decode()
     # das eingebettete Formular sendet an die Einstellungen, nicht an die Backup-Seite (dort nur GET)
     assert f'action="{reverse("systemconfig:settings")}"' in html
     session = client.session

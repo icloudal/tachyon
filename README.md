@@ -31,10 +31,21 @@
 
 ## Why Tachyon
 
-- **Isolated.** Every job runs in its own short-lived container and cannot reach the database or other jobs.
-- **Traceable.** Every job records the commit it ran. Every action is in an audit log that cannot be changed.
-- **Secure.** A second factor is mandatory. Credentials are encrypted and masked in the output.
-- **Easy to start.** Every field has a short help text, and every job can first run in check mode, which changes nothing.
+Known security holes are attacked within days of becoming public, and AI is making that time even shorter, warns the
+[UK's National Cyber Security Centre](https://www.ncsc.gov.uk/news/ai-to-2027-threat-assessment). Patching now and then,
+with scripts on one laptop, no longer keeps up. Tachyon turns patching and hardening into a routine for the whole team.
+
+| You want to know or do | Tachyon |
+|---|---|
+| **Which servers are behind?** | One page with the last update and pending reboot of every host you patch with Tachyon |
+| **Patch without surprises** | Check mode first, then server by server, inside a maintenance window, with an approval if you like |
+| **Stay hardened** | Drift detection reports servers that no longer match your playbook |
+| **Notice problems early** | Dashboards for all projects, alerts by e-mail, Teams, Slack or Mattermost |
+| **Prove what happened** | An audit log that cannot be changed, and the exact commit of every job |
+| **Keep the tool itself safe** | Mandatory second factor, encrypted credentials, an isolated container per job, daily check for vulnerable components |
+
+Tachyon does not replace a firewall, a virus scanner or a backup of your servers. It runs your playbooks: what they do not
+cover, it does not patch.
 
 ## See it in action
 

@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% load ui i18n board %}
+{% extends "base.html" %}{% load ui i18n %}
 {% block title %}{% translate "Projekte" %}{% endblock %}
 {% block content %}
 <div class="page-head">
@@ -9,11 +9,10 @@
 </div>
 {% if cards %}
 <div class="proj-cards">{% for c in cards %}<article class="card proj-card">
-  <header><span class="tile tile-lg hue-{{ c.p.slug|hue }}" aria-hidden="true">{{ c.p.name|initials }}</span>
-    <div><h2><a href="{% url 'projects:detail' c.p.slug %}">{{ c.p.name }}</a></h2><p>{{ c.p.description|default:c.p.slug|truncatechars:110 }}</p></div>{% if c.failed %}<span class="pill pill-fail" data-tip="{% translate "Fehlgeschlagene Jobs der letzten 7 Tage" %}">{% blocktranslate count n=c.failed %}{{ n }} Fehler{% plural %}{{ n }} Fehler{% endblocktranslate %}</span>{% endif %}</header>
-  <div class="proj-last">{% if c.last %}<a href="{% url 'runs:detail' c.p.slug c.last.pk %}">{% status_icon c.last.status c.last.get_status_display %}<span>{{ c.last.template_name }}</span></a><time data-tip="{{ c.last.created_at|date:"d.m.Y H:i" }}">{{ c.last.created_at|ago }}</time>{% else %}<span class="muted">{% translate "Noch keine Jobs" %}</span>{% endif %}</div>
-  <div class="proj-runs" role="img" aria-label="{% translate "Letzte Jobs" %}: {% for r in c.recent %}{{ r.get_status_display }}{% if not forloop.last %}, {% endif %}{% endfor %}">{% for r in c.recent %}<i class="pr-{{ r.status }}"></i>{% endfor %}</div>
-  <footer><span>{% icon "monitor" %}{% blocktranslate count n=c.hosts %}{{ n }} Host{% plural %}{{ n }} Hosts{% endblocktranslate %}</span><span>{% icon "doc" %}{% blocktranslate count n=c.templates %}{{ n }} Job-Template{% plural %}{{ n }} Job-Templates{% endblocktranslate %}</span></footer>
+  <header>{% project_icon c.p %}
+    <div><h2><a href="{% url 'projects:detail' c.p.slug %}">{{ c.p.name }}</a></h2><p>{% blocktranslate count n=c.hosts %}{{ n }} Host{% plural %}{{ n }} Hosts{% endblocktranslate %} · {% blocktranslate count n=c.templates %}{{ n }} Job-Template{% plural %}{{ n }} Job-Templates{% endblocktranslate %}</p></div></header>
+  {% if c.p.description %}<p class="proj-text">{{ c.p.description }}</p>{% endif %}
+  <footer>{% if c.last %}<a href="{% url 'runs:detail' c.p.slug c.last.pk %}">{% status_icon c.last.status c.last.get_status_display %}<span>{{ c.last.template_name }}</span></a><time data-tip="{{ c.last.created_at|date:"d.m.Y H:i" }}">{{ c.last.created_at|ago }}</time>{% else %}<span>{% translate "Noch keine Jobs" %}</span>{% endif %}</footer>
 </article>{% endfor %}</div>
 <p class="card empty" data-filter-empty hidden>{% translate "Nichts gefunden" %}</p>
 {% else %}<section class="card">

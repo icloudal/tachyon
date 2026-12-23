@@ -169,3 +169,29 @@ def test_pinned_pages(client, member):
     assert client.get(reverse("help")).content.decode().count('data-key="runs:list"') == 1
     client.logout()
     assert client.post(url, {"key": "help", "on": "1"}).status_code in (302, 403)
+
+
+def test_nav_groups_stay_as_the_user_left_them(client, member):
+    url = reverse("nav_group")
+
+    def is_open(page="projects:list"):
+        html = client.get(reverse(page)).content.decode()
+        return {k for closed, k in re.findall(r'class="nav-sec( closed)?" data-sec="([\w-]+)"', html) if not closed}
+
+    client.get(reverse("projects:detail", args=["web"]))
+    assert is_open() == {"pins", "start", "project", "resources"}
+    assert is_open("api:tokens") == {"pins", "start", "project", "resources", "account"}
+    # Öffnen schliesst nichts anderes, und beides gilt auf jeder Seite
+    assert client.post(url, {"key": "project-settings", "open": "1"}).status_code == 204
+    client.post(url, {"key": "start", "open": "0"})
+    assert is_open() == is_open("help") - {"system"} == {"pins", "project", "resources", "project-settings"}
+    # Eine angeheftete Seite schliesst ihre Gruppe nicht
+    client.post(reverse("nav_pin"), {"key": "projects:list", "on": "1"})
+    client.post(url, {"key": "start", "open": "1"})
+    assert "start" in is_open()
+    # Selbst geschlossen bleibt zu, auch wenn die aktuelle Seite darin steht
+    client.post(url, {"key": "account", "open": "0"})
+    assert "account" not in is_open("api:tokens")
+    assert client.post(url, {"key": "evil", "open": "1"}).status_code == 400
+    client.logout()
+    assert client.post(url, {"key": "start", "open": "1"}).status_code in (302, 403)

@@ -1,9 +1,6 @@
 """Projektliste als Karten und Startseite eines Projekts mit den Widgets der Dashboards, nur für dieses Projekt"""
 
-from datetime import timedelta
-
-from django.db.models import Count, F, OuterRef, Subquery, Window
-from django.db.models.functions import RowNumber
+from django.db.models import Count, OuterRef, Subquery
 from django.shortcuts import render
 from django.urls import reverse
 from django.utils import timezone
@@ -14,16 +11,12 @@ from dashboards import query
 from dashboards.catalog import chart, widget
 from dashboards.views import pick_range
 from dashboards.widgets import Builder, clean_widget
-from hosts.models import HostResult
+from inventories import known
 from inventories.models import Inventory
 from playbooks.models import Template
 from projects.permissions import can
 from repos.models import Repository
 from runs.models import Run
-
-RECENT = 14  # so viele Jobs zeigt der kleine Verlauf auf einer Karte
-DAYS = 30
-BAD = (Run.Status.FAILED, Run.Status.ERROR)
 
 
 def _counts(model, projects) -> dict[int, int]:
@@ -32,30 +25,19 @@ def _counts(model, projects) -> dict[int, int]:
 
 
 def _hosts(projects) -> dict[int, int]:
-    rows = HostResult.objects.filter(project__in=projects).order_by().values("project")
-    return {r["project"]: r["n"] for r in rows.annotate(n=Count("host", distinct=True))}
+    return {project: len(names) for project, names in known.hosts(projects).items()}
 
 
 def cards(projects) -> list[dict]:
-    """Pro Projekt der letzte Job, die letzten Ergebnisse, Fehler der letzten 7 Tage und der Umfang"""
-    now = timezone.now()
+    """Pro Projekt der letzte Job und der Umfang. Mehr steht auf der Startseite des Projekts"""
     last = Run.objects.filter(project=OuterRef("pk")).order_by("-pk").values("pk")[:1]
     projects = list(projects.annotate(last_run_id=Subquery(last)).order_by("name"))
     latest = Run.objects.in_bulk([p.last_run_id for p in projects if p.last_run_id])
-    row = Window(RowNumber(), partition_by=[F("project_id")], order_by=F("pk").desc())
-    recent: dict[int, list] = {}
-    window = Run.objects.filter(project__in=projects, created_at__gte=now - timedelta(days=DAYS))
-    for r in window.annotate(row=row).filter(row__lte=RECENT).only("pk", "project_id", "status").order_by("pk"):
-        recent.setdefault(r.project_id, []).append(r)
-    week = Run.objects.filter(project__in=projects, status__in=BAD, created_at__gte=now - timedelta(days=7))
-    failed = {r["project"]: r["n"] for r in week.order_by().values("project").annotate(n=Count("pk"))}
     hosts, templates = _hosts(projects), _counts(Template, projects)
     return [
         {
             "p": p,
             "last": latest.get(p.last_run_id),
-            "recent": recent.get(p.pk, []),
-            "failed": failed.get(p.pk, 0),
             "hosts": hosts.get(p.pk, 0),
             "templates": templates.get(p.pk, 0),
         }

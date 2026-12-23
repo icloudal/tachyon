@@ -33,4 +33,5 @@ shown once. All calls are described in [api.md](../api.md).
 - **Language**: in the bar at the bottom, eight languages.
 - **Light or dark**: the moon or sun at the top right.
 - **Pin pages**: move the mouse over an entry in the navigation and click the pin. Up to eight stay at the top.
+- **Groups of the navigation** stay open or closed the way you leave them, on every page and device.
 - **Small navigation**: `Ctrl+B`.

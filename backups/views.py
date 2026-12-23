@@ -40,6 +40,8 @@ def backup_list(request):
     from systemconfig.views import RECENT_LOGIN, recent_login
 
     rt = runtime.get()
+    targets = list(BackupTarget.objects.all())
+    active = [t for t in targets if t.enabled]
     return render(
         request,
         "backups/list.html",
@@ -54,7 +56,11 @@ def backup_list(request):
             "back": "backups",
             "recent": recent_login(request),
             "minutes": RECENT_LOGIN // 60,
-            "targets": BackupTarget.objects.all(),
+            "targets": targets,
+            "targets_on": len(active),
+            "targets_ok": sum(1 for t in active if t.last_ok_at and not t.last_error),
+            "targets_bad": any(t.last_error for t in active),
+            "total": sum(b.size for b in backups),
             "newest": backups[0].name if backups else "",
             "failed": BackupStatus.load().last_error,
         },

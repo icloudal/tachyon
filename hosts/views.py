@@ -7,6 +7,7 @@ from django.shortcuts import render
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_GET
 
+from inventories import known
 from projects.permissions import get_project_or_404
 from ui import sorting
 
@@ -83,6 +84,12 @@ def host_list(request, slug):
     query = request.GET.get("q", "").strip()[:255]
     order = sorting.Sorting(HOST_COLUMNS, request.GET)
     hosts = latest_per_host(project, "" if state == "alle" else state, query, order)
+    current = known.hosts([project]).get(project.pk, set())
+    seen = set(HostResult.objects.filter(project=project).order_by().values_list("host", flat=True).distinct())
+    # Nur wenn alle Inventories bekannt sind, lässt sich sagen, dass ein Host in keinem mehr steht
+    sure = not project.inventories.filter(host_names__isnull=True).exists()
+    for h in hosts:
+        h["gone"] = sure and h["host"] not in current
     return render(
         request,
         "hosts/list.html",
@@ -93,6 +100,8 @@ def host_list(request, slug):
             "states": STATES,
             "q": query,
             "sorting": order.shown(hosts),
+            "current": len(current),
+            "waiting": sorted(current - seen, key=sorting.natural_key),
         },
     )
 

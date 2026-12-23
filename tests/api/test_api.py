@@ -253,3 +253,15 @@ def test_token_ui_other_users_token_404(client, setup):
     tok, _ = ApiToken.issue(op, name="x")
     client.login(username="viewer", password=PW)
     assert client.post(reverse("api:token_revoke", args=[tok.pk])).status_code == 404
+
+
+def test_old_short_name_of_a_project_still_works(client, setup):
+    from projects.models import Project, ProjectAlias
+
+    op, *_ = setup
+    _obj, raw = ApiToken.issue(op, name="ci")
+    project = Project.objects.get(slug="web")
+    Project.objects.filter(pk=project.pk).update(slug="ansible")
+    ProjectAlias.objects.create(slug="web", project=project)
+    r = client.get(reverse("api:runs", args=["web"]), HTTP_AUTHORIZATION=f"Bearer {raw}")
+    assert r.status_code == 200

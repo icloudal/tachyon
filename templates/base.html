@@ -23,7 +23,7 @@
   <form class="appbar-search" method="get" action="{% url 'search' %}" role="search" aria-label="{% translate "Suche" %}"><span class="appbar-search-icon">{% icon "search" %}</span><input type="search" name="q" id="global-search" placeholder="{% translate "Suchen" %}" aria-label="{% translate "Suchen (Taste /)" %}" data-tip="{% translate "Suchen (Taste /)" %}" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="quick" aria-autocomplete="list"><div id="quick" class="quick" role="listbox" aria-label="{% translate "Suchergebnisse" %}" hidden></div></form>
   <div class="facts">
     {% if current_project %}
-    <a class="project-button" href="{% url 'projects:detail' current_project.slug %}" data-tip="{% translate "Aktives Projekt" %}">{% icon "folder" %}<span>{{ current_project.name }}</span></a>
+    <a class="project-button" href="{% url 'projects:detail' current_project.slug %}" data-tip="{% translate "Aktives Projekt" %}">{% project_icon current_project %}<span class="project-name">{{ current_project.name }}</span></a>
     {% endif %}
     <div class="userbar">
       <button type="button" id="theme-toggle" class="userbar-btn" aria-label="{% translate "Helles oder dunkles Design" %}" data-tip="{% translate "Helles oder dunkles Design" %}"><span class="theme-light-only">{% icon "moon" %}</span><span class="theme-dark-only">{% icon "sun" %}</span></button>
@@ -33,13 +33,14 @@
   </div>
 </header>
 <div class="layout">
-  <nav class="nav" aria-label="{% translate "Hauptnavigation" %}" data-pin-url="{% url 'nav_pin' %}">
+  <nav class="nav" aria-label="{% translate "Hauptnavigation" %}" data-pin-url="{% url 'nav_pin' %}" data-group-url="{% url 'nav_group' %}">
     <div class="nav-head"><form method="get" action="{% url 'search' %}" role="search">{% icon "search" %}<input type="search" name="q" placeholder="{% translate "Suchen" %}" aria-label="{% translate "Suchen" %}" autocomplete="off"></form><button type="button" id="nav-close" aria-label="{% translate "Menü schliessen" %}">{% icon "x" %}</button></div>
     {% nav_sections as nav_secs %}{% for sec in nav_secs %}<div class="nav-sec{% if sec.closed %} closed{% endif %}" data-sec="{{ sec.key }}"{% if not sec.items %} hidden{% endif %}><button type="button" class="nav-group" aria-expanded="{% if sec.closed %}false{% else %}true{% endif %}">{{ sec.title }}{% icon "chevron-down" %}</button><div class="nav-items">
     {% for i in sec.items %}{% include "ui/_nav_item.html" %}{% endfor %}</div></div>
     {% endfor %}
   </nav>
   <div class="nav-back" id="nav-back"></div>
+  {% include "playbooks/_start_dialog.html" %}
   <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
     <form method="dialog">
       <h2 id="confirm-title">{% translate "Bestätigen" %}</h2>

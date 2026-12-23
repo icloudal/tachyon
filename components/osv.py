@@ -53,7 +53,7 @@ def _request(req: urllib.request.Request) -> dict:
             % {"host": urllib.parse.urlsplit(req.full_url).hostname, "error": exc}
         ) from exc
     if len(raw) > MAX_BYTES:
-        raise SourceError(_("Antwort zu groß"))
+        raise SourceError(_("Antwort zu gross"))
     try:
         return json.loads(raw)
     except ValueError as exc:

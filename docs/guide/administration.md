@@ -15,8 +15,10 @@ This page covers the daily work in the browser. Installation, updates and high a
 
 ## Projects
 
-Owners rename a project with the pencil on its **Overview** page. The short name stays, because it is part of addresses and API calls.
-**Delete project** is on the same page. It removes everything in the project, so make a backup first.
+Owners rename a project with the pencil on its **Overview** page. There you also choose a symbol or upload a picture
+for the project. The short name can change too: old addresses and API calls go on working, and nobody else can use the
+old name.
+**Delete project** is on the same page and asks for the name of the project. It removes everything in the project, so make a backup first.
 
 ## Settings
 
@@ -25,7 +27,7 @@ sign-in.
 
 ## Backups
 
-**Administration › Backups** shows all backups. One is created every night and copied to your **backup targets**: AWS S3,
+**Administration › Backups** shows all backups and holds their schedule. One is created every night and copied to your **backup targets**: AWS S3,
 Cloudflare R2 and other S3 storage, Azure, SFTP or a Windows share. A number in the navigation tells you when something failed.
 
 They are encrypted: without `TACHYON_ENCRYPTION_KEYS` nobody can read them, **you neither**. Keep this key in a safe place

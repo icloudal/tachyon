@@ -41,6 +41,20 @@ def pick_range(request, preset=""):
     return rng, error
 
 
+def pick_project(request):
+    """Projektfilter: aus der Adresse (?projekt=kurzname oder alle), sonst die letzte Wahl der Person"""
+    user, slug = request.user, request.GET.get("projekt", "")
+    projects = visible_projects(user)
+    if slug:
+        project = projects.filter(slug=slug).first()
+        # Wie beim Zeitraum: nur eine Änderung speichern
+        if (project or slug == "alle") and user.dashboard_project_id != (project.pk if project else None):
+            user.dashboard_project = project
+            user.save(update_fields=["dashboard_project"])
+        return project
+    return projects.filter(pk=user.dashboard_project_id).first() if user.dashboard_project_id else None
+
+
 class DashboardForm(forms.ModelForm):
     is_default = forms.BooleanField(label=gettext_lazy("Als Startseite verwenden"), required=False)
 
@@ -84,7 +98,8 @@ def _overview(user) -> Dashboard | None:
 def _page(request, board, *, layout=None, editing=False, form=None, status=200, overview=False):
     user = request.user
     rng, range_error = pick_range(request, board.period if board else "")
-    builder = Builder(user, rng)
+    focus = None if editing else pick_project(request)
+    builder = Builder(user, rng, focus)
     # Die eigene Übersicht zuerst, an der Stelle der mitgelieferten
     boards = sorted(
         visible_to(user).select_related("user").order_by("name", "pk"),
@@ -125,6 +140,8 @@ def _page(request, board, *, layout=None, editing=False, form=None, status=200, 
             },
             "all_projects": builder.projects if editing else [],
             "project_count": len(builder.projects),
+            "filter_projects": builder.projects if not editing and len(builder.projects) > 1 else [],
+            "focus": focus,
             "may_create": user.is_active and (user.is_staff or user.is_superuser),
             "rng": rng,
             "range_error": range_error,
@@ -341,9 +358,14 @@ def data_csv(request, pk=None):
     rng, _error = pick_range(request, board.period if board else "")
     items = [clean_widget(i) for i in (board.layout if board else catalog.standard())]
     rows = []
-    for w in Builder(request.user, rng).build_all([i for i in items if i["type"] == "chart"]):
+    focus = pick_project(request)
+    for w in Builder(request.user, rng, focus).build_all([i for i in items if i["type"] == "chart"]):
         data = w["x"].get("c", {}).get("data")
         if data:
-            title = " · ".join(str(t) for t in (w["heading"], w["project_name"], w["period_label"]) if t)
+            title = " · ".join(
+                str(t)
+                for t in (w["heading"], w["project_name"] or (focus.name if focus else ""), w["period_label"])
+                if t
+            )
             rows += [[title], data["head"], *data["rows"], []]
     return jobs.csv_response(rows, slugify(board.name) if board else "dashboard")

@@ -62,6 +62,8 @@ class Inventory(models.Model):
     ssh_known_hosts = models.TextField(_("SSH-Host-Keys (known_hosts)"), blank=True)
     description = models.TextField(_("Beschreibung"), blank=True, max_length=500)
     host_count = models.PositiveIntegerField(default=0, editable=False)
+    # Zuletzt gelesene Hosts, leer = erst beim Job bekannt (inventories/known.py)
+    host_names = models.JSONField(null=True, default=None, editable=False)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

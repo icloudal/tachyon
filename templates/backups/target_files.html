@@ -6,7 +6,7 @@
 <section class="card">
   <div class="card-head"><h2>{% translate "Backups am Ziel" %}{% info _("Ein geholtes Backup liegt danach unter «Gespeicherte Backups» und lässt sich dort wiederherstellen. Nötig ist derselbe TACHYON_ENCRYPTION_KEYS") %}</h2><span class="muted mono">{{ t.place }}</span></div>
   {% if files %}<table class="table">
-    <thead><tr><th>{% translate "Backup" %}</th><th class="right">{% translate "Größe" %}</th><th class="c">{% translate "Aktion" %}</th></tr></thead>
+    <thead><tr><th>{% translate "Backup" %}</th><th class="right">{% translate "Grösse" %}</th><th class="c">{% translate "Aktion" %}</th></tr></thead>
     <tbody>{% for f in files %}<tr>
       <td class="mono">{{ f.name }}</td>
       <td class="right num nowrap" data-sort="{{ f.size }}">{{ f.size|filesizeformat }}</td>

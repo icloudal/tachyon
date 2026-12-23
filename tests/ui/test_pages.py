@@ -125,8 +125,7 @@ def test_icon_buttons_labelled_with_tooltip_and_delete_confirmed(client, django_
         for form in re.findall(r"<form[^>]*/(?:loeschen|entfernen)[^>]*>", html):
             assert "data-confirm=" in form, form
     html = client.get("/projekte/p/vorlagen/").content.decode()
-    assert ">Check-Mode<" not in html and ">Apply<" not in html
-    assert 'aria-label="Check-Mode"' in html and 'aria-label="Apply"' in html
+    assert 'aria-label="T starten"' in html
 
 
 @pytest.mark.django_db

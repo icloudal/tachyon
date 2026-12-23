@@ -2,6 +2,7 @@
 {% block title %}{% translate "Hosts" %}{% endblock %}
 {% block content %}
 <div class="page-title"><a class="crumb" href="{% url 'projects:detail' project.slug %}">{{ project.name }}</a><span class="sep">›</span><h1>{% translate "Hosts" %}</h1></div>
+<p class="lead">{% blocktranslate count n=current %}{{ n }} Host in den Inventories{% plural %}{{ n }} Hosts in den Inventories{% endblocktranslate %}{% if waiting %} · <span data-tip="{{ waiting|slice:":20"|join:", " }}{% if waiting|length > 20 %} …{% endif %}" tabindex="0">{% blocktranslate count n=waiting|length %}{{ n }} noch ohne Job{% plural %}{{ n }} noch ohne Job{% endblocktranslate %}</span>{% endif %}</p>
 <form method="get" class="card toolbar">{% if sorting.value %}<input type="hidden" name="sort" value="{{ sorting.value }}">{% endif %}
   <span class="lbl">{% translate "Letztes Ergebnis" %}</span>
   <div class="seg">{% for key, label in states.items %}<button type="submit" name="zustand" value="{{ key }}" class="{% if state == key %}on{% endif %}">{{ label }}</button>{% endfor %}</div>
@@ -12,7 +13,7 @@
   <table class="table">
     <thead><tr>{% sort_th sorting "host" _("Host") %}{% sort_th sorting "ergebnis" _("Letztes Ergebnis") %}{% sort_th sorting "job" _("Letzter Job") %}{% sort_th sorting "beendet" _("Beendet") %}{% sort_th sorting "jobs" _("Jobs") "c" %}</tr></thead>
     <tbody>{% for h in hosts %}<tr class="{% if h.state == 'failed' or h.state == 'unreachable' %}row-fail{% endif %}">
-      <td class="mono"><a href="{% url 'hosts:detail' project.slug %}?name={{ h.host|urlencode }}">{{ h.host }}</a></td>
+      <td class="mono"><a href="{% url 'hosts:detail' project.slug %}?name={{ h.host|urlencode }}">{{ h.host }}</a>{% if h.gone %} <span class="pill" data-tip="{% translate "Steht in keinem Inventory mehr, hier bleiben nur alte Ergebnisse" %}">{% translate "Nicht im Inventory" %}</span>{% endif %}</td>
       <td>{% include "hosts/_state.html" with state=h.state %}<span class="host-counts">{{ h.result.ok }} ok{% if h.result.changed %} · {{ h.result.changed }} changed{% endif %}{% if h.result.failed %} · {{ h.result.failed }} failed{% endif %}{% if h.result.unreachable %} · {{ h.result.unreachable }} unreachable{% endif %}</span></td>
       <td><a href="{% url 'runs:detail' project.slug h.run %}">#{{ h.run }} {{ h.template }}</a></td>
       <td class="nowrap">{{ h.finished_at|date:"d.m.Y H:i" }}</td>

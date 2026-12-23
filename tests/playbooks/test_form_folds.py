@@ -1,4 +1,4 @@
-"""Job-Template-Formular: zugeklappte Abschnitte senden alles, zeigen Abweichungen und öffnen sich bei Fehlern"""
+"""Job-Template-Formular: Karten statt zugeklappter Abschnitte, alle Felder sichtbar, Fehler beim Feld"""
 
 import re
 
@@ -11,7 +11,6 @@ from playbooks.forms import TemplateForm
 from playbooks.models import Template
 
 from .conftest import PW
-from .test_extra_ssh_keys import keys  # noqa: F401
 from .test_templates import data, post, setup  # noqa: F401
 
 
@@ -21,21 +20,11 @@ def german():
         yield
 
 
-def folds(html):
-    """{Schlüssel: (offen, Zusammenfassung)} der zugeklappten Abschnitte"""
-    found = re.findall(
-        r'<details class="form-section form-fold wide" data-section="(\w+)"( open)?>.*?'
-        r'<span class="fold-summary[^>]*>(.*?)</span></summary>',
-        html,
-        re.S,
-    )
-    return {key: (bool(is_open), text) for key, is_open, text in found}
-
-
-def visible_part(html):
-    """Formular ohne den Inhalt der zugeklappten Abschnitte"""
-    form = html[html.index('<form method="post" class="form sectioned"') :]
-    return re.sub(r"<details.*?</details>", "", form[: form.index("</form>")], flags=re.S)
+def cards(html):
+    """{Schlüssel: Feldnamen} der Karten des Formulars"""
+    parts = re.split(r'<section class="card edit-card" data-section="(\w+)"', html[: html.index('id="pick-dialog"')])
+    found = zip(parts[1::2], parts[2::2], strict=True)
+    return {k: re.findall(r'<(?:input|select|textarea)[^>]* name="(\w+)"', body) for k, body in found}
 
 
 @pytest.fixture
@@ -45,22 +34,17 @@ def template(project, setup):  # noqa: F811
 
 
 @pytest.mark.parametrize("existing", [False, True])
-def test_only_needed_fields_visible(client, setup, template, existing):  # noqa: F811
+def test_cards_show_everything(client, setup, template, existing):  # noqa: F811
     client.login(username=setup[0].username, password=PW)
     url = (
         reverse("playbooks:edit", args=["web", template.pk]) if existing else reverse("playbooks:create", args=["web"])
     )
     html = client.get(url).content.decode()
-    state = folds(html)
-    assert set(state) == {"access", "vars", "options", "prompts", "info"}
-    assert not any(is_open for is_open, _text in state.values())
-    names = set(re.findall(r'<(?:input|select|textarea)[^>]* name="(\w+)"', visible_part(html)))
-    assert names - {"csrfmiddlewaretoken", "neu"} == {
-        *("name", "repository", "kind", "playbook", "role_path", "role_tasks", "inventory", "ssh_credential"),
-        "platform",
-        "limit",
-        "login_credential",
-    }
+    found = cards(html)
+    assert list(found) == ["what", "where", "run", "vars", "options", "prompts", "info"]
+    assert found["what"][0] == "platform"  # die erste Frage
+    assert {"inventory", "limit", "login_credential", "vault_credential"} <= set(found["where"])
+    assert "<details" not in html[html.index("tpl-form") : html.index('id="pick-dialog"')]
 
 
 def test_choices_without_entries_are_not_shown(client, setup, project):  # noqa: F811
@@ -79,12 +63,13 @@ def test_choices_without_entries_are_not_shown(client, setup, project):  # noqa:
     assert "Noch keine im Projekt" in html
 
 
-def test_every_field_is_in_a_section(project):
-    in_sections = [n for _key, _title, _help, names in TemplateForm.SECTIONS for n in names]
+def test_every_field_is_in_a_card():
+    spec = (*TemplateForm.MAIN, *TemplateForm.SIDE)
+    in_sections = [n for _key, _title, _help, names in spec for n in names]
     assert sorted(in_sections) == sorted([*TemplateForm.Meta.fields, "login_credential"])
 
 
-def test_folded_fields_are_saved(client, project, setup):  # noqa: F811
+def test_all_fields_are_saved(client, project, setup):  # noqa: F811
     u, repo, inv, password, vault = setup
     env = Environment.objects.create(project=project, name="prod-env")
     client.login(username=u.username, password=PW)
@@ -121,75 +106,32 @@ def test_folded_fields_are_saved(client, project, setup):  # noqa: F811
 
 
 @pytest.mark.parametrize(
-    ("key", "field", "value"),
+    ("field", "value"),
     [
-        ("options", "timeout_seconds", 5),
-        ("options", "tags", "a b"),
-        ("vars", "extra_vars", "x: ["),
-        ("access", "become_user", "-x"),
-        ("access", "vault_credential", 99999),
-        ("prompts", "survey_spec", "x: ["),
-        ("info", "labels", "a" * 400),
+        ("timeout_seconds", 5),
+        ("tags", "a b"),
+        ("extra_vars", "x: ["),
+        ("become_user", "-x"),
+        ("vault_credential", 99999),
+        ("survey_spec", "x: ["),
+        ("labels", "a" * 400),
     ],
 )
-def test_fold_with_error_is_open(client, setup, key, field, value):  # noqa: F811
+def test_error_is_shown_at_the_field(client, setup, field, value):  # noqa: F811
     u, repo, inv, *_ = setup
     client.login(username=u.username, password=PW)
     r = post(client, data(repo, inv, **{field: value}))
     assert r.status_code == 200
     assert field in r.context["form"].errors
-    assert [k for k, (is_open, _text) in folds(r.content.decode()).items() if is_open] == [key]
+    html = r.content.decode()
+    row = html[html.index(f'class="fld fld-{field}"') :]
+    assert "errorlist" in row[: row.index(f'name="{field}"')]
 
 
-def test_summary_shows_deviations(client, setup, template, keys):  # noqa: F811
-    u, _repo, _inv, _password, vault = setup
-    url = reverse("playbooks:edit", args=["web", template.pk])
-    client.login(username=u.username, password=PW)
-    state = folds(client.get(url).content.decode())
-    assert {k: text for k, (_open, text) in state.items()} == {
-        "access": "Standardwerte",
-        "vars": "Keine",
-        "options": "Standardwerte",
-        "prompts": "Nichts, der Job startet direkt",
-        "info": "Keine",
-    }
-    Template.objects.filter(pk=template.pk).update(
-        vault_credential=vault,
-        become=True,
-        tags="audit",
-        verbosity=1,
-        install_requirements=False,
-        extra_vars="geheim_nicht_zeigen: 1",
-        ask_tags=True,
-        survey_spec="- var: ziel\n",
-        labels="linux",
-        description="Lange Beschreibung",
-    )
-    template.extra_ssh_credentials.set(keys[1:3])
-    state = folds(client.get(url).content.decode())
-    assert {k: text for k, (_open, text) in state.items()} == {
-        "access": "Vault-Passwort: vault · Weitere SSH-Keys: key1, key2 · Become (sudo)",
-        "vars": "Zusätzliche Variablen",
-        "options": "Tags: audit · Verbosity: -v · Abhängigkeiten installieren: aus",
-        "prompts": "Tags · Survey",
-        "info": "Labels: linux · Beschreibung",
-    }
-    assert not any(is_open for is_open, _text in state.values())
-
-
-def test_summary_is_escaped(client, setup, template):  # noqa: F811
-    Template.objects.filter(pk=template.pk).update(labels="<b>x</b>")
-    client.login(username=setup[0].username, password=PW)
-    html = client.get(reverse("playbooks:edit", args=["web", template.pk])).content.decode()
-    assert folds(html)["info"][1] == "Labels: &lt;b&gt;x&lt;/b&gt;"
-
-
-def test_callback_folded_while_off(client, setup, template):  # noqa: F811
+def test_callback_card(client, setup, template):  # noqa: F811
     client.login(username=setup[0].username, password=PW)
     url = reverse("playbooks:edit", args=["web", template.pk])
-    assert '<details class="form-fold">' in client.get(url).content.decode()
+    assert "callback-url" not in client.get(url).content.decode()
     template.new_callback_key()
     template.save()
-    html = client.get(url).content.decode()
-    assert '<details class="form-fold" open>' in html
-    assert str(template.callback_uid) in html
+    assert str(template.callback_uid) in client.get(url).content.decode()

@@ -17,7 +17,7 @@ First public version.
 - **Windows:** credentials for WinRM, target system per job template, a warning for roles that do not fit
 - **Automation:** schedules without cron syntax and with a week calendar, maintenance windows, drift detection, workflows
   with approval, webhooks from GitLab and Azure DevOps, provisioning callback, REST API
-- **Overview:** a start page for every project, dashboards with widgets, chart builder, sharing, alerts and wall display; hosts with history and facts;
+- **Overview:** a start page and an own symbol or picture for every project, dashboards with widgets and a project filter, chart builder, sharing, alerts and wall display; hosts with history and facts;
   Kanban board per project; global search
 - **Notifications:** e-mail, Microsoft Teams, Slack, Mattermost, webhook and browser
 - **Access:** projects with four roles, teams, single sign-on (OpenID Connect), LDAP and Active Directory, mandatory second

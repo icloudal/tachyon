@@ -22,8 +22,7 @@ CLOSE_FORBIDDEN = 4403
 def _allowed(user, session, slug: str, pk: int):
     """Run oder None, wenn die Person ihn nicht sehen darf"""
     from mfa import service
-    from projects.models import Project
-    from projects.permissions import can
+    from projects.permissions import can, find
     from runs.models import Run
 
     if not getattr(user, "is_authenticated", False) or not user.is_active:
@@ -32,7 +31,7 @@ def _allowed(user, session, slug: str, pk: int):
         return None
     if settings.TACHYON_MFA_REQUIRED and session.get("auth_via") != "oidc" and not service.has_factor(user):
         return None
-    project = Project.objects.filter(slug=slug).first()
+    project = find(slug)
     if project is None or not can(user, project, "view"):
         return None
     return Run.objects.filter(pk=pk, project=project).first()

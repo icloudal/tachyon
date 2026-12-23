@@ -139,6 +139,10 @@ class InventoryForm(forms.ModelForm):
         obj = super().save(commit=False)
         obj.project = self.project
         obj.host_count = self.tree.host_count if self.tree else 0
+        if obj.kind == Inventory.Kind.STATIC:
+            obj.host_names = sorted(self.tree.hosts) if self.tree else []
+        elif obj.kind != Inventory.Kind.REPO or {"kind", "repository", "path"} & set(self.changed_data):
+            obj.host_names = None  # andere Quelle: neu lesen
         if obj.kind == Inventory.Kind.COMBINED:
             obj.host_count = 0
         if obj.kind == Inventory.Kind.REPO:

@@ -33,6 +33,21 @@ def info(text: str) -> str:
     )
 
 
+@register.simple_tag
+def project_icon(project) -> str:
+    """Bild, Symbol oder Anfangsbuchstaben eines Projekts"""
+    from django.urls import reverse
+
+    from board.templatetags.board import hue, initials
+    from projects.icons import SYMBOLS
+
+    if project.icon.startswith("img-"):
+        url = reverse("projects:image", args=[project.slug, project.icon])
+        return format_html('<img class="tile tile-lg tile-img" src="{}" alt="" width="40" height="40">', url)
+    inner = icon(project.icon) if project.icon in SYMBOLS else initials(project.name)
+    return format_html('<span class="tile tile-lg hue-{}" aria-hidden="true">{}</span>', hue(project.slug), inner)
+
+
 def _tachyon_error_prefixes() -> tuple[str, ...]:
     """«[Tachyon] Fehler:» in allen Sprachen (ein Job schreibt in der Sprache, in der er gestartet wurde)"""
     global _ERROR_PREFIXES

@@ -24,7 +24,6 @@
       <td class="nowrap" data-sort="{{ t.last_run.created_at|date:"U" }}">{% with r=t.last_run %}{% if r %}<a class="last-run" href="{% url 'runs:detail' project.slug r.pk %}" data-tip="#{{ r.pk }}, {{ r.get_mode_display }}, {{ r.created_at|date:"d.m.Y H:i" }}">{% status_icon r.status r.get_status_display %}{{ r.created_at|ago }}</a>{% else %}<span class="muted">{% translate "noch nie" %}</span>{% endif %}{% endwith %}</td>
       <td class="c nowrap"><div class="row-actions">
         {% include "playbooks/_run_buttons.html" %}
-        {% if may_edit %}<a class="btn btn-small btn-icon" href="{% url 'runs:launch' project.slug t.pk %}" aria-label="{% translate "Mit Optionen starten" %}" data-tip="{% translate "Mit Optionen starten: Limit, Variablen, Verbosity … nur für diesen Job" %}">{% icon "sliders" %}</a>{% endif %}
         {% if may_edit %}<a class="btn btn-small btn-icon" href="{% url 'playbooks:edit' project.slug t.pk %}" aria-label="{% translate "Bearbeiten" %}" data-tip="{% translate "Bearbeiten" %}">{% icon "edit" %}</a>
         <form method="post" action="{% url 'playbooks:copy' project.slug t.pk %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-icon" aria-label="{% translate "Kopieren" %}" data-tip="{% translate "Kopie mit allen Einstellungen anlegen" %}">{% icon "copy" %}</button></form>{% endif %}
       </div></td></tr>{% endfor %}</tbody>

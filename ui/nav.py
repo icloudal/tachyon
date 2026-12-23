@@ -7,6 +7,8 @@ from django.utils.translation import ngettext, pgettext
 from django.views.decorators.http import require_POST
 
 MAX_PINS = 8
+GROUPS = ("pins", "start", "project", "resources", "project-settings", "admin", "account", "system")
+OPEN = ("pins", "start", "project", "resources")  # am Anfang offen: die tägliche Arbeit
 
 
 def _item(key, label, icon, active, *args, badge=0, tone="", hint="") -> dict:
@@ -137,12 +139,11 @@ def build(request, ctx) -> list[dict]:
         found[key]["pinned"] = True
     sections.insert(0, ("pins", _("Angeheftet"), [found[k] for k in pins]))
 
+    chosen = request.user.nav_groups
+
     def is_open(key, items):
-        """Gleiche Regel wie in tachyon.js. Hier schon richtig, damit beim Laden nichts springt"""
-        if key == "pins" or (key == "start" and not pins):
-            return True
-        # Angeheftete Seiten stehen schon oben, ihre Gruppe bleibt darum zu
-        return any(i["active"] and not i.get("pinned") for i in items)
+        """Was jemand auf- oder zuklappt, bleibt so. Sonst: die tägliche Arbeit und die Gruppe der aktuellen Seite"""
+        return chosen.get(key, key in OPEN or any(i["active"] for i in items))
 
     return [{"key": k, "title": title, "items": items, "closed": not is_open(k, items)} for k, title, items in sections]
 
@@ -162,4 +163,17 @@ def pin(request):
         pins.append(key)
     user.nav_pins = pins
     user.save(update_fields=["nav_pins"])
+    return HttpResponse(status=204)
+
+
+@require_POST
+def group(request):
+    """Gruppe auf- oder zugeklappt: gilt auf jeder Seite und jedem Gerät"""
+    user, key = request.user, request.POST.get("key", "")
+    if not user.is_authenticated:
+        return HttpResponse(status=403)
+    if key not in GROUPS:
+        return HttpResponseBadRequest()
+    user.nav_groups = {**user.nav_groups, key: request.POST.get("open") == "1"}
+    user.save(update_fields=["nav_groups"])
     return HttpResponse(status=204)

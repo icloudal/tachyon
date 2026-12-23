@@ -3,7 +3,7 @@
 {% block scripts %}<script src="{% static 'js/dashboard.js' %}" defer blocking="render"></script>{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div class="proj-title"><span class="tile tile-lg hue-{{ project.slug|hue }}" aria-hidden="true">{{ project.name|initials }}</span>
+  <div class="proj-title">{% project_icon project %}
     <div><div class="page-title"><a class="crumb" href="{% url 'projects:list' %}">{% translate "Projekte" %}</a><span class="sep">›</span><h1>{{ project.name }}</h1></div>{% if project.description %}<p class="lead">{{ project.description }}</p>{% endif %}</div></div>
   <div class="head-actions">
     {% if has_jobs %}{% include "ui/_range.html" %}{% endif %}

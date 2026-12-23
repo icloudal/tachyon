@@ -14,7 +14,7 @@
       <td data-sort="{{ i.name }}"><span class="name-cell"><span class="tile">{% icon i.icon %}</span><a href="{% url 'inventories:detail' project.slug i.pk %}">{{ i.name }}</a></span></td><td class="desc">{{ i.description|default:"" }}</td>
       <td><span class="pill">{{ i.get_kind_display }}</span></td>
       <td class="mono muted">{% if i.kind == 'repo' %}{{ i.repository.name }}: {{ i.path }}{% elif i.kind == 'plugin' %}{{ i.get_source_display }}{% elif i.kind == 'combined' %}{{ i.pattern|default:"all" }}{% else %}{{ i.get_fmt_display }}{% endif %}</td>
-      <td class="c num" data-sort="{% if i.kind == 'static' %}{{ i.host_count }}{% endif %}">{% if i.kind == 'static' %}{{ i.host_count }}{% else %}<span class="muted">{% translate "zur Laufzeit" %}</span>{% endif %}</td>
+      <td class="c num" data-sort="{% if i.host_names != None %}{{ i.host_names|length }}{% endif %}">{% if i.host_names != None %}{{ i.host_names|length }}{% else %}<span class="muted">{% translate "zur Laufzeit" %}</span>{% endif %}</td>
       <td class="muted">{{ i.updated_at|date:"d.m.Y H:i" }}</td>
     </tr>{% endfor %}</tbody>
   </table>

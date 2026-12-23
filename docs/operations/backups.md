@@ -6,7 +6,7 @@
 
 | What | Where | How long | Set under |
 |---|---|---|---|
-| Backups on the server | Volume `tachyon-backups` | the latest 10 (1 to 10) | **Administration › Backups › Automatic backup** |
+| Backups on the server | Volume `tachyon-backups` | the latest 10 (1 to 10) | **Administration › Backups › Schedule and retention** |
 | Copies at a [backup target](#backup-targets) | S3, Azure, SFTP or SMB | the latest 30 and the last one of each of 12 months | at each target |
 | Output of jobs | Database | forever | **Administration › Settings › Jobs** |
 | Jobs | Database | forever | **Administration › Settings › Jobs** |

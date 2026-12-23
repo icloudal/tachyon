@@ -180,7 +180,13 @@ def make_projects(demo, others):
         url = f"https://gitlab.example.org/ops/ansible-{slug}.git"
         repo = Repository.objects.create(project=p, name=f"ansible-{slug}", url=url, branch="main")
         inv = Inventory.objects.create(
-            project=p, name="Production", kind="static", fmt="ini", content=content, host_count=count
+            project=p,
+            name="Production",
+            kind="static",
+            fmt="ini",
+            content=content,
+            host_count=count,
+            host_names=hosts[p.pk],
         )
         for t in names:
             playbook = f"playbooks/{t.lower().replace(' ', '-')}.yml"
@@ -211,9 +217,16 @@ def infrastructure(p, demo, hosts):
     inv = Inventory.objects.create(
         project=p, name="Production", kind="static", fmt="ini", description="Data center A",
         content="\n".join(f"[{g}]\n" + "\n".join(hs) + "\n" for g, hs in names.items()), host_count=len(hosts[p.pk]),
+        host_names=hosts[p.pk],
     )  # fmt: skip
     Inventory.objects.create(
-        project=p, name="Staging", kind="static", fmt="ini", content="[web]\nstg-web-01\n", host_count=1
+        project=p,
+        name="Staging",
+        kind="static",
+        fmt="ini",
+        content="[web]\nstg-web-01\n",
+        host_count=1,
+        host_names=["stg-web-01"],
     )
     prod = Environment.objects.create(
         project=p, name="Production", description="Proxy and NTP for the data center",

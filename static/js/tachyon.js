@@ -27,6 +27,60 @@
     var btn = document.getElementById("nav-toggle");
     if (btn) { btn.setAttribute("aria-expanded", collapsed ? "false" : "true"); }
   }
+  // Ein Startknopf pro Job-Template: das Fenster fragt nach dem Modus, Check-Mode ist vorgewählt. Ohne JavaScript führt der
+  // Knopf auf die Startseite mit derselben Wahl
+  function setupStart() {
+    var dlg = document.getElementById("start-dialog");
+    if (!dlg) { return; }
+    var form = dlg.querySelector("form"), modes = form.elements.mode, note = dlg.querySelector("small[data-free]"), more = dlg.querySelector(".start-more");
+    document.addEventListener("click", function (e) {
+      var btn = e.target.closest && e.target.closest("[data-start]");
+      if (!btn || e.ctrlKey || e.metaKey || e.shiftKey) { return; }
+      e.preventDefault();
+      var locked = btn.hasAttribute("data-locked");
+      form.action = btn.getAttribute("data-start");
+      document.getElementById("start-title").textContent = btn.getAttribute("data-name");
+      document.getElementById("start-on").textContent = btn.getAttribute("data-on");
+      modes[0].checked = true; modes[1].disabled = locked;
+      note.textContent = note.getAttribute(locked ? "data-locked" : "data-free");
+      more.hidden = !btn.hasAttribute("data-options"); more.href = btn.href;
+      dlg.showModal();
+      modes[0].focus();
+    });
+    dlg.querySelector("[data-close]").addEventListener("click", function () { dlg.close(); });
+  }
+  // Projektsymbol: eigenes Bild im Browser auf 128 × 128 Pixel verkleinern und als PNG mitschicken
+  function setupProjectIcon() {
+    var box = document.querySelector(".icon-pick");
+    if (!box) { return; }
+    var file = box.querySelector("input[type=file]"), own = box.querySelector(".icon-own"), out = box.querySelector("[name=icon_png]");
+    function failed() { window.alert(box.getAttribute("data-failed")); file.value = ""; }
+    file.addEventListener("change", function () {
+      if (!file.files.length) { return; }
+      var reader = new FileReader();
+      reader.onerror = failed;
+      reader.onload = function () {
+        var img = new Image();
+        img.onerror = failed;
+        img.onload = function () {
+          var size = 128, w = img.naturalWidth || size, h = img.naturalHeight || size, k = size / Math.max(w, h), c = document.createElement("canvas");
+          c.width = c.height = size;
+          var ctx = c.getContext("2d");
+          ctx.imageSmoothingQuality = "high";
+          try {
+            ctx.drawImage(img, (size - w * k) / 2, (size - h * k) / 2, w * k, h * k);
+            out.value = c.toDataURL("image/png");
+          } catch (e) { failed(); return; }
+          own.querySelector("img").src = out.value;
+          own.hidden = false;
+          own.querySelector("input").checked = true;
+          file.value = "";
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file.files[0]);
+    });
+  }
   // Neues Projekt: der Kurzname folgt dem Namen, bis man ihn selbst ändert
   function setupSlug() {
     document.querySelectorAll("[data-slug-from]").forEach(function (slug) {
@@ -273,13 +327,13 @@
     // «Rollen laden» direkt unter die Felder der Rolle setzen
     var loader = document.getElementById("role-loader");
     var tasksRow = document.getElementById("id_role_tasks");
-    tasksRow = tasksRow && (tasksRow.closest("form > div") || tasksRow.parentElement);
+    tasksRow = tasksRow && (tasksRow.closest(".fld") || tasksRow.parentElement);
     if (loader && tasksRow) { tasksRow.insertAdjacentElement("afterend", loader); }
     function update() {
       Object.keys(groups).forEach(function (k) {
         groups[k].forEach(function (id) {
           var el = document.getElementById(id);
-          var row = el && (el.id === "role-loader" ? el : (el.closest("form > div") || el.parentElement));
+          var row = el && (el.id === "role-loader" ? el : (el.closest(".fld") || el.parentElement));
           if (row) { row.hidden = kind.value !== k; }
         });
       });
@@ -326,6 +380,15 @@
     function list(name) { return (hit.getAttribute(name) || "").split(",").filter(Boolean); }
     return { name: path.split("/").pop(), tags: list("data-tags"), never: list("data-never"), serial: hit.getAttribute("data-serial"), open: hit.hasAttribute("data-open") };
   }
+  // In Worten, was mit diesen Tags läuft: ein Tag mit «never» allein lässt alles andere weg, das übersieht man leicht
+  function tagPlan(out, words, target, chosen, skip) {
+    out.hidden = !target || target.open || !!skip || (!target.never.length && !chosen.length);
+    if (out.hidden) { return; }
+    var all = chosen.indexOf("all") >= 0, asked = chosen.filter(function (v) { return v !== "all"; });
+    var extra = asked.filter(function (v) { return target.never.indexOf(v) >= 0; }), rest = target.never.filter(function (v) { return asked.indexOf(v) < 0; });
+    var kind = asked.length && !all ? "only" : extra.length ? "with" : rest.length ? "except" : "all";
+    out.textContent = words.getAttribute("data-" + kind).replace("{t}", (kind === "only" ? asked : kind === "with" ? extra : rest).join(", "));
+  }
   // Passt ein Playbook oder eine Rolle nicht zum gewählten Zielsystem? Unbekanntes passt immer
   function otherSystem(path) {
     var select = document.getElementById("id_platform"), own = select ? select.value : "";
@@ -340,8 +403,14 @@
     if (!select) { return; }
     function fields() {
       document.querySelectorAll("[data-not-for]").forEach(function (el) {
-        var row = el.closest(".is-check, .form-grid > div");
+        var row = el.closest(".is-check, .fld");
         if (row) { row.hidden = el.getAttribute("data-not-for").split(" ").indexOf(select.value) >= 0; }
+      });
+      // Benutzer und Passwort für become nur, wenn become an ist (oder schon etwas eingetragen)
+      var become = document.getElementById("id_become");
+      ["id_become_user", "id_become_credential"].forEach(function (id) {
+        var x = document.getElementById(id), line = x && x.closest(".fld");
+        if (line && become && !become.checked && !x.value) { line.hidden = true; }
       });
       document.querySelectorAll(".role-pick-list li").forEach(function (li) { li.hidden = otherSystem(li.getAttribute("data-path")); });
       // Der Haupt-Key steht nicht noch einmal unter «Weitere SSH-Keys»
@@ -349,13 +418,8 @@
       document.querySelectorAll("input[name=extra_ssh_credentials]").forEach(function (c) {
         c.closest("label").parentElement.hidden = !!key && c.value === key.value;
         // Ohne Haupt-Key gibt es auch keine weiteren
-        var row = c.closest(".form-grid > div");
+        var row = c.closest(".fld");
         if (row) { row.hidden = !!key && !key.value; }
-      });
-      // Abschnitt ohne ein einziges Feld: ganz weg
-      document.querySelectorAll("details.form-section").forEach(function (d) {
-        var rows = d.querySelectorAll(".form-grid > div, .is-check");
-        d.hidden = rows.length > 0 && Array.prototype.every.call(rows, function (x) { return x.hidden; });
       });
     }
     function warn() {
@@ -371,52 +435,20 @@
       });
     }
     select.addEventListener("change", function () { fields(); warn(); });
-    document.addEventListener("change", function (e) { if (e.target.id === "id_ssh_credential") { fields(); } });
+    document.addEventListener("change", function (e) { if (e.target.id === "id_ssh_credential" || e.target.id === "id_become") { fields(); } });
     document.addEventListener("input", function (e) { if (e.target.id === "id_playbook" || e.target.id === "id_role_path") { warn(); } });
     document.addEventListener("change", function (e) { if (e.target.id === "id_playbook" || e.target.id === "id_role_path") { warn(); } });
     document.body.addEventListener("htmx:afterSwap", function (e) { if (e.detail.target && e.detail.target.id === "repo-options") { window.setTimeout(function () { fields(); warn(); }, 0); } });
     fields();
   }
 
-  // Zugeklappte Abschnitte (details.form-fold): Zusammenfassung beim Ändern nachführen, bei ungültigen Feldern öffnen
+  // Zugeklappte Abschnitte (details.form-fold): bei ungültigen Feldern öffnen
   function setupFolds() {
     // Ein ungültiges Feld in einem zugeklappten Abschnitt würde das Speichern sonst ohne Meldung verhindern
     document.addEventListener("invalid", function (e) {
       var fold = e.target.closest && e.target.closest("details.form-fold");
       if (fold) { fold.open = true; }
     }, true);
-    // Gleiche Regeln wie TemplateForm._deviation
-    function deviation(el, off) {
-      var label = el.getAttribute("data-fold-label"), def = el.getAttribute("data-default");
-      if (el.type === "checkbox") {
-        if (el.checked === !!def) { return ""; }
-        return el.checked ? label : label + ": " + off;
-      }
-      var v = el.value.trim();
-      if (!v || v === def) { return ""; }
-      if (el.tagName === "TEXTAREA") { return label; }
-      return label + ": " + (el.tagName === "SELECT" ? el.options[el.selectedIndex].text : v);
-    }
-    document.querySelectorAll("details.form-fold").forEach(function (fold) {
-      var out = fold.querySelector(".fold-summary[data-empty]");
-      function update() {
-        var parts = [], multi = {};
-        fold.querySelectorAll("[data-fold-label]").forEach(function (el) {
-          if (el.hasAttribute("data-default")) {
-            var d = deviation(el, out.getAttribute("data-off"));
-            if (d) { parts.push(d); }
-          } else if (el.checked) { // Mehrfachauswahl: ein Eintrag mit allen Namen
-            var name = el.closest("label") ? el.closest("label").textContent.trim() : el.value;
-            if (!multi[el.name]) { multi[el.name] = { at: parts.length, names: [] }; parts.push(""); }
-            multi[el.name].names.push(name);
-            parts[multi[el.name].at] = el.getAttribute("data-fold-label") + ": " + multi[el.name].names.join(", ");
-          }
-        });
-        out.textContent = parts.join(" · ") || out.getAttribute("data-empty");
-        out.classList.toggle("is-changed", parts.length > 0);
-      }
-      if (out) { fold.addEventListener("input", update); fold.addEventListener("change", update); }
-    });
   }
 
   // Benachrichtigung: Teams (Webhook-URL) oder E-Mail (Empfänger)
@@ -1265,31 +1297,30 @@
     if (input.value) { run(); }
   });
 
-  // Navigation: Offen sind «Angeheftet» (oder «Start») und die Gruppe der aktuellen Seite, dazu höchstens eine weitere. So passt
-  // das Menü ohne Bildlauf auf den Bildschirm
+  // Navigation: Gruppen bleiben, wie man sie auf- und zuklappt. Der Server merkt es sich (ui/nav.py) und liefert sie schon so
   (function () {
     var secs = Array.prototype.slice.call(document.querySelectorAll(".nav-sec")), nav = document.querySelector(".nav");
     if (!secs.length) { return; }
-    try { window.localStorage.removeItem("tachyon-nav-open"); } catch (e) { /* privat */ }
-    var hasPins = !!nav.querySelector("[data-sec=pins] .nav-item");
-    function fixed(sec) {
-      var key = sec.getAttribute("data-sec"), here = sec.querySelector('[aria-current="page"]');
-      if (key === "pins" || (key === "start" && !hasPins)) { return true; }
-      // Angeheftete Seiten stehen schon oben, ihre Gruppe bleibt darum zu
-      return !!here && here.closest(".nav-item").querySelector(".nav-pin").getAttribute("aria-pressed") !== "true";
-    }
-    function set(sec, closed) {
-      sec.classList.toggle("closed", closed);
-      sec.querySelector("button.nav-group").setAttribute("aria-expanded", closed ? "false" : "true");
-    }
+    var csrf = document.querySelector("input[name=csrfmiddlewaretoken]");
     secs.forEach(function (sec) {
-      set(sec, !fixed(sec));
-      sec.querySelector("button.nav-group").addEventListener("click", function () {
-        var open = sec.classList.contains("closed");
-        if (open) { secs.forEach(function (other) { if (other !== sec && !fixed(other)) { set(other, true); } }); }
-        set(sec, !open);
+      var head = sec.querySelector("button.nav-group");
+      head.addEventListener("click", function () {
+        var open = !sec.classList.toggle("closed"), body = new FormData();
+        head.setAttribute("aria-expanded", open ? "true" : "false");
+        if (!csrf) { return; }
+        body.append("key", sec.getAttribute("data-sec")); body.append("open", open ? "1" : "0");
+        // keepalive: auch wenn gleich danach eine Seite geöffnet wird
+        fetch(nav.getAttribute("data-group-url"), { method: "POST", credentials: "same-origin", keepalive: true, headers: { "X-CSRFToken": csrf.value }, body: body }).catch(function () { /* offline */ });
       });
     });
+    // Die Leiste bleibt beim Seitenwechsel an derselben Stelle, die aktuelle Seite ist zu sehen
+    var KEY = "tachyon-nav-scroll", here = nav.querySelector('.nav-sec:not(.closed) [aria-current="page"]');
+    try { nav.scrollTop = Number(window.sessionStorage.getItem(KEY)) || 0; } catch (e) { /* privat */ }
+    if (here) {
+      var a = here.getBoundingClientRect(), b = nav.getBoundingClientRect();
+      if (a.top < b.top || a.bottom > b.bottom) { nav.scrollTop += a.top - b.top - b.height / 2; }
+    }
+    window.addEventListener("pagehide", function () { try { window.sessionStorage.setItem(KEY, String(nav.scrollTop)); } catch (e) { /* privat */ } });
 
     // Seiten anheften: auf dem Server gespeichert, gilt also auf jedem Gerät
     var pins = nav.querySelector("[data-sec=pins]"), token = document.querySelector("input[name=csrfmiddlewaretoken]");
@@ -1520,7 +1551,7 @@
   function setupRepoOptions() {
     var box = document.getElementById("repo-options");
     if (!box) { return; }
-    function rowOf(el) { return el.closest(".form-grid > div") || el.parentElement; }
+    function rowOf(el) { return el.closest(".fld, .form-grid > div") || el.parentElement; }
     function tokens(input, sep) {
       return input.value.split(sep).map(function (x) { return x.trim(); }).filter(Boolean);
     }
@@ -1556,6 +1587,8 @@
         note.hidden = !wrong.length;
         note.textContent = wrong.length ? note.getAttribute("data-msg").replace("{p}", target.name).replace("{t}", wrong.join(", ")) : "";
       }
+      var skip = document.getElementById("id_skip_tags"), plan = document.querySelector(".tag-plan[data-for='id_tags']");
+      if (tags && plan) { tagPlan(plan, plan, target, tokens(tags, ","), (skip && skip.value.trim()) || !note.hidden); }
       var forks = document.getElementById("id_forks"), batch = document.querySelector(".batch-note[data-for='id_forks']");
       if (forks && batch) {
         var serial = target ? target.serial : "", one = serial === "one", row = rowOf(forks), tip = row.querySelector(".info-tip");
@@ -1565,7 +1598,7 @@
         batch.textContent = !serial ? "" : one ? batch.getAttribute("data-one") : serial === "?" ? batch.getAttribute("data-open") : batch.getAttribute("data-some").replace("{n}", serial);
         if (tip) {
           if (!tip.dataset.own) { tip.dataset.own = tip.getAttribute("data-tip"); }
-          var text = one ? batch.getAttribute("data-one-tip") : tip.dataset.own;
+          var text = one ? batch.getAttribute("data-one-tip") : serial ? batch.getAttribute("data-some-tip") : tip.dataset.own;
           tip.setAttribute("data-tip", text); tip.setAttribute("aria-label", text);
         }
       }
@@ -1824,7 +1857,12 @@
     function query() { return filter.value.trim().toLowerCase(); }
     function hit(v, q) { return !q || v.toLowerCase().indexOf(q) >= 0; }
     function el(tag, cls, text) { var x = document.createElement(tag); x.className = cls; if (text !== undefined) { x.textContent = text; } return x; }
-    function updateCount() { count.textContent = Object.keys(chosen).length + " / " + offered.length; }
+    function updateCount() {
+      count.textContent = Object.keys(chosen).length + " / " + offered.length;
+      var words = document.querySelector(".tag-plan[data-for='id_tags']"), plan = dlg.querySelector(".tag-plan");
+      plan.hidden = true;
+      if (words && current && current.input.id === "id_tags") { tagPlan(plan, words, chosenTarget(), offered.filter(function (v) { return chosen[v]; })); }
+    }
     function row(v, covered) {
       var label = el("label", "pick-row"), cb = document.createElement("input"), txt = el("span", "", v);
       label.setAttribute("data-value", v);
@@ -1873,7 +1911,7 @@
       scopeRow.hidden = !target;
       return target && !scopeBox.checked ? target : null;
     }
-    function open(wrap) { source = wrap; scopeBox.checked = false; if (fill(wrap)) { dlg.showModal(); filter.focus(); } }
+    function open(wrap) { source = wrap; scopeBox.checked = false; if (fill(wrap)) { dlg.showModal(); (dlg.classList.contains("is-short") && list.querySelector("input") || filter).focus(); } }
     scopeBox.addEventListener("change", function () { var keep = chosen; fill(source); Object.keys(keep).forEach(function (v) { if (offered.indexOf(v) >= 0) { chosen[v] = true; } }); render(); });
     function fill(wrap) {
       var input = document.getElementById(wrap.getAttribute("data-for")), box = wrap.querySelector(".pick-items");
@@ -1907,6 +1945,9 @@
       groups.forEach(function (g) { opened[g.name] = g.hosts.some(function (h) { return chosen[h]; }); });
       filter.value = "";
       list.scrollTop = 0;
+      // Wenige Einträge brauchen weder Filter noch grosses Fenster
+      dlg.classList.toggle("is-short", !groups.length && offered.length <= 10);
+      dlg.classList.toggle("is-tags", !groups.length);
       render();
       return true;
     }
@@ -2147,6 +2188,8 @@
     setupInventoryKind();
     setupTemplateKind();
     setupPlatform();
+    setupProjectIcon();
+    setupStart();
     setupFolds();
     setupChannelKind();
     setupStoreKind();
