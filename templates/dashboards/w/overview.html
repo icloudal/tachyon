@@ -6,7 +6,7 @@
       </svg>
       <div class="donut-center">
         {% if d.rate is None %}<b class="donut-rate">–</b><span>{% translate "Noch keine abgeschlossenen Jobs" %}</span>
-        {% else %}<b class="donut-rate">{{ d.rate }}%</b><span>{% translate "Erfolgsquote" %}</span>{% endif %}
+        {% else %}<b class="donut-rate">{{ d.rate }} %</b><span>{% translate "Erfolgsquote" %}</span>{% endif %}
       </div>
     </div>
     <dl class="kpi-grid">
@@ -19,7 +19,7 @@
     </dl>
 </div>
   <div class="kpi-chips">
-    <span class="chip">{% if d.delta_failures > 0 %}<b class="up-bad">+{{ d.delta_failures|num }}</b> {% translate "Fehler mehr als im Vorzeitraum" %}{% elif d.delta_failures < 0 %}<b class="down-good">{{ d.delta_failures|num }}</b> {% translate "Fehler weniger als im Vorzeitraum" %}{% else %}<b>±0</b> {% translate "Fehler wie im Vorzeitraum" %}{% endif %}</span>
+    <span class="chip">{% if d.delta_failures > 0 %}<b class="up-bad">+{{ d.delta_failures|num }}</b> {% translate "Fehler mehr als im Vorzeitraum" %}{% elif d.delta_failures < 0 %}<b class="down-good">{{ d.delta_failures|num|cut:"-" }}</b> {% translate "Fehler weniger als im Vorzeitraum" %}{% else %}<b>±0</b> {% translate "Fehler wie im Vorzeitraum" %}{% endif %}</span>
     <span class="chip"><b class="down-good">{{ d.fixed|num }}</b> {% translate "behoben" %}</span>
     <span class="chip">{% filter num %}{% blocktranslate count n=d.hosts %}<b>{{ n }}</b> Host betroffen{% plural %}<b>{{ n }}</b> Hosts betroffen{% endblocktranslate %}{% endfilter %}</span>
   </div>

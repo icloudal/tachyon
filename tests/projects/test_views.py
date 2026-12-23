@@ -124,3 +124,51 @@ def test_roles_use_ansible_terms(client, project):
     html = client.get(reverse("projects:detail", args=["web"])).content.decode()
     assert "Owner" in html and "Maintainer" in html and "Operator" in html and "Viewer" in html
     assert ">Besitzer<" not in html and ">Gast<" not in html
+
+
+def _filled(project):
+    from credentials.models import Credential, Kind
+    from inventories.models import Inventory
+    from playbooks.models import Template
+    from repos.models import Repository
+
+    c = Credential.objects.create(project=project, name="key", kind=Kind.SSH_KEY)
+    repo = Repository.objects.create(project=project, name="r", url="https://git.example.com/r.git", credential=c)
+    inv = Inventory.objects.create(project=project, name="i", content="h1")
+    Template.objects.create(
+        project=project, name="Patch", repository=repo, playbook="p.yml", inventory=inv, ssh_credential=c
+    )
+    return repo, inv
+
+
+def test_edit_and_delete_project(client, project, make_user):
+    from projects.models import Membership, Project, Role
+    from runs.models import Run
+
+    _filled(project)
+    make_user("mgr")
+    Membership.objects.create(project=project, user=make_user("m2"), role=Role.MANAGER)
+    edit, delete = reverse("projects:edit", args=["web"]), reverse("projects:delete", args=["web"])
+    client.login(username="m2", password=PW)
+    assert client.get(edit).status_code == client.post(delete, {"confirm": "web"}).status_code == 403
+    client.login(username="owner", password=PW)
+    client.post(edit, {"name": "Webserver", "description": "Neu", "slug": "anders"})
+    project.refresh_from_db()
+    assert (project.name, project.slug, project.description) == ("Webserver", "web", "Neu")
+    client.post(delete, {"confirm": "falsch"})
+    run = Run.objects.create(project=project, template_name="Patch", status=Run.Status.RUNNING)
+    client.post(delete, {"confirm": "web"})
+    assert Project.objects.filter(slug="web").exists()
+    run.status = Run.Status.SUCCESS
+    run.save()
+    assert client.post(delete, {"confirm": "web"}).status_code == 302
+    assert not Project.objects.exists() and not Run.objects.exists()
+
+
+def test_used_repository_and_inventory_cannot_be_deleted(client, project):
+    repo, inv = _filled(project)
+    client.login(username="owner", password=PW)
+    for name, obj in (("repos", repo), ("inventories", inv)):
+        html = client.post(reverse(f"{name}:delete", args=["web", obj.pk]), follow=True).content.decode()
+        assert "wird noch verwendet von: Patch" in html
+        assert type(obj).objects.filter(pk=obj.pk).exists()

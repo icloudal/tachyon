@@ -33,9 +33,11 @@ class Dashboard(models.Model):
     # Leitfarbe der Diagramme; die Werte entsprechen query.COLORS
     COLORS = [
         ("1", _("Petrol")), ("2", _("Orange")), ("3", _("Blau")), ("4", _("Gelb")),
-        ("5", _("Pink")), ("6", _("Violett")), ("7", _("Grün")),
+        ("5", _("Pink")), ("6", _("Violett")), ("7", _("Grün")), ("8", _("Türkis")),
+        ("9", _("Hellblau")), ("10", _("Indigo")), ("11", _("Magenta")), ("12", _("Weinrot")),
+        ("13", _("Braun")), ("14", _("Limette")), ("15", _("Grau")),
     ]  # fmt: skip
-    color = models.CharField(_("Farbe"), max_length=1, choices=COLORS, default="1")
+    color = models.CharField(_("Farbe"), max_length=2, choices=COLORS, default="1")
     slide = models.PositiveIntegerField(_("In der Diashow"), choices=SLIDES, default=30)
     share_project = models.ForeignKey(
         "projects.Project", null=True, blank=True, on_delete=models.SET_NULL, related_name="+",

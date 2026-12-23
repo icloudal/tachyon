@@ -3,13 +3,13 @@ from django.utils.dates import WEEKDAYS
 from django.utils.translation import gettext_lazy as _
 
 from schedules.models import Schedule, Window
+from schedules.plain import RhythmForm
 
 
 class ScheduleForm(forms.ModelForm):
     class Meta:
         model = Schedule
-        fields = ["template", "cron", "mode", "enabled"]
-        widgets = {"cron": forms.TextInput(attrs={"spellcheck": "false", "placeholder": "0 3 * * *", "class": "mono"})}
+        fields = ["template", "mode", "enabled"]
 
     def __init__(self, *args, project, **kwargs):
         kwargs.setdefault("label_suffix", "")
@@ -17,15 +17,16 @@ class ScheduleForm(forms.ModelForm):
         self.project = project
         self.fields["template"].queryset = project.templates.order_by("name")
         self.fields["template"].empty_label = None
-        self.fields["cron"].strip = True
+        self.when = RhythmForm(self.data if self.is_bound else None, current=self.instance.cron)
 
-    def clean_cron(self):
-        return " ".join(self.cleaned_data["cron"].split())
+    def is_valid(self):
+        return all([super().is_valid(), self.when.is_valid()])
 
     def save(self, commit=True):
         obj = super().save(commit=False)
         obj.project = self.project
-        # Bei Änderung des Ausdrucks den nächsten Termin neu berechnen
+        obj.cron = self.when.cron
+        # Bei Änderung des Rhythmus den nächsten Termin neu berechnen
         obj.next_run_at = obj.compute_next()
         if commit:
             obj.save()

@@ -37,7 +37,10 @@ def load_with(loader):
     if node is None:
         return None
     check_node(node)
-    return loader.construct_document(node)
+    try:
+        return loader.construct_document(node)
+    except (ValueError, OverflowError) as exc:  # z. B. ein Datum 2026-99-99
+        raise yaml.YAMLError(gettext("YAML enthält einen ungültigen Wert: %(e)s") % {"e": exc}) from exc
 
 
 def safe_load(text, loader_class=yaml.SafeLoader):

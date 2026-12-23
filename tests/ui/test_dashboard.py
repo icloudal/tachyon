@@ -5,6 +5,8 @@ from django.contrib.auth import get_user_model
 from django.urls import reverse
 from django.utils import timezone
 
+from dashboards.models import Dashboard, HomeDashboard
+from dashboards.widgets import clean_widget
 from hosts.models import store
 from inventories.models import Inventory
 from playbooks.models import Template
@@ -26,6 +28,9 @@ def env(client, db):
     inv = Inventory.objects.create(project=p, name="i", kind=Inventory.Kind.STATIC, content="h1\n")
     a = Template.objects.create(project=p, name="A", repository=repo, playbook="a.yml", inventory=inv)
     b = Template.objects.create(project=p, name="B", repository=repo, playbook="b.yml", inventory=inv)
+    # Startseite mit den Widgets, die hier geprüft werden
+    layout = [clean_widget({"type": t}) for t in ("overview", "trend", "fix")]
+    HomeDashboard.objects.create(user=u, board=Dashboard.objects.create(user=u, name="Start", layout=layout))
     client.login(username="ana", password=PW)
     return {"user": u, "project": p, "a": a, "b": b}
 

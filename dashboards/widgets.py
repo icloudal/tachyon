@@ -5,13 +5,15 @@ Rasterzeilen). Daten kommen immer nur aus Projekten, die die Person jetzt sehen 
 """
 
 import json
+from collections import Counter
 from dataclasses import dataclass
 from functools import cached_property
 from math import ceil
 from secrets import token_hex
 
 from django.core.exceptions import ValidationError
-from django.db.models import Avg, Count, F
+from django.db.models import Avg, Count, F, Q
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
@@ -20,17 +22,20 @@ from projects.permissions import can, visible_projects
 from runs.models import Run
 from ui import dashboard, timerange
 
-COLUMNS = 12
+# Feines Raster: 24 Spalten, Zeilen zu 16 px plus 12 px Abstand
+COLUMNS = 24
 # Kleinste Grösse (Spalten, Zeilen) beim Ziehen, damit ein Diagramm lesbar bleibt; sonst gilt die des Widgets
 VISUAL_MIN = {
-    "line": (3, 4), "area": (3, 4), "bars": (3, 4), "donut": (3, 4),
-    "heatmap": (5, 5), "timeline": (5, 4), "table": (5, 3),
+    "number": (3, 4), "gauge": (3, 5), "donut": (4, 6), "ranking": (4, 5),
+    "line": (4, 6), "area": (4, 6), "bars": (4, 6),
+    "heatmap": (8, 8), "timeline": (6, 6), "table": (8, 6),
 }  # fmt: skip
-MIN_W, MAX_H = 3, 16
+MIN_W, MIN_H, MAX_H, MAX_Y = 4, 6, 40, 1998
 MAX_WIDGETS = 24
 MAX_TITLE, MAX_TEXT = 80, 2000
 # Zeilen in Listen; die Seite zeigt davon so viele, wie in das Widget passen (dashboard.js)
 ROWS = 20
+CARDS = 40
 
 
 @dataclass(frozen=True)
@@ -41,68 +46,76 @@ class Widget:
     w: int
     h: int
     min_w: int = MIN_W
-    min_h: int = 3
+    min_h: int = MIN_H
 
 
 CATALOG: dict[str, Widget] = {
     "overview": Widget(
         gettext_lazy("Erfolgsquote und Zähler"),
         gettext_lazy("Ring, Jobs pro Status und Vergleich mit dem Vorzeitraum"),
-        "check", 12, 5, 6, 5,
+        "check", 24, 10, 10, 8,
     ),
-    "rate": Widget(gettext_lazy("Erfolgsquote"), gettext_lazy("Nur der Ring"), "check", 3, 5, 3, 4),
-    "counts": Widget(gettext_lazy("Jobs pro Status"), gettext_lazy("Sechs Zähler"), "list", 6, 4, 3, 3),
+    "rate": Widget(gettext_lazy("Erfolgsquote"), gettext_lazy("Nur der Ring"), "check", 6, 10, 3, 6),
+    "counts": Widget(gettext_lazy("Jobs pro Status"), gettext_lazy("Sechs Zähler"), "list", 12, 8, 6, 6),
     "trend": Widget(
-        gettext_lazy("Verlauf der Erfolgsquote"), gettext_lazy("Kurve über den Zeitraum"), "drift", 12, 5, 4, 4
+        gettext_lazy("Verlauf der Erfolgsquote"), gettext_lazy("Kurve über den Zeitraum"), "drift", 24, 10, 6, 7
     ),
     "volume": Widget(
-        gettext_lazy("Anzahl Jobs"), gettext_lazy("Balken: erfolgreich und fehlgeschlagen"), "sliders", 6, 5, 4, 4
+        gettext_lazy("Anzahl Jobs"), gettext_lazy("Balken: erfolgreich und fehlgeschlagen"), "sliders", 12, 10, 6, 7
     ),
     "fix": Widget(
         gettext_lazy("Zuerst beheben"),
         gettext_lazy("Job-Templates, deren letzter Job fehlgeschlagen ist"),
-        "alert", 6, 8, 3, 3,
+        "alert", 12, 16, 5, 6,
     ),
     "hosts": Widget(
-        gettext_lazy("Hosts mit den meisten Fehlern"), gettext_lazy("Rangliste im Zeitraum"), "server", 4, 5
+        gettext_lazy("Hosts mit den meisten Fehlern"), gettext_lazy("Rangliste im Zeitraum"), "server", 8, 10
     ),
-    "recent": Widget(gettext_lazy("Letzte Jobs"), gettext_lazy("Die neuesten Jobs mit Status"), "play", 6, 8, 4),
+    "recent": Widget(gettext_lazy("Letzte Jobs"), gettext_lazy("Die neuesten Jobs mit Status"), "play", 12, 16, 6),
     "running": Widget(
-        gettext_lazy("Laufende Jobs"), gettext_lazy("Was gerade läuft oder wartet"), "rotate", 4, 5
+        gettext_lazy("Laufende Jobs"), gettext_lazy("Laufende und wartende Jobs"), "rotate", 8, 10
     ),
     "templates": Widget(
         gettext_lazy("Schnellstart"),
         gettext_lazy("Die meistbenutzten Job-Templates mit Check-Mode und Apply"),
-        "play", 6, 6, 4,
+        "play", 12, 12, 6,
     ),
     "slow": Widget(
-        gettext_lazy("Längste Jobs"), gettext_lazy("Durchschnittliche Dauer pro Job-Template"), "clock", 4, 5
+        gettext_lazy("Längste Jobs"), gettext_lazy("Durchschnittliche Dauer pro Job-Template"), "clock", 8, 10
     ),
     "drift": Widget(
-        gettext_lazy("Drift"), gettext_lazy("Hosts, die vom Playbook abweichen"), "drift", 6, 5
+        gettext_lazy("Drift"), gettext_lazy("Hosts, die vom Playbook abweichen"), "drift", 12, 10
     ),
     "schedules": Widget(
-        gettext_lazy("Nächste Zeitpläne"), gettext_lazy("Welche Jobs als Nächstes starten"), "calendar", 4, 5
+        gettext_lazy("Nächste Zeitpläne"), gettext_lazy("Nächste geplante Starts"), "calendar", 8, 10
     ),
     "approvals": Widget(
-        gettext_lazy("Offene Freigaben"), gettext_lazy("Workflows, die auf eine Entscheidung warten"), "lock", 4, 4
+        gettext_lazy("Offene Freigaben"), gettext_lazy("Workflows, die auf eine Entscheidung warten"), "lock", 8, 8
     ),
-    "projects": Widget(gettext_lazy("Deine Projekte"), gettext_lazy("Liste mit Beschreibung"), "folder", 12, 4),
-    "note": Widget(gettext_lazy("Notiz"), gettext_lazy("Eigener Text, zum Beispiel Links oder Regeln"), "edit", 4, 4),
+    "cards": Widget(
+        gettext_lazy("Kanban: offene Karten"), gettext_lazy("Überfällige zuerst, dann nach Termin und Priorität"),
+        "kanban", 12, 12,
+    ),
+    "projects": Widget(gettext_lazy("Deine Projekte"), gettext_lazy("Liste mit Beschreibung"), "folder", 24, 8),
+    "note": Widget(
+        gettext_lazy("Notiz"), gettext_lazy("Eigener Text, zum Beispiel Links oder Regeln"), "edit", 8, 8, 3, 4
+    ),
 }  # fmt: skip
 
 CHART = Widget(
-    gettext_lazy("Eigenes Diagramm"), gettext_lazy("Messwert, Gruppierung und Darstellung frei wählen"), "sliders", 6, 5
+    gettext_lazy("Eigenes Diagramm"),
+    gettext_lazy("Messwert, Gruppierung und Darstellung frei wählen"),
+    "sliders",
+    12,
+    10,
 )
 CATALOG["chart"] = CHART
+# Mitgelieferte Widgets mit wählbarer Farbe. Bei den übrigen hat jede Farbe eine Bedeutung (Status) oder es gibt keine
+COLORED = ("note", "slow")
 
 
 # Ohne Zeitraum: zeigen immer den aktuellen Stand
-NO_PERIOD = {"running", "drift", "schedules", "approvals", "projects", "note"}
-STANDARD = [
-    {"type": t, "w": w, "h": h, "title": "", "project": None, "text": "", "period": "", "opts": {}}
-    for t, w, h in (("overview", 12, 5), ("trend", 12, 5), ("fix", 6, 8), ("recent", 6, 8), ("projects", 12, 4))
-]
+NO_PERIOD = {"running", "drift", "schedules", "approvals", "cards", "projects", "note"}
 
 
 def clean_widget(raw) -> dict:
@@ -116,16 +129,29 @@ def clean_widget(raw) -> dict:
         return min(high, max(low, int(value)))
 
     project = number(raw.get("project") or "", 1, 2**62, None)
+    opts = _clean_opts(raw)
+    min_w, min_h = VISUAL_MIN.get(opts.get("visual"), (spec.min_w, spec.min_h))
     return {
         "type": raw["type"],
-        "w": number(raw.get("w"), spec.min_w, COLUMNS, spec.w),
-        "h": number(raw.get("h"), spec.min_h, MAX_H, spec.h),
+        "w": number(raw.get("w"), min_w, COLUMNS, spec.w),
+        "h": number(raw.get("h"), min_h, MAX_H, spec.h),
+        # Platz im Raster. Ohne Angabe der erste freie von oben links
+        "x": number(raw.get("x"), 0, COLUMNS - 1, None),
+        "y": number(raw.get("y"), 0, MAX_Y, None),
         "title": str(raw.get("title") or "").strip()[:MAX_TITLE],
         "project": project,
         "text": str(raw.get("text") or "")[:MAX_TEXT] if raw["type"] == "note" else "",
         "period": raw["period"] if raw.get("period") in timerange.PRESETS and raw["type"] not in NO_PERIOD else "",
-        "opts": query.clean_opts(raw.get("opts")) if raw["type"] == "chart" else {},
+        "opts": opts,
     }
+
+
+def _clean_opts(raw: dict) -> dict:
+    if raw["type"] == "chart":
+        return query.clean_opts(raw.get("opts"))
+    opts = raw.get("opts")
+    color = opts.get("color") if isinstance(opts, dict) else None
+    return {"color": color} if raw["type"] in COLORED and isinstance(color, str) and color in query.COLORS else {}
 
 
 def clean_layout(raw: str) -> list[dict]:
@@ -137,7 +163,22 @@ def clean_layout(raw: str) -> list[dict]:
         raise ValidationError(_("Die Anordnung konnte nicht gelesen werden"))
     if len(data) > MAX_WIDGETS:
         raise ValidationError(_("Höchstens %(n)s Widgets pro Dashboard") % {"n": MAX_WIDGETS})
-    return [clean_widget(w) for w in data]
+    return place([clean_widget(w) for w in data])
+
+
+def place(items: list[dict]) -> list[dict]:
+    """Nach dem Platz im Raster ordnen. Fehlt einer oder überdecken sich zwei, ordnet die Seite selbst an"""
+    taken: set[tuple[int, int]] = set()
+    for i in items:
+        if i["x"] is None or i["y"] is None or i["x"] + i["w"] > COLUMNS:
+            break
+        cells = {(x, y) for x in range(i["x"], i["x"] + i["w"]) for y in range(i["y"], i["y"] + i["h"])}
+        if cells & taken:
+            break
+        taken |= cells
+    else:
+        return sorted(items, key=lambda i: (i["y"], i["x"]))
+    return [{**i, "x": None, "y": None} for i in items]
 
 
 class Builder:
@@ -146,6 +187,8 @@ class Builder:
     def __init__(self, user, rng):
         self.user, self.rng = user, rng
         self._stats: dict[tuple, dict] = {}
+        self._seen: Counter = Counter()
+        self._may: dict[int, bool] = {}
 
     @cached_property
     def projects(self) -> list:
@@ -167,8 +210,25 @@ class Builder:
             self._stats[key] = dashboard.build(self._runs(item["project"]), self.range_of(item))
         return self._stats[key]
 
-    def build(self, item: dict) -> dict:
+    def build_all(self, items: list[dict], lead: str = "1") -> list[dict]:
+        """Alle Widgets eines Dashboards, mit Farben, die sich nicht wiederholen"""
+        colors = query.auto_colors([(i["type"], i["opts"]) for i in items], lead)
+        return [self.build(i, c) for i, c in zip(items, colors, strict=True)]
+
+    def _look(self, opts: dict) -> str:
+        """Darstellung: gewählt oder reihum, damit gleiche Diagrammtypen auf einem Dashboard verschieden aussehen"""
+        visual = opts.get("visual")
+        count = query.LOOKS.get(visual, 1)
+        turn = self._seen[visual] % count + 1
+        self._seen[visual] += 1
+        return str(min(int(opts.get("look") or turn), count))
+
+    def build(self, item: dict, color: str = "", turn: int = 0) -> dict:
         spec = CATALOG[item["type"]]
+        opts_json = json.dumps(item["opts"])
+        if turn:  # einzeln geladen: das wievielte Diagramm dieses Typs auf dem Dashboard
+            self._seen[item["opts"].get("visual")] = turn - 1
+        item = {**item, "opts": {**item["opts"], "look": self._look(item["opts"])}} if item["opts"] else item
         scope = self._scope(item["project"])
         minimum = VISUAL_MIN.get(item["opts"].get("visual"), (spec.min_w, spec.min_h))
         out = {
@@ -182,7 +242,12 @@ class Builder:
             "template": f"dashboards/w/{item['type']}.html",
             "from": str(int(self.range_of(item).start.timestamp())),
             "to": str(ceil(self.range_of(item).end.timestamp())),
-            "opts_json": json.dumps(item["opts"]),
+            "opts_json": opts_json,
+            "color": color,
+            "col": item["x"],
+            "row": item["y"],
+            # Für den Editor: welche Regel für die automatische Farbe gilt
+            "auto": query.auto_rule(item["type"], item["opts"]),
             "period_label": timerange.PRESETS.get(item["period"], ""),
         }
         if item["project"] and not scope:
@@ -257,6 +322,25 @@ class Builder:
 
         qs = StepRun.objects.filter(wrun__project__in=self._scope(item["project"]), status=StepRun.Status.WAITING)
         return {"rows": qs.select_related("wrun__project").order_by("started_at")[:ROWS]}
+
+    def _cards(self, item) -> dict:
+        from board.models import Card
+
+        today = timezone.localdate()
+        qs = Card.objects.filter(project__in=self._scope(item["project"])).exclude(column=Card.Column.DONE)
+        n = qs.aggregate(open=Count("id"), late=Count("id", filter=Q(due__lt=today)))
+        rows = qs.select_related("project", "assignee").order_by(F("due").asc(nulls_last=True), "priority", "pk")
+        return {
+            "rows": [{"c": c, "may_edit": self._may_run(c.project)} for c in rows[:CARDS]],
+            "open": n["open"],
+            "late": n["late"],
+            "hidden": max(0, n["open"] - CARDS),
+        }
+
+    def _may_run(self, project) -> bool:
+        if project.pk not in self._may:
+            self._may[project.pk] = can(self.user, project, "run")
+        return self._may[project.pk]
 
     def _projects(self, item) -> dict:
         return {"rows": self._scope(item["project"])[:50]}

@@ -72,7 +72,7 @@ def test_foreign_project_and_rights(client, board, make_user):  # noqa: F811
     "data",
     [
         b"kein json", b"\xff\xfe\x00", b"[]", b"{}", b"[" * 100_000,
-        {"type": "tachyon-dashboard", "version": 2, "widgets": []},
+        {"type": "tachyon-dashboard", "version": 3, "widgets": []},
         {"type": "tachyon-dashboard", "version": 1, "widgets": {}},
         {"type": "tachyon-dashboard", "version": 1, "widgets": [{"type": "evil"}]},
         {"type": "tachyon-dashboard", "version": 1, "widgets": ["x"]},
@@ -89,7 +89,7 @@ def test_bad_files(client, tpl, data):  # noqa: F811
 def test_strange_settings_are_ignored(client, tpl):  # noqa: F811
     client.login(username="owner", password=PW)
     data = {
-        "type": "tachyon-dashboard", "version": 1, "name": ["x"], "color": "9", "slide": True, "refresh": {}, "period": 7,
+        "type": "tachyon-dashboard", "version": 1, "name": ["x"], "color": "99", "slide": True, "refresh": {}, "period": 7,
         "widgets": [],
     }  # fmt: skip
     r = send(client, data)
@@ -100,3 +100,29 @@ def test_strange_settings_are_ignored(client, tpl):  # noqa: F811
 
 def transfer_keys(response):
     return {k for k, v in response.context["form"].initial.items() if v in ("9", True, {})}
+
+
+def test_file_from_the_coarse_grid(client, tpl):  # noqa: F811
+    """Dateien aus der Zeit mit 12 Spalten: alles doppelt so fein, das Dashboard sieht gleich aus"""
+    client.login(username="owner", password=PW)
+    old = [{"type": "note", "w": 4, "h": 4, "x": 8, "y": 3}, {"type": "note", "w": "4", "h": True}]
+    page = send(client, {"type": "tachyon-dashboard", "version": 1, "name": "Alt", "widgets": old[:1]})
+    w = page.context["widgets"][0]
+    assert (w["w"], w["h"], w["col"], w["row"]) == (8, 8, 16, 6)
+    assert send(client, {"type": "tachyon-dashboard", "version": 1, "name": "Alt", "widgets": old}).status_code == 200
+
+
+def test_migration_to_the_fine_grid(tpl):  # noqa: F811
+    from importlib import import_module
+
+    from django.apps import apps
+
+    step = import_module("dashboards.migrations.0008_finer_grid")
+    layout = [{"type": "note", "w": 4, "h": 5, "x": 8, "y": None}, "kaputt", {"type": "rate"}]
+    b = Dashboard.objects.create(user=tpl.project.created_by, name="A", layout=layout)
+    step.finer(apps, None)
+    b.refresh_from_db()
+    assert b.layout[0] == {"type": "note", "w": 8, "h": 10, "x": 16, "y": None} and b.layout[1:] == layout[1:]
+    step.coarser(apps, None)
+    b.refresh_from_db()
+    assert b.layout == layout

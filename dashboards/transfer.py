@@ -16,7 +16,7 @@ from dashboards.models import Dashboard
 from dashboards.widgets import clean_layout
 from projects.permissions import visible_projects
 
-KIND, VERSION = "tachyon-dashboard", 1
+KIND, VERSION = "tachyon-dashboard", 2
 MAX_BYTES = 256 * 1024
 SETTINGS = {
     "color": Dashboard.COLORS,
@@ -24,6 +24,11 @@ SETTINGS = {
     "refresh": Dashboard.REFRESH,
     "slide": Dashboard.SLIDES,
 }
+
+
+def finer(widget: dict) -> dict:
+    """Grösse und Platz aus dem früheren Raster mit 12 Spalten"""
+    return {**widget, **{k: 2 * widget[k] for k in ("x", "y", "w", "h") if type(widget.get(k)) is int}}
 
 
 def export(board, user) -> HttpResponse:
@@ -59,11 +64,13 @@ def load(upload, user) -> tuple[dict, list[dict], int]:
         raise ValidationError(_("Die Datei ist kein gültiges JSON")) from exc
     if not isinstance(data, dict) or data.get("type") != KIND or not isinstance(data.get("widgets"), list):
         raise ValidationError(_("Die Datei enthält kein Tachyon-Dashboard"))
-    if data.get("version") != VERSION:
+    if data.get("version") not in (1, VERSION):
         raise ValidationError(_("Die Datei stammt aus einer neueren Version von Tachyon"))
     pks = dict(visible_projects(user).values_list("slug", "pk"))
     widgets, missing = [], 0
     for w in data["widgets"]:
+        if data["version"] == 1 and isinstance(w, dict):
+            w = finer(w)
         if isinstance(w, dict) and "project" in w:
             found = pks.get(w["project"]) if isinstance(w["project"], str) else None
             missing += found is None

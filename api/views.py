@@ -1,6 +1,5 @@
 """REST-API v1: JSON, nur mit Bearer-Token (keine Sitzung, deshalb ohne CSRF), gleiche Rechte wie in der Oberfläche"""
 
-import json
 from functools import wraps
 
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -17,6 +16,7 @@ from playbooks.models import Template
 from projects.permissions import can, get_project_or_404, role_of, visible_projects
 from runs import service
 from runs.models import Run
+from tachyon.text import json_body
 
 MAX_RUNS = 100
 MAX_LINES = 5000
@@ -137,7 +137,7 @@ def start(request, slug, pk):
     project = get_project_or_404(request.user, slug, "run")
     template = get_object_or_404(Template, pk=pk, project=project)
     try:
-        body = json.loads(request.body or b"{}")
+        body = json_body(request)
     except (ValueError, UnicodeDecodeError):
         return _error(400, _("Body muss JSON sein"))
     mode = body.get("mode") if isinstance(body, dict) else None

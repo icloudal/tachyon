@@ -5,13 +5,14 @@ import time
 import segno
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import get_user_model, login
+from django.contrib.auth import get_user_model, login, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponse, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render, resolve_url
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
@@ -20,7 +21,7 @@ from webauthn.helpers import base64url_to_bytes, bytes_to_base64url
 from accounts import throttle
 from accounts.admin_views import admin_required
 from accounts.client_ip import client_ip
-from accounts.forms import LOCKED
+from accounts.forms import LOCKED, PasswordChangeForm
 from audit.record import record
 from credentials import crypto
 from mfa import service
@@ -29,7 +30,7 @@ from tachyon.branding import APP_NAME
 
 PENDING = "mfa_pending"
 PENDING_MAX_AGE = 300
-WRONG_CODE = _("Code ungültig oder schon verwendet")
+WRONG_CODE = gettext_lazy("Code ungültig oder schon verwendet")
 
 
 def start_pending(request, user, next_url: str) -> None:
@@ -108,7 +109,7 @@ KEY_REG = "mfa_key_reg"
 KEY_AUTH = "mfa_key_auth"
 KEY_CHALLENGE_MAX_AGE = 120
 KEY_NAME_MAX = 64
-KEY_FAILED = _("Security-Key nicht akzeptiert")
+KEY_FAILED = gettext_lazy("Security-Key nicht akzeptiert")
 
 
 def _json_body(request) -> dict:
@@ -253,7 +254,65 @@ def verify_key(request):
 @login_required
 @require_GET
 def setup(request):
-    return render(request, "mfa/setup.html", {"status": service.status(request.user)})
+    return _setup_page(request)
+
+
+def _setup_page(request, password_form=None, status=200):
+    user = request.user
+    return render(
+        request,
+        "mfa/setup.html",
+        {
+            "status": service.status(user),
+            "logins": _logins(user),
+            # Bei Single Sign-on und LDAP liegt das Passwort beim Anmeldedienst
+            "password_form": (password_form or PasswordChangeForm(user=user)) if user.has_usable_password() else None,
+        },
+        status=status,
+    )
+
+
+@sensitive_post_parameters("current", "password1", "password2")
+@login_required
+@require_POST
+def password_change(request):
+    """Eigenes Passwort ändern. Andere Sitzungen dieses Kontos werden dadurch abgemeldet"""
+    user = request.user
+    if not user.has_usable_password():
+        raise Http404
+    form = PasswordChangeForm(request.POST, user=user, ip=client_ip(request))
+    if not form.is_valid():
+        return _setup_page(request, form, status=400)
+    user.set_password(form.cleaned_data["password1"])
+    user.save(update_fields=["password"])
+    update_session_auth_hash(request, user)
+    record("user.password_change", actor=user, target=user.get_username(), request=request)
+    messages.success(request, _("Passwort geändert. Andere Anmeldungen dieses Kontos sind beendet"))
+    return redirect("mfa:setup")
+
+
+LOGINS = 10
+
+
+def _logins(user) -> list[dict]:
+    """Letzte Anmeldungen dieses Kontos aus dem Prüfprotokoll, damit fremde Zugriffe auffallen"""
+    from audit.models import AuditEvent
+
+    names = {
+        "totp": _("Authenticator"),
+        "recovery_code": _("Recovery-Code"),
+        "security_key": _("Security-Key"),
+    }
+    rows = AuditEvent.objects.filter(
+        actor_id=user.pk, action__in=["login.mfa", "login.mfa_failed", "login.oidc"]
+    ).order_by("-created_at", "-id")[:LOGINS]
+    out = []
+    for e in rows:
+        how = _("Single Sign-on") if e.action == "login.oidc" else names.get(e.data.get("factor"), "")
+        if device := e.data.get("device"):
+            how = f"{how}: {device}"
+        out.append({"at": e.created_at, "how": how, "ip": e.ip, "ok": e.action != "login.mfa_failed"})
+    return out
 
 
 def _totp_page(request, secret: str, error=None):

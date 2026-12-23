@@ -7,7 +7,7 @@
 </div>
 <section class="card form-card">
   <form method="post" class="form" autocomplete="off">{% csrf_token %}{{ form.as_div }}
-    <div class="actions"><a class="btn" href="{% url 'teams:list' %}">{% if team %}{% translate "Fertig" %}{% else %}{% translate "Abbrechen" %}{% endif %}</a><button type="submit" class="btn btn-act btn-primary" aria-label="{% translate "Speichern" %}" data-tip="{% translate "Speichern" %}">{% icon "save" %}</button></div>
+    <div class="actions"><a class="btn btn-act" href="{% url 'teams:list' %}" aria-label="{% translate "Abbrechen" %}" data-tip="{% translate "Abbrechen" %}">{% icon "x" %}</a><button type="submit" class="btn btn-act btn-primary" aria-label="{% translate "Speichern" %}" data-tip="{% translate "Speichern" %}">{% icon "save" %}</button></div>
   </form>
 </section>
 {% if team %}

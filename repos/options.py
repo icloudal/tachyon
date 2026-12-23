@@ -5,11 +5,11 @@ from __future__ import annotations
 
 import hashlib
 
-from repos.browse import _load, _skip, analyze
-from repos.git import ROLE_TASK_FILE
+from repos.browse import _load, analyze
+from runner.job import ROLE_PATH, ROLE_TASKS
 
 MAX_TAGS = 300
-MAX_PATTERNS = 500
+MAX_PATTERNS = 5000
 
 
 def _tags_in(data, found: set[str]) -> None:
@@ -32,14 +32,85 @@ def _tags_in(data, found: set[str]) -> None:
                     stack.append(value)
 
 
+# Module, die nur auf Unix-Systemen laufen; auf Windows gibt es dafür win_*
+UNIX_MODULES = {
+    "apt", "apt_key", "apt_repository", "dnf", "dnf5", "yum", "yum_repository", "zypper", "pacman", "homebrew",
+    "package", "systemd", "systemd_service", "service", "user", "group", "cron", "file", "copy", "template",
+    "lineinfile", "blockinfile", "command", "shell", "sysctl", "ufw", "firewalld", "iptables", "authorized_key",
+    "hostname", "timezone", "mount", "ping", "stat", "service_facts", "package_facts",
+}  # fmt: skip
+UNIX_COLLECTIONS = ("ansible.builtin.", "ansible.posix.", "community.general.")
+
+
+def modules_of(tasks) -> set[str]:
+    """Modulnamen aus Tasks und Blöcken"""
+    out, stack = set(), [tasks]
+    while stack:
+        node = stack.pop()
+        if isinstance(node, list):
+            stack.extend(node)
+        elif isinstance(node, dict):
+            blocks = [node[k] for k in ("block", "rescue", "always") if k in node]
+            stack.extend(blocks)
+            if not blocks:
+                out.update(str(k) for k in node)
+    return out
+
+
+def system_of(modules: set[str]) -> tuple[str, str]:
+    """(System, Beispielmodul): «windows», «unix» oder leer, wenn beides oder nichts Eindeutiges vorkommt"""
+    windows = sorted(
+        m for m in modules if m.startswith(("win_", "ansible.windows.", "community.windows.", "microsoft."))
+    )
+    plain = {m.removeprefix(p) for m in modules for p in UNIX_COLLECTIONS if m.startswith(p)} | modules
+    unix = sorted(plain & UNIX_MODULES)
+    if bool(windows) == bool(unix):
+        return "", ""
+    return ("windows", windows[0]) if windows else ("unix", unix[0])
+
+
+def _systems(snap: dict, playbooks: list[dict], roles) -> dict[str, tuple[str, str]]:
+    """Pfad von Rolle oder Playbook -> System. Bei Playbooks zählen auch ihre Rollen"""
+    texts = snap["texts"]
+    found = {
+        r: {
+            m
+            for f in files
+            for ext in (".yml", ".yaml")
+            for m in modules_of(_load(texts.get(f"{r}/tasks/{f}{ext}", "")))
+        }
+        for r, files in roles.items()
+    }
+    out = {r: system_of(m) for r, m in found.items()}
+    for pb in playbooks:
+        plays = _load(texts.get(pb["path"], ""))
+        modules = {
+            m
+            for role in pb["roles"]
+            for r in found
+            if r == role.get("where") or r.endswith("/" + role["name"])
+            for m in found[r]
+        }
+        for play in plays if isinstance(plays, list) else []:
+            if isinstance(play, dict):
+                modules |= modules_of([play.get(k) or [] for k in ("pre_tasks", "tasks", "post_tasks", "handlers")])
+        out[pb["path"]] = system_of(modules)
+    return {k: v for k, v in out.items() if v[0]}
+
+
 def template_options(snap: dict) -> dict:
     a = analyze(snap)
+    # Dieselben Rollen wie in der Repository-Ansicht (analyze), damit sich beide nie widersprechen
     roles: dict[str, set[str]] = {}
+    task_files = []
+    known = [r for r in a.roles if ROLE_PATH.fullmatch(r)]
     for path, _size in snap["files"]:
-        if not _skip(path) and (m := ROLE_TASK_FILE.fullmatch(path)):
-            roles.setdefault(m.group("role"), set()).add(m.group("tasks"))
+        stem, dot, ext = path.rpartition(".")
+        role, sep, tasks = stem.partition("/tasks/")
+        if dot and sep and ext in ("yml", "yaml") and role in known and ROLE_TASKS.fullmatch(tasks):
+            roles.setdefault(role, set()).add(tasks)
+            task_files.append(path)
     tags: set[str] = set()
-    task_files = [p for p, _s in snap["files"] if ROLE_TASK_FILE.fullmatch(p)]
     for path in [pb["path"] for pb in a.playbooks] + task_files:
         text = snap["texts"].get(path)
         if text and len(tags) < MAX_TAGS:
@@ -49,8 +120,22 @@ def template_options(snap: dict) -> dict:
         "playbooks": [pb["path"] for pb in a.playbooks],
         "roles": {r: sorted(t) for r, t in sorted(roles.items())},
         "tags": sorted(tags),
+        "systems": _systems(snap, a.playbooks, roles),
         "missing": sum(1 for f in a.findings if f.level == "error"),
     }
+
+
+def _members(tree, name: str) -> list[str]:
+    """Hosts einer Gruppe samt Untergruppen"""
+    seen, todo, hosts = set(), [name], set()
+    while todo:
+        group = tree.groups.get(todo.pop())
+        if group is None or group.name in seen:
+            continue
+        seen.add(group.name)
+        hosts.update(group.hosts)
+        todo.extend(group.children)
+    return [h for h in tree.hosts if h in hosts]
 
 
 def inventory_patterns(inv, snap_for=None) -> list[dict]:
@@ -71,7 +156,7 @@ def inventory_patterns(inv, snap_for=None) -> list[dict]:
         except Exception:  # noqa: BLE001 - Vorschläge sind optional, Fehler zeigt die Repository-Prüfung
             return []
         fmt = "yaml" if inv.path.endswith((".yml", ".yaml")) else "ini"
-    key = f"inv-patterns2:{inv.pk}:{hashlib.sha256((content or '').encode()).hexdigest()[:24]}"
+    key = f"inv-patterns3:{inv.pk}:{hashlib.sha256((content or '').encode()).hexdigest()[:24]}"
     cached = cache.get(key)
     if cached is not None:
         return cached
@@ -79,7 +164,8 @@ def inventory_patterns(inv, snap_for=None) -> list[dict]:
         tree = parse_static(content, fmt)
     except InventoryError:
         return []
-    groups = [{"value": g, "kind": "group"} for g in sorted(tree.groups) if g not in ("all", "ungrouped")]
+    names = [g for g in sorted(tree.groups) if g not in ("all", "ungrouped")]
+    groups = [{"value": g, "kind": "group", "hosts": _members(tree, g)} for g in names]
     result = (groups + [{"value": h, "kind": "host"} for h in tree.hosts])[:MAX_PATTERNS]
     cache.set(key, result, 300)
     return result

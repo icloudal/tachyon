@@ -7,6 +7,10 @@
   <div class="wf-cancel">{% if may_cancel %}<form method="post" action="{% url 'workflows:cancel' project.slug wrun.pk %}" data-confirm-title="{% translate "Workflow abbrechen" %}" data-confirm="{% translate "Der laufende Job wird gestoppt, die übrigen Schritte werden nicht mehr ausgeführt" %}" data-confirm-ok="{% translate "Abbrechen" %}">{% csrf_token %}<button type="submit" class="btn btn-outline-danger btn-md">{% icon "stop" %}{% translate "Workflow abbrechen" %}</button></form>{% endif %}</div>
 </section>
 <section class="card">
+  <div class="card-head"><h2>{% translate "Ablauf im Überblick" %}</h2></div>
+  {% include "workflows/_flow.html" with steps=steps %}
+</section>
+<section class="card">
   <div class="card-head"><h2>{% translate "Schritte" %}</h2></div>
   <ol class="wf-steps">{% for s in steps %}<li class="wf-step wf-{{ s.status }}">
     <span class="wf-num">{{ s.position }}</span>

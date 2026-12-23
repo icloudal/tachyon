@@ -34,6 +34,8 @@ python manage.py migrate
   fix.
 - **All checks green.** `scripts/check.sh` runs Ruff, Ruff format, Bandit, pip-audit and pytest. A pull request
   is only merged when it passes.
+- **Interface changes** are also checked with `scripts/check_ui_clipping.py` (cut-off texts, several window sizes) and
+  `scripts/check_button_contrast.py` against a running server. Both need Playwright.
 - **Security before convenience.** No secrets in the database in plain text, in logs or in the repository. Do not
   switch off Ansible's safety features (for example host key checking). Never mount the Docker socket.
 - **Language.** Code identifiers are English, comments are German. UI texts are written in German as source
@@ -44,7 +46,7 @@ python manage.py migrate
   translate the new entries in `locale/*/LC_MESSAGES/django.po` and run `python manage.py compilemessages`.
   A test fails if a language is incomplete or a placeholder such as `%(name)s` is missing.
 - **No inline scripts or styles** in templates: the Content Security Policy forbids them. JavaScript goes into
-  `static/js/` (`tachyon.js` for all pages, `dashboard.js` for dashboards, `tables.js` for sorting).
+  `static/js/`.
 - **Dependencies** are pinned with hashes. Add new ones to `requirements.in` and regenerate `requirements.txt`
   with `pip-compile --generate-hashes` (pip-tools). Explain in the pull request why the dependency is needed.
 - **Migrations** are part of the pull request. `python manage.py makemigrations --check` must report no changes.

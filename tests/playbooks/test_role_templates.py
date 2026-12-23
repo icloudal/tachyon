@@ -67,7 +67,7 @@ def test_role_tasks_default_main(client, setup):
     [
         {"kind": "role", "playbook": "", "role_path": ""},
         {"kind": "role", "playbook": "", "role_path": "../roles/x"},
-        {"kind": "role", "playbook": "", "role_path": "playbooks/x"},
+        {"kind": "role", "playbook": "", "role_path": "playbooks//x"},
         {"kind": "role", "playbook": "", "role_path": "roles/x", "role_tasks": "../y"},
         {"kind": "playbook", "playbook": ""},
     ],
@@ -115,18 +115,6 @@ FILES = {
     "ansible/roles/web/tasks/deploy.yml": "[]\n",
     "docs/roles.md": "x\n",
 }
-
-
-def test_list_role_tasks(project, tmp_path, settings):
-    from repos.git import list_role_tasks
-
-    settings.TACHYON_GIT_TEST_ALLOW_FILE = True
-    repo = Repository.objects.create(project=project, name="l", url=_git_repo(tmp_path, FILES).as_uri(), branch="main")
-    assert list_role_tasks(repo) == {
-        "ansible/roles/web": ["deploy"],
-        "roles/firewall": ["audit", "main", "sub/extra"],
-        "roles/ntp": ["main"],
-    }
 
 
 def test_roles_endpoint(client, setup, project, tmp_path, settings, make_user):
@@ -182,6 +170,16 @@ def test_options_tags_and_inventory_patterns(client, setup, project, tmp_path, s
         assert f'data-value="{tag}"' in html
     assert 'data-value="always"' not in html and "{{ x }}" not in html
     assert 'data-for="id_limit"' in html and 'data-value="web"' in html and 'data-value="w1"' in html
+
+
+def test_groups_know_their_hosts(setup):
+    from repos.options import inventory_patterns
+
+    inv = setup[2]
+    inv.content = "frei\n[web]\nw1\nw2\n[db]\nd1\n[prod:children]\nweb\ndb\n"
+    found = {p["value"]: p.get("hosts") for p in inventory_patterns(inv)}
+    assert found["web"] == ["w1", "w2"] and sorted(found["prod"]) == ["d1", "w1", "w2"]
+    assert found["frei"] is None and found["d1"] is None
 
 
 def test_options_inventory_of_other_project_ignored(client, setup, project, tmp_path, settings, make_user):

@@ -80,9 +80,12 @@ ENV_BLOCKED_PARTS = ("SSH", "PARAMIKO", "SCP", "SFTP", "PRIVATE_KEY", "PASSWORD"
 ENV_BLOCKED_PREFIXES = ("LD_", "DYLD_", "PYTHON", "GIT_", "SSH_", "TACHYON_", "KUBERNETES_", "LC_")
 
 
-# «Rolle ausführen»: Pfad zur Rolle im Repository (…/roles/<name>) und Task-Datei ohne Endung (tasks_from)
+# «Rolle ausführen»: Pfad zur Rolle im Repository (…/roles/<name> oder ein Ordner aus roles_path)
+# und Task-Datei ohne Endung (tasks_from)
 _SEG = r"[A-Za-z0-9_][A-Za-z0-9_.-]*"
-ROLE_PATH = re.compile(rf"^(?:(?P<base>(?:{_SEG}/)*)roles/)(?P<name>{_SEG})$")
+# Rollen dürfen in Unterordnern liegen (roles/windows/updates). Die Ordner einer Rolle selbst sind keine Rolle
+ROLE_NAME = rf"{_SEG}(?:/(?!(?:tasks|handlers|vars|defaults|meta|files|templates|library)(?:/|$)){_SEG}){{0,3}}"
+ROLE_PATH = re.compile(rf"^(?:(?P<base>(?:{_SEG}/)*)roles/)?(?P<name>{ROLE_NAME})$")
 ROLE_TASKS = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_-]*(?:/[A-Za-z0-9_][A-Za-z0-9_-]*)*$")
 
 
@@ -538,6 +541,8 @@ def role_play(spec_role, repo_dir: Path) -> Path:
             t("Task-Datei {path} nicht im Repository gefunden", path=f"{spec_role['path']}/tasks/{tasks}.yml")
         )
     base = (repo_dir / m.group("base")).resolve() if m.group("base") else repo_dir.resolve()
+    # Ausserhalb von roles/ (roles_path in ansible.cfg): Ansible nimmt auch den ganzen Pfad zur Rolle
+    include = m.group("name") if m.group("base") is not None else str(repo_dir.resolve() / spec_role["path"])
     play = [
         {
             "name": t("Tachyon: Rolle {name} ({tasks})", name=m.group("name"), tasks=tasks),
@@ -545,7 +550,7 @@ def role_play(spec_role, repo_dir: Path) -> Path:
             "tasks": [
                 {
                     "name": t("Rolle {name}, Tasks aus {tasks}", name=m.group("name"), tasks=tasks),
-                    "ansible.builtin.include_role": {"name": m.group("name"), "tasks_from": tasks},
+                    "ansible.builtin.include_role": {"name": include, "tasks_from": tasks},
                     # Damit --tags/--skip-tags auf die Tasks der Rolle wirken und nicht das include selbst ausfiltern
                     "tags": ["always"],
                 }

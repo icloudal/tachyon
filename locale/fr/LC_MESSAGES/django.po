@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 18:58+0100\n"
+"POT-Creation-Date: 2026-12-23 14:14+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: fr\n"
@@ -78,8 +78,17 @@ msgstr ""
 "Vous ne pouvez pas vous bloquer vous-même ni retirer vos droits "
 "d'administrateur"
 
+msgid "Bisheriges Passwort"
+msgstr "Mot de passe actuel"
+
 msgid "Neues Passwort"
 msgstr "Nouveau mot de passe"
+
+msgid "Das Passwort stimmt nicht"
+msgstr "Le mot de passe est incorrect"
+
+msgid "Bitte ein anderes Passwort als bisher wählen"
+msgstr "Choisissez un mot de passe différent de l’actuel"
 
 msgid "Anzeigename"
 msgstr "Nom affiché"
@@ -226,6 +235,83 @@ msgstr "Saisissez «%(word)s» pour confirmer"
 msgid "Backup %(name)s wiederhergestellt. Bitte neu anmelden"
 msgstr "Sauvegarde %(name)s restaurée. Veuillez vous reconnecter"
 
+msgid "z.B. sicherheit, windows"
+msgstr "p. ex. sécurité, windows"
+
+msgid "Niemand"
+msgstr "Personne"
+
+msgid "Keines"
+msgstr "Aucun"
+
+msgid "Ideen"
+msgstr "Idées"
+
+msgid "Geplant"
+msgstr "À faire"
+
+msgid "In Arbeit"
+msgstr "En cours"
+
+msgid "Erledigt"
+msgstr "Terminé"
+
+msgid "Hoch"
+msgstr "Haute"
+
+msgid "Normal"
+msgstr "Normale"
+
+msgid "Tief"
+msgstr "Basse"
+
+msgid "Titel"
+msgstr "Titre"
+
+msgid "Beschreibung"
+msgstr "Description"
+
+msgid "Spalte"
+msgstr "Colonne"
+
+msgid "Priorität"
+msgstr "Priorité"
+
+msgid "Zuständig"
+msgstr "Responsable"
+
+msgid "Fällig am"
+msgstr "Échéance"
+
+msgid "Job-Template"
+msgstr "Modèle de job"
+
+msgid "Labels"
+msgstr "Labels"
+
+msgid "Alles, was besser werden könnte. Noch ohne Entscheid"
+msgstr "Tout ce qui pourrait être amélioré. Pas encore décidé"
+
+msgid "Beschlossen und bereit. Das Wichtigste steht oben"
+msgstr "Décidé et prêt. Le plus important est en haut"
+
+msgid ""
+"Möglichst wenige Karten gleichzeitig: zuerst abschliessen, dann Neues "
+"beginnen"
+msgstr ""
+"Le moins de cartes possible à la fois : terminer d’abord, puis commencer"
+
+msgid "Fertig und geprüft"
+msgstr "Terminé et vérifié"
+
+#, python-format
+msgid "%(name)s: Job #%(n)s prüfen"
+msgstr "%(name)s : vérifier le job #%(n)s"
+
+#, python-format
+msgid "Karte «%(title)s» gelöscht"
+msgstr "Carte «%(title)s» supprimée"
+
 #, python-format
 msgid "Nicht erlaubte Quelle: %(url)s"
 msgstr "Source non autorisée : %(url)s"
@@ -246,9 +332,6 @@ msgstr "PyPI : dernière version introuvable pour %(n)s paquet(s)"
 
 msgid "Kritisch"
 msgstr "Critique"
-
-msgid "Hoch"
-msgstr "Élevé"
 
 msgid "Mittel"
 msgstr "Moyen"
@@ -383,9 +466,6 @@ msgid ""
 msgstr ""
 "Un champ ne peut pas passer de secret à visible tant que des identifiants "
 "utilisent le type"
-
-msgid "Beschreibung"
-msgstr "Description"
 
 msgid "Beim Bearbeiten leer lassen, um den Wert zu behalten"
 msgstr "Laisser vide lors de la modification pour conserver la valeur"
@@ -543,39 +623,38 @@ msgstr "Mesure"
 msgid "Fehler"
 msgstr "Erreurs"
 
-msgid "Was geht schief, und wo zuerst hinschauen?"
-msgstr "Qu'est-ce qui échoue, et où regarder d'abord ?"
+msgid "Fehlerquellen und Schwerpunkte"
+msgstr "Sources et concentration des erreurs"
 
 msgid "Erfolg und Status"
 msgstr "Réussite et statut"
 
-msgid "Laufen die Jobs zuverlässig?"
-msgstr "Les jobs s'exécutent-ils de façon fiable ?"
+msgid "Zuverlässigkeit der Jobs"
+msgstr "Fiabilité des jobs"
 
 msgid "Dauer und Wartezeit"
 msgstr "Durée et attente"
 
-msgid "Was ist langsam, und wird es langsamer?"
-msgstr "Qu'est-ce qui est lent, et cela empire-t-il ?"
+msgid "Laufzeiten und ihre Entwicklung"
+msgstr "Durées et leur évolution"
 
 msgid "Hosts"
 msgstr "Hôtes"
 
-msgid "Welche Server fallen auf?"
-msgstr "Quels serveurs se démarquent ?"
+msgid "Auffällige Server"
+msgstr "Serveurs à surveiller"
 
 msgid "Aktivität"
 msgstr "Activité"
 
-msgid "Wie viel läuft, wann und von wem?"
-msgstr "Combien, quand et par qui ?"
+msgid "Nutzung nach Zeit und Person"
+msgstr "Utilisation par période et personne"
 
 msgid "Kontrolle"
 msgstr "Contrôle"
 
-msgid "Was steht an, was weicht ab, was wartet auf dich?"
-msgstr ""
-"Qu'est-ce qui vient, qu'est-ce qui diffère, qu'est-ce qui vous attend ?"
+msgid "Geplantes, Abweichungen und Freigaben"
+msgstr "Planifications, dérives et approbations"
 
 msgid "Text und Projekte"
 msgstr "Texte et projets"
@@ -586,54 +665,53 @@ msgstr "Vos notes et une vue d'ensemble"
 msgid "Zahl: Fehler"
 msgstr "Nombre : erreurs"
 
-msgid "Wie viele Jobs sind fehlgeschlagen?"
-msgstr "Combien de jobs ont échoué ?"
+msgid "Anzahl fehlgeschlagener Jobs"
+msgstr "Nombre de jobs en échec"
 
 msgid "Fehler im Verlauf"
 msgstr "Erreurs dans le temps"
 
-msgid "Werden es mehr oder weniger?"
-msgstr "Y en a-t-il plus ou moins ?"
+msgid "Entwicklung pro Tag, nach Job-Template"
+msgstr "Évolution par jour et par modèle"
 
 msgid "Fehler pro Job-Template"
 msgstr "Erreurs par modèle"
 
-msgid "Welches Playbook macht am meisten Probleme?"
-msgstr "Quel playbook pose le plus de problèmes ?"
+msgid "Job-Templates mit den meisten Fehlern"
+msgstr "Modèles avec le plus d’échecs"
 
 msgid "Fehler pro Inventory"
 msgstr "Erreurs par inventaire"
 
-msgid "In welcher Umgebung geht am meisten schief?"
-msgstr "Dans quel environnement y a-t-il le plus d'échecs ?"
+msgid "Inventories mit den meisten Fehlern"
+msgstr "Inventaires avec le plus d’échecs"
 
 msgid "Fehler pro Projekt"
 msgstr "Erreurs par projet"
 
-msgid "Welches Team braucht Hilfe?"
-msgstr "Quelle équipe a besoin d'aide ?"
+msgid "Projekte mit den meisten Fehlern"
+msgstr "Projets avec le plus d’échecs"
 
 msgid "Fehler nach Person"
 msgstr "Erreurs par personne"
 
-msgid "Bei wem schlagen Jobs fehl? «Automatisch» sind Zeitpläne und Webhooks"
+msgid ""
+"Fehlgeschlagene Jobs pro Person. «Automatisch» sind Zeitpläne und Webhooks"
 msgstr ""
-"Chez qui les jobs échouent-ils ? « Automatique » : planifications et "
+"Jobs en échec par personne. «Automatique» désigne les planifications et les "
 "webhooks"
 
 msgid "Anteil an den Fehlern"
 msgstr "Part des erreurs"
 
-msgid "Wie verteilen sich die Fehler auf die Job-Templates?"
-msgstr "Comment les erreurs se répartissent-elles entre les modèles ?"
+msgid "Verteilung der Fehler auf die Job-Templates"
+msgstr "Répartition des échecs entre les modèles"
 
-msgid "Wann schlagen Jobs fehl"
-msgstr "Quand les jobs échouent"
+msgid "Fehler nach Wochentag und Stunde"
+msgstr "Échecs par jour et heure"
 
-msgid "Häufen sich Fehler zu einer Uhrzeit, etwa während Backups?"
-msgstr ""
-"Les erreurs s'accumulent-elles à une heure donnée, par exemple pendant les "
-"sauvegardes ?"
+msgid "Häufungen nach Uhrzeit, etwa während Backups"
+msgstr "Concentrations par heure, par exemple pendant les sauvegardes"
 
 msgid "Tacho: Erfolgsquote"
 msgstr "Jauge : taux de réussite"
@@ -662,20 +740,20 @@ msgstr "Part de chaque statut sur la période"
 msgid "Status-Verlauf pro Job-Template"
 msgstr "Historique des statuts par modèle"
 
-msgid "Seit wann ist ein Template rot?"
-msgstr "Depuis quand un modèle est-il rouge ?"
+msgid "Zeitpunkt, ab dem ein Template fehlschlägt"
+msgstr "Moment à partir duquel un modèle échoue"
 
 msgid "Erfolgsquote pro Job-Template"
 msgstr "Taux de réussite par modèle"
 
-msgid "Auf welche Playbooks ist Verlass?"
-msgstr "À quels playbooks peut-on se fier ?"
+msgid "Zuverlässigkeit der Job-Templates im Vergleich"
+msgstr "Fiabilité comparée des modèles"
 
 msgid "Erfolgsquote pro Inventory"
 msgstr "Taux de réussite par inventaire"
 
-msgid "Ist Produktion so stabil wie Test?"
-msgstr "La production est-elle aussi stable que le test ?"
+msgid "Stabilität der Umgebungen im Vergleich"
+msgstr "Stabilité comparée des environnements"
 
 msgid "Erfolgsquote pro Projekt im Verlauf"
 msgstr "Taux de réussite par projet dans le temps"
@@ -692,20 +770,20 @@ msgstr "Tableau avec jobs, erreurs, taux et durée"
 msgid "Zahl: mittlere Dauer"
 msgstr "Nombre : durée moyenne"
 
-msgid "Wie lange dauert ein Job im Durchschnitt?"
-msgstr "Combien de temps dure un job en moyenne ?"
+msgid "Durchschnittliche Dauer eines Jobs"
+msgstr "Durée moyenne d’un job"
 
 msgid "Mittlere Dauer im Verlauf"
 msgstr "Durée moyenne dans le temps"
 
-msgid "Werden Jobs mit der Zeit langsamer?"
-msgstr "Les jobs ralentissent-ils avec le temps ?"
+msgid "Entwicklung der Dauer über die Zeit"
+msgstr "Évolution de la durée"
 
 msgid "Dauer pro Job-Template im Verlauf"
 msgstr "Durée par modèle dans le temps"
 
-msgid "Welches Template wird langsamer?"
-msgstr "Quel modèle ralentit ?"
+msgid "Entwicklung der Dauer pro Job-Template"
+msgstr "Évolution de la durée par modèle"
 
 msgid "Längster Job pro Job-Template"
 msgstr "Job le plus long par modèle"
@@ -716,50 +794,50 @@ msgstr "Trouver les anomalies, par exemple des hôtes bloqués"
 msgid "Laufzeit pro Inventory"
 msgstr "Temps d'exécution par inventaire"
 
-msgid "Wo geht die Rechenzeit hin?"
-msgstr "Où passe le temps d'exécution ?"
+msgid "Verteilung der gesamten Laufzeit"
+msgstr "Répartition du temps total"
 
 msgid "Wartezeit im Verlauf"
 msgstr "Temps d'attente dans le temps"
 
-msgid "Stauen sich Jobs? Dann helfen mehr Worker"
-msgstr "Les jobs s'accumulent ? Plus de workers aident"
+msgid "Steigt die Wartezeit, helfen mehr Worker"
+msgstr "Si l’attente augmente, ajoutez des workers"
 
 msgid "Zahl: Wartezeit"
 msgstr "Chiffre : attente"
 
-msgid "Wie lange wartet ein Job, bis er startet?"
-msgstr "Combien de temps un job attend-il avant de démarrer ?"
+msgid "Durchschnittliche Wartezeit bis zum Start"
+msgstr "Attente moyenne avant le démarrage"
 
 msgid "Fehler pro Host"
 msgstr "Erreurs par hôte"
 
-msgid "Welche Server machen am häufigsten Probleme?"
-msgstr "Quels serveurs posent le plus souvent problème ?"
+msgid "Hosts mit den häufigsten Fehlern"
+msgstr "Hôtes aux échecs les plus fréquents"
 
 msgid "Änderungen pro Host"
 msgstr "Changements par hôte"
 
-msgid "Wo ändert Ansible am meisten?"
-msgstr "Où Ansible change-t-il le plus ?"
+msgid "Hosts mit den meisten Änderungen"
+msgstr "Hôtes avec le plus de changements"
 
 msgid "Änderungen im Verlauf"
 msgstr "Changements dans le temps"
 
-msgid "An welchen Tagen wurde viel geändert?"
-msgstr "Quels jours y a-t-il eu beaucoup de changements ?"
+msgid "Anzahl Änderungen pro Tag"
+msgstr "Nombre de changements par jour"
 
 msgid "Status-Verlauf pro Host"
 msgstr "Historique des statuts par hôte"
 
-msgid "Seit wann hat ein Server Probleme?"
-msgstr "Depuis quand un serveur a-t-il des problèmes ?"
+msgid "Zeitpunkt, ab dem ein Host Fehler hat"
+msgstr "Moment à partir duquel un hôte échoue"
 
 msgid "Erfolgsquote pro Host"
 msgstr "Taux de réussite par hôte"
 
-msgid "Wie zuverlässig ist jeder Server?"
-msgstr "Quelle est la fiabilité de chaque serveur ?"
+msgid "Zuverlässigkeit der Hosts im Vergleich"
+msgstr "Fiabilité comparée des hôtes"
 
 msgid "Kennzahlen pro Host"
 msgstr "Chiffres clés par hôte"
@@ -767,20 +845,20 @@ msgstr "Chiffres clés par hôte"
 msgid "Zahl: Jobs"
 msgstr "Nombre : jobs"
 
-msgid "Wie viele Jobs liefen, mit Vergleich zum Vorzeitraum"
-msgstr "Nombre de jobs exécutés, comparé à la période précédente"
+msgid "Anzahl Jobs mit Vergleich zum Vorzeitraum"
+msgstr "Nombre de jobs comparé à la période précédente"
 
 msgid "Jobs pro Projekt im Verlauf"
 msgstr "Jobs par projet dans le temps"
 
-msgid "Wer nutzt Tachyon wie stark?"
-msgstr "Qui utilise Tachyon, et à quel point ?"
+msgid "Nutzung pro Projekt über die Zeit"
+msgstr "Utilisation par projet dans le temps"
 
 msgid "Meistbenutzte Job-Templates"
 msgstr "Modèles les plus utilisés"
 
-msgid "Was wird wirklich gebraucht?"
-msgstr "De quoi a-t-on vraiment besoin ?"
+msgid "Rangliste nach Anzahl Jobs"
+msgstr "Classement par nombre de jobs"
 
 msgid "Anteil pro Projekt"
 msgstr "Part par projet"
@@ -788,14 +866,14 @@ msgstr "Part par projet"
 msgid "Verteilung der Jobs auf die Projekte"
 msgstr "Répartition des jobs entre les projets"
 
-msgid "Wer startet Jobs"
-msgstr "Qui lance des jobs"
+msgid "Jobs pro Person"
+msgstr "Jobs par personne"
 
 msgid "Personen, Zeitpläne und Webhooks"
 msgstr "Personnes, planifications et webhooks"
 
-msgid "Wann laufen Jobs"
-msgstr "Quand les jobs s'exécutent"
+msgid "Jobs nach Wochentag und Stunde"
+msgstr "Jobs par jour et heure"
 
 msgid "Ruhige Zeiten für Wartungen finden"
 msgstr "Trouver des périodes calmes pour la maintenance"
@@ -803,8 +881,8 @@ msgstr "Trouver des périodes calmes pour la maintenance"
 msgid "Check-Mode und Apply"
 msgstr "Mode check et Apply"
 
-msgid "Wird vor dem Ändern geprüft?"
-msgstr "Vérifie-t-on avant de modifier ?"
+msgid "Verhältnis von Prüfung und Ausführung"
+msgstr "Rapport entre vérifications et exécutions"
 
 msgid "Check-Mode und Apply im Verlauf"
 msgstr "Check mode et Apply dans le temps"
@@ -816,8 +894,8 @@ msgstr ""
 msgid "Apply pro Person"
 msgstr "Apply par personne"
 
-msgid "Wer hat Server geändert?"
-msgstr "Qui a modifié des serveurs ?"
+msgid "Jobs mit Änderungen pro Person"
+msgstr "Jobs avec changements par personne"
 
 msgid "Übersicht"
 msgstr "Vue d'ensemble"
@@ -825,17 +903,17 @@ msgstr "Vue d'ensemble"
 msgid "Das Wichtigste in einem Bild, für jeden Tag"
 msgstr "L'essentiel en une image, pour tous les jours"
 
-msgid "Für die Fehlersuche: was, wo und seit wann"
-msgstr "Pour le dépannage : quoi, où et depuis quand"
+msgid "Fehler nach Job-Template, Host und Zeit"
+msgstr "Échecs par modèle de job, hôte et période"
 
 msgid "Für den Serverbetrieb: Zustand und Änderungen pro Server"
 msgstr "Pour l'exploitation : état et changements par serveur"
 
-msgid "Für die Optimierung: was langsam ist und ob die Worker reichen"
-msgstr "Pour l'optimisation : ce qui est lent et si les workers suffisent"
+msgid "Langsame Jobs und Auslastung der Worker"
+msgstr "Jobs lents et charge des workers"
 
-msgid "Für Verantwortliche: Drift, Freigaben und wer was ändert"
-msgstr "Pour les responsables : dérive, approbations et qui change quoi"
+msgid "Drift, Freigaben und Änderungen pro Person"
+msgstr "Drift, approbations et modifications par personne"
 
 msgid "Wandbildschirm"
 msgstr "Écran mural"
@@ -855,9 +933,6 @@ msgstr "Statut"
 msgid "Modus"
 msgstr "Mode"
 
-msgid "Job-Template"
-msgstr "Modèle de job"
-
 msgid "Inventory"
 msgstr "Inventaire"
 
@@ -866,15 +941,6 @@ msgstr "Hôte"
 
 msgid "Gestartet von"
 msgstr "Lancé par"
-
-msgid "Job-Template enthält"
-msgstr "Le modèle contient"
-
-msgid "Inventory enthält"
-msgstr "L'inventaire contient"
-
-msgid "Host enthält"
-msgstr "L'hôte contient"
 
 msgid "Wochentag"
 msgstr "Jour"
@@ -954,6 +1020,30 @@ msgstr "Violet"
 msgid "Grün"
 msgstr "Vert"
 
+msgid "Türkis"
+msgstr "Turquoise"
+
+msgid "Hellblau"
+msgstr "Bleu clair"
+
+msgid "Indigo"
+msgstr "Indigo"
+
+msgid "Magenta"
+msgstr "Magenta"
+
+msgid "Weinrot"
+msgstr "Bordeaux"
+
+msgid "Braun"
+msgstr "Marron"
+
+msgid "Limette"
+msgstr "Citron vert"
+
+msgid "Grau"
+msgstr "Gris"
+
 msgid "Farbe"
 msgstr "Couleur"
 
@@ -998,6 +1088,12 @@ msgstr "Avertir si la valeur est"
 
 msgid "Quote in Prozent, Dauer in Minuten, sonst eine Anzahl"
 msgstr "Taux en pour cent, durée en minutes, sinon un nombre"
+
+msgid "Job-Template enthält"
+msgstr "Le modèle contient"
+
+msgid "Inventory enthält"
+msgstr "L'inventaire contient"
 
 msgid "Erst ab so vielen Jobs"
 msgstr "Seulement à partir de ce nombre de jobs"
@@ -1059,8 +1155,14 @@ msgstr "Temps d'exécution (total)"
 msgid "Wartezeit bis zum Start"
 msgstr "Attente avant le démarrage"
 
-msgid "Wie Dashboard"
-msgstr "Comme le tableau de bord"
+msgid "Variante 1"
+msgstr "Variante 1"
+
+msgid "Variante 2"
+msgstr "Variante 2"
+
+msgid "Variante 3"
+msgstr "Variante 3"
 
 msgid "Weich"
 msgstr "Lisse"
@@ -1121,6 +1223,18 @@ msgstr "Début"
 
 msgid "Anteil"
 msgstr "Part"
+
+msgid "Vorzeitraum"
+msgstr "Période précédente"
+
+msgid "Höchster Wert"
+msgstr "Maximum"
+
+msgid "Tiefster Wert"
+msgstr "Minimum"
+
+msgid "Durchschnitt"
+msgstr "Moyenne"
 
 msgid "Warnung ab"
 msgstr "Alerte à partir de"
@@ -1235,8 +1349,8 @@ msgstr "Les derniers jobs avec leur statut"
 msgid "Laufende Jobs"
 msgstr "Jobs en cours"
 
-msgid "Was gerade läuft oder wartet"
-msgstr "Ce qui est en cours ou en attente"
+msgid "Laufende und wartende Jobs"
+msgstr "Jobs en cours et en attente"
 
 msgid "Schnellstart"
 msgstr "Démarrage rapide"
@@ -1259,14 +1373,20 @@ msgstr "Hôtes qui diffèrent du playbook"
 msgid "Nächste Zeitpläne"
 msgstr "Prochaines planifications"
 
-msgid "Welche Jobs als Nächstes starten"
-msgstr "Quels jobs démarrent ensuite"
+msgid "Nächste geplante Starts"
+msgstr "Prochains démarrages planifiés"
 
 msgid "Offene Freigaben"
 msgstr "Approbations en attente"
 
 msgid "Workflows, die auf eine Entscheidung warten"
 msgstr "Workflows en attente d'une décision"
+
+msgid "Kanban: offene Karten"
+msgstr "Kanban : cartes ouvertes"
+
+msgid "Überfällige zuerst, dann nach Termin und Priorität"
+msgstr "D’abord en retard, puis par échéance et priorité"
 
 msgid "Deine Projekte"
 msgstr "Vos projets"
@@ -1655,6 +1775,22 @@ msgstr "Connexion expirée, veuillez vous reconnecter"
 msgid "Für dieses Konto ist kein Security-Key registriert"
 msgstr "Aucune clé de sécurité n'est enregistrée pour ce compte"
 
+msgid "Passwort geändert. Andere Anmeldungen dieses Kontos sind beendet"
+msgstr ""
+"Mot de passe modifié. Les autres connexions de ce compte sont terminées"
+
+msgid "Authenticator"
+msgstr "Authenticator"
+
+msgid "Recovery-Code"
+msgstr "Code de récupération"
+
+msgid "Security-Key"
+msgstr "Clé de sécurité"
+
+msgid "Single Sign-on"
+msgstr "Authentification unique"
+
 #, python-format
 msgid "%(app)s Recovery-Codes für %(user)s"
 msgstr "Codes de récupération %(app)s pour %(user)s"
@@ -1843,6 +1979,13 @@ msgstr ""
 "Fichier de tasks/ sans .yml, p. ex. audit. Vide : main. Les defaults et vars"
 " du rôle s'appliquent"
 
+msgid ""
+"Zeigt nur die passenden Felder. Linux gilt für alle Distributionen (Debian, "
+"Ubuntu, RHEL, SUSE …). Gemischt zeigt alles"
+msgstr ""
+"Affiche seulement les champs utiles. Linux vaut pour toutes les "
+"distributions (Debian, Ubuntu, RHEL, SUSE …). Mixte affiche tout"
+
 msgid "Optional, z. B. web-0* oder web:!web-03"
 msgstr "Facultatif, p. ex. web-0* ou web:!web-03"
 
@@ -1870,14 +2013,23 @@ msgstr ""
 "Si un nom existe des deux côtés, la valeur ici l'emporte sur celle de "
 "l'environnement"
 
-msgid "Was ausführen"
-msgstr "Quoi exécuter"
+msgid "Anmeldung mit Benutzer und Passwort"
+msgstr "Connexion avec utilisateur et mot de passe"
+
+msgid ""
+"Credential eines Typs, der ansible_password setzt, z. B. «Windows (WinRM)»"
+msgstr ""
+"Identifiant d’un type qui définit ansible_password, p. ex. « Windows (WinRM)"
+" »"
+
+msgid "Allgemein"
+msgstr "Général"
 
 msgid "Playbook oder Rolle aus einem Repository"
 msgstr "Playbook ou rôle d'un dépôt"
 
-msgid "Wo und mit welcher Anmeldung"
-msgstr "Où et avec quelle connexion"
+msgid "Ziel und Anmeldung"
+msgstr "Cible et authentification"
 
 msgid "Hosts aus dem Inventory, Anmeldung per Credential"
 msgstr "Hôtes de l'inventaire, connexion via identifiant"
@@ -1929,9 +2081,6 @@ msgstr "Options d'exécution"
 
 msgid "Survey"
 msgstr "Survey"
-
-msgid "Keines"
-msgstr "Aucun"
 
 msgid "Bitte zuerst den SSH-Key für die Hosts wählen"
 msgstr "Choisissez d'abord la clé SSH pour les hôtes"
@@ -2034,6 +2183,12 @@ msgstr "Exécuter un playbook"
 msgid "Rolle ausführen"
 msgstr "Exécuter un rôle"
 
+msgid "Netzwerkgeräte"
+msgstr "Équipements réseau"
+
+msgid "Gemischt"
+msgstr "Mixte"
+
 msgid "Playbook"
 msgstr "Playbook"
 
@@ -2042,6 +2197,9 @@ msgstr "Rôle"
 
 msgid "Task-Datei der Rolle"
 msgstr "Fichier de tâches du rôle"
+
+msgid "Zielsystem"
+msgstr "Système cible"
 
 msgid "SSH-Key für die Hosts"
 msgstr "Clé SSH pour les hôtes"
@@ -2080,9 +2238,6 @@ msgid ""
 msgstr ""
 "Identifiants de types personnalisés, p. ex. pour une API ; leurs valeurs "
 "arrivent dans le job comme variables"
-
-msgid "Labels"
-msgstr "Labels"
 
 msgid "Zum Filtern in der Liste, durch Komma getrennt, z. B. linux, wartung"
 msgstr ""
@@ -2447,6 +2602,16 @@ msgstr "p. ex. 512Mi ou 2Gi"
 msgid "Das Projekt braucht mindestens einen Owner"
 msgstr "Le projet doit avoir au moins un owner"
 
+msgid "Der Kurzname stimmt nicht"
+msgstr "Le nom court est incorrect"
+
+msgid "Es laufen noch Jobs in diesem Projekt"
+msgstr "Des jobs sont encore en cours dans ce projet"
+
+#, python-format
+msgid "Projekt «%(name)s» gelöscht"
+msgstr "Projet «%(name)s» supprimé"
+
 #, python-format
 msgid "ansible.cfg ist ungültig: %(e)s"
 msgstr "ansible.cfg n’est pas valide : %(e)s"
@@ -2667,6 +2832,32 @@ msgstr "Motif d'hôtes invalide"
 msgid "Lege zuerst ein Inventory an"
 msgstr "Créez d'abord un inventaire"
 
+#, python-format
+msgid "%(n)s weiterer"
+msgid_plural "%(n)s weitere"
+msgstr[0] "%(n)s de plus"
+msgstr[1] "%(n)s de plus"
+
+#, python-format
+msgid "Nicht möglich: %(list)s"
+msgstr "Impossible : %(list)s"
+
+#, python-format
+msgid "Bitte 1 bis %(n)s Einträge auswählen"
+msgstr "Sélectionne de 1 à %(n)s entrées"
+
+#, python-format
+msgid "%(n)s Job gestartet"
+msgid_plural "%(n)s Jobs gestartet"
+msgstr[0] "%(n)s job lancé"
+msgstr[1] "%(n)s jobs lancés"
+
+#, python-format
+msgid "%(n)s Job wird gestoppt"
+msgid_plural "%(n)s Jobs werden gestoppt"
+msgstr[0] "%(n)s job en cours d’arrêt"
+msgstr[1] "%(n)s jobs en cours d’arrêt"
+
 msgid "Commit"
 msgstr "Commit"
 
@@ -2707,6 +2898,38 @@ msgid ""
 msgstr ""
 "Échec de la résolution DNS : indiquez ansible_host comme adresse IP ou FQDN "
 "dans l'inventaire"
+
+msgid ""
+"Kein Host passt zum Limit: Schreibweise mit dem Inventory vergleichen. «Aus "
+"Inventory wählen» beim Feld Limit zeigt die richtigen Namen"
+msgstr ""
+"Aucun hôte ne correspond à la limite : compare l’orthographe avec "
+"l’inventaire. « Choisir dans l’inventaire » près du champ Limit montre les "
+"bons noms"
+
+msgid ""
+"No route to host: Der Host ist ausgeschaltet, hat eine andere IP-Adresse "
+"oder eine Firewall lehnt ab"
+msgstr ""
+"No route to host : l’hôte est éteint, a une autre adresse IP ou un pare-feu "
+"refuse la connexion"
+
+msgid ""
+"WinRM über HTTPS (Port 5986) antwortet nicht. Zeigt «winrm enumerate "
+"winrm/config/listener» auf dem Server nur HTTP, im Inventory ansible_port: "
+"5985 setzen oder einen HTTPS-Listener einrichten"
+msgstr ""
+"WinRM via HTTPS (port 5986) ne répond pas. Si « winrm enumerate "
+"winrm/config/listener » sur le serveur n’affiche que HTTP, définis "
+"ansible_port: 5985 dans l’inventaire ou crée un listener HTTPS"
+
+msgid ""
+"WinRM lehnt die Anmeldung ab: Benutzer (DOMÄNE\\Benutzer) und Passwort im "
+"Credential prüfen, das Konto braucht Administratorrechte auf dem Server"
+msgstr ""
+"WinRM refuse la connexion : vérifie l’utilisateur (DOMAINE\\utilisateur) et "
+"le mot de passe dans l’identifiant ; le compte doit être administrateur du "
+"serveur"
 
 msgctxt "job output"
 msgid "Fehler"
@@ -2787,11 +3010,20 @@ msgstr "Le worker s'est arrêté pendant le job. Vérifiez l'état des hôtes"
 msgid "Der Job ist noch nicht beendet"
 msgstr "Le job n'est pas encore terminé"
 
+msgid "Das Repository wurde gelöscht, Rerun nicht möglich"
+msgstr "Le dépôt a été supprimé, relance impossible"
+
+msgid "Das Inventory wurde gelöscht, Rerun nicht möglich"
+msgstr "L’inventaire a été supprimé, relance impossible"
+
 msgid "Das Job-Template wurde gelöscht, Rerun nicht möglich"
 msgstr "Le modèle de job a été supprimé, relance impossible"
 
 msgid "Keine fehlgeschlagenen Hosts in diesem Job"
 msgstr "Aucun hôte en échec dans ce job"
+
+msgid "Der Job ist schon beendet"
+msgstr "Le job est déjà terminé"
 
 msgid "leerer Eintrag"
 msgstr "entrée vide"
@@ -2822,9 +3054,16 @@ msgstr "aucun moment correspondant dans les prochaines années"
 msgid "alle %(n)s Minuten"
 msgstr "toutes les %(n)s minutes"
 
+msgid "jede Stunde"
+msgstr "toutes les heures"
+
 #, python-format
 msgid "jede Stunde um :%(m)02d"
 msgstr "toutes les heures à :%(m)02d"
+
+#, python-format
+msgid "alle %(n)s Stunden"
+msgstr "toutes les %(n)s heures"
 
 #, python-format
 msgid "täglich um %(time)s"
@@ -2895,6 +3134,54 @@ msgstr "Antérieure ou égale à l'heure de début : se termine le lendemain"
 
 msgid "Ende"
 msgstr "Fin"
+
+msgid "Täglich"
+msgstr "Chaque jour"
+
+msgid "Monatlich"
+msgstr "Chaque mois"
+
+msgid "Mehrmals am Tag"
+msgstr "Plusieurs fois par jour"
+
+msgid "Rhythmus"
+msgstr "Fréquence"
+
+msgid "Tag im Monat"
+msgstr "Jour du mois"
+
+msgid "Uhrzeit"
+msgstr "Heure"
+
+msgid "Intervall"
+msgstr "Intervalle"
+
+msgid "Individuell"
+msgstr "Personnalisé"
+
+msgid "Bitte mindestens einen Tag wählen"
+msgstr "Veuillez choisir au moins un jour"
+
+msgid "Bitte eine Uhrzeit wählen"
+msgstr "Veuillez choisir une heure"
+
+msgid "Bitte ein Intervall wählen"
+msgstr "Veuillez choisir un intervalle"
+
+msgid "Nichts geändert"
+msgstr "Aucun changement"
+
+#, python-format
+msgid "%(n)s Zeitplan eingeschaltet"
+msgid_plural "%(n)s Zeitpläne eingeschaltet"
+msgstr[0] "%(n)s planification activée"
+msgstr[1] "%(n)s planifications activées"
+
+#, python-format
+msgid "%(n)s Zeitplan pausiert"
+msgid_plural "%(n)s Zeitpläne pausiert"
+msgstr[0] "%(n)s planification en pause"
+msgstr[1] "%(n)s planifications en pause"
 
 #, python-format
 msgid "Apply ist gesperrt durch die Sperrzeit «%(name)s»"
@@ -3594,8 +3881,16 @@ msgstr "YAML trop grand : plus de %(n)s valeurs (alias compris)"
 msgid "YAML zu tief verschachtelt: mehr als %(n)s Ebenen"
 msgstr "YAML trop imbriqué : plus de %(n)s niveaux"
 
+#, python-format
+msgid "YAML enthält einen ungültigen Wert: %(e)s"
+msgstr "Le YAML contient une valeur non valide : %(e)s"
+
 msgid "YAML zu gross: höchstens 1 MB"
 msgstr "YAML trop grand : 1 Mo au maximum"
+
+#, python-format
+msgid "«%(name)s» wird noch verwendet von: %(users)s"
+msgstr "«%(name)s» est encore utilisé par : %(users)s"
 
 msgid "Gruppe im Identity Provider"
 msgstr "Groupe dans le fournisseur d'identité"
@@ -3738,9 +4033,6 @@ msgstr "Action"
 msgid "Authenticator (TOTP)"
 msgstr "Authentificateur (TOTP)"
 
-msgid "Security-Key"
-msgstr "Clé de sécurité"
-
 msgid "Anmeldung über OIDC, den zweiten Faktor prüft der Anmeldedienst"
 msgstr "Connexion via OIDC, le service de connexion vérifie le second facteur"
 
@@ -3798,7 +4090,7 @@ msgid "Präfix"
 msgstr "Préfixe"
 
 msgid "Erstellt"
-msgstr "Créé"
+msgstr "Créée"
 
 msgid "Läuft ab"
 msgstr "Expire le"
@@ -3973,6 +4265,9 @@ msgstr "Rechercher"
 msgid "Suchen (Taste /)"
 msgstr "Rechercher (touche /)"
 
+msgid "Suchergebnisse"
+msgstr "Résultats de la recherche"
+
 msgid "Aktives Projekt"
 msgstr "Projet actif"
 
@@ -3988,12 +4283,117 @@ msgstr "Se déconnecter"
 msgid "Hauptnavigation"
 msgstr "Navigation principale"
 
+msgid "Menü schliessen"
+msgstr "Fermer le menu"
+
 msgid "Bestätigen"
 msgstr "Confirmer"
+
+msgid "Schliessen"
+msgstr "Fermer"
 
 #, python-format
 msgid "Angemeldet als %(user)s"
 msgstr "Connecté en tant que %(user)s"
+
+msgid ""
+"Karten mit der Maus in eine andere Spalte ziehen oder mit den Pfeilen "
+"verschieben. In jeder Spalte steht das Wichtigste oben"
+msgstr ""
+"Faites glisser les cartes vers une autre colonne ou déplacez-les avec les "
+"flèches. Dans chaque colonne, le plus important est en haut"
+
+msgid "Nach Person filtern"
+msgstr "Filtrer par personne"
+
+msgid "Meine Karten"
+msgstr "Mes cartes"
+
+msgid "Karten filtern"
+msgstr "Filtrer les cartes"
+
+msgid "Neue Karte"
+msgstr "Nouvelle carte"
+
+msgid "Die Karte konnte nicht verschoben werden"
+msgstr "La carte n’a pas pu être déplacée"
+
+msgid "Höchstzahl ändern"
+msgstr "Modifier la limite"
+
+msgid "Höchstens gleichzeitig"
+msgstr "Maximum à la fois"
+
+msgid "0 = ohne Grenze"
+msgstr "0 = sans limite"
+
+msgid "Karte hinzufügen"
+msgstr "Ajouter une carte"
+
+#, python-format
+msgid "Neue Karte in «%(c)s»"
+msgstr "Nouvelle carte dans «%(c)s»"
+
+msgid "Checkliste"
+msgstr "Liste de contrôle"
+
+msgid "Priorität hoch"
+msgstr "Priorité haute"
+
+msgid "Priorität tief"
+msgstr "Priorité basse"
+
+msgid "Überfällig"
+msgstr "En retard"
+
+msgid "In dieser Spalte seit"
+msgstr "Dans cette colonne depuis"
+
+#, python-format
+msgid "%(n)s Tag"
+msgid_plural "%(n)s Tage"
+msgstr[0] "%(n)s jour"
+msgstr[1] "%(n)s jours"
+
+msgid "Kommentare"
+msgstr "Commentaires"
+
+msgid "Eine Spalte zurück"
+msgstr "Une colonne en arrière"
+
+msgid "Eine Spalte weiter"
+msgstr "Une colonne en avant"
+
+msgid "Keine Karten"
+msgstr "Aucune carte"
+
+#, python-format
+msgid "und %(n)s ältere"
+msgid_plural "und %(n)s ältere"
+msgstr[0] "et %(n)s plus anciennes"
+msgstr[1] "et %(n)s plus anciennes"
+
+msgid "Karte"
+msgstr "Carte"
+
+#, python-format
+msgid "Karte «%(title)s» löschen?"
+msgstr "Supprimer la carte «%(title)s» ?"
+
+msgid "Schritt hinzufügen"
+msgstr "Ajouter une étape"
+
+msgid "Aus Job"
+msgstr "Du job"
+
+msgid "Kommentar löschen?"
+msgstr "Supprimer le commentaire ?"
+
+msgid "Kommentar schreiben"
+msgstr "Écrire un commentaire"
+
+msgid "Senden"
+msgstr "Envoyer"
 
 #, python-format
 msgid "behoben in %(v)s"
@@ -4088,9 +4488,6 @@ msgstr "Projet %(name)s"
 msgid "Typ %(t)s"
 msgstr "Type %(t)s"
 
-msgid "Eigene Typen"
-msgstr "Types personnalisés"
-
 msgid "Geheimnisse werden verschlüsselt gespeichert und nie wieder angezeigt"
 msgstr "Les secrets sont enregistrés chiffrés et ne sont jamais réaffichés"
 
@@ -4160,6 +4557,9 @@ msgstr ""
 "Un type définit des champs (p. ex. URL et jeton) et comment les valeurs "
 "arrivent dans le job : variables d'environnement ou variables"
 
+msgid "Hier ein Widget hinzufügen"
+msgstr "Ajouter un widget ici"
+
 msgid "Nicht gespeicherte Änderungen verwerfen?"
 msgstr "Abandonner les modifications non enregistrées ?"
 
@@ -4210,20 +4610,17 @@ msgstr "Thème"
 msgid "Kein Treffer"
 msgstr "Aucun résultat"
 
-msgid "Schliessen"
-msgstr "Fermer"
-
 msgid "Darstellung"
 msgstr "Affichage"
-
-msgid "Titel"
-msgstr "Titre"
 
 msgid "Diagrammtyp"
 msgstr "Type de graphique"
 
 msgid "Alle Projekte"
 msgstr "Tous les projets"
+
+msgid "Wie Dashboard"
+msgstr "Comme le tableau de bord"
 
 msgid "Text"
 msgstr "Texte"
@@ -4246,8 +4643,21 @@ msgstr "Statut uniquement"
 msgid "Nur Modus"
 msgstr "Mode uniquement"
 
+msgid "Host enthält"
+msgstr "L'hôte contient"
+
 msgid "Aussehen"
 msgstr "Style"
+
+msgid "Variante"
+msgstr "Variante"
+
+msgid ""
+"Automatisch wechselt die Darstellung ab, wenn derselbe Diagrammtyp mehrmals "
+"auf dem Dashboard steht"
+msgstr ""
+"Automatique alterne le style quand le même type de graphique apparaît "
+"plusieurs fois sur le tableau de bord"
 
 msgid "Leitfarbe"
 msgstr "Couleur principale"
@@ -4332,8 +4742,8 @@ msgstr "Nouveau tableau de bord"
 msgid "Dashboards"
 msgstr "Tableaux de bord"
 
-msgid "Womit möchtest du beginnen? Danach lässt sich alles ändern"
-msgstr "Par quoi voulez-vous commencer ? Tout reste modifiable ensuite"
+msgid "Vorlage wählen. Danach lässt sich alles ändern"
+msgstr "Choisissez un modèle. Tout reste modifiable ensuite"
 
 msgid "Datei wählen"
 msgstr "Choisir un fichier"
@@ -4349,6 +4759,15 @@ msgstr ""
 
 msgid "Laden"
 msgstr "Charger"
+
+msgid "Alle Jobs"
+msgstr "Tous les jobs"
+
+msgid "Alle Modi"
+msgstr "Tous les modes"
+
+msgid "Suche zurücksetzen"
+msgstr "Réinitialiser la recherche"
 
 msgid "Filter entfernen"
 msgstr "Retirer le filtre"
@@ -4381,6 +4800,24 @@ msgstr "En attente depuis"
 msgid "Keine offenen Freigaben"
 msgstr "Aucune approbation en attente"
 
+msgid "offen"
+msgstr "ouvertes"
+
+msgid "überfällig"
+msgstr "en retard"
+
+#, python-format
+msgid "und %(n)s weitere"
+msgid_plural "und %(n)s weitere"
+msgstr[0] "et %(n)s de plus"
+msgstr[1] "et %(n)s de plus"
+
+msgid "Alles in Ordnung"
+msgstr "Tout va bien"
+
+msgid "Keine offenen Karten"
+msgstr "Aucune carte ouverte"
+
 msgid "Keine Daten im Zeitraum"
 msgstr "Aucune donnée sur la période"
 
@@ -4404,9 +4841,6 @@ msgstr "tous échoués"
 
 msgid "Wartend"
 msgstr "En attente"
-
-msgid "Alles in Ordnung"
-msgstr "Tout va bien"
 
 msgid "Kein Drift"
 msgstr "Aucune dérive"
@@ -4925,6 +5359,38 @@ msgstr ""
 msgid "Neue Codes erzeugen"
 msgstr "Générer de nouveaux codes"
 
+msgid "Passwort ändern"
+msgstr "Changer le mot de passe"
+
+msgid ""
+"Danach sind alle anderen Anmeldungen dieses Kontos beendet, diese hier "
+"bleibt"
+msgstr ""
+"Toutes les autres connexions de ce compte sont ensuite terminées, celle-ci "
+"reste"
+
+msgid "Letzte Anmeldungen"
+msgstr "Dernières connexions"
+
+msgid ""
+"Die letzten Anmeldungen mit deinem Konto. Erkennst du eine nicht, ändere "
+"sofort dein Passwort und melde dich bei der Administration"
+msgstr ""
+"Les dernières connexions à ton compte. Si tu n’en reconnais pas une, change "
+"tout de suite ton mot de passe et préviens l’administration"
+
+msgid "Faktor"
+msgstr "Facteur"
+
+msgid "IP-Adresse"
+msgstr "Adresse IP"
+
+msgid "Angemeldet"
+msgstr "Connecté"
+
+msgid "Faktor falsch"
+msgstr "Facteur incorrect"
+
 msgid ""
 "Scanne den QR-Code mit deinem Authenticator und gib den TOTP-Code ein. Erst "
 "danach ist die Registrierung aktiv"
@@ -4967,9 +5433,6 @@ msgstr "ou avec un code"
 
 msgid "Code aus der Authenticator-App"
 msgstr "Code de l’application d’authentification"
-
-msgid "Recovery-Code"
-msgstr "Code de récupération"
 
 msgid "Code bestätigen"
 msgstr "Confirmer le code"
@@ -5075,12 +5538,6 @@ msgstr[0] "%(n)s rôle"
 msgstr[1] "%(n)s rôles"
 
 #, python-format
-msgid "%(n)s Tag"
-msgid_plural "%(n)s Tags"
-msgstr[0] "%(n)s tag"
-msgstr[1] "%(n)s tags"
-
-#, python-format
 msgid "%(n)s fehlende Rolle"
 msgid_plural "%(n)s fehlende Rollen"
 msgstr[0] "%(n)s rôle manquant"
@@ -5107,6 +5564,15 @@ msgstr "Tags du dépôt"
 msgid "Aus Repository wählen"
 msgstr "Choisir dans le dépôt"
 
+#, python-brace-format
+msgid "Benutzt Linux-Module ({m}), die auf Windows nicht laufen"
+msgstr "Utilise des modules Linux ({m}) qui ne fonctionnent pas sous Windows"
+
+#, python-brace-format
+msgid "Benutzt Windows-Module ({m}), die nur auf Windows laufen"
+msgstr ""
+"Utilise des modules Windows ({m}) qui ne fonctionnent que sous Windows"
+
 msgid "Nicht im Repository gefunden"
 msgstr "Introuvable dans le dépôt"
 
@@ -5117,8 +5583,8 @@ msgstr "Groupes et hôtes de %(name)s"
 msgid "Aus Inventory wählen"
 msgstr "Choisir dans l'inventaire"
 
-msgid "Gruppen"
-msgstr "Groupes"
+msgid "Ohne Gruppe"
+msgstr "Sans groupe"
 
 msgid ""
 "Check-Mode (--check --diff), ändert nichts. Zuerst die Fragen beantworten"
@@ -5260,6 +5726,9 @@ msgstr "Nouveau projet"
 msgid "Du wirst automatisch Owner des Projekts"
 msgstr "Vous devenez automatiquement owner du projet"
 
+msgid "Projekt bearbeiten"
+msgstr "Modifier le projet"
+
 msgid "Mitglieder"
 msgstr "Membres"
 
@@ -5270,8 +5739,8 @@ msgstr "Retirer %(username)s du projet ?"
 msgid "Mitglied speichern"
 msgstr "Enregistrer le membre"
 
-msgid "Fehlt jemand in der Liste?"
-msgstr "Quelqu'un manque dans la liste ?"
+msgid "Person nicht in der Liste"
+msgstr "Personne absente de la liste"
 
 #, python-format
 msgid ""
@@ -5303,6 +5772,28 @@ msgstr "en plus modifier les modèles de job, inventaires et identifiants"
 
 msgid "zusätzlich Mitglieder verwalten und das Projekt löschen"
 msgstr "en plus gérer les membres et supprimer le projet"
+
+msgid "Projekt löschen"
+msgstr "Supprimer le projet"
+
+#, python-format
+msgid ""
+"Projekt «%(name)s» endgültig löschen? Job-Templates, Inventories, "
+"Credentials, Zeitpläne und alle Jobs gehen verloren"
+msgstr ""
+"Supprimer définitivement le projet «%(name)s» ? Modèles, inventaires, "
+"identifiants, planifications et tous les jobs seront perdus"
+
+msgid ""
+"Löscht auch alle Job-Templates, Inventories, Credentials, Zeitpläne und Jobs"
+" dieses Projekts. Das lässt sich nur mit einem Backup rückgängig machen"
+msgstr ""
+"Supprime aussi tous les modèles, inventaires, identifiants, planifications "
+"et jobs de ce projet. Seule une sauvegarde permet de revenir en arrière"
+
+#, python-format
+msgid "Zur Bestätigung «%(slug)s» eingeben"
+msgstr "Saisissez «%(slug)s» pour confirmer"
 
 msgid "Jedes Projekt hat eigene Mitglieder, Rollen und Credentials"
 msgstr "Chaque projet a ses propres membres, rôles et identifiants"
@@ -5486,12 +5977,6 @@ msgid_plural "%(n)s Hinweise"
 msgstr[0] "%(n)s remarque"
 msgstr[1] "%(n)s remarques"
 
-#, python-format
-msgid "%(n)s weiterer"
-msgid_plural "%(n)s weitere"
-msgstr[0] "%(n)s de plus"
-msgstr[1] "%(n)s de plus"
-
 msgid "Links eine Datei anklicken, um sie anzusehen"
 msgstr "Cliquez sur un fichier à gauche pour l’afficher"
 
@@ -5534,8 +6019,36 @@ msgstr ""
 "Connecte le dépôt Git contenant tes playbooks. Ses playbooks et rôles seront"
 " ensuite proposés"
 
-msgid "Was ist schiefgelaufen"
-msgstr "Ce qui a échoué"
+msgid "Jobs stoppen"
+msgstr "Arrêter les jobs"
+
+msgid ""
+"Diese Jobs werden abgebrochen. Bereits ausgeführte Tasks werden nicht "
+"zurückgenommen"
+msgstr ""
+"Ces jobs seront annulés. Les tâches déjà exécutées ne sont pas annulées"
+
+msgid "Stoppen"
+msgstr "Arrêter"
+
+msgid "Stop"
+msgstr "Arrêter"
+
+msgid "Jobs erneut starten"
+msgstr "Relancer les jobs"
+
+msgid ""
+"Diese Jobs starten mit denselben Einstellungen neu. Mit Apply werden die "
+"Änderungen auf den Hosts wirklich durchgeführt"
+msgstr ""
+"Ces jobs redémarrent avec les mêmes paramètres. Avec Apply, les "
+"modifications sont réellement effectuées sur les hôtes"
+
+msgid "Rerun"
+msgstr "Relancer"
+
+msgid "Fehlerursachen"
+msgstr "Causes de l’échec"
 
 msgid ""
 "Ein Klick auf einen Eintrag zeigt die Stelle im Job-Output. Fehler, die das "
@@ -5600,6 +6113,16 @@ msgid "ansible-lint prüft nur den Code, auf den Hosts lief nichts"
 msgstr ""
 "ansible-lint vérifie seulement le code, rien n’a été exécuté sur les hôtes"
 
+#, python-format
+msgid "Job #%(n)s auswählen"
+msgstr "Sélectionner le job n° %(n)s"
+
+msgid "Kanban-Karte zu diesem Job anlegen"
+msgstr "Créer une carte Kanban pour ce job"
+
+msgid "Kanban-Karte anlegen"
+msgstr "Créer une carte Kanban"
+
 msgid "Mit dem letzten erfolgreichen Job davor vergleichen"
 msgstr "Comparer avec le dernier job réussi précédent"
 
@@ -5617,14 +6140,8 @@ msgstr ""
 "Le job #%(n)s va être interrompu. Les tâches déjà exécutées ne sont pas "
 "annulées, les hôtes peuvent rester dans un état intermédiaire"
 
-msgid "Stoppen"
-msgstr "Arrêter"
-
 msgid "Wird abgebrochen"
 msgstr "Interruption en cours"
-
-msgid "Stop"
-msgstr "Arrêter"
 
 msgid "Rerun mit Apply"
 msgstr "Relancer en mode Appliquer"
@@ -5636,9 +6153,6 @@ msgid ""
 msgstr ""
 "Le job #%(n)s sera relancé avec les mêmes paramètres en mode Appliquer. Les "
 "modifications seront réellement effectuées sur les hôtes"
-
-msgid "Rerun"
-msgstr "Relancer"
 
 msgid "Neuer Job mit denselben Einstellungen, dieser bleibt in der Historie"
 msgstr ""
@@ -5776,6 +6290,9 @@ msgstr "Seulement changed et failed"
 msgid "Auto-Scroll"
 msgstr "Défilement auto"
 
+msgid "Im Browser melden, wenn ein Job fertig ist"
+msgstr "Notifier dans le navigateur quand un job est terminé"
+
 msgid "Ganzen Output kopieren"
 msgstr "Copier toute la sortie"
 
@@ -5840,9 +6357,6 @@ msgid_plural "%(n)s Fehler als gelesen markieren"
 msgstr[0] "Marquer %(n)s échec comme lu"
 msgstr[1] "Marquer %(n)s échecs comme lus"
 
-msgid "Alle Modi"
-msgstr "Tous les modes"
-
 msgid "Suche leeren"
 msgstr "Effacer la recherche"
 
@@ -5876,17 +6390,43 @@ msgstr ""
 msgid "Zu den Job-Templates"
 msgstr "Vers les modèles de job"
 
-msgid "Nächste Termine"
-msgstr "Prochaines exécutions"
+#, python-format
+msgid "Startet nicht: gesperrt durch «%(name)s»"
+msgstr "Ne démarre pas : bloqué par «%(name)s»"
 
-msgid "Passt der Zustand der Hosts noch zum Playbook?"
-msgstr "L'état des hôtes correspond-il encore au playbook ?"
+msgid "Startet gleichzeitig mit einem anderen Job auf demselben Inventory"
+msgstr "Démarre en même temps qu'un autre job sur le même inventaire"
 
 msgid "Zeitpläne"
 msgstr "Planifications"
 
-msgid "Was ist Drift?"
-msgstr "Qu'est-ce que le drift ?"
+msgid ""
+"Job-Templates automatisch starten. Im Check-Mode erkennt Tachyon Drift: "
+"Hosts, deren Ist-Zustand vom Playbook abweicht"
+msgstr ""
+"Lancer les modèles de job automatiquement. En mode check, Tachyon détecte la"
+" dérive : les hôtes dont l'état réel s'écarte du playbook"
+
+msgid "Ansicht"
+msgstr "Affichage"
+
+msgid "Liste"
+msgstr "Liste"
+
+msgid "Woche"
+msgstr "Semaine"
+
+msgid "Neuer Zeitplan"
+msgstr "Nouvelle planification"
+
+msgid "Nächste Termine"
+msgstr "Prochaines exécutions"
+
+msgid "Hosts, deren Zustand vom Playbook abweicht"
+msgstr "Hôtes dont l’état diffère du playbook"
+
+msgid "Begriff «Drift»"
+msgstr "À propos de la dérive"
 
 msgid ""
 "Ein Playbook beschreibt, wie ein Host aussehen soll. Drift bedeutet: Der "
@@ -5963,18 +6503,18 @@ msgid "Drift braucht ein Job-Template, das regelmässig im Check-Mode läuft"
 msgstr ""
 "La dérive nécessite un modèle de job exécuté régulièrement en mode check"
 
-msgid ""
-"Job-Templates automatisch starten. Im Check-Mode erkennt Tachyon Drift: "
-"Hosts, deren Ist-Zustand vom Playbook abweicht"
-msgstr ""
-"Lancer les modèles de job automatiquement. En mode check, Tachyon détecte la"
-" dérive : les hôtes dont l'état réel s'écarte du playbook"
-
-msgid "Neuer Zeitplan"
-msgstr "Nouvelle planification"
+#, python-format
+msgid "Zeitplan %(name)s (%(cron)s) auswählen"
+msgstr "Sélectionner la planification %(name)s (%(cron)s)"
 
 msgid "Zeitplan löschen?"
 msgstr "Supprimer la planification ?"
+
+msgid "Pausieren"
+msgstr "Mettre en pause"
+
+msgid "Einschalten"
+msgstr "Activer"
 
 msgid ""
 "Guter Anfang: jede Nacht ein Job im Check-Mode. Er ändert nichts und zeigt "
@@ -6024,6 +6564,30 @@ msgstr "Supprimer la plage horaire « %(name)s » ?"
 
 msgid "Keine Zeitfenster: Apply ist jederzeit erlaubt"
 msgstr "Aucune plage horaire : Apply est autorisé à tout moment"
+
+msgid "Diese Woche"
+msgstr "Cette semaine"
+
+msgid "Vorige Woche"
+msgstr "Semaine précédente"
+
+msgid "Nächste Woche"
+msgstr "Semaine suivante"
+
+msgid "In dieser Woche startet kein Zeitplan"
+msgstr "Aucune planification ne démarre cette semaine"
+
+msgid "Mehrmals"
+msgstr "Répété"
+
+msgid "Keine Starts"
+msgstr "Aucun démarrage"
+
+msgid "Startet nicht, Apply ist dann gesperrt"
+msgstr "Ne démarre pas, apply est bloqué à ce moment"
+
+msgid "Gleichzeitig mit einem anderen Job auf demselben Inventory"
+msgstr "En même temps qu'un autre job sur le même inventaire"
 
 msgid "Zeitfenster"
 msgstr "Plage horaire"
@@ -6159,6 +6723,28 @@ msgstr "YAML valide"
 msgid "Prüfung nicht erreichbar"
 msgstr "Vérification injoignable"
 
+#, python-brace-format
+msgid "{n} ausgewählt"
+msgstr "{n} sélectionnés"
+
+#, python-brace-format
+msgid "{n} weiterer"
+msgstr "{n} de plus"
+
+#, python-brace-format
+msgid "{n} weitere"
+msgstr "{n} de plus"
+
+msgid ""
+"Meldungen sind im Browser gesperrt. Erlaube sie in den Einstellungen der "
+"Seite"
+msgstr ""
+"Les notifications sont bloquées dans le navigateur. Autorise-les dans les "
+"paramètres du site"
+
+msgid "Hosts der Gruppe anzeigen"
+msgstr "Afficher les hôtes du groupe"
+
 msgid "Wechseln"
 msgstr "Changer"
 
@@ -6167,6 +6753,16 @@ msgstr "Épingler en haut"
 
 msgid "Oben anheften oder lösen"
 msgstr "Épingler en haut ou détacher"
+
+msgid "Starten"
+msgstr "Lancer"
+
+msgid "Alle Treffer"
+msgstr "Tous les résultats"
+
+#, python-format
+msgid "Nichts gefunden für «%(query)s»"
+msgstr "Rien trouvé pour « %(query)s »"
 
 msgid "Eigenen Zeitraum wählen"
 msgstr "Choisir une période"
@@ -6186,6 +6782,9 @@ msgstr "Aide"
 msgid "Wie die Teile zusammenhängen und wer was darf"
 msgstr "Comment les éléments s'articulent et qui peut faire quoi"
 
+msgid "Anleitung auf GitHub (Englisch)"
+msgstr "Guide sur GitHub (anglais)"
+
 msgid "So entsteht ein Job"
 msgstr "Comment naît un job"
 
@@ -6199,17 +6798,17 @@ msgstr ""
 msgid "Playbooks und Rollen aus Git"
 msgstr "Playbooks et rôles depuis Git"
 
-msgid "Welche Hosts"
-msgstr "Quels hôtes"
+msgid "Hosts und Gruppen"
+msgstr "Hôtes et groupes"
 
-msgid "Wie anmelden (SSH-Key, Passwort, Vault)"
-msgstr "Comment se connecter (clé SSH, mot de passe, vault)"
+msgid "Anmeldung mit SSH-Key, Passwort oder Vault"
+msgstr "Authentification par clé SSH, mot de passe ou Vault"
 
 msgid "Gemeinsame Variablen, optional"
 msgstr "Variables partagées, facultatif"
 
-msgid "Was, wo, wie: startbereit"
-msgstr "Quoi, où, comment : prêt à lancer"
+msgid "Playbook, Inventory und Zugangsdaten, startbereit"
+msgstr "Playbook, inventaire et identifiants, prêt à démarrer"
 
 msgid "Ein Lauf mit Output und Ergebnis pro Host"
 msgstr "Une exécution avec sortie et résultat par hôte"
@@ -6385,8 +6984,8 @@ msgstr "dans le projet %(name)s"
 msgid "%(done)s von %(total)s erledigt"
 msgstr "%(done)s sur %(total)s faits"
 
-msgid "Wie hängt alles zusammen?"
-msgstr "Comment tout s'articule ?"
+msgid "Überblick"
+msgstr "Vue d’ensemble"
 
 msgid "Fortschritt"
 msgstr "Progression"
@@ -6433,9 +7032,6 @@ msgstr "Composant"
 msgid "Lizenz"
 msgstr "Licence"
 
-msgid "Wofür"
-msgstr "Usage"
-
 #, python-format
 msgid ""
 "Ansible ist eine Marke von Red Hat, Inc. %(APP_NAME)s ist ein unabhängiges "
@@ -6443,9 +7039,6 @@ msgid ""
 msgstr ""
 "Ansible est une marque de Red Hat, Inc. %(APP_NAME)s est un projet "
 "indépendant"
-
-msgid "Suchergebnisse"
-msgstr "Résultats de la recherche"
 
 msgid "Name eines Templates, Hosts, Inventories … oder #Jobnummer"
 msgstr "Nom d’un template, hôte, inventaire … ou #numéro de job"
@@ -6456,10 +7049,6 @@ msgstr "Terme de recherche"
 #, python-format
 msgid "Bitte mindestens %(min_length)s Zeichen eingeben"
 msgstr "Veuillez saisir au moins %(min_length)s caractères"
-
-#, python-format
-msgid "Nichts gefunden für «%(query)s»"
-msgstr "Rien trouvé pour « %(query)s »"
 
 #, python-format
 msgid "erste %(n)s"
@@ -6541,6 +7130,15 @@ msgstr ""
 "authentification de base, n'importe quel utilisateur avec le secret comme "
 "mot de passe."
 
+msgid "Ablauf im Überblick"
+msgstr "Déroulement"
+
+msgid "Startet einen Job und wartet auf das Ergebnis"
+msgstr "Lance un job et attend le résultat"
+
+msgid "Wartet, bis ein Maintainer oder Owner zustimmt"
+msgstr "Attend qu'un maintainer ou owner approuve"
+
 msgid "Workflow abbrechen"
 msgstr "Annuler le workflow"
 
@@ -6587,11 +7185,28 @@ msgid "Workflows"
 msgstr "Workflows"
 
 msgid ""
+"Die obere Linie läuft, solange alles erfolgreich ist. Nach einem Fehler geht"
+" es auf der unteren Linie weiter"
+msgstr ""
+"La ligne du haut s'exécute tant que tout réussit. Après une erreur, la suite"
+" se fait sur la ligne du bas"
+
+msgid ""
 "Laufen nacheinander. Nach einem Fehler mit «Workflow stoppen» laufen nur "
 "noch Schritte «nach einem Fehler» und «immer»"
 msgstr ""
 "S'exécutent l'un après l'autre. Après un échec avec « arrêter le workflow »,"
 " seules les étapes « après un échec » et « toujours » s'exécutent"
+
+msgid "Der Schritt konnte nicht verschoben werden"
+msgstr "L'étape n'a pas pu être déplacée"
+
+#, python-format
+msgid "%(name)s verschieben: ziehen oder Pfeiltasten"
+msgstr "Déplacer %(name)s : glisser ou touches fléchées"
+
+msgid "Ziehen oder Pfeiltasten"
+msgstr "Glisser ou touches fléchées"
 
 #, python-format
 msgid "Frist %(n)s Stunde"
@@ -6614,15 +7229,6 @@ msgstr "Supprimer l'étape ?"
 msgid "Noch keine Schritte"
 msgstr "Pas encore d'étapes"
 
-msgid "Schritt hinzufügen"
-msgstr "Ajouter une étape"
-
-msgid "Startet einen Job und wartet auf das Ergebnis"
-msgstr "Lance un job et attend le résultat"
-
-msgid "Wartet, bis ein Maintainer oder Owner zustimmt"
-msgstr "Attend qu'un maintainer ou owner approuve"
-
 msgid ""
 "Job-Templates und Freigaben nacheinander ausführen, zum Beispiel Check-Mode,"
 " Freigabe, Apply"
@@ -6642,9 +7248,6 @@ msgid ""
 msgstr ""
 "« %(name)s » va être lancé. Les job templates s'exécutent avec leurs valeurs"
 " par défaut"
-
-msgid "Starten"
-msgstr "Lancer"
 
 msgid "Workflow löschen? Der Verlauf bleibt erhalten"
 msgstr "Supprimer le workflow ? L'historique est conservé"
@@ -6741,6 +7344,27 @@ msgstr ""
 
 msgid "Seite abgelaufen"
 msgstr "Page expirée"
+
+msgid "Angelegt"
+msgstr "Créé"
+
+msgid "Gespeichert"
+msgstr "Enregistré"
+
+msgid "Gelöscht"
+msgstr "Supprimé"
+
+#, python-format
+msgid "«%(name)s» angelegt"
+msgstr "«%(name)s» créé"
+
+#, python-format
+msgid "«%(name)s» gespeichert"
+msgstr "«%(name)s» enregistré"
+
+#, python-format
+msgid "«%(name)s» gelöscht"
+msgstr "«%(name)s» supprimé"
 
 #, python-format
 msgid "%(n)s fehlgeschlagener Job in 24 h"

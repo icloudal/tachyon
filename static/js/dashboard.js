@@ -2,35 +2,89 @@
 (function () {
   "use strict";
 
-  var COLS = 12, MAX_H = 16, ROW = 44, GAP = 12;
+  var COLS = 24, MAX_H = 40, ROW = 16, GAP = 12;
+  var SLOT_W = 3, SLOT_H = 4;  // kleinstes Widget (Zahl)
 
-  var PART = { 3: "¼ · ", 4: "⅓ · ", 6: "½ · ", 8: "⅔ · ", 9: "¾ · ", 12: "1/1 · " };  // Anteil an der Breite
+  var PART = { 3: "⅛ · ", 4: "⅙ · ", 6: "¼ · ", 8: "⅓ · ", 12: "½ · ", 16: "⅔ · ", 18: "¾ · ", 24: "1/1 · " };  // Anteil an der Breite
+
+  function word(key, fallback) {
+    var el = document.getElementById("i18n");
+    return (el && el.getAttribute("data-" + key)) || fallback;
+  }
 
   function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
 
   var TV_REFRESH = 60;
 
   // ---- Listen passend zur Höhe des Widgets: überzählige Zeilen ausblenden statt innen scrollen
-  var COUNTED = ["fix", "hosts", "running", "approvals", "drift", "projects", "chart"];  // hier zählt, was fehlt
+  var COUNTED = ["fix", "hosts", "running", "approvals", "drift", "projects", "cards", "chart"];  // hier zählt, was fehlt
+  // Punkte nur, wenn jeder genug Abstand hat, sonst verdecken sie die Linie. Beschriftungen, die sich berühren, weglassen
+  function tidy(body) {
+    body.querySelectorAll(".trend-dots, .chart-dots").forEach(function (box) {
+      var xs = Array.prototype.map.call(box.querySelectorAll("circle"), function (c) { return parseFloat(c.getAttribute("cx")); });
+      var steps = xs.filter(function (x, i) { return xs.indexOf(x) === i; }).length;
+      box.classList.toggle("is-dense", steps > 1 && box.getBoundingClientRect().width / steps < 34);
+    });
+    // Legende auf mehreren Zeilen nimmt in einem kleinen Widget dem Diagramm den Platz weg: dann nur im Tooltip
+    var legend = body.querySelector(".chart-legend");
+    if (legend) {
+      legend.classList.remove("is-off");
+      var li = legend.querySelectorAll("li"), many = li.length && li[li.length - 1].offsetTop - li[0].offsetTop > 4;
+      legend.classList.toggle("is-off", !!many && !body.querySelector(".lg-right") && legend.offsetHeight > body.clientHeight * 0.17);
+    }
+    body.querySelectorAll(".trend-axis").forEach(function (axis) {
+      var all = Array.prototype.slice.call(axis.children), left = Infinity;
+      all.forEach(function (s) { s.classList.remove("is-tight"); });
+      function ink(s) { var r = document.createRange(); r.selectNodeContents(s); return r.getBoundingClientRect(); }
+      all.reverse().forEach(function (s) {
+        if (!s.textContent.trim() || window.getComputedStyle(s).visibility === "hidden") { return; }
+        var r = ink(s);
+        if (r.right > left - 6) { s.classList.add("is-tight"); } else { left = r.left; }
+      });
+    });
+  }
   function fit(el) {
     var body = el.querySelector(".dash-body"), old = el.querySelector(".dash-more");
     if (!body) { return; }
+    var name = el.querySelector(".card-head h2");
+    body.querySelectorAll(".dash-table td").forEach(function (c) { if (c.scrollWidth > c.clientWidth + 1) { c.title = c.textContent.trim().replace(/\s+/g, " "); } });
+    if (name) { if (name.scrollWidth > name.clientWidth + 1) { name.title = name.textContent.trim(); } else { name.removeAttribute("title"); } }
+    tidy(body);
     if (old) { old.remove(); }
-    el.classList.remove("has-more");
+    el.classList.remove("has-more", "is-all");
     var rows = Array.prototype.slice.call(body.querySelectorAll("tbody > tr, ul:not(.chart-legend):not(.donut-legend) > li, ol > li, .tl-row:not(.tl-axis)"));
     rows.forEach(function (r) { r.classList.remove("is-over"); });
-    if (rows.length < 2 || window.matchMedia("(max-width: 760px)").matches || body.scrollHeight <= body.clientHeight + 1) { return; }
-    // «+3» braucht unten eine eigene Zeile, darum vor dem Messen reservieren
+    if (rows.length < 2 || window.matchMedia("(max-width: 760px)").matches) { return; }
     var counted = COUNTED.indexOf(el.getAttribute("data-type")) >= 0, note = body.querySelector(".table-note");
+    var clear = !note || rows[rows.length - 1].getBoundingClientRect().bottom <= note.getBoundingClientRect().top + 1;
+    if (clear && body.scrollHeight <= body.clientHeight + 1) { return; }
+    // «+3» braucht unten eine eigene Zeile, darum vor dem Messen reservieren
     el.classList.toggle("has-more", counted);
     // Halbieren statt Zeile für Zeile, das spart Layout-Durchläufe
     var lo = 1, hi = rows.length;
-    function keep(n) { rows.forEach(function (r, i) { r.classList.toggle("is-over", i >= n); }); return body.scrollHeight <= body.clientHeight + 1; }
+    function keep(n) {
+      rows.forEach(function (r, i) { r.classList.toggle("is-over", i >= n); });
+      if (body.scrollHeight > body.clientHeight + 1) { return false; }
+      // Zeilen dürfen auch nicht in den Platz ragen, der für «+3» frei bleibt
+      var b = body.getBoundingClientRect(), z = b.width / body.offsetWidth || 1, last = rows[n - 1].getBoundingClientRect();
+      return !counted || last.bottom <= b.bottom - (parseFloat(window.getComputedStyle(body).paddingBottom) - 6) * z;
+    }
     while (lo < hi) { var mid = Math.ceil((lo + hi) / 2); if (keep(mid)) { lo = mid; } else { hi = mid - 1; } }
     keep(lo);
     if (counted) {
-      var more = document.createElement("span");
-      more.className = "dash-more"; more.textContent = "+" + (rows.length - lo + (note ? parseInt((/\d+/.exec(note.textContent) || ["0"])[0], 10) : 0));
+      var left = rows.length - lo + (note ? parseInt((/\d+/.exec(note.textContent) || ["0"])[0], 10) : 0);
+      var more = document.createElement("button");
+      more.type = "button"; more.className = "dash-more";
+      more.textContent = word(left === 1 ? "more-one" : "more-many", "{n} weitere").replace("{n}", left);
+      // Alle Zeilen zeigen, das Widget scrollt dann innen; nochmals klicken stellt es zurück
+      more.addEventListener("click", function () {
+        if (el.classList.contains("is-all")) { fit(el); return; }
+        rows.forEach(function (r) { r.classList.remove("is-over"); });
+        el.classList.add("is-all");
+        more.textContent = word("more-less", "Weniger");
+      });
+      var legend = body.querySelector(".tl > .chart-legend");
+      more.classList.toggle("is-left", !!legend && !legend.offsetParent);
       el.appendChild(more);
     }
   }
@@ -168,55 +222,6 @@
     document.addEventListener("change", function (e) { if (e.target.id === "dash-pick" && e.target.value) { window.location.assign(e.target.value); } });
   }
 
-  // Hinweis am Mauszeiger mit allen Reihen und ihren Farben. Auch im Bearbeiten-Modus und in der Vorschau
-  function setupTips() {
-    var box = document.createElement("div"), shown = null;
-    box.className = "chart-tip"; box.setAttribute("role", "tooltip"); box.hidden = true;
-    function hide() { box.hidden = true; shown = null; }
-    function fill(el) {
-      var lines = el.getAttribute("data-tip").split("\n"), marks = (el.getAttribute("data-marks") || "").split(" ");
-      box.replaceChildren();
-      lines.forEach(function (text, i) {
-        var row = document.createElement("div"), cut = i ? text.lastIndexOf(": ") : -1;
-        if (!i && lines.length > 1) { row.className = "tip-title"; }
-        if (i && marks[i - 1]) { var sw = document.createElement("i"); sw.className = "sw " + marks[i - 1]; row.appendChild(sw); }
-        var name = document.createElement("span");
-        name.textContent = cut > 0 ? text.slice(0, cut) : text;
-        row.appendChild(name);
-        if (cut > 0) { var b = document.createElement("b"); b.textContent = text.slice(cut + 2); row.appendChild(b); }
-        box.appendChild(row);
-      });
-      // Farben des Widgets übernehmen (eigene Leitfarbe)
-      var owner = el.closest("[class*=col-]"), col = owner && /(^| )(col-\d)( |$)/.exec(owner.className);
-      box.className = "chart-tip" + (col ? " " + col[2] : "");
-      (el.closest("dialog") || document.body).appendChild(box);
-    }
-    function place(x, y) {
-      var z = parseFloat(window.getComputedStyle(document.documentElement).zoom) || 1, gap = 14 * z;
-      var r = box.getBoundingClientRect();
-      var left = x + gap + r.width > window.innerWidth - 8 ? x - gap - r.width : x + gap;
-      var top = y + gap + r.height > window.innerHeight - 8 ? y - gap - r.height : y + gap;
-      box.style.left = Math.max(8, left) / z + "px"; box.style.top = Math.max(8, top) / z + "px";
-    }
-    function show(el, x, y) {
-      if (el !== shown) { fill(el); shown = el; box.hidden = false; }
-      place(x, y);
-    }
-    document.addEventListener("pointermove", function (e) {
-      var el = e.target.closest && e.target.closest(".dash-body [data-tip]");
-      if (el && !e.buttons) { show(el, e.clientX, e.clientY); } else if (shown) { hide(); }
-    });
-    document.addEventListener("focusin", function (e) {
-      if (!e.target.matches || !e.target.matches(".dash-body [data-tip]:focus-visible")) { return; }
-      var r = e.target.getBoundingClientRect();
-      show(e.target, r.left + r.width / 2, r.top + Math.min(r.height / 2, 60));
-    });
-    document.addEventListener("focusout", hide);
-    document.addEventListener("scroll", hide, true);
-    document.addEventListener("htmx:afterSettle", function () { if (shown && !shown.isConnected) { hide(); } });
-    document.addEventListener("dash-shown", hide);
-  }
-
   // Wandbildschirm: Zeilenhöhe so wählen, dass das Dashboard den Bildschirm füllt und möglichst nichts scrollt
   // Lücken füllen: Widgets nach rechts, links und unten vergrössern, wo sonst nichts steht
   function closeGaps(items, most) {
@@ -230,10 +235,12 @@
       rows = Math.max(rows, r + h);
     }
     function order(a, b) { return a.r - b.r || a.c - b.c; }
-    // Gleiche Regel wie «grid-auto-flow: row dense»: der erste freie Platz von oben links
+    // Gewählter Platz, sonst wie «grid-auto-flow: row dense» der erste freie von oben links
     var boxes = items.map(function (i) {
+      if (i.x >= 0) { take(i.y, i.x, i.h, i.w); return { el: i.el, r: i.y, c: i.x, w: i.w, h: i.h }; }
       for (var r = 0; ; r++) { for (var c = 0; c + i.w <= COLS; c++) { if (free(r, c, i.h, i.w)) { take(r, c, i.h, i.w); return { el: i.el, r: r, c: c, w: i.w, h: i.h }; } } }
     });
+    if (most === 0) { return boxes; }
     boxes.sort(order).forEach(function (b) {
       while (b.c + b.w < COLS && free(b.r, b.c + b.w, b.h, 1)) { take(b.r, b.c + b.w, b.h, 1); b.w++; }
       while (b.c > 0 && free(b.r, b.c - 1, b.h, 1)) { b.c--; take(b.r, b.c, b.h, 1); b.w++; }
@@ -241,7 +248,8 @@
     boxes.forEach(function (b) { while (b.h < most && b.r + b.h < rows && free(b.r + b.h, b.c, 1, b.w)) { take(b.r + b.h, b.c, 1, b.w); b.h++; } });
     return boxes.sort(order);
   }
-  // In der Ansicht bleibt nichts leer: Widgets wachsen in Lücken hinein, gespeichert wird davon nichts
+  // Ansicht: jedes Widget an seinem Platz. Nur ohne festen Platz oder auf schmalen Fenstern wachsen sie in Lücken hinein
+  var READABLE = 52;  // so viele Punkte braucht eine Spalte der kleinsten Breite
   function closeView() {
     var grid = document.getElementById("dash-grid");
     if (!grid || grid.classList.contains("is-editing")) { return; }
@@ -249,7 +257,25 @@
     els.forEach(function (el) { el.style.gridArea = ""; });
     if (window.getComputedStyle(grid).display !== "grid") { return; }
     function span(v) { return clamp(parseInt(v.replace("span ", ""), 10) || 1, 1, 100); }
-    closeGaps(els.map(function (el) { var s = window.getComputedStyle(el); return { el: el, w: Math.min(COLS, span(s.gridColumnEnd === "auto" ? s.gridColumnStart : s.gridColumnEnd)), h: span(s.gridRowEnd === "auto" ? s.gridRowStart : s.gridRowEnd) }; }), Infinity)
+    var items = els.map(function (el) { var s = window.getComputedStyle(el); return { el: el, w: Math.min(COLS, span(s.gridColumnEnd === "auto" ? s.gridColumnStart : s.gridColumnEnd)), h: span(s.gridRowEnd === "auto" ? s.gridRowStart : s.gridRowEnd) }; });
+    // Auf einem kleineren Fenster als beim Einrichten: kein Widget wird schmaler, als es lesbar ist
+    var col = (grid.clientWidth + GAP) / COLS;
+    items.forEach(function (i) { i.w = Math.min(COLS, Math.max(i.w, Math.ceil(Number(i.el.getAttribute("data-min-w")) * READABLE / col))); });
+    // Der gewählte Platz gilt genau. Ein zu schmales Widget wächst dafür in die Lücke daneben. Nur wenn dort nichts frei ist
+    // oder ein Platz fehlt, ordnet die Seite neu an
+    var fixed = items.map(function (i) { return { x: parseInt(i.el.getAttribute("data-x"), 10), y: parseInt(i.el.getAttribute("data-y"), 10), w: Number(i.el.getAttribute("data-w")), h: i.h }; });
+    function blocked(b) { return b.x < 0 || b.x + b.w > COLS || fixed.some(function (o) { return o !== b && b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h; }); }
+    var exact = items.every(function (i, n) {
+      var b = fixed[n];
+      if (isNaN(b.x) || isNaN(b.y)) { return false; }
+      while (b.w < i.w) {
+        b.w++;
+        if (blocked(b)) { b.x--; if (blocked(b)) { return false; } }
+      }
+      return !blocked(b);
+    });
+    if (exact) { items.forEach(function (i, n) { i.x = fixed[n].x; i.y = fixed[n].y; i.w = fixed[n].w; }); }
+    closeGaps(items, exact ? 0 : Infinity)
       .forEach(function (b) { b.el.style.gridArea = (b.r + 1) + " / " + (b.c + 1) + " / span " + b.h + " / span " + b.w; });
   }
   function bottom() { var bar = document.querySelector(".statusbar"); return (bar ? bar.offsetHeight : 0) + 24; }
@@ -264,7 +290,8 @@
     var z = box.width / grid.offsetWidth || 1, free = window.innerHeight / z - (box.top + window.scrollY) / z - (tv ? 28 : bottom());
     var height = Math.floor((free - (rows - 1) * GAP) / rows);
     // Unter 38 Punkten wird es unleserlich: dann lieber normal gross und scrollen
-    if (height >= (tv ? 38 : ROW + 1)) { grid.style.gridAutoRows = height + "px"; }
+    if (!tv) { height = Math.min(height, ROW + 8); }  // im Fenster nur wenig strecken, sonst werden kleine Widgets riesig
+    if (height >= (tv ? 13 : ROW + 1)) { grid.style.gridAutoRows = height + "px"; }
   }
   function fitAll() { closeView(); fillScreen(); document.querySelectorAll(".dash-widget").forEach(fit); }
   function setupFit() {
@@ -297,7 +324,7 @@
   function setupTv() {
     if (!document.getElementById("dash-tabs")) { return; }
     var body = document.body, param = (/[?&]tv=(1|slides)(&|$)/.exec(window.location.search) || [])[1];
-    var playing = false, shown = Date.now(), loading = false;
+    var playing = false, loading = false;
 
     // In der Reihenfolge der Seite, auch wenn ein Teil gerade im Menü «+N» steckt
     function tabs() { return Array.prototype.slice.call(document.querySelectorAll("#dash-tabs a[data-slide]")).sort(function (a, b) { return a.getAttribute("data-i") - b.getAttribute("data-i"); }); }
@@ -318,15 +345,35 @@
       if (!e.target.matches("[data-tv-secs]")) { return; }
       own = parseInt(e.target.value, 10) || 0; fixed = false;
       try { window.localStorage.setItem("tachyon-slide-seconds", String(own)); } catch (err) { /* privat */ }
-      e.target.blur(); shown = Date.now(); progress();
+      e.target.blur(); restart();
     });
+    // Der Balken im Tab ist zugleich die Uhr: er läuft gleichmässig durch, und wenn er voll ist, kommt das nächste Dashboard
+    var clock = null;
+    function restart() {
+      if (clock) { clock.onfinish = null; clock.cancel(); clock = null; }
+      document.querySelectorAll(".slide-bar").forEach(function (old) { old.remove(); });
+      var tab = active();
+      if (!playing || !tab) { return; }
+      var bar = document.createElement("i");
+      bar.className = "slide-bar"; bar.appendChild(document.createElement("i"));
+      tab.appendChild(bar);
+      clock = bar.firstChild.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: (seconds(tab) || 30) * 1000, fill: "both", easing: "linear" });
+      clock.onfinish = function () { if (playing) { step(1); } };
+      hold();
+    }
+    // Anhalten und weiterlaufen, ohne zu springen
+    function hold() {
+      if (!clock || clock.playState === "finished") { return; }
+      var wait = loading || document.hidden || busy();
+      if (wait && clock.playState === "running") { clock.pause(); } else if (!wait && clock.playState === "paused") { clock.play(); }
+    }
     function play(on) {
-      playing = on; shown = Date.now();
+      playing = on;
       body.classList.toggle("dash-playing", on);
       // Im normalen Fenster verschwindet die Leiste beim Anhalten, im Vollbild bleibt sie zum Fortsetzen
       if (on || !body.classList.contains("dash-tv")) { body.classList.toggle("dash-slides", on); }
       fitTabs();
-      progress();
+      restart();
     }
     function set(on) {
       body.classList.toggle("dash-tv", on);
@@ -334,10 +381,6 @@
       window.dispatchEvent(new Event("resize"));
       if (on) { return; }
       play(false);
-    }
-    function progress() {
-      var tab = active();
-      if (tab) { tab.style.setProperty("--done", playing ? String(clamp((Date.now() - shown) / (seconds(tab) || 30) / 1000, 0, 1)) : "0"); }
     }
     function show(tab) {
       if (loading || !tab) { return; }
@@ -375,7 +418,7 @@
         .then(function () {
           var stuck = document.querySelector("#dash-grid.is-leaving");
           if (stuck) { stuck.classList.remove("is-leaving"); }
-          loading = false; shown = Date.now(); progress();
+          loading = false; restart();
         });
     }
     // Im normalen Fenster wartet die Diashow, solange jemand liest, wählt oder schreibt
@@ -387,7 +430,7 @@
       var all = tabs(), slides = all.filter(function (t) { return seconds(t) > 0; }), i = all.indexOf(active());
       var next = by > 0 ? slides.filter(function (t) { return all.indexOf(t) > i; })[0] || slides[0]
         : slides.filter(function (t) { return all.indexOf(t) < i; }).pop() || slides[slides.length - 1];
-      if (next && next !== active()) { show(next); } else { shown = Date.now(); }
+      if (next && next !== active()) { show(next); } else { restart(); }
     }
 
     document.addEventListener("click", function (e) {
@@ -413,12 +456,8 @@
       else if (e.key === "ArrowLeft") { step(-1); }
       else if (e.key === " " && !e.target.closest("button, a, select") && document.querySelector("[data-tv=pause]")) { e.preventDefault(); play(!playing); }
     });
-    window.setInterval(function () {
-      if (!playing || loading || document.hidden) { return; }
-      if (busy()) { shown += 250; return; }
-      progress();
-      if (Date.now() - shown >= (seconds(active()) || 30) * 1000) { step(1); }
-    }, 250);
+    window.setInterval(hold, 200);
+    document.addEventListener("visibilitychange", hold);
     showSeconds();
     if (param) { set(true); play(param === "slides"); }
     fitTabs();
@@ -442,7 +481,7 @@
     var room = nav.clientWidth - plus.offsetWidth - 1, widths = all.map(function (a) { return a.offsetWidth; });
     if (widths.reduce(function (x, y) { return x + y; }, 0) <= room) { return; }
     var more = document.createElement("details"), head = document.createElement("summary"), list = document.createElement("div");
-    more.className = "tab-more"; head.setAttribute("aria-label", nav.getAttribute("data-more")); head.title = nav.getAttribute("data-more");
+    more.className = "tab-more"; head.setAttribute("aria-label", nav.getAttribute("data-more")); head.setAttribute("data-tip", nav.getAttribute("data-more"));
     more.append(head, list);
     head.textContent = "+" + all.length;
     nav.insertBefore(more, plus);
@@ -479,29 +518,108 @@
     var dirty = false, leaving = false, current = null;
     // «Als Dashboard-Farbe» gilt sofort
     var tone = form.querySelector("[name=color]");
-    if (tone) { tone.addEventListener("change", function () { grid.className = grid.className.replace(/\bcol-\d\b/, "col-" + tone.value); }); }
+    if (tone) { tone.addEventListener("change", function () { grid.className = grid.className.replace(/\bcol-\d+\b/, "col-" + tone.value); recolor(); }); }
     grid.querySelectorAll(".dash-body a, .dash-body button, .dash-body input").forEach(function (f) { f.tabIndex = -1; });
 
     function widgets() { return Array.prototype.slice.call(grid.querySelectorAll(".dash-widget")); }
     function num(el, name) { return parseInt(el.getAttribute(name), 10); }
 
-    function resize(el, w, h) {
+    // ---- Raster: jedes Widget hat einen festen Platz (Spalte x, Zeile y)
+    function box(el) { return { el: el, x: num(el, "data-x"), y: num(el, "data-y"), w: num(el, "data-w"), h: num(el, "data-h") }; }
+    function boxes() { return widgets().map(box); }
+    function hit(a, b) { return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h; }
+    function byPlace(a, b) { return a.y - b.y || a.x - b.x; }
+    // «one» bleibt genau dort, wo man es hinsetzt, auch mit einer Lücke darüber. Nur was es überdeckt, weicht nach unten aus
+    function arrange(others, one) {
+      var fixed = [one];
+      others.sort(byPlace).forEach(function (o) {
+        while (fixed.some(function (f) { return hit(o, f); })) { o.y++; }
+        fixed.push(o);
+      });
+      return fixed;
+    }
+    var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function show(list) {
+      var z = scale(), before = list.map(function (b) { return b.el.getBoundingClientRect(); });
+      list.forEach(function (b) {
+        if (b.x !== num(b.el, "data-x") || b.y !== num(b.el, "data-y")) { dirty = true; }
+        b.el.setAttribute("data-x", b.x); b.el.setAttribute("data-y", b.y);
+        if (b.w !== num(b.el, "data-w") || b.h !== num(b.el, "data-h")) { setSize(b.el, b.w, b.h); dirty = true; }
+        b.el.style.gridArea = (b.y + 1) + " / " + (b.x + 1) + " / span " + b.h + " / span " + b.w;
+        fit(b.el);
+      });
+      if (calm) { return; }
+      list.forEach(function (b, i) {
+        var now = b.el.getBoundingClientRect(), dx = (before[i].left - now.left) / z, dy = (before[i].top - now.top) / z;
+        if ((Math.abs(dx) > 2 || Math.abs(dy) > 2) && before[i].width) { b.el.animate([{ transform: "translate(" + dx + "px," + dy + "px)" }, { transform: "none" }], { duration: 140, easing: "ease-out" }); }
+      });
+    }
+    // Reihenfolge im Dokument wie auf dem Bildschirm: für Tastatur, Handy und die Farben
+    function sortDom() {
+      var focus = document.activeElement, list = boxes().sort(byPlace), now = widgets();
+      if (list.every(function (b, i) { return b.el === now[i]; })) { return; }
+      list.forEach(function (b) { grid.appendChild(b.el); });
+      if (grid.contains(focus)) { focus.focus({ preventScroll: true }); }
+    }
+    // Widgets ohne Platz (neu oder aus einer älteren Version): der erste freie
+    function settle() {
+      var list = boxes(), open = list.filter(function (b) { return isNaN(b.x) || isNaN(b.y); });
+      if (!open.length) { return; }
+      var placed = list.filter(function (b) { return open.indexOf(b) < 0; }), was = dirty;
+      closeGaps(placed.concat(open.map(function (b) { return { el: b.el, w: b.w, h: b.h }; })), 0).forEach(function (b) {
+        list.forEach(function (o) { if (o.el === b.el) { o.x = b.c; o.y = b.r; } });
+      });
+      show(list);
+      dirty = was;
+    }
+    function moveTo(el, x, y, base) {
+      var list = (base || boxes()).map(function (b) { return { el: b.el, x: b.x, y: b.y, w: b.w, h: b.h }; });
+      var one = list.filter(function (b) { return b.el === el; })[0];
+      one.x = clamp(x, 0, COLS - one.w); one.y = Math.max(0, y);
+      show(arrange(list.filter(function (b) { return b !== one; }), one));
+    }
+
+    function resize(el, w, h, base) {
       w = clamp(w, num(el, "data-min-w"), COLS);
       h = clamp(h, num(el, "data-min-h"), MAX_H);
       if (w === num(el, "data-w") && h === num(el, "data-h")) { return; }
-      setSize(el, w, h);
+      var list = (base || boxes()).map(function (b) { return { el: b.el, x: b.x, y: b.y, w: b.w, h: b.h }; });
+      var one = list.filter(function (b) { return b.el === el; })[0];
+      one.w = w; one.h = h; one.x = Math.min(one.x, COLS - w);
+      show(arrange(list.filter(function (b) { return b !== one; }), one));
       dirty = true;
     }
     function setSize(el, w, h) {
       el.classList.remove("dw-" + el.getAttribute("data-w"), "dh-" + el.getAttribute("data-h"));
       el.classList.add("dw-" + w, "dh-" + h);
       el.setAttribute("data-w", w); el.setAttribute("data-h", h);
-      fit(el);
     }
 
-    function fetchWidget(values) {
+    // Automatische Farben wie query.auto_colors: jede kommt erst wieder vor, wenn alle vergeben sind
+    function paint(el, color) { el.className = el.className.replace(/ ?\bcol-\w+\b/, "") + (color ? " col-" + color : ""); }
+    function recolor() {
+      var lead = (/\bcol-(\d+)\b/.exec(grid.className) || ["", "1"])[1], taken = {}, used = 0, red = false;
+      widgets().forEach(function (el) { var c = values(el).opts.color; if (c) { taken[c] = true; } });
+      var order = [lead].concat(grid.getAttribute("data-colors").split(" ").filter(function (c) { return c !== lead; }));
+      var free = order.filter(function (c) { return !taken[c]; });
+      if (!free.length) { free = order; }
+      widgets().forEach(function (el) {
+        var rule = el.getAttribute("data-auto");
+        if (!rule) { return; }
+        if (rule === "bad" && !red) { red = true; paint(el, "bad"); } else { paint(el, free[used++ % free.length]); }
+      });
+    }
+    // Das wievielte Diagramm dieses Typs: danach richtet sich die automatische Variante
+    function turnOf(visual, el) {
+      var n = 1;
+      widgets().some(function (w) { if (w === el) { return true; } if (values(w).opts.visual === visual) { n++; } return false; });
+      return n;
+    }
+
+    function fetchWidget(values, at) {
       var body = new FormData();
       Object.keys(values).forEach(function (k) { body.append(k, k === "opts" ? JSON.stringify(values[k]) : values[k]); });
+      if (values.opts && values.opts.visual) { body.append("turn", turnOf(values.opts.visual, at)); }
       return fetch(form.getAttribute("data-widget-url"), { method: "POST", credentials: "same-origin", headers: { "X-CSRFToken": token }, body: body })
         .then(function (r) { if (!r.ok) { throw new Error(String(r.status)); } return r.text(); })
         .then(function (html) {
@@ -513,12 +631,59 @@
         });
     }
 
+    // ---- Leere Stellen: ein Feld mit «+», das neue Widget kommt genau dorthin. Dazu immer eines ganz unten
+    var spot = null;
+    function holes(list) {
+      var rows = list.reduce(function (n, b) { return Math.max(n, b.y + b.h); }, 0), taken = [], out = [];
+      for (var y = 0; y < rows; y++) { taken.push(new Array(COLS).fill(false)); }
+      function fill(b) { for (var r = b.y; r < b.y + b.h; r++) { for (var c = b.x; c < b.x + b.w; c++) { taken[r][c] = true; } } }
+      // Das grösste freie Rechteck, dann das nächste, solange noch ein Widget hineinpasst
+      function largest() {
+        var best = null, high = new Array(COLS).fill(0);
+        for (var r = 0; r < rows; r++) {
+          for (var c = 0; c < COLS; c++) { high[c] = taken[r][c] ? 0 : high[c] + 1; }
+          for (var from = 0; from < COLS; from++) {
+            for (var to = from, h = high[from]; to < COLS && h >= SLOT_H; h = Math.min(h, high[++to] || 0)) {
+              var w = to - from + 1;
+              if (w >= SLOT_W && (!best || w * h > best.w * best.h)) { best = { x: from, y: r - h + 1, w: w, h: h }; }
+            }
+          }
+        }
+        return best;
+      }
+      list.forEach(fill);
+      for (var one = largest(); one && out.length < 30; one = largest()) { out.push(one); fill(one); }
+      out.push({ x: 0, y: rows, w: COLS, h: SLOT_H, last: true });
+      return out.sort(byPlace);
+    }
+    function showSlots() {
+      grid.querySelectorAll(".dash-slot").forEach(function (s) { s.remove(); });
+      if (!widgets().length) { return; }
+      holes(boxes()).forEach(function (b) {
+        var s = document.createElement("button");
+        s.type = "button";
+        s.className = "dash-slot" + (b.last ? " is-last" : "");
+        s.setAttribute("aria-label", form.getAttribute("data-slot"));
+        s.setAttribute("data-tip", form.getAttribute("data-slot"));
+        s.appendChild(form.querySelector("[data-dash=add] svg").cloneNode(true));
+        s.style.gridArea = (b.y + 1) + " / " + (b.x + 1) + " / span " + b.h + " / span " + b.w;
+        s.addEventListener("click", function () { spot = b; addDialog.showModal(); });
+        grid.appendChild(s);
+      });
+    }
+    // Ein kleines Loch füllt das Widget ganz aus, in einem grossen behält es seine übliche Grösse
+    function intoSpot(b, w, h) {
+      if (b.last) { return { x: 0, y: b.y, w: w, h: h }; }
+      return { x: b.x, y: b.y, w: b.w <= Math.max(12, w) ? b.w : w, h: b.h <= Math.max(14, h) ? b.h : h };
+    }
+
     // ---- Rückgängig: jede Änderung merkt sich Reihenfolge und Grösse der Widgets; entfernte Elemente bleiben so erhalten
     var history = [], at = -1;
     function commit() {
-      var now = widgets().map(function (el) { return { el: el, w: num(el, "data-w"), h: num(el, "data-h") }; });
+      settle(); show(boxes()); sortDom(); recolor(); showSlots();
+      var now = boxes();
       var last = history[at];
-      if (last && last.length === now.length && now.every(function (x, i) { return x.el === last[i].el && x.w === last[i].w && x.h === last[i].h; })) { return; }
+      if (last && last.length === now.length && now.every(function (x, i) { return x.el === last[i].el && x.w === last[i].w && x.h === last[i].h && x.x === last[i].x && x.y === last[i].y; })) { return; }
       history = history.slice(Math.max(0, at - 49), at + 1);
       history.push(now); at = history.length - 1;
       showHistory();
@@ -533,39 +698,41 @@
       widgets().forEach(function (el) { el.remove(); });
       var empty = grid.querySelector(".dash-empty");
       if (empty && history[at].length) { empty.remove(); }
-      history[at].forEach(function (x) { grid.appendChild(x.el); setSize(x.el, x.w, x.h); });
+      history[at].forEach(function (x) { grid.appendChild(x.el); });
+      show(history[at]);
       dirty = true;
-      showHistory(); fitAll();
+      recolor(); showHistory(); fitAll(); showSlots();
     }
 
-    function load(values, replace, after) {
-      return fetchWidget(values)
+    function load(values, replace, after, place) {
+      return fetchWidget(values, replace)
         .then(function (el) {
           if (replace) { replace.replaceWith(el); } else {
             var empty = grid.querySelector(".dash-empty");
             if (empty) { empty.remove(); }
-            if (after) { after.insertAdjacentElement("afterend", el); } else { grid.appendChild(el); }
-            el.scrollIntoView({ block: "nearest" });
+            grid.appendChild(el);
           }
-          resize(el, num(el, "data-w"), num(el, "data-h"));
+          // Kopie: direkt unter das Original
+          if (after) { el.setAttribute("data-x", num(after, "data-x")); el.setAttribute("data-y", num(after, "data-y")); moveTo(el, num(after, "data-x"), num(after, "data-y") + num(after, "data-h")); }
+          if (place) { el.setAttribute("data-x", place.x); el.setAttribute("data-y", place.y); moveTo(el, place.x, place.y); }
           dirty = true;
           if (window.htmx) { window.htmx.process(el); window.htmx.trigger(el, "htmx:afterSettle"); }
           commit();
+          if (!replace) { el.scrollIntoView({ block: "nearest" }); }
           return el;
         })
         .catch(function () { window.alert(form.getAttribute("data-failed")); });
     }
 
     function values(el) {
-      return { type: el.getAttribute("data-type"), w: num(el, "data-w"), h: num(el, "data-h"), title: el.getAttribute("data-title"),
+      return { type: el.getAttribute("data-type"), w: num(el, "data-w"), h: num(el, "data-h"), x: num(el, "data-x"), y: num(el, "data-y"), title: el.getAttribute("data-title"),
         project: el.getAttribute("data-project"), text: el.getAttribute("data-text"), period: el.getAttribute("data-period"),
         opts: JSON.parse(el.getAttribute("data-opts") || "{}") };
     }
 
     // Nur auf Knopfdruck: beim Bearbeiten gilt sonst immer die gewählte Grösse
     function fillGaps() {
-      closeGaps(widgets().map(function (el) { return { el: el, w: num(el, "data-w"), h: num(el, "data-h") }; }), MAX_H)
-        .forEach(function (b) { grid.appendChild(b.el); resize(b.el, b.w, b.h); });
+      show(closeGaps(boxes(), MAX_H).map(function (b) { return { el: b.el, x: b.c, y: b.r, w: b.w, h: b.h }; }));
       dirty = true;
       fitAll(); commit();
     }
@@ -584,20 +751,22 @@
       document.body.appendChild(ghost);
       el.classList.add("is-moving");
       document.body.classList.add("dash-dragging");
-      var z = scale();
+      var z = scale(), base = boxes(), r0 = el.getBoundingClientRect(), dx = x - r0.left, dy = y - r0.top, last = "";
       function place() {
         ghost.style.transform = "translate(" + (x / z + 12) + "px," + (y / z + 12) + "px)";
-        var over = document.elementFromPoint(x, y);
-        var target = over && over.closest(".dash-widget");
-        if (!target || target === el || !grid.contains(target)) { return; }
-        var r = target.getBoundingClientRect(), m = el.getBoundingClientRect();
-        // Neben dem Ziel zählt links oder rechts, sonst oben oder unten
-        var beside = Math.abs(r.top - m.top) < 8 || r.width < grid.clientWidth * 0.9;
-        var after = beside ? x > r.left + r.width / 2 : y > r.top + r.height / 2;
-        var ref = after ? target.nextElementSibling : target;
-        if (ref !== el && !(ref === null && grid.lastElementChild === el) && el.nextElementSibling !== ref) {
-          grid.insertBefore(el, ref); dirty = true;
+        var g = grid.getBoundingClientRect(), px = (x - dx - g.left) / z, py = (y - dy - g.top) / z, to;
+        if (window.getComputedStyle(grid).display === "grid") {
+          to = [Math.round(px / ((grid.clientWidth + GAP) / COLS)), Math.round(py / (ROW + GAP))];
+        } else {
+          // Handy, alles untereinander: vor oder hinter das Widget unter dem Finger
+          var over = document.elementFromPoint(x, y), target = over && over.closest(".dash-widget");
+          if (!target || target === el || !grid.contains(target)) { return; }
+          var r = target.getBoundingClientRect();
+          to = [num(target, "data-x"), num(target, "data-y") + (y > r.top + r.height / 2 ? num(target, "data-h") : 0)];
         }
+        if (to.join() === last) { return; }
+        last = to.join();
+        moveTo(el, to[0], to[1], base);
       }
       function move(ev) { x = ev.clientX; y = ev.clientY; place(); }
       timer = window.setInterval(function () {
@@ -617,10 +786,10 @@
 
     function startResize(e, el, axis) {
       var box = scroller(), top0 = box.scrollTop, x0 = e.clientX, y0 = e.clientY, x = x0, y = y0, z = scale();
-      var w0 = num(el, "data-w"), h0 = num(el, "data-h"), col = (grid.clientWidth + GAP) / COLS, timer;
+      var base = boxes(), w0 = num(el, "data-w"), h0 = num(el, "data-h"), col = (grid.clientWidth + GAP) / COLS, timer;
       function apply() {
         var dx = axis === "y" ? 0 : (x - x0) / z, dy = axis === "x" ? 0 : (y - y0) / z + (box.scrollTop - top0);
-        resize(el, w0 + Math.round(dx / col), h0 + Math.round(dy / (ROW + GAP)));
+        resize(el, w0 + Math.round(dx / col), h0 + Math.round(dy / (ROW + GAP)), base);
         el.setAttribute("data-size", (PART[num(el, "data-w")] || "") + el.getAttribute("data-w") + " × " + el.getAttribute("data-h"));
       }
       el.classList.add("is-sizing");
@@ -670,9 +839,11 @@
       if (e.shiftKey) {
         resize(el, num(el, "data-w") + (e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0),
           num(el, "data-h") + (e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0));
-      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-        if (el.previousElementSibling) { grid.insertBefore(el, el.previousElementSibling); dirty = true; }
-      } else if (el.nextElementSibling) { grid.insertBefore(el.nextElementSibling, el); dirty = true; }
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        moveTo(el, num(el, "data-x") + (e.key === "ArrowRight" ? 1 : -1), num(el, "data-y"));
+      } else {
+        moveTo(el, num(el, "data-x"), num(el, "data-y") + (e.key === "ArrowDown" ? 1 : -1));
+      }
       fitAll(); commit();
       grip.focus();
       el.scrollIntoView({ block: "nearest" });
@@ -688,7 +859,7 @@
       var btn = e.target.closest("[data-dash]");
       if (!btn) { return; }
       var action = btn.getAttribute("data-dash"), el = btn.closest(".dash-widget");
-      if (action === "add") { addDialog.showModal(); }
+      if (action === "add") { spot = null; addDialog.showModal(); }
       else if (action === "fill") { fillGaps(); }
       else if (action === "close") { btn.closest("dialog").close(); }
       else if (action === "remove") { el.remove(); dirty = true; fitAll(); commit(); }
@@ -704,17 +875,17 @@
         title.value = v.title; title.placeholder = el.getAttribute("data-name");
         document.getElementById("ds-project").value = v.project;
         document.getElementById("ds-text").value = v.text;
-        var timeless = ["running", "drift", "schedules", "approvals", "projects", "note"].indexOf(type) >= 0;
+        var timeless = ["running", "drift", "schedules", "approvals", "cards", "projects", "note"].indexOf(type) >= 0;
         setDialog.querySelector("[data-for=text]").hidden = type !== "note";
         setDialog.querySelector("[data-for=project]").hidden = type === "note";
         setDialog.querySelector("[data-for=period]").hidden = timeless;
         document.getElementById("ds-period").value = v.period;
         setDialog.querySelectorAll("[data-for=chart]").forEach(function (row) { row.hidden = type !== "chart"; });
         setDialog.classList.toggle("is-wide", type === "chart");
-        if (type === "chart") {
+        if (type === "chart" || colored(type)) {
           setDialog.querySelectorAll("[data-opt]").forEach(function (f) { var o = v.opts[f.getAttribute("data-opt")]; f.value = o === null || o === undefined ? "" : o; });
-          fitOptions();
         }
+        fitOptions();
         // Die eigenen Auswahlfelder (tachyon.js) zeigen den neuen Wert erst nach einem change-Ereignis
         setDialog.querySelectorAll("select").forEach(function (f) { f.dispatchEvent(new Event("change", { bubbles: true })); });
         setDialog.returnValue = "";
@@ -727,8 +898,10 @@
       var b = e.target.closest("button[data-type]");
       if (!b) { return; }
       addDialog.close();
-      load({ type: b.getAttribute("data-type"), w: b.getAttribute("data-w"), h: b.getAttribute("data-h"), opts: JSON.parse(b.getAttribute("data-opts") || "{}"),
-        title: b.getAttribute("data-name") || "" })
+      var size = { w: num(b, "data-w"), h: num(b, "data-h") }, place = spot && intoSpot(spot, size.w, size.h);
+      if (place) { size = place; }
+      load({ type: b.getAttribute("data-type"), w: size.w, h: size.h, opts: JSON.parse(b.getAttribute("data-opts") || "{}"),
+        title: b.getAttribute("data-name") || "" }, null, null, place)
         .then(function (el) { if (el && b.hasAttribute("data-open")) { el.querySelector("[data-dash=settings]").click(); } });
     });
     // Suche und Themen im Katalog; Themen ohne Treffer verschwinden
@@ -757,8 +930,16 @@
       filterCatalog();
       addDialog.querySelector(".dash-catalog").scrollTop = 0;
     });
+    // Mitgelieferte Widgets, die eine eigene Farbe haben können (wie widgets.COLORED)
+    function colored(type) { return type === "note" || type === "slow"; }
     // Nur Felder zeigen, die zur Darstellung passen
     function fitOptions() {
+      var type = current ? current.getAttribute("data-type") : "chart";
+      if (type !== "chart") {
+        setDialog.querySelectorAll("[data-for=chart]").forEach(function (f) { f.hidden = true; });
+        setDialog.querySelectorAll("[data-need=style], [data-need=color]").forEach(function (f) { f.hidden = !colored(type); });
+        return;
+      }
       var visual = document.getElementById("ds-visual").value, group = document.getElementById("ds-group");
       var grouped = ["number", "gauge", "heatmap"].indexOf(visual) < 0;
       setDialog.querySelector("[data-need=group]").hidden = !grouped;
@@ -766,9 +947,28 @@
       setDialog.querySelectorAll("[data-need=limit]").forEach(function (f) { f.hidden = visual !== "number" && visual !== "gauge"; });
       var lines = visual === "line" || visual === "area";
       function need(name, on) { setDialog.querySelectorAll("[data-need=" + name + "]").forEach(function (f) { f.hidden = !on; }); }
+      var split = lines && group.value !== "";
       need("line", lines);
+      need("stroke", lines && !(visual === "area" && split));  // gestapelte Flächen haben keine Linie
+      need("fill", lines && !(visual === "line" && split));
+      need("metric", visual !== "timeline" && visual !== "table");
+      // Mehr als sieben Farben lassen sich nicht unterscheiden
+      var few = lines || visual === "bars" || visual === "donut", top = document.getElementById("ds-top");
+      Array.prototype.forEach.call(top.options, function (o) { o.disabled = few && Number(o.value) > 7; });
+      if (few && Number(top.value) > 7) { top.value = "7"; top.dispatchEvent(new Event("change", { bubbles: true })); }
+      var byStatus = group.querySelector("option[value=status]");
+      byStatus.disabled = visual === "timeline";
+      if (byStatus.disabled && byStatus.selected) { group.value = "template"; group.dispatchEvent(new Event("change", { bubbles: true })); }
+      var looks = { number: 3, ranking: 3, donut: 2, gauge: 2, timeline: 2 }[visual] || 0, third = setDialog.querySelector("#ds-look [data-third]");
+      need("look", looks > 0);
+      third.hidden = looks < 3; third.disabled = looks < 3;
+      var pill = third.closest("div").querySelector(".seg.choice button:last-of-type");
+      if (pill) { pill.hidden = looks < 3; }
+      if (looks < 3 && third.selected) { third.parentNode.value = ""; third.parentNode.dispatchEvent(new Event("change", { bubbles: true })); }
       need("legend", lines || visual === "bars" || visual === "donut");
-      need("style", visual !== "table" && visual !== "timeline");
+      need("style", visual !== "table");
+      // Bei Status hat jede Farbe ihre Bedeutung
+      need("color", visual !== "table" && visual !== "timeline" && !(grouped && group.value === "status"));
       var must = ["ranking", "donut", "timeline", "table"].indexOf(visual) >= 0;
       group.options[0].disabled = must;
       if (must && !group.value) { group.value = "template"; group.dispatchEvent(new Event("change", { bubbles: true })); }
@@ -784,15 +984,17 @@
       var type = current.getAttribute("data-type");
       return { type: type, w: num(current, "data-w"), h: num(current, "data-h"),
         title: document.getElementById("ds-title").value, project: document.getElementById("ds-project").value, text: document.getElementById("ds-text").value,
-        period: document.getElementById("ds-period").value, opts: type === "chart" ? readOptions() : {} };
+        period: document.getElementById("ds-period").value, opts: type === "chart" ? readOptions() : colored(type) ? { color: document.getElementById("ds-color").value } : {} };
     }
     // Vorschau: kurz nach der letzten Eingabe, nur die neueste Antwort zählt
     var previewBox = document.getElementById("ds-preview"), previewTimer, previewNo = 0;
     function preview() {
       var no = ++previewNo;
-      fetchWidget(chosen()).then(function (el) {
+      fetchWidget(chosen(), current).then(function (el) {
         if (no !== previewNo || !setDialog.open) { return; }
-        previewBox.className = (/\bcol-\d\b/.exec(grid.className) || [""])[0];
+        previewBox.className = (/\bcol-\d+\b/.exec(grid.className) || [""])[0];
+        // Die automatische Farbe hängt von den anderen Widgets ab: die nehmen, die es hier schon hat
+        if (el.getAttribute("data-auto")) { paint(el, (/\bcol-(\w+)\b/.exec(current.className) || [])[1]); }
         previewBox.replaceChildren(el);
         fit(el);
         if (window.htmx) { window.htmx.trigger(el, "htmx:afterSettle"); }
@@ -833,5 +1035,5 @@
     window.addEventListener("beforeunload", function (e) { if (dirty && !leaving) { e.preventDefault(); } });
   }
 
-  document.addEventListener("DOMContentLoaded", function () { setupFit(); setupTips(); setupFocus(); setupPhone(); setupRename(); setupRefresh(); setupTv(); setupEditor(); });
+  document.addEventListener("DOMContentLoaded", function () { setupFit(); setupFocus(); setupPhone(); setupRename(); setupRefresh(); setupTv(); setupEditor(); });
 })();

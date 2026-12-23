@@ -66,6 +66,8 @@ git push origin v0.2.0
 The tag starts the workflow **Release**: all checks again, the images `tachyon` and `tachyon-runner` on ghcr.io, and
 a GitHub release with the text from the changelog. It stops if the tag and the version in the code differ.
 
+The conditions for version 1.0.0 are listed under [security and maturity](../security.md#version-10).
+
 ## Something is wrong
 
 - Published version has a bug: `fix/<topic>`, then the next version (0.2.1). Do not move the tag.

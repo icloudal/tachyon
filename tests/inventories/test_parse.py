@@ -83,3 +83,17 @@ def test_missing_binary_is_validation_error(settings):
     settings.TACHYON_INVENTORY_BINARY = "/nicht/vorhanden/ansible-inventory"
     with pytest.raises(InventoryError, match="nicht gefunden"):
         parse_static(INI, "ini")
+
+
+def test_saved_inventory_is_parsed_once(monkeypatch):
+    from inventories import parse
+
+    calls = []
+    real = parse.parse_static
+    monkeypatch.setattr(parse, "parse_static", lambda *a: calls.append(a) or real(*a))
+    parse.parse_saved.cache_clear()
+    assert parse.parse_saved(INI, "ini") is parse.parse_saved(INI, "ini") and len(calls) == 1
+    for _ in range(2):
+        with pytest.raises(InventoryError):
+            parse.parse_saved("   ", "ini")
+    assert len(calls) == 3

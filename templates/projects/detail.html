@@ -1,9 +1,8 @@
 {% extends "base.html" %}{% load ui i18n %}
 {% block title %}{{ project.name }}{% endblock %}
 {% block content %}
-<div class="page-head"><div class="page-title"><a class="crumb" href="{% url 'projects:list' %}">{% translate "Projekte" %}</a><span class="sep">›</span><h1>{{ project.name }}</h1></div>
-{% if may_manage %}<a class="btn btn-md" href="{% url 'audit:project' project.slug %}">{% icon "doc" %}{% translate "Prüfprotokoll" %}</a>{% endif %}</div>
-{% if project.description %}<p class="lead">{{ project.description }}</p>{% endif %}
+<div class="page-head"><div><div class="page-title"><a class="crumb" href="{% url 'projects:list' %}">{% translate "Projekte" %}</a><span class="sep">›</span><h1>{{ project.name }}</h1></div>{% if project.description %}<p class="lead">{{ project.description }}</p>{% endif %}</div>
+{% if may_manage %}<div class="row-actions"><a class="btn btn-md" href="{% url 'audit:project' project.slug %}">{% icon "doc" %}{% translate "Prüfprotokoll" %}</a><a class="btn btn-md btn-act" href="{% url 'projects:edit' project.slug %}" aria-label="{% translate "Projekt bearbeiten" %}" data-tip="{% translate "Projekt bearbeiten" %}">{% icon "edit" %}</a></div>{% endif %}</div>
 {% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
 <section class="card">
   <div class="card-head"><h2>{% translate "Mitglieder" %}</h2><span class="muted">{{ memberships|length }}</span></div>
@@ -18,7 +17,7 @@
     {{ member_form.as_div }}
     <button type="submit" class="btn btn-primary">{% icon "plus" %}{% translate "Mitglied speichern" %}</button>
   </form>
-  <p class="note">{% translate "Fehlt jemand in der Liste?" %} {% if request.user.is_superuser %}{% url 'accounts:user_list' as users_url %}{% blocktranslate %}Lege die Person unter <a href="{{ users_url }}">Administration › Benutzer</a> an{% endblocktranslate %}{% else %}{% translate "Eine Person mit Admin-Rechten legt neue Benutzer an" %}{% endif %}</p>
+  <p class="note">{% translate "Person nicht in der Liste" %}: {% if request.user.is_superuser %}{% url 'accounts:user_list' as users_url %}{% blocktranslate %}Lege die Person unter <a href="{{ users_url }}">Administration › Benutzer</a> an{% endblocktranslate %}{% else %}{% translate "Eine Person mit Admin-Rechten legt neue Benutzer an" %}{% endif %}</p>
   {% endif %}
 </section>
 {% if team_grants %}<section class="card">

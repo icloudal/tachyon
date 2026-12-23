@@ -23,9 +23,10 @@ from cryptography.hazmat.primitives.asymmetric import ed25519  # noqa: E402
 from django.conf import settings  # noqa: E402
 from django.contrib.auth import get_user_model  # noqa: E402
 from django.core.cache import cache  # noqa: E402
-from django.db import connection  # noqa: E402
+from django.db import connection, transaction  # noqa: E402
 from django.utils import timezone  # noqa: E402
 
+from board.models import Card  # noqa: E402
 from credentials.models import Credential, CredentialType, Kind  # noqa: E402
 from dashboards.models import Alert, Dashboard  # noqa: E402
 from dashboards.widgets import clean_widget  # noqa: E402
@@ -433,11 +434,12 @@ def link_runs(runs):
 
 
 def make_dashboards(demo, colleague):
+    # Grössen in Zwölfteln der Breite
     def chart(title, w, h, **opts):
-        return clean_widget({"type": "chart", "w": w, "h": h, "title": title, "opts": opts})
+        return clean_widget({"type": "chart", "w": 2 * w, "h": 2 * h, "title": title, "opts": opts})
 
     def widget(kind, w, h, **kw):
-        return clean_widget({"type": kind, "w": w, "h": h, **kw})
+        return clean_widget({"type": kind, "w": 2 * w, "h": 2 * h, **kw})
 
     numbers = [
         chart("Jobs", 3, 3, visual="number", metric="jobs"),
@@ -454,18 +456,76 @@ def make_dashboards(demo, colleague):
     schedules = widget("schedules", 4, 5)
     main = Project.objects.get(slug="infrastructure")
 
+    def size(w, h, part):
+        return {**part, "w": 2 * w, "h": 2 * h}
+
+    jobs, failed, duration, rate = numbers
+    by_template = chart("Duration per job template", 8, 6, visual="line", metric="avg", group="template", top=4)
+    waiting = chart("Waiting time", 4, 4, visual="number", metric="wait")
+    changes = chart("Changed hosts", 8, 5, visual="bars", metric="changed")
+    changed_hosts = chart("Most changed hosts", 4, 5, visual="ranking", metric="changed", group="host", top=8)
+    people = chart("Apply per person", 4, 5, visual="ranking", metric="jobs", group="user", mode="run", top=8)
+    layers = chart("Jobs per project", 8, 5, visual="area", metric="jobs", group="project", top=5)
+    stacked = chart("Jobs per template", 8, 5, visual="area", metric="jobs", group="template", top=5)
+    table = chart("Key figures per job template", 8, 6, visual="table", metric="jobs", group="template", top=10)
+
     def add(user, name, layout, **kw):
         Dashboard.objects.create(user=user, name=name, layout=layout, period="30", **kw)
 
     add(demo, "Operations", [*numbers, status, widget("hosts", 4, 5), history, per_project, heat, schedules],
         share_project=main)  # fmt: skip
-    add(demo, "Failures", [modes, {**history, "h": 5}, errors, widget("hosts", 8, 5)])
-    add(demo, "Security", [*numbers[:2], *numbers[3:], modes, status])
-    add(colleague, "Patch day", numbers, share_project=main)
-    for name, slug in (("Linux", "linux"), ("Windows", "windows"), ("Network", "network"), ("Databases", "databases")):
+    add(demo, "Failures", [size(4, 4, failed), size(4, 4, rate), size(4, 4, modes),
+                           size(8, 5, history), errors, size(12, 5, widget("hosts", 12, 5))])  # fmt: skip
+    add(demo, "Security", [widget("drift", 8, 5), size(4, 5, rate), changes, changed_hosts, people, layers])
+    add(colleague, "Patch day", [size(8, 7, by_template), size(4, 4, jobs), widget("running", 4, 3),
+                                 size(4, 5, failed), size(8, 5, status), table, size(4, 6, changed_hosts)],
+        share_project=main)  # fmt: skip
+    # Jedes Projekt mit eigenem Aufbau
+    boards = {
+        "linux": ("Linux", [*numbers, status, widget("hosts", 4, 5), history, widget("fix", 4, 6), heat, modes]),
+        "windows": ("Windows", [size(4, 7, modes), size(8, 7, status), size(3, 4, jobs), size(3, 4, failed),
+                                size(6, 4, widget("running", 6, 4)), size(8, 6, table), size(4, 6, errors)]),
+        "network": ("Network", [size(8, 8, by_template), size(4, 4, duration), waiting, changes, changed_hosts,
+                                size(12, 5, history)]),
+        "databases": ("Databases", [size(4, 5, rate), size(8, 5, heat), stacked, size(4, 5, errors),
+                                    size(4, 6, widget("fix", 4, 6)), history]),
+    }  # fmt: skip
+    for slug, (name, parts) in boards.items():
         pk = Project.objects.get(slug=slug).pk
-        parts = [*numbers, status, widget("hosts", 4, 5), history, widget("fix", 4, 6), heat, modes]
-        add(demo, name, [{**w, "project": pk} for w in parts])
+        add(demo, name, [{**w, "project": pk} for w in parts], color={"windows": "3", "databases": "8"}.get(slug, "1"))
+
+
+def make_cards(project, templates, people):
+    """Kanban-Board mit Beispielkarten. In der Checkliste steht «*» für erledigt"""
+    rows = [
+        ("ideas", "Rotate SSH keys every quarter", "", 3, None, None, None, "security", []),
+        ("ideas", "Show certificate expiry on the wall screen", "Two nearly expired last month", 2, None, None, None,
+         "monitoring", []),
+        ("ideas", "Replace the old NTP role", "", 2, None, None, None, "linux, cleanup", []),
+        ("todo", "Test the restore of the database backup", "Compare the row counts afterwards", 1, 0, 3, None,
+         "database", ["Restore to a second server", "Compare row counts", "Write down the duration"]),
+        ("todo", "Move firewall exceptions to group_vars", "", 2, 1, None, "Configure firewall", "security, linux", []),
+        ("doing", "Patch the web servers without downtime", "One server at a time", 1, 0, -1,
+         "Rolling web update", "linux",
+         ["*Take the server out of the load balancer", "*Patch and reboot", "Check the health page", "Put it back"]),
+        ("doing", "Document the on-call runbook", "", 2, 1, 6, None, "docs", ["*Contacts", "Escalation"]),
+        ("done", "Firewall audit runs every night", "", 2, 0, None, "Firewall audit", "security", []),
+        ("done", "ansible-lint without findings", "", 2, 1, None, None, "cleanup", []),
+    ]  # fmt: skip
+    for column, title, text, priority, who, due, template, labels, steps in rows:
+        card = Card(
+            project=project, title=title, text=text, column=column, priority=priority, created_by=people[0],
+            assignee=None if who is None else people[who], labels=labels,
+            due=None if due is None else timezone.localdate() + timedelta(days=due),
+            template=next((t for t in templates if t.name == template), None),
+            steps=[{"text": s.lstrip("*"), "done": s.startswith("*")} for s in steps],
+            moved_at=timezone.now() - timedelta(days=3 if column == "doing" else 0),
+        )  # fmt: skip
+        card.place(column)
+        card.save()
+        if steps:
+            text = "web-02 is done, no errors." if column == "doing" else "I can help on Thursday."
+            card.comments.create(author=people[1], text=text)
 
 
 def main() -> None:
@@ -484,6 +544,9 @@ def main() -> None:
     link_runs(runs)
     lint_job()
     make_dashboards(demo, others[0])
+    infra = Project.objects.get(slug="infrastructure")
+    with transaction.atomic():
+        make_cards(infra, templates, [demo, others[0]])
     with connection.cursor() as cur:
         cur.execute("ANALYZE")
     print(f"{len(runs)} Jobs, {sum(map(len, hosts.values()))} Hosts, {len(templates)} Job-Templates")

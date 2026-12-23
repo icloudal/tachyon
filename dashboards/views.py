@@ -14,7 +14,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from dashboards import catalog, jobs, query, transfer
 from dashboards.models import Dashboard, HomeDashboard, visible_to
-from dashboards.widgets import STANDARD, Builder, clean_layout, clean_widget
+from dashboards.widgets import MAX_WIDGETS, Builder, clean_layout, clean_widget
 from projects.permissions import can, visible_projects
 from runs.models import Run
 from teams.models import Team
@@ -83,7 +83,8 @@ def _page(request, board, *, layout=None, editing=False, form=None, status=200):
     boards = visible_to(user).select_related("user").order_by("name", "pk")
     # Die mitgelieferte Übersicht läuft in der Diashow nur mit, solange es keine zwei anderen Dashboards dafür gibt
     slides = sum(1 for b in boards if b.slide)
-    items = layout if layout is not None else board.layout if board else STANDARD
+    items = layout if layout is not None else board.layout if board else catalog.standard()
+    color = board.color if board else (form.initial.get("color") if form is not None else None) or "1"
     return render(
         request,
         "ui/home.html",
@@ -98,8 +99,9 @@ def _page(request, board, *, layout=None, editing=False, form=None, status=200):
             "is_owner": board is None or board.user_id == user.pk,
             "editing": editing,
             "form": form,
-            "color": board.color if board else (form.initial.get("color") if form is not None else None) or "1",
-            "widgets": [builder.build(clean_widget(i)) for i in items],
+            "color": color,
+            "widgets": builder.build_all([clean_widget(i) for i in items], color),
+            "auto_colors": " ".join(query.AUTO_COLORS),
             "catalog": catalog.groups() if editing else [],
             "choices": {
                 "visual": query.VISUALS.items(),
@@ -302,12 +304,13 @@ def _json(text):
 def widget(request):
     """Ein einzelnes Widget für den Bearbeiten-Modus (hinzugefügt oder geändert)"""
     try:
-        raw = {k: request.POST.get(k, "") for k in ("type", "w", "h", "title", "project", "text", "period")}
+        raw = {k: request.POST.get(k, "") for k in ("type", "w", "h", "x", "y", "title", "project", "text", "period")}
         item = clean_widget({**raw, "opts": _json(request.POST.get("opts"))})
     except ValidationError as exc:
         return HttpResponseBadRequest(" ".join(exc.messages))
     rng, _error = pick_range(request)
-    data = Builder(request.user, rng).build(item)
+    turn = request.POST.get("turn", "")
+    data = Builder(request.user, rng).build(item, turn=min(int(turn), MAX_WIDGETS) if turn.isdecimal() else 0)
     return render(request, "dashboards/_widget.html", {"w": data, "rng": rng, "editing": True})
 
 

@@ -56,13 +56,15 @@ def test_only_needed_fields_visible(client, setup, template, existing):  # noqa:
     assert not any(is_open for is_open, _text in state.values())
     names = set(re.findall(r'<(?:input|select|textarea)[^>]* name="(\w+)"', visible_part(html)))
     assert names - {"csrfmiddlewaretoken", "neu"} == {
-        *("name", "repository", "kind", "playbook", "role_path", "role_tasks", "inventory", "ssh_credential")
+        *("name", "repository", "kind", "playbook", "role_path", "role_tasks", "inventory", "ssh_credential"),
+        "platform",
+        "login_credential",
     }
 
 
 def test_every_field_is_in_a_section(project):
     in_sections = [n for _key, _title, _help, names in TemplateForm.SECTIONS for n in names]
-    assert sorted(in_sections) == sorted(TemplateForm.Meta.fields)
+    assert sorted(in_sections) == sorted([*TemplateForm.Meta.fields, "login_credential"])
 
 
 def test_folded_fields_are_saved(client, project, setup):  # noqa: F811

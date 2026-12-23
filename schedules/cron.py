@@ -79,6 +79,14 @@ class Cron:
             return dom
         return dom or dow
 
+    def times_on(self, day) -> list[datetime]:
+        """Alle Termine an einem Tag"""
+        if day.month not in self.months or not self._day_matches(day):
+            return []
+        tz = timezone.get_current_timezone()
+        clock = [time(h, m) for h in sorted(self.hours) for m in sorted(self.minutes)]
+        return [timezone.make_aware(datetime.combine(day, t), tz) for t in clock]
+
     def next_after(self, after: datetime) -> datetime:
         """Nächster Zeitpunkt strikt nach «after» (auf die Minute genau)"""
         tz = timezone.get_current_timezone()
@@ -108,7 +116,11 @@ def describe(expr: str) -> str:
     if every_day and hour == "*":
         if minute.startswith("*/") and 60 % int(minute[2:]) == 0:
             return _("alle %(n)s Minuten") % {"n": int(minute[2:])}
+        if minute == "0":
+            return _("jede Stunde")
         return _("jede Stunde um :%(m)02d") % {"m": int(minute)} if minute.isdigit() else ""
+    if every_day and minute == "0" and hour.startswith("*/") and 24 % int(hour[2:]) == 0:
+        return _("alle %(n)s Stunden") % {"n": int(hour[2:])}
     if not (minute.isdigit() and hour.isdigit()):
         return ""
     at = {"time": f"{int(hour):02d}:{int(minute):02d}"}

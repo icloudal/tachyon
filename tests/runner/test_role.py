@@ -108,3 +108,62 @@ def test_generated_play(tmp_path):
 def test_invalid_role_spec_rejected(tmp_path, role):
     with pytest.raises(RunnerError):
         _cmd(tmp_path, role)
+
+
+def test_role_in_a_folder_per_system(tmp_path):
+    """roles/windows/updates: direkt gestartet und aus einem Playbook aufgerufen"""
+    write = "- ansible.builtin.copy: {dest: '{{ target }}', content: '{{ who }}'}\n"
+    files = {
+        "playbooks/windows/updates.yml": "- hosts: all\n  gather_facts: false\n  roles: [windows/updates]\n",
+        "README.md": "x\n",
+    }
+    for system in ("linux", "windows"):
+        files[f"roles/{system}/updates/tasks/main.yml"] = write
+        files[f"roles/{system}/updates/defaults/main.yml"] = f"who: {system}\n"
+    bare = make_repo(tmp_path, files)
+    for n, system in enumerate(("linux", "windows")):
+        out = tmp_path / f"out{n}.txt"
+        code, ev = execute(_role_spec(bare, out, path=f"roles/{system}/updates", tasks="main"))
+        assert code == 0, lines(ev, "L") + lines(ev, "E")
+        assert out.read_text() == system
+    s = spec(bare, tmp_path / "pb.txt")
+    s["playbook"] = "playbooks/windows/updates.yml"
+    code, ev = execute(s)
+    assert code == 0, lines(ev, "L") + lines(ev, "E")
+    assert (tmp_path / "pb.txt").read_text() == "windows"
+
+
+def test_folders_per_system_with_roles_path(tmp_path):
+    """roles_path = roles/linux:roles/windows: Playbooks rufen die Rollen mit dem kurzen Namen auf"""
+    write = "- ansible.builtin.copy: {dest: '{{ target }}', content: '{{ role_name }}'}\n"
+    bare = make_repo(
+        tmp_path,
+        {
+            "ansible.cfg": "[defaults]\nroles_path = roles/linux:roles/windows\n",
+            "playbooks/linux/updates.yml": "- hosts: all\n  gather_facts: false\n  roles: [updates]\n",
+            "playbooks/windows/updates.yml": "- hosts: all\n  gather_facts: false\n  roles: [windows_updates]\n",
+            "roles/linux/updates/tasks/main.yml": write,
+            "roles/windows/windows_updates/tasks/main.yml": write,
+        },
+    )
+    for system, role in (("linux", "updates"), ("windows", "windows_updates")):
+        s = spec(bare, tmp_path / f"{system}.txt")
+        s["playbook"] = f"playbooks/{system}/updates.yml"
+        code, ev = execute(s)
+        assert code == 0, lines(ev, "L") + lines(ev, "E")
+        assert (tmp_path / f"{system}.txt").read_text() == role
+
+
+@pytest.mark.parametrize("path", ["my_roles/hello", "roles/windows/sql/hello", "ansible/roles/linux/hello"])
+def test_role_anywhere_in_the_repository(tmp_path, path):
+    bare = make_repo(
+        tmp_path,
+        {
+            "ansible.cfg": "[defaults]\nroles_path = my_roles\n",
+            f"{path}/tasks/main.yml": "- ansible.builtin.copy: {dest: '{{ target }}', content: '{{ who }}'}\n",
+            f"{path}/defaults/main.yml": "who: defaults\n",
+        },
+    )
+    code, ev = execute(_role_spec(bare, tmp_path / "out.txt", path=path, tasks="main"))
+    assert code == 0, lines(ev, "L") + lines(ev, "E")
+    assert (tmp_path / "out.txt").read_text() == "defaults"

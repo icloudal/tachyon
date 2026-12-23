@@ -8,7 +8,6 @@
 """
 
 import os
-import re
 import shutil
 import signal
 import subprocess
@@ -135,35 +134,6 @@ def ls_remote(repo) -> list[str]:
         if len(parts) == 2 and parts[1].startswith("refs/heads/"):
             branches.append(parts[1][len("refs/heads/") :])
     return sorted(branches)
-
-
-ROLE_TASK_FILE = re.compile(
-    r"^(?P<role>(?:[A-Za-z0-9_][A-Za-z0-9_.-]*/)*roles/[A-Za-z0-9_][A-Za-z0-9_.-]*)/tasks/"
-    r"(?P<tasks>[A-Za-z0-9_][A-Za-z0-9_-]*(?:/[A-Za-z0-9_][A-Za-z0-9_-]*)*)\.ya?ml$"
-)
-MAX_ROLE_FILES = 2000
-
-
-def list_role_tasks(repo) -> dict[str, list[str]]:
-    """Rollen und ihre Task-Dateien ({"roles/firewall": ["audit", "main"]}) aus dem Branch des Repositorys.
-    Nur die Dateiliste (git ls-tree), es wird nichts ausgecheckt oder ausgeführt"""
-    _check_url(repo.url)
-    timeout = int(getattr(settings, "TACHYON_GIT_CLONE_TIMEOUT", 120))
-    with git_env(repo) as (env, work, secrets):
-        dest = work / "repo"
-        run_git(
-            ["clone", "--quiet", "--depth", "1", "--single-branch", "--no-checkout", "--branch", repo.branch, "--",
-             repo.url, str(dest)],
-            env, work, secrets, timeout=timeout,
-        )  # fmt: skip
-        out = run_git(["-C", str(dest), "ls-tree", "-r", "--name-only", "HEAD"], env, work, secrets)
-    roles: dict[str, set[str]] = {}
-    for n, path in enumerate(out.splitlines()):
-        if n >= MAX_ROLE_FILES * 10:
-            break
-        if m := ROLE_TASK_FILE.fullmatch(path):
-            roles.setdefault(m.group("role"), set()).add(m.group("tasks"))
-    return {role: sorted(tasks) for role, tasks in sorted(roles.items())}
 
 
 SNAPSHOT_MAX_FILES = 5000

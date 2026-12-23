@@ -66,6 +66,50 @@ def template_copy(request, slug, pk):
     return redirect("playbooks:edit", slug=slug, pk=copy.pk)
 
 
+def _repo_values(project, repo, inv_id: str, refresh: bool = False) -> dict:
+    """Werte für templates/playbooks/_roles.html"""
+    from inventories.models import Inventory
+    from repos.options import inventory_patterns, template_options
+    from repos.views import _snapshot
+
+    error, opts = "", {"playbooks": [], "systems": {}, "roles": {}, "tags": [], "missing": 0, "commit": ""}
+    try:
+        opts = template_options(_snapshot(repo, refresh=refresh))
+    except GitError as exc:
+        error = str(exc)
+    inv = None
+    if inv_id.isdigit():
+        inv = Inventory.objects.filter(pk=int(inv_id), project=project).first()
+    patterns = inventory_patterns(inv, lambda r: _snapshot(r, refresh=False)) if inv else []
+    tasks = sorted({t for files in opts["roles"].values() for t in files})
+    return {
+        "repo": repo,
+        "systems": opts["systems"],
+        "roles": opts["roles"],
+        "tasks": tasks,
+        "playbooks": opts["playbooks"],
+        "tags": opts["tags"],
+        "missing": opts["missing"],
+        "commit": opts["commit"],
+        "inv": inv,
+        "patterns": patterns,
+        "error": error,
+    }
+
+
+def _known_values(project, instance) -> dict | None:
+    """Werte gleich mitliefern, wenn das Repository schon gelesen ist. So springt das Formular beim Laden nicht"""
+    from repos.views import snapshot_cached
+
+    if instance is None or not instance.repository_id or snapshot_cached(instance.repository) is None:
+        return None
+    inv = instance.inventory
+    # Inventory aus einem Repository, das noch nicht gelesen ist: nicht hier auf Git warten
+    if inv and inv.repository_id and snapshot_cached(inv.repository) is None:
+        return None
+    return _repo_values(project, instance.repository, str(inv.pk) if inv else "")
+
+
 @login_required
 @require_http_methods(["GET", "POST"])
 def template_edit(request, slug, pk=None):
@@ -88,7 +132,8 @@ def template_edit(request, slug, pk=None):
             request=request,
         )
         return redirect("playbooks:list", slug=slug)
-    return render(request, "playbooks/edit.html", {"project": project, "form": form})
+    known = _known_values(project, instance) if request.method == "GET" else None
+    return render(request, "playbooks/edit.html", {"project": project, "form": form, "known": known})
 
 
 @login_required
@@ -107,10 +152,6 @@ def template_delete(request, slug, pk):
 def template_roles(request, slug):
     """Auswahlwerte aus dem gewählten Repository (Playbooks, Rollen, Task-Dateien, Tags) und Gruppen/Hosts
     des gewählten Inventories (htmx). Lädt automatisch, sobald Repository oder Inventory wechseln"""
-    from inventories.models import Inventory
-    from repos.options import inventory_patterns, template_options
-    from repos.views import _snapshot
-
     project = get_project_or_404(request.user, slug, "edit")
     if not request.GET.get("repository"):
         return render(request, "playbooks/_roles.html", {"project": project})
@@ -119,33 +160,8 @@ def template_roles(request, slug):
     except ValueError:
         raise Http404 from None
     repo = get_object_or_404(Repository, pk=repo_id, project=project)
-    error, opts = "", {"playbooks": [], "roles": {}, "tags": [], "missing": 0, "commit": ""}
-    try:
-        opts = template_options(_snapshot(repo, refresh=request.GET.get("neu") == "1"))
-    except GitError as exc:
-        error = str(exc)
-    inv = None
-    if (inv_id := request.GET.get("inventory", "")).isdigit():
-        inv = Inventory.objects.filter(pk=int(inv_id), project=project).first()
-    patterns = inventory_patterns(inv, lambda r: _snapshot(r, refresh=False)) if inv else []
-    tasks = sorted({t for files in opts["roles"].values() for t in files})
-    return render(
-        request,
-        "playbooks/_roles.html",
-        {
-            "project": project,
-            "repo": repo,
-            "roles": opts["roles"],
-            "tasks": tasks,
-            "playbooks": opts["playbooks"],
-            "tags": opts["tags"],
-            "missing": opts["missing"],
-            "commit": opts["commit"],
-            "inv": inv,
-            "patterns": patterns,
-            "error": error,
-        },
-    )
+    values = _repo_values(project, repo, request.GET.get("inventory", ""), refresh=request.GET.get("neu") == "1")
+    return render(request, "playbooks/_roles.html", {"project": project, **values})
 
 
 @login_required

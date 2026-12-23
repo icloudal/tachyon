@@ -11,6 +11,7 @@ urlpatterns = [
     path("<slug:slug>/workflows/<int:pk>/starten", views.workflow_start, name="start"),
     path("<slug:slug>/workflows/<int:pk>/schritte/neu", views.step_add, name="step_add"),
     path("<slug:slug>/workflows/<int:pk>/schritte/<int:step_pk>/verschieben", views.step_move, name="step_move"),
+    path("<slug:slug>/workflows/<int:pk>/schritte/<int:step_pk>/bearbeiten", views.step_edit, name="step_edit"),
     path("<slug:slug>/workflows/<int:pk>/schritte/<int:step_pk>/loeschen", views.step_delete, name="step_delete"),
     path("<slug:slug>/workflow-laeufe/<int:pk>/", views.wrun_detail, name="run"),
     path("<slug:slug>/workflow-laeufe/<int:pk>/schritte", views.wrun_steps, name="run_steps"),

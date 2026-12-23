@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 18:58+0100\n"
+"POT-Creation-Date: 2026-12-23 14:14+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: en\n"
@@ -74,8 +74,17 @@ msgid ""
 "Du kannst dich nicht selbst sperren oder dir die Admin-Rechte entziehen"
 msgstr "You cannot lock yourself or remove your own admin rights"
 
+msgid "Bisheriges Passwort"
+msgstr "Current password"
+
 msgid "Neues Passwort"
 msgstr "New password"
+
+msgid "Das Passwort stimmt nicht"
+msgstr "The password is not correct"
+
+msgid "Bitte ein anderes Passwort als bisher wählen"
+msgstr "Please choose a password different from the current one"
 
 msgid "Anzeigename"
 msgstr "Display name"
@@ -221,6 +230,83 @@ msgstr "Type “%(word)s” to confirm"
 msgid "Backup %(name)s wiederhergestellt. Bitte neu anmelden"
 msgstr "Backup %(name)s restored. Please sign in again"
 
+msgid "z.B. sicherheit, windows"
+msgstr "e.g. security, windows"
+
+msgid "Niemand"
+msgstr "Nobody"
+
+msgid "Keines"
+msgstr "None"
+
+msgid "Ideen"
+msgstr "Ideas"
+
+msgid "Geplant"
+msgstr "To do"
+
+msgid "In Arbeit"
+msgstr "In progress"
+
+msgid "Erledigt"
+msgstr "Done"
+
+msgid "Hoch"
+msgstr "High"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Tief"
+msgstr "Low"
+
+msgid "Titel"
+msgstr "Title"
+
+msgid "Beschreibung"
+msgstr "Description"
+
+msgid "Spalte"
+msgstr "Column"
+
+msgid "Priorität"
+msgstr "Priority"
+
+msgid "Zuständig"
+msgstr "Assigned to"
+
+msgid "Fällig am"
+msgstr "Due on"
+
+msgid "Job-Template"
+msgstr "Job template"
+
+msgid "Labels"
+msgstr "Labels"
+
+msgid "Alles, was besser werden könnte. Noch ohne Entscheid"
+msgstr "Everything that could be improved. Not decided yet"
+
+msgid "Beschlossen und bereit. Das Wichtigste steht oben"
+msgstr "Decided and ready. The most important is at the top"
+
+msgid ""
+"Möglichst wenige Karten gleichzeitig: zuerst abschliessen, dann Neues "
+"beginnen"
+msgstr ""
+"As few cards at a time as possible: finish first, then start something new"
+
+msgid "Fertig und geprüft"
+msgstr "Finished and checked"
+
+#, python-format
+msgid "%(name)s: Job #%(n)s prüfen"
+msgstr "%(name)s: check job #%(n)s"
+
+#, python-format
+msgid "Karte «%(title)s» gelöscht"
+msgstr "Card “%(title)s” deleted"
+
 #, python-format
 msgid "Nicht erlaubte Quelle: %(url)s"
 msgstr "Source not allowed: %(url)s"
@@ -241,9 +327,6 @@ msgstr "PyPI: latest version could not be retrieved for %(n)s package(s)"
 
 msgid "Kritisch"
 msgstr "Critical"
-
-msgid "Hoch"
-msgstr "High"
 
 msgid "Mittel"
 msgstr "Medium"
@@ -377,9 +460,6 @@ msgid ""
 msgstr ""
 "A field cannot switch between secret and plain while credentials use the "
 "type"
-
-msgid "Beschreibung"
-msgstr "Description"
 
 msgid "Beim Bearbeiten leer lassen, um den Wert zu behalten"
 msgstr "Leave empty when editing to keep the value"
@@ -536,38 +616,38 @@ msgstr "Metric"
 msgid "Fehler"
 msgstr "Errors"
 
-msgid "Was geht schief, und wo zuerst hinschauen?"
-msgstr "What goes wrong, and where to look first?"
+msgid "Fehlerquellen und Schwerpunkte"
+msgstr "Sources of errors and where they concentrate"
 
 msgid "Erfolg und Status"
 msgstr "Success and status"
 
-msgid "Laufen die Jobs zuverlässig?"
-msgstr "Do jobs run reliably?"
+msgid "Zuverlässigkeit der Jobs"
+msgstr "Reliability of jobs"
 
 msgid "Dauer und Wartezeit"
 msgstr "Duration and waiting time"
 
-msgid "Was ist langsam, und wird es langsamer?"
-msgstr "What is slow, and is it getting slower?"
+msgid "Laufzeiten und ihre Entwicklung"
+msgstr "Run times and how they develop"
 
 msgid "Hosts"
 msgstr "Hosts"
 
-msgid "Welche Server fallen auf?"
-msgstr "Which servers stand out?"
+msgid "Auffällige Server"
+msgstr "Servers that stand out"
 
 msgid "Aktivität"
 msgstr "Activity"
 
-msgid "Wie viel läuft, wann und von wem?"
-msgstr "How much runs, when and by whom?"
+msgid "Nutzung nach Zeit und Person"
+msgstr "Usage by time and person"
 
 msgid "Kontrolle"
 msgstr "Control"
 
-msgid "Was steht an, was weicht ab, was wartet auf dich?"
-msgstr "What is next, what differs, what is waiting for you?"
+msgid "Geplantes, Abweichungen und Freigaben"
+msgstr "Schedules, drift and approvals"
 
 msgid "Text und Projekte"
 msgstr "Text and projects"
@@ -578,50 +658,51 @@ msgstr "Your own notes and an overview"
 msgid "Zahl: Fehler"
 msgstr "Number: errors"
 
-msgid "Wie viele Jobs sind fehlgeschlagen?"
-msgstr "How many jobs failed?"
+msgid "Anzahl fehlgeschlagener Jobs"
+msgstr "Number of failed jobs"
 
 msgid "Fehler im Verlauf"
 msgstr "Errors over time"
 
-msgid "Werden es mehr oder weniger?"
-msgstr "Is it getting more or less?"
+msgid "Entwicklung pro Tag, nach Job-Template"
+msgstr "Development per day, by job template"
 
 msgid "Fehler pro Job-Template"
 msgstr "Errors per job template"
 
-msgid "Welches Playbook macht am meisten Probleme?"
-msgstr "Which playbook causes the most problems?"
+msgid "Job-Templates mit den meisten Fehlern"
+msgstr "Job templates with the most failures"
 
 msgid "Fehler pro Inventory"
 msgstr "Errors per inventory"
 
-msgid "In welcher Umgebung geht am meisten schief?"
-msgstr "In which environment does most go wrong?"
+msgid "Inventories mit den meisten Fehlern"
+msgstr "Inventories with the most failures"
 
 msgid "Fehler pro Projekt"
 msgstr "Errors per project"
 
-msgid "Welches Team braucht Hilfe?"
-msgstr "Which team needs help?"
+msgid "Projekte mit den meisten Fehlern"
+msgstr "Projects with the most failures"
 
 msgid "Fehler nach Person"
 msgstr "Errors by person"
 
-msgid "Bei wem schlagen Jobs fehl? «Automatisch» sind Zeitpläne und Webhooks"
-msgstr "Whose jobs fail? “Automatic” means schedules and webhooks"
+msgid ""
+"Fehlgeschlagene Jobs pro Person. «Automatisch» sind Zeitpläne und Webhooks"
+msgstr "Failed jobs per person. “Automatic” means schedules and webhooks"
 
 msgid "Anteil an den Fehlern"
 msgstr "Share of errors"
 
-msgid "Wie verteilen sich die Fehler auf die Job-Templates?"
-msgstr "How are errors spread across job templates?"
+msgid "Verteilung der Fehler auf die Job-Templates"
+msgstr "Distribution of failures across job templates"
 
-msgid "Wann schlagen Jobs fehl"
-msgstr "When jobs fail"
+msgid "Fehler nach Wochentag und Stunde"
+msgstr "Failures by weekday and hour"
 
-msgid "Häufen sich Fehler zu einer Uhrzeit, etwa während Backups?"
-msgstr "Do errors pile up at a certain time, for example during backups?"
+msgid "Häufungen nach Uhrzeit, etwa während Backups"
+msgstr "Clusters by time of day, for example during backups"
 
 msgid "Tacho: Erfolgsquote"
 msgstr "Gauge: success rate"
@@ -650,20 +731,20 @@ msgstr "Share of each status in the period"
 msgid "Status-Verlauf pro Job-Template"
 msgstr "Status history per job template"
 
-msgid "Seit wann ist ein Template rot?"
-msgstr "Since when has a template been red?"
+msgid "Zeitpunkt, ab dem ein Template fehlschlägt"
+msgstr "Point in time from which a template fails"
 
 msgid "Erfolgsquote pro Job-Template"
 msgstr "Success rate per job template"
 
-msgid "Auf welche Playbooks ist Verlass?"
-msgstr "Which playbooks can you rely on?"
+msgid "Zuverlässigkeit der Job-Templates im Vergleich"
+msgstr "Reliability of job templates compared"
 
 msgid "Erfolgsquote pro Inventory"
 msgstr "Success rate per inventory"
 
-msgid "Ist Produktion so stabil wie Test?"
-msgstr "Is production as stable as test?"
+msgid "Stabilität der Umgebungen im Vergleich"
+msgstr "Stability of environments compared"
 
 msgid "Erfolgsquote pro Projekt im Verlauf"
 msgstr "Success rate per project over time"
@@ -680,20 +761,20 @@ msgstr "Table with jobs, errors, rate and duration"
 msgid "Zahl: mittlere Dauer"
 msgstr "Number: average duration"
 
-msgid "Wie lange dauert ein Job im Durchschnitt?"
-msgstr "How long does a job take on average?"
+msgid "Durchschnittliche Dauer eines Jobs"
+msgstr "Average duration of a job"
 
 msgid "Mittlere Dauer im Verlauf"
 msgstr "Average duration over time"
 
-msgid "Werden Jobs mit der Zeit langsamer?"
-msgstr "Are jobs getting slower over time?"
+msgid "Entwicklung der Dauer über die Zeit"
+msgstr "How the duration develops over time"
 
 msgid "Dauer pro Job-Template im Verlauf"
 msgstr "Duration per job template over time"
 
-msgid "Welches Template wird langsamer?"
-msgstr "Which template is getting slower?"
+msgid "Entwicklung der Dauer pro Job-Template"
+msgstr "How the duration develops per job template"
 
 msgid "Längster Job pro Job-Template"
 msgstr "Longest job per job template"
@@ -704,50 +785,50 @@ msgstr "Find outliers, such as hanging hosts"
 msgid "Laufzeit pro Inventory"
 msgstr "Run time per inventory"
 
-msgid "Wo geht die Rechenzeit hin?"
-msgstr "Where does the run time go?"
+msgid "Verteilung der gesamten Laufzeit"
+msgstr "Distribution of the total run time"
 
 msgid "Wartezeit im Verlauf"
 msgstr "Waiting time over time"
 
-msgid "Stauen sich Jobs? Dann helfen mehr Worker"
-msgstr "Do jobs pile up? Then more workers help"
+msgid "Steigt die Wartezeit, helfen mehr Worker"
+msgstr "More workers help when the waiting time rises"
 
 msgid "Zahl: Wartezeit"
 msgstr "Number: waiting time"
 
-msgid "Wie lange wartet ein Job, bis er startet?"
-msgstr "How long does a job wait before it starts?"
+msgid "Durchschnittliche Wartezeit bis zum Start"
+msgstr "Average wait before the start"
 
 msgid "Fehler pro Host"
 msgstr "Errors per host"
 
-msgid "Welche Server machen am häufigsten Probleme?"
-msgstr "Which servers cause problems most often?"
+msgid "Hosts mit den häufigsten Fehlern"
+msgstr "Hosts with the most frequent failures"
 
 msgid "Änderungen pro Host"
 msgstr "Changes per host"
 
-msgid "Wo ändert Ansible am meisten?"
-msgstr "Where does Ansible change the most?"
+msgid "Hosts mit den meisten Änderungen"
+msgstr "Hosts with the most changes"
 
 msgid "Änderungen im Verlauf"
 msgstr "Changes over time"
 
-msgid "An welchen Tagen wurde viel geändert?"
-msgstr "On which days was a lot changed?"
+msgid "Anzahl Änderungen pro Tag"
+msgstr "Number of changes per day"
 
 msgid "Status-Verlauf pro Host"
 msgstr "Status history per host"
 
-msgid "Seit wann hat ein Server Probleme?"
-msgstr "Since when has a server had problems?"
+msgid "Zeitpunkt, ab dem ein Host Fehler hat"
+msgstr "Point in time from which a host has failures"
 
 msgid "Erfolgsquote pro Host"
 msgstr "Success rate per host"
 
-msgid "Wie zuverlässig ist jeder Server?"
-msgstr "How reliable is each server?"
+msgid "Zuverlässigkeit der Hosts im Vergleich"
+msgstr "Reliability of hosts compared"
 
 msgid "Kennzahlen pro Host"
 msgstr "Key figures per host"
@@ -755,20 +836,20 @@ msgstr "Key figures per host"
 msgid "Zahl: Jobs"
 msgstr "Number: jobs"
 
-msgid "Wie viele Jobs liefen, mit Vergleich zum Vorzeitraum"
-msgstr "How many jobs ran, compared with the previous period"
+msgid "Anzahl Jobs mit Vergleich zum Vorzeitraum"
+msgstr "Number of jobs compared with the previous period"
 
 msgid "Jobs pro Projekt im Verlauf"
 msgstr "Jobs per project over time"
 
-msgid "Wer nutzt Tachyon wie stark?"
-msgstr "Who uses Tachyon how much?"
+msgid "Nutzung pro Projekt über die Zeit"
+msgstr "Usage per project over time"
 
 msgid "Meistbenutzte Job-Templates"
 msgstr "Most used job templates"
 
-msgid "Was wird wirklich gebraucht?"
-msgstr "What is really needed?"
+msgid "Rangliste nach Anzahl Jobs"
+msgstr "Ranking by number of jobs"
 
 msgid "Anteil pro Projekt"
 msgstr "Share per project"
@@ -776,14 +857,14 @@ msgstr "Share per project"
 msgid "Verteilung der Jobs auf die Projekte"
 msgstr "How jobs are spread across projects"
 
-msgid "Wer startet Jobs"
-msgstr "Who starts jobs"
+msgid "Jobs pro Person"
+msgstr "Jobs per person"
 
 msgid "Personen, Zeitpläne und Webhooks"
 msgstr "People, schedules and webhooks"
 
-msgid "Wann laufen Jobs"
-msgstr "When jobs run"
+msgid "Jobs nach Wochentag und Stunde"
+msgstr "Jobs by weekday and hour"
 
 msgid "Ruhige Zeiten für Wartungen finden"
 msgstr "Find quiet times for maintenance"
@@ -791,8 +872,8 @@ msgstr "Find quiet times for maintenance"
 msgid "Check-Mode und Apply"
 msgstr "Check mode and Apply"
 
-msgid "Wird vor dem Ändern geprüft?"
-msgstr "Is there a check before changes?"
+msgid "Verhältnis von Prüfung und Ausführung"
+msgstr "Ratio of checks to real runs"
 
 msgid "Check-Mode und Apply im Verlauf"
 msgstr "Check mode and Apply over time"
@@ -803,8 +884,8 @@ msgstr "Apply changes servers, check mode only shows what would change"
 msgid "Apply pro Person"
 msgstr "Apply per person"
 
-msgid "Wer hat Server geändert?"
-msgstr "Who changed servers?"
+msgid "Jobs mit Änderungen pro Person"
+msgstr "Jobs with changes per person"
 
 msgid "Übersicht"
 msgstr "Overview"
@@ -812,17 +893,17 @@ msgstr "Overview"
 msgid "Das Wichtigste in einem Bild, für jeden Tag"
 msgstr "The essentials in one picture, for every day"
 
-msgid "Für die Fehlersuche: was, wo und seit wann"
-msgstr "For troubleshooting: what, where and since when"
+msgid "Fehler nach Job-Template, Host und Zeit"
+msgstr "Failures by job template, host and time"
 
 msgid "Für den Serverbetrieb: Zustand und Änderungen pro Server"
 msgstr "For server operations: state and changes per server"
 
-msgid "Für die Optimierung: was langsam ist und ob die Worker reichen"
-msgstr "For tuning: what is slow and whether there are enough workers"
+msgid "Langsame Jobs und Auslastung der Worker"
+msgstr "Slow jobs and worker load"
 
-msgid "Für Verantwortliche: Drift, Freigaben und wer was ändert"
-msgstr "For those responsible: drift, approvals and who changes what"
+msgid "Drift, Freigaben und Änderungen pro Person"
+msgstr "Drift, approvals and changes per person"
 
 msgid "Wandbildschirm"
 msgstr "Wall screen"
@@ -842,9 +923,6 @@ msgstr "Status"
 msgid "Modus"
 msgstr "Mode"
 
-msgid "Job-Template"
-msgstr "Job template"
-
 msgid "Inventory"
 msgstr "Inventory"
 
@@ -853,15 +931,6 @@ msgstr "Host"
 
 msgid "Gestartet von"
 msgstr "Started by"
-
-msgid "Job-Template enthält"
-msgstr "Job template contains"
-
-msgid "Inventory enthält"
-msgstr "Inventory contains"
-
-msgid "Host enthält"
-msgstr "Host contains"
 
 msgid "Wochentag"
 msgstr "Weekday"
@@ -941,6 +1010,30 @@ msgstr "Violet"
 msgid "Grün"
 msgstr "Green"
 
+msgid "Türkis"
+msgstr "Turquoise"
+
+msgid "Hellblau"
+msgstr "Light blue"
+
+msgid "Indigo"
+msgstr "Indigo"
+
+msgid "Magenta"
+msgstr "Magenta"
+
+msgid "Weinrot"
+msgstr "Burgundy"
+
+msgid "Braun"
+msgstr "Brown"
+
+msgid "Limette"
+msgstr "Lime"
+
+msgid "Grau"
+msgstr "Gray"
+
 msgid "Farbe"
 msgstr "Colour"
 
@@ -985,6 +1078,12 @@ msgstr "Notify when the value is"
 
 msgid "Quote in Prozent, Dauer in Minuten, sonst eine Anzahl"
 msgstr "Rate in percent, duration in minutes, otherwise a count"
+
+msgid "Job-Template enthält"
+msgstr "Job template contains"
+
+msgid "Inventory enthält"
+msgstr "Inventory contains"
 
 msgid "Erst ab so vielen Jobs"
 msgstr "Only from this many jobs"
@@ -1046,8 +1145,14 @@ msgstr "Run time (total)"
 msgid "Wartezeit bis zum Start"
 msgstr "Waiting time before start"
 
-msgid "Wie Dashboard"
-msgstr "Same as dashboard"
+msgid "Variante 1"
+msgstr "Style 1"
+
+msgid "Variante 2"
+msgstr "Style 2"
+
+msgid "Variante 3"
+msgstr "Style 3"
 
 msgid "Weich"
 msgstr "Smooth"
@@ -1108,6 +1213,18 @@ msgstr "Start"
 
 msgid "Anteil"
 msgstr "Share"
+
+msgid "Vorzeitraum"
+msgstr "Previous period"
+
+msgid "Höchster Wert"
+msgstr "Highest"
+
+msgid "Tiefster Wert"
+msgstr "Lowest"
+
+msgid "Durchschnitt"
+msgstr "Average"
 
 msgid "Warnung ab"
 msgstr "Warning at"
@@ -1221,8 +1338,8 @@ msgstr "The newest jobs with status"
 msgid "Laufende Jobs"
 msgstr "Running jobs"
 
-msgid "Was gerade läuft oder wartet"
-msgstr "What is running or waiting now"
+msgid "Laufende und wartende Jobs"
+msgstr "Running and queued jobs"
 
 msgid "Schnellstart"
 msgstr "Quick start"
@@ -1245,14 +1362,20 @@ msgstr "Hosts that differ from the playbook"
 msgid "Nächste Zeitpläne"
 msgstr "Next schedules"
 
-msgid "Welche Jobs als Nächstes starten"
-msgstr "Which jobs start next"
+msgid "Nächste geplante Starts"
+msgstr "Next scheduled starts"
 
 msgid "Offene Freigaben"
 msgstr "Open approvals"
 
 msgid "Workflows, die auf eine Entscheidung warten"
 msgstr "Workflows waiting for a decision"
+
+msgid "Kanban: offene Karten"
+msgstr "Kanban: open cards"
+
+msgid "Überfällige zuerst, dann nach Termin und Priorität"
+msgstr "Overdue first, then by due date and priority"
 
 msgid "Deine Projekte"
 msgstr "Your projects"
@@ -1632,6 +1755,21 @@ msgstr "Sign-in expired, please sign in again"
 msgid "Für dieses Konto ist kein Security-Key registriert"
 msgstr "No security key is registered for this account"
 
+msgid "Passwort geändert. Andere Anmeldungen dieses Kontos sind beendet"
+msgstr "Password changed. Other sign-ins of this account have ended"
+
+msgid "Authenticator"
+msgstr "Authenticator"
+
+msgid "Recovery-Code"
+msgstr "Recovery code"
+
+msgid "Security-Key"
+msgstr "Security key"
+
+msgid "Single Sign-on"
+msgstr "Single sign-on"
+
 #, python-format
 msgid "%(app)s Recovery-Codes für %(user)s"
 msgstr "%(app)s recovery codes for %(user)s"
@@ -1816,6 +1954,13 @@ msgstr ""
 "File from tasks/ without .yml, e.g. audit. Empty: main. The role's defaults "
 "and vars apply"
 
+msgid ""
+"Zeigt nur die passenden Felder. Linux gilt für alle Distributionen (Debian, "
+"Ubuntu, RHEL, SUSE …). Gemischt zeigt alles"
+msgstr ""
+"Shows only the fields that fit. Linux covers all distributions (Debian, "
+"Ubuntu, RHEL, SUSE …). Mixed shows everything"
+
 msgid "Optional, z. B. web-0* oder web:!web-03"
 msgstr "Optional, e.g. web-0* or web:!web-03"
 
@@ -1842,14 +1987,22 @@ msgstr ""
 "If a name exists in both, the value here wins over the one from the "
 "environment"
 
-msgid "Was ausführen"
-msgstr "What to run"
+msgid "Anmeldung mit Benutzer und Passwort"
+msgstr "Sign-in with user and password"
+
+msgid ""
+"Credential eines Typs, der ansible_password setzt, z. B. «Windows (WinRM)»"
+msgstr ""
+"Credential of a type that sets ansible_password, e.g. “Windows (WinRM)”"
+
+msgid "Allgemein"
+msgstr "General"
 
 msgid "Playbook oder Rolle aus einem Repository"
 msgstr "Playbook or role from a repository"
 
-msgid "Wo und mit welcher Anmeldung"
-msgstr "Where and with which sign-in"
+msgid "Ziel und Anmeldung"
+msgstr "Target and authentication"
 
 msgid "Hosts aus dem Inventory, Anmeldung per Credential"
 msgstr "Hosts from the inventory, sign-in via credential"
@@ -1901,9 +2054,6 @@ msgstr "Execution options"
 
 msgid "Survey"
 msgstr "Survey"
-
-msgid "Keines"
-msgstr "None"
 
 msgid "Bitte zuerst den SSH-Key für die Hosts wählen"
 msgstr "Please choose the SSH key for the hosts first"
@@ -2001,6 +2151,12 @@ msgstr "Run a playbook"
 msgid "Rolle ausführen"
 msgstr "Run a role"
 
+msgid "Netzwerkgeräte"
+msgstr "Network devices"
+
+msgid "Gemischt"
+msgstr "Mixed"
+
 msgid "Playbook"
 msgstr "Playbook"
 
@@ -2009,6 +2165,9 @@ msgstr "Role"
 
 msgid "Task-Datei der Rolle"
 msgstr "Task file of the role"
+
+msgid "Zielsystem"
+msgstr "Target system"
 
 msgid "SSH-Key für die Hosts"
 msgstr "SSH key for the hosts"
@@ -2046,9 +2205,6 @@ msgid ""
 msgstr ""
 "Credentials of custom types, e.g. for an API; their values reach the job as "
 "variables"
-
-msgid "Labels"
-msgstr "Labels"
 
 msgid "Zum Filtern in der Liste, durch Komma getrennt, z. B. linux, wartung"
 msgstr "For filtering the list, separated by commas, e.g. linux, maintenance"
@@ -2402,6 +2558,16 @@ msgstr "e.g. 512Mi or 2Gi"
 msgid "Das Projekt braucht mindestens einen Owner"
 msgstr "The project needs at least one owner"
 
+msgid "Der Kurzname stimmt nicht"
+msgstr "The short name is not correct"
+
+msgid "Es laufen noch Jobs in diesem Projekt"
+msgstr "Jobs are still running in this project"
+
+#, python-format
+msgid "Projekt «%(name)s» gelöscht"
+msgstr "Project “%(name)s” deleted"
+
 #, python-format
 msgid "ansible.cfg ist ungültig: %(e)s"
 msgstr "ansible.cfg is invalid: %(e)s"
@@ -2616,6 +2782,32 @@ msgstr "Invalid host pattern"
 msgid "Lege zuerst ein Inventory an"
 msgstr "Create an inventory first"
 
+#, python-format
+msgid "%(n)s weiterer"
+msgid_plural "%(n)s weitere"
+msgstr[0] "%(n)s more"
+msgstr[1] "%(n)s more"
+
+#, python-format
+msgid "Nicht möglich: %(list)s"
+msgstr "Not possible: %(list)s"
+
+#, python-format
+msgid "Bitte 1 bis %(n)s Einträge auswählen"
+msgstr "Please select 1 to %(n)s entries"
+
+#, python-format
+msgid "%(n)s Job gestartet"
+msgid_plural "%(n)s Jobs gestartet"
+msgstr[0] "%(n)s job started"
+msgstr[1] "%(n)s jobs started"
+
+#, python-format
+msgid "%(n)s Job wird gestoppt"
+msgid_plural "%(n)s Jobs werden gestoppt"
+msgstr[0] "%(n)s job is being stopped"
+msgstr[1] "%(n)s jobs are being stopped"
+
 msgid "Commit"
 msgstr "Commit"
 
@@ -2656,6 +2848,36 @@ msgid ""
 msgstr ""
 "DNS resolution failed: set ansible_host in the inventory to an IP address or"
 " FQDN"
+
+msgid ""
+"Kein Host passt zum Limit: Schreibweise mit dem Inventory vergleichen. «Aus "
+"Inventory wählen» beim Feld Limit zeigt die richtigen Namen"
+msgstr ""
+"No host matches the limit: compare the spelling with the inventory. “Choose "
+"from inventory” at the Limit field shows the correct names"
+
+msgid ""
+"No route to host: Der Host ist ausgeschaltet, hat eine andere IP-Adresse "
+"oder eine Firewall lehnt ab"
+msgstr ""
+"No route to host: the host is turned off, has a different IP address, or a "
+"firewall rejects the connection"
+
+msgid ""
+"WinRM über HTTPS (Port 5986) antwortet nicht. Zeigt «winrm enumerate "
+"winrm/config/listener» auf dem Server nur HTTP, im Inventory ansible_port: "
+"5985 setzen oder einen HTTPS-Listener einrichten"
+msgstr ""
+"WinRM over HTTPS (port 5986) does not answer. If “winrm enumerate "
+"winrm/config/listener” on the server only shows HTTP, set ansible_port: 5985"
+" in the inventory or create an HTTPS listener"
+
+msgid ""
+"WinRM lehnt die Anmeldung ab: Benutzer (DOMÄNE\\Benutzer) und Passwort im "
+"Credential prüfen, das Konto braucht Administratorrechte auf dem Server"
+msgstr ""
+"WinRM rejects the sign-in: check user (DOMAIN\\user) and password in the "
+"credential; the account needs administrator rights on the server"
 
 msgctxt "job output"
 msgid "Fehler"
@@ -2733,11 +2955,20 @@ msgstr ""
 msgid "Der Job ist noch nicht beendet"
 msgstr "The job has not finished yet"
 
+msgid "Das Repository wurde gelöscht, Rerun nicht möglich"
+msgstr "The repository was deleted, rerun is not possible"
+
+msgid "Das Inventory wurde gelöscht, Rerun nicht möglich"
+msgstr "The inventory was deleted, rerun is not possible"
+
 msgid "Das Job-Template wurde gelöscht, Rerun nicht möglich"
 msgstr "The job template was deleted, rerun not possible"
 
 msgid "Keine fehlgeschlagenen Hosts in diesem Job"
 msgstr "No failed hosts in this job"
+
+msgid "Der Job ist schon beendet"
+msgstr "The job has already finished"
 
 msgid "leerer Eintrag"
 msgstr "empty entry"
@@ -2768,9 +2999,16 @@ msgstr "no matching time in the coming years"
 msgid "alle %(n)s Minuten"
 msgstr "every %(n)s minutes"
 
+msgid "jede Stunde"
+msgstr "every hour"
+
 #, python-format
 msgid "jede Stunde um :%(m)02d"
 msgstr "every hour at :%(m)02d"
+
+#, python-format
+msgid "alle %(n)s Stunden"
+msgstr "every %(n)s hours"
 
 #, python-format
 msgid "täglich um %(time)s"
@@ -2839,6 +3077,54 @@ msgstr "Earlier than or equal to the start time: ends on the next day"
 
 msgid "Ende"
 msgstr "End"
+
+msgid "Täglich"
+msgstr "Daily"
+
+msgid "Monatlich"
+msgstr "Monthly"
+
+msgid "Mehrmals am Tag"
+msgstr "Several times a day"
+
+msgid "Rhythmus"
+msgstr "Frequency"
+
+msgid "Tag im Monat"
+msgstr "Day of the month"
+
+msgid "Uhrzeit"
+msgstr "Time"
+
+msgid "Intervall"
+msgstr "Interval"
+
+msgid "Individuell"
+msgstr "Custom"
+
+msgid "Bitte mindestens einen Tag wählen"
+msgstr "Please select at least one day"
+
+msgid "Bitte eine Uhrzeit wählen"
+msgstr "Please choose a time"
+
+msgid "Bitte ein Intervall wählen"
+msgstr "Please choose an interval"
+
+msgid "Nichts geändert"
+msgstr "Nothing changed"
+
+#, python-format
+msgid "%(n)s Zeitplan eingeschaltet"
+msgid_plural "%(n)s Zeitpläne eingeschaltet"
+msgstr[0] "%(n)s schedule turned on"
+msgstr[1] "%(n)s schedules turned on"
+
+#, python-format
+msgid "%(n)s Zeitplan pausiert"
+msgid_plural "%(n)s Zeitpläne pausiert"
+msgstr[0] "%(n)s schedule paused"
+msgstr[1] "%(n)s schedules paused"
 
 #, python-format
 msgid "Apply ist gesperrt durch die Sperrzeit «%(name)s»"
@@ -3524,8 +3810,16 @@ msgstr "YAML too large: more than %(n)s values (including aliases)"
 msgid "YAML zu tief verschachtelt: mehr als %(n)s Ebenen"
 msgstr "YAML nested too deeply: more than %(n)s levels"
 
+#, python-format
+msgid "YAML enthält einen ungültigen Wert: %(e)s"
+msgstr "YAML contains an invalid value: %(e)s"
+
 msgid "YAML zu gross: höchstens 1 MB"
 msgstr "YAML too large: at most 1 MB"
+
+#, python-format
+msgid "«%(name)s» wird noch verwendet von: %(users)s"
+msgstr "“%(name)s” is still used by: %(users)s"
 
 msgid "Gruppe im Identity Provider"
 msgstr "Group in the identity provider"
@@ -3666,9 +3960,6 @@ msgstr "Action"
 
 msgid "Authenticator (TOTP)"
 msgstr "Authenticator (TOTP)"
-
-msgid "Security-Key"
-msgstr "Security key"
 
 msgid "Anmeldung über OIDC, den zweiten Faktor prüft der Anmeldedienst"
 msgstr "Signs in via OIDC, the sign-in service checks the second factor"
@@ -3893,6 +4184,9 @@ msgstr "Search"
 msgid "Suchen (Taste /)"
 msgstr "Search (key /)"
 
+msgid "Suchergebnisse"
+msgstr "Search results"
+
 msgid "Aktives Projekt"
 msgstr "Active project"
 
@@ -3908,12 +4202,117 @@ msgstr "Sign out"
 msgid "Hauptnavigation"
 msgstr "Main navigation"
 
+msgid "Menü schliessen"
+msgstr "Close menu"
+
 msgid "Bestätigen"
 msgstr "Confirm"
+
+msgid "Schliessen"
+msgstr "Close"
 
 #, python-format
 msgid "Angemeldet als %(user)s"
 msgstr "Signed in as %(user)s"
+
+msgid ""
+"Karten mit der Maus in eine andere Spalte ziehen oder mit den Pfeilen "
+"verschieben. In jeder Spalte steht das Wichtigste oben"
+msgstr ""
+"Drag cards to another column with the mouse or move them with the arrows. In"
+" each column the most important is at the top"
+
+msgid "Nach Person filtern"
+msgstr "Filter by person"
+
+msgid "Meine Karten"
+msgstr "My cards"
+
+msgid "Karten filtern"
+msgstr "Filter cards"
+
+msgid "Neue Karte"
+msgstr "New card"
+
+msgid "Die Karte konnte nicht verschoben werden"
+msgstr "The card could not be moved"
+
+msgid "Höchstzahl ändern"
+msgstr "Change limit"
+
+msgid "Höchstens gleichzeitig"
+msgstr "At most at a time"
+
+msgid "0 = ohne Grenze"
+msgstr "0 = no limit"
+
+msgid "Karte hinzufügen"
+msgstr "Add card"
+
+#, python-format
+msgid "Neue Karte in «%(c)s»"
+msgstr "New card in “%(c)s”"
+
+msgid "Checkliste"
+msgstr "Checklist"
+
+msgid "Priorität hoch"
+msgstr "High priority"
+
+msgid "Priorität tief"
+msgstr "Low priority"
+
+msgid "Überfällig"
+msgstr "Overdue"
+
+msgid "In dieser Spalte seit"
+msgstr "In this column for"
+
+#, python-format
+msgid "%(n)s Tag"
+msgid_plural "%(n)s Tage"
+msgstr[0] "%(n)s day"
+msgstr[1] "%(n)s days"
+
+msgid "Kommentare"
+msgstr "Comments"
+
+msgid "Eine Spalte zurück"
+msgstr "Back one column"
+
+msgid "Eine Spalte weiter"
+msgstr "Forward one column"
+
+msgid "Keine Karten"
+msgstr "No cards"
+
+#, python-format
+msgid "und %(n)s ältere"
+msgid_plural "und %(n)s ältere"
+msgstr[0] "and %(n)s older"
+msgstr[1] "and %(n)s older"
+
+msgid "Karte"
+msgstr "Card"
+
+#, python-format
+msgid "Karte «%(title)s» löschen?"
+msgstr "Delete card “%(title)s”?"
+
+msgid "Schritt hinzufügen"
+msgstr "Add a step"
+
+msgid "Aus Job"
+msgstr "From job"
+
+msgid "Kommentar löschen?"
+msgstr "Delete comment?"
+
+msgid "Kommentar schreiben"
+msgstr "Write a comment"
+
+msgid "Senden"
+msgstr "Send"
 
 #, python-format
 msgid "behoben in %(v)s"
@@ -4008,9 +4407,6 @@ msgstr "Project %(name)s"
 msgid "Typ %(t)s"
 msgstr "Type %(t)s"
 
-msgid "Eigene Typen"
-msgstr "Custom types"
-
 msgid "Geheimnisse werden verschlüsselt gespeichert und nie wieder angezeigt"
 msgstr "Secrets are stored encrypted and never shown again"
 
@@ -4079,6 +4475,9 @@ msgstr ""
 "A type defines fields (e.g. URL and token) and how the values reach the job:"
 " as environment variables or variables"
 
+msgid "Hier ein Widget hinzufügen"
+msgstr "Add a widget here"
+
 msgid "Nicht gespeicherte Änderungen verwerfen?"
 msgstr "Discard unsaved changes?"
 
@@ -4129,20 +4528,17 @@ msgstr "Topic"
 msgid "Kein Treffer"
 msgstr "No match"
 
-msgid "Schliessen"
-msgstr "Close"
-
 msgid "Darstellung"
 msgstr "Display"
-
-msgid "Titel"
-msgstr "Title"
 
 msgid "Diagrammtyp"
 msgstr "Chart type"
 
 msgid "Alle Projekte"
 msgstr "All projects"
+
+msgid "Wie Dashboard"
+msgstr "Same as dashboard"
 
 msgid "Text"
 msgstr "Text"
@@ -4165,8 +4561,21 @@ msgstr "Only status"
 msgid "Nur Modus"
 msgstr "Only mode"
 
+msgid "Host enthält"
+msgstr "Host contains"
+
 msgid "Aussehen"
 msgstr "Style"
+
+msgid "Variante"
+msgstr "Style"
+
+msgid ""
+"Automatisch wechselt die Darstellung ab, wenn derselbe Diagrammtyp mehrmals "
+"auf dem Dashboard steht"
+msgstr ""
+"Automatic alternates the style when the same chart type appears more than "
+"once on the dashboard"
 
 msgid "Leitfarbe"
 msgstr "Main colour"
@@ -4250,8 +4659,8 @@ msgstr "New dashboard"
 msgid "Dashboards"
 msgstr "Dashboards"
 
-msgid "Womit möchtest du beginnen? Danach lässt sich alles ändern"
-msgstr "What do you want to start with? You can change everything afterwards"
+msgid "Vorlage wählen. Danach lässt sich alles ändern"
+msgstr "Choose a template. You can change everything afterwards"
 
 msgid "Datei wählen"
 msgstr "Choose file"
@@ -4265,6 +4674,15 @@ msgstr "Open an exported dashboard (JSON), check it and save it as your own"
 
 msgid "Laden"
 msgstr "Load"
+
+msgid "Alle Jobs"
+msgstr "All jobs"
+
+msgid "Alle Modi"
+msgstr "All modes"
+
+msgid "Suche zurücksetzen"
+msgstr "Reset search"
 
 msgid "Filter entfernen"
 msgstr "Remove filter"
@@ -4295,6 +4713,24 @@ msgstr "Waiting since"
 msgid "Keine offenen Freigaben"
 msgstr "No open approvals"
 
+msgid "offen"
+msgstr "open"
+
+msgid "überfällig"
+msgstr "overdue"
+
+#, python-format
+msgid "und %(n)s weitere"
+msgid_plural "und %(n)s weitere"
+msgstr[0] "and %(n)s more"
+msgstr[1] "and %(n)s more"
+
+msgid "Alles in Ordnung"
+msgstr "All good"
+
+msgid "Keine offenen Karten"
+msgstr "No open cards"
+
 msgid "Keine Daten im Zeitraum"
 msgstr "No data in this period"
 
@@ -4318,9 +4754,6 @@ msgstr "all failed"
 
 msgid "Wartend"
 msgstr "Queued"
-
-msgid "Alles in Ordnung"
-msgstr "All good"
 
 msgid "Kein Drift"
 msgstr "No drift"
@@ -4831,6 +5264,36 @@ msgstr ""
 msgid "Neue Codes erzeugen"
 msgstr "Create new codes"
 
+msgid "Passwort ändern"
+msgstr "Change password"
+
+msgid ""
+"Danach sind alle anderen Anmeldungen dieses Kontos beendet, diese hier "
+"bleibt"
+msgstr "All other sign-ins of this account then end, this one stays"
+
+msgid "Letzte Anmeldungen"
+msgstr "Recent sign-ins"
+
+msgid ""
+"Die letzten Anmeldungen mit deinem Konto. Erkennst du eine nicht, ändere "
+"sofort dein Passwort und melde dich bei der Administration"
+msgstr ""
+"The most recent sign-ins with your account. If you do not recognize one, "
+"change your password right away and contact your administrator"
+
+msgid "Faktor"
+msgstr "Factor"
+
+msgid "IP-Adresse"
+msgstr "IP address"
+
+msgid "Angemeldet"
+msgstr "Signed in"
+
+msgid "Faktor falsch"
+msgstr "Wrong factor"
+
 msgid ""
 "Scanne den QR-Code mit deinem Authenticator und gib den TOTP-Code ein. Erst "
 "danach ist die Registrierung aktiv"
@@ -4871,9 +5334,6 @@ msgstr "or with a code"
 
 msgid "Code aus der Authenticator-App"
 msgstr "Code from the authenticator app"
-
-msgid "Recovery-Code"
-msgstr "Recovery code"
 
 msgid "Code bestätigen"
 msgstr "Confirm code"
@@ -4979,12 +5439,6 @@ msgstr[0] "%(n)s role"
 msgstr[1] "%(n)s roles"
 
 #, python-format
-msgid "%(n)s Tag"
-msgid_plural "%(n)s Tags"
-msgstr[0] "%(n)s tag"
-msgstr[1] "%(n)s tags"
-
-#, python-format
 msgid "%(n)s fehlende Rolle"
 msgid_plural "%(n)s fehlende Rollen"
 msgstr[0] "%(n)s missing role"
@@ -5011,6 +5465,14 @@ msgstr "Tags in the repository"
 msgid "Aus Repository wählen"
 msgstr "Choose from repository"
 
+#, python-brace-format
+msgid "Benutzt Linux-Module ({m}), die auf Windows nicht laufen"
+msgstr "Uses Linux modules ({m}) that do not run on Windows"
+
+#, python-brace-format
+msgid "Benutzt Windows-Module ({m}), die nur auf Windows laufen"
+msgstr "Uses Windows modules ({m}) that only run on Windows"
+
 msgid "Nicht im Repository gefunden"
 msgstr "Not found in the repository"
 
@@ -5021,8 +5483,8 @@ msgstr "Groups and hosts in %(name)s"
 msgid "Aus Inventory wählen"
 msgstr "Choose from inventory"
 
-msgid "Gruppen"
-msgstr "Groups"
+msgid "Ohne Gruppe"
+msgstr "Without a group"
 
 msgid ""
 "Check-Mode (--check --diff), ändert nichts. Zuerst die Fragen beantworten"
@@ -5162,6 +5624,9 @@ msgstr "New project"
 msgid "Du wirst automatisch Owner des Projekts"
 msgstr "You automatically become owner of the project"
 
+msgid "Projekt bearbeiten"
+msgstr "Edit project"
+
 msgid "Mitglieder"
 msgstr "Members"
 
@@ -5172,8 +5637,8 @@ msgstr "Remove %(username)s from the project?"
 msgid "Mitglied speichern"
 msgstr "Save member"
 
-msgid "Fehlt jemand in der Liste?"
-msgstr "Someone missing from the list?"
+msgid "Person nicht in der Liste"
+msgstr "Person not in the list"
 
 #, python-format
 msgid ""
@@ -5202,6 +5667,28 @@ msgstr "also edit job templates, inventories and credentials"
 
 msgid "zusätzlich Mitglieder verwalten und das Projekt löschen"
 msgstr "also manage members and delete the project"
+
+msgid "Projekt löschen"
+msgstr "Delete project"
+
+#, python-format
+msgid ""
+"Projekt «%(name)s» endgültig löschen? Job-Templates, Inventories, "
+"Credentials, Zeitpläne und alle Jobs gehen verloren"
+msgstr ""
+"Delete project “%(name)s” permanently? Job templates, inventories, "
+"credentials, schedules and all jobs will be lost"
+
+msgid ""
+"Löscht auch alle Job-Templates, Inventories, Credentials, Zeitpläne und Jobs"
+" dieses Projekts. Das lässt sich nur mit einem Backup rückgängig machen"
+msgstr ""
+"Also deletes all job templates, inventories, credentials, schedules and jobs"
+" of this project. Only a backup can undo this"
+
+#, python-format
+msgid "Zur Bestätigung «%(slug)s» eingeben"
+msgstr "Enter “%(slug)s” to confirm"
 
 msgid "Jedes Projekt hat eigene Mitglieder, Rollen und Credentials"
 msgstr "Each project has its own members, roles and credentials"
@@ -5386,12 +5873,6 @@ msgid_plural "%(n)s Hinweise"
 msgstr[0] "%(n)s note"
 msgstr[1] "%(n)s notes"
 
-#, python-format
-msgid "%(n)s weiterer"
-msgid_plural "%(n)s weitere"
-msgstr[0] "%(n)s more"
-msgstr[1] "%(n)s more"
-
 msgid "Links eine Datei anklicken, um sie anzusehen"
 msgstr "Click a file on the left to view it"
 
@@ -5434,8 +5915,36 @@ msgstr ""
 "Connect the Git repository with your playbooks. Its playbooks and roles can "
 "then be selected"
 
-msgid "Was ist schiefgelaufen"
-msgstr "What went wrong"
+msgid "Jobs stoppen"
+msgstr "Stop jobs"
+
+msgid ""
+"Diese Jobs werden abgebrochen. Bereits ausgeführte Tasks werden nicht "
+"zurückgenommen"
+msgstr ""
+"These jobs will be canceled. Tasks that have already run are not undone"
+
+msgid "Stoppen"
+msgstr "Stop"
+
+msgid "Stop"
+msgstr "Stop"
+
+msgid "Jobs erneut starten"
+msgstr "Rerun jobs"
+
+msgid ""
+"Diese Jobs starten mit denselben Einstellungen neu. Mit Apply werden die "
+"Änderungen auf den Hosts wirklich durchgeführt"
+msgstr ""
+"These jobs start again with the same settings. With Apply, the changes are "
+"really made on the hosts"
+
+msgid "Rerun"
+msgstr "Rerun"
+
+msgid "Fehlerursachen"
+msgstr "Causes of failure"
 
 msgid ""
 "Ein Klick auf einen Eintrag zeigt die Stelle im Job-Output. Fehler, die das "
@@ -5499,6 +6008,16 @@ msgstr "View findings in the repository"
 msgid "ansible-lint prüft nur den Code, auf den Hosts lief nichts"
 msgstr "ansible-lint only checks the code, nothing ran on the hosts"
 
+#, python-format
+msgid "Job #%(n)s auswählen"
+msgstr "Select job #%(n)s"
+
+msgid "Kanban-Karte zu diesem Job anlegen"
+msgstr "Create a Kanban card for this job"
+
+msgid "Kanban-Karte anlegen"
+msgstr "Create Kanban card"
+
 msgid "Mit dem letzten erfolgreichen Job davor vergleichen"
 msgstr "Compare with the last successful job before it"
 
@@ -5516,14 +6035,8 @@ msgstr ""
 "Job #%(n)s will be canceled. Tasks already run are not rolled back, hosts "
 "can remain in an intermediate state"
 
-msgid "Stoppen"
-msgstr "Stop"
-
 msgid "Wird abgebrochen"
 msgstr "Canceling"
-
-msgid "Stop"
-msgstr "Stop"
 
 msgid "Rerun mit Apply"
 msgstr "Rerun with apply"
@@ -5535,9 +6048,6 @@ msgid ""
 msgstr ""
 "Job #%(n)s will run again with the same settings using apply. The changes "
 "are really made on the hosts"
-
-msgid "Rerun"
-msgstr "Rerun"
 
 msgid "Neuer Job mit denselben Einstellungen, dieser bleibt in der Historie"
 msgstr "New job with the same settings, this one stays in the history"
@@ -5674,6 +6184,9 @@ msgstr "Only changed and failed"
 msgid "Auto-Scroll"
 msgstr "Auto-scroll"
 
+msgid "Im Browser melden, wenn ein Job fertig ist"
+msgstr "Notify in the browser when a job is done"
+
 msgid "Ganzen Output kopieren"
 msgstr "Copy entire output"
 
@@ -5738,9 +6251,6 @@ msgid_plural "%(n)s Fehler als gelesen markieren"
 msgstr[0] "Mark %(n)s failure as read"
 msgstr[1] "Mark %(n)s failures as read"
 
-msgid "Alle Modi"
-msgstr "All modes"
-
 msgid "Suche leeren"
 msgstr "Clear search"
 
@@ -5774,17 +6284,43 @@ msgstr ""
 msgid "Zu den Job-Templates"
 msgstr "Go to job templates"
 
-msgid "Nächste Termine"
-msgstr "Next runs"
+#, python-format
+msgid "Startet nicht: gesperrt durch «%(name)s»"
+msgstr "Does not start: blocked by “%(name)s”"
 
-msgid "Passt der Zustand der Hosts noch zum Playbook?"
-msgstr "Do the hosts still match the playbook?"
+msgid "Startet gleichzeitig mit einem anderen Job auf demselben Inventory"
+msgstr "Starts at the same time as another job on the same inventory"
 
 msgid "Zeitpläne"
 msgstr "Schedules"
 
-msgid "Was ist Drift?"
-msgstr "What is drift?"
+msgid ""
+"Job-Templates automatisch starten. Im Check-Mode erkennt Tachyon Drift: "
+"Hosts, deren Ist-Zustand vom Playbook abweicht"
+msgstr ""
+"Start job templates automatically. In check mode, Tachyon detects drift: "
+"hosts whose actual state differs from the playbook"
+
+msgid "Ansicht"
+msgstr "View"
+
+msgid "Liste"
+msgstr "List"
+
+msgid "Woche"
+msgstr "Week"
+
+msgid "Neuer Zeitplan"
+msgstr "New schedule"
+
+msgid "Nächste Termine"
+msgstr "Next runs"
+
+msgid "Hosts, deren Zustand vom Playbook abweicht"
+msgstr "Hosts whose state differs from the playbook"
+
+msgid "Begriff «Drift»"
+msgstr "About drift"
 
 msgid ""
 "Ein Playbook beschreibt, wie ein Host aussehen soll. Drift bedeutet: Der "
@@ -5860,18 +6396,18 @@ msgstr "Never checked in check mode"
 msgid "Drift braucht ein Job-Template, das regelmässig im Check-Mode läuft"
 msgstr "Drift needs a job template that runs regularly in check mode"
 
-msgid ""
-"Job-Templates automatisch starten. Im Check-Mode erkennt Tachyon Drift: "
-"Hosts, deren Ist-Zustand vom Playbook abweicht"
-msgstr ""
-"Start job templates automatically. In check mode, Tachyon detects drift: "
-"hosts whose actual state differs from the playbook"
-
-msgid "Neuer Zeitplan"
-msgstr "New schedule"
+#, python-format
+msgid "Zeitplan %(name)s (%(cron)s) auswählen"
+msgstr "Select schedule %(name)s (%(cron)s)"
 
 msgid "Zeitplan löschen?"
 msgstr "Delete schedule?"
+
+msgid "Pausieren"
+msgstr "Pause"
+
+msgid "Einschalten"
+msgstr "Turn on"
 
 msgid ""
 "Guter Anfang: jede Nacht ein Job im Check-Mode. Er ändert nichts und zeigt "
@@ -5920,6 +6456,30 @@ msgstr "Delete time window “%(name)s”?"
 
 msgid "Keine Zeitfenster: Apply ist jederzeit erlaubt"
 msgstr "No time windows: Apply is allowed at any time"
+
+msgid "Diese Woche"
+msgstr "This week"
+
+msgid "Vorige Woche"
+msgstr "Previous week"
+
+msgid "Nächste Woche"
+msgstr "Next week"
+
+msgid "In dieser Woche startet kein Zeitplan"
+msgstr "No schedule starts this week"
+
+msgid "Mehrmals"
+msgstr "Repeated"
+
+msgid "Keine Starts"
+msgstr "No starts"
+
+msgid "Startet nicht, Apply ist dann gesperrt"
+msgstr "Does not start, apply is blocked at that time"
+
+msgid "Gleichzeitig mit einem anderen Job auf demselben Inventory"
+msgstr "At the same time as another job on the same inventory"
 
 msgid "Zeitfenster"
 msgstr "Time window"
@@ -6052,6 +6612,27 @@ msgstr "Valid YAML"
 msgid "Prüfung nicht erreichbar"
 msgstr "Check not reachable"
 
+#, python-brace-format
+msgid "{n} ausgewählt"
+msgstr "{n} selected"
+
+#, python-brace-format
+msgid "{n} weiterer"
+msgstr "{n} more"
+
+#, python-brace-format
+msgid "{n} weitere"
+msgstr "{n} more"
+
+msgid ""
+"Meldungen sind im Browser gesperrt. Erlaube sie in den Einstellungen der "
+"Seite"
+msgstr ""
+"Notifications are blocked in the browser. Allow them in the site settings"
+
+msgid "Hosts der Gruppe anzeigen"
+msgstr "Show the hosts of the group"
+
 msgid "Wechseln"
 msgstr "Switch"
 
@@ -6060,6 +6641,16 @@ msgstr "Pin to top"
 
 msgid "Oben anheften oder lösen"
 msgstr "Pin to top or unpin"
+
+msgid "Starten"
+msgstr "Start"
+
+msgid "Alle Treffer"
+msgstr "All results"
+
+#, python-format
+msgid "Nichts gefunden für «%(query)s»"
+msgstr "Nothing found for “%(query)s”"
 
 msgid "Eigenen Zeitraum wählen"
 msgstr "Choose a custom period"
@@ -6079,6 +6670,9 @@ msgstr "Help"
 msgid "Wie die Teile zusammenhängen und wer was darf"
 msgstr "How the parts fit together and who may do what"
 
+msgid "Anleitung auf GitHub (Englisch)"
+msgstr "User guide on GitHub"
+
 msgid "So entsteht ein Job"
 msgstr "How a job comes about"
 
@@ -6092,17 +6686,17 @@ msgstr ""
 msgid "Playbooks und Rollen aus Git"
 msgstr "Playbooks and roles from Git"
 
-msgid "Welche Hosts"
-msgstr "Which hosts"
+msgid "Hosts und Gruppen"
+msgstr "Hosts and groups"
 
-msgid "Wie anmelden (SSH-Key, Passwort, Vault)"
-msgstr "How to sign in (SSH key, password, vault)"
+msgid "Anmeldung mit SSH-Key, Passwort oder Vault"
+msgstr "Authentication by SSH key, password or Vault"
 
 msgid "Gemeinsame Variablen, optional"
 msgstr "Shared variables, optional"
 
-msgid "Was, wo, wie: startbereit"
-msgstr "What, where, how: ready to launch"
+msgid "Playbook, Inventory und Zugangsdaten, startbereit"
+msgstr "Playbook, inventory and credentials, ready to start"
 
 msgid "Ein Lauf mit Output und Ergebnis pro Host"
 msgstr "One run with output and a result per host"
@@ -6274,8 +6868,8 @@ msgstr "in project %(name)s"
 msgid "%(done)s von %(total)s erledigt"
 msgstr "%(done)s of %(total)s done"
 
-msgid "Wie hängt alles zusammen?"
-msgstr "How does it all fit together?"
+msgid "Überblick"
+msgstr "Overview of the parts"
 
 msgid "Fortschritt"
 msgstr "Progress"
@@ -6321,9 +6915,6 @@ msgstr "Component"
 msgid "Lizenz"
 msgstr "License"
 
-msgid "Wofür"
-msgstr "Used for"
-
 #, python-format
 msgid ""
 "Ansible ist eine Marke von Red Hat, Inc. %(APP_NAME)s ist ein unabhängiges "
@@ -6331,9 +6922,6 @@ msgid ""
 msgstr ""
 "Ansible is a trademark of Red Hat, Inc. %(APP_NAME)s is an independent "
 "project"
-
-msgid "Suchergebnisse"
-msgstr "Search results"
 
 msgid "Name eines Templates, Hosts, Inventories … oder #Jobnummer"
 msgstr "Name of a template, host, inventory … or #job number"
@@ -6344,10 +6932,6 @@ msgstr "Search term"
 #, python-format
 msgid "Bitte mindestens %(min_length)s Zeichen eingeben"
 msgstr "Please enter at least %(min_length)s characters"
-
-#, python-format
-msgid "Nichts gefunden für «%(query)s»"
-msgstr "Nothing found for “%(query)s”"
 
 #, python-format
 msgid "erste %(n)s"
@@ -6426,6 +7010,15 @@ msgstr ""
 "pushed” or “Pull request merge attempted”, enter the URL, and for basic "
 "authentication any user name with the secret as password."
 
+msgid "Ablauf im Überblick"
+msgstr "Flow"
+
+msgid "Startet einen Job und wartet auf das Ergebnis"
+msgstr "Starts a job and waits for the result"
+
+msgid "Wartet, bis ein Maintainer oder Owner zustimmt"
+msgstr "Waits until a maintainer or owner approves"
+
 msgid "Workflow abbrechen"
 msgstr "Cancel workflow"
 
@@ -6471,11 +7064,28 @@ msgid "Workflows"
 msgstr "Workflows"
 
 msgid ""
+"Die obere Linie läuft, solange alles erfolgreich ist. Nach einem Fehler geht"
+" es auf der unteren Linie weiter"
+msgstr ""
+"The upper line runs as long as everything succeeds. After a failure, the "
+"lower line continues"
+
+msgid ""
 "Laufen nacheinander. Nach einem Fehler mit «Workflow stoppen» laufen nur "
 "noch Schritte «nach einem Fehler» und «immer»"
 msgstr ""
 "Run one after another. After a failure with “stop workflow”, only steps "
 "“after a failure” and “always” run"
+
+msgid "Der Schritt konnte nicht verschoben werden"
+msgstr "The step could not be moved"
+
+#, python-format
+msgid "%(name)s verschieben: ziehen oder Pfeiltasten"
+msgstr "Move %(name)s: drag or use the arrow keys"
+
+msgid "Ziehen oder Pfeiltasten"
+msgstr "Drag or use the arrow keys"
 
 #, python-format
 msgid "Frist %(n)s Stunde"
@@ -6498,15 +7108,6 @@ msgstr "Remove step?"
 msgid "Noch keine Schritte"
 msgstr "No steps yet"
 
-msgid "Schritt hinzufügen"
-msgstr "Add step"
-
-msgid "Startet einen Job und wartet auf das Ergebnis"
-msgstr "Starts a job and waits for the result"
-
-msgid "Wartet, bis ein Maintainer oder Owner zustimmt"
-msgstr "Waits until a maintainer or owner approves"
-
 msgid ""
 "Job-Templates und Freigaben nacheinander ausführen, zum Beispiel Check-Mode,"
 " Freigabe, Apply"
@@ -6525,9 +7126,6 @@ msgid ""
 "«%(name)s» wird gestartet. Die Job-Templates laufen mit ihren Standardwerten"
 msgstr ""
 "“%(name)s” will be started. The job templates run with their default values"
-
-msgid "Starten"
-msgstr "Start"
 
 msgid "Workflow löschen? Der Verlauf bleibt erhalten"
 msgstr "Delete workflow? The history is kept"
@@ -6617,6 +7215,27 @@ msgstr ""
 
 msgid "Seite abgelaufen"
 msgstr "Page expired"
+
+msgid "Angelegt"
+msgstr "Created"
+
+msgid "Gespeichert"
+msgstr "Saved"
+
+msgid "Gelöscht"
+msgstr "Deleted"
+
+#, python-format
+msgid "«%(name)s» angelegt"
+msgstr "“%(name)s” created"
+
+#, python-format
+msgid "«%(name)s» gespeichert"
+msgstr "“%(name)s” saved"
+
+#, python-format
+msgid "«%(name)s» gelöscht"
+msgstr "“%(name)s” deleted"
 
 #, python-format
 msgid "%(n)s fehlgeschlagener Job in 24 h"

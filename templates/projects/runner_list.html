@@ -11,7 +11,7 @@
   <table class="table">
     <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Knoten" %}</th><th>{% translate "Grenzen" %}</th><th>{% translate "Projekte" %}</th><th class="c">{% translate "Aktion" %}</th></tr></thead>
     <tbody>{% for p in profiles %}<tr>
-      <td data-sort="{{ p.name }}"><b>{{ p.name }}</b> <span class="muted mono">{{ p.slug }}</span>{% if p.description %}<div class="muted">{{ p.description }}</div>{% endif %}</td>
+      <td data-sort="{{ p.name }}"><a class="row-link" href="{% url 'runnerprofiles:edit' p.pk %}"><b>{{ p.name }}</b></a> <span class="muted mono">{{ p.slug }}</span>{% if p.description %}<div class="muted">{{ p.description }}</div>{% endif %}</td>
       <td class="mono">{% for k, v in p.node_selector.items %}{{ k }}={{ v }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="muted">{% translate "alle" %}</span>{% endfor %}{% if p.tolerations %} <span class="muted">· {% blocktranslate count n=p.tolerations|length %}{{ n }} Toleration{% plural %}{{ n }} Tolerations{% endblocktranslate %}</span>{% endif %}</td>
       <td class="mono">{{ p.cpu_limit|default:"–" }} / {{ p.memory_limit|default:"–" }}</td>
       <td>{% for pr in p.projects.all %}<span class="label-chip">{{ pr.name }}</span>{% empty %}<span class="muted">–</span>{% endfor %}</td>
@@ -19,6 +19,6 @@
         <form method="post" action="{% url 'runnerprofiles:delete' p.pk %}" data-confirm="{% blocktranslate with name=p.name %}Profil «{{ name }}» löschen? Die Projekte laufen danach wieder auf allen Knoten{% endblocktranslate %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Löschen" %}" data-tip="{% translate "Löschen" %}">{% icon "trash" %}</button></form></div></td>
     </tr>{% endfor %}</tbody>
   </table>
-  {% else %}<div class="empty"><p>{% translate "Noch keine Runner-Profile" %}</p><p class="muted">{% translate "Ohne Profil laufen Jobs auf allen Knoten mit den Grenzen aus den Einstellungen. Ein Profil legt Knoten (nodeSelector, Tolerations) und Grenzen für ausgewählte Projekte fest" %}</p></div>{% endif %}
+  {% else %}{% include "ui/_empty.html" with icon="server" title=_("Noch keine Runner-Profile") text=_("Ohne Profil laufen Jobs auf allen Knoten mit den Grenzen aus den Einstellungen. Ein Profil legt Knoten (nodeSelector, Tolerations) und Grenzen für ausgewählte Projekte fest") only %}{% endif %}
 </section>
 {% endblock %}

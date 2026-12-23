@@ -1,0 +1,39 @@
+# For administrators
+
+This page covers the daily work in the browser. Installation, updates and high availability are in the
+[operations guide](../operations/installation-k3s-debian13.md).
+
+## People and teams
+
+- **Administration › Users › New user** creates an account. Hand over the password yourself, never by e-mail or chat.
+  The person changes it under **Account › Security**.
+- Access to a project is given in the project, under **Members**.
+- With many people, use **Teams**: a team gives all its members a role in one or more projects. Members can come from a
+  group in Entra ID, Keycloak or Active Directory.
+- Users cannot be deleted, so that the audit log stays complete. Lock them instead.
+- Someone lost phone and recovery codes: open the user and click **Reset MFA**. Make sure it is really that person.
+
+## Projects
+
+Owners rename a project under **Members** with the pencil. The short name stays, because it is part of addresses and API calls.
+**Delete project** is on the same page. It removes everything in the project, so make a backup first.
+
+## Settings
+
+**Administration › Settings** holds SMTP for e-mail, single sign-on, LDAP and how long jobs are kept. Changes need a recent
+sign-in.
+
+## Backups
+
+**Administration › Backups** shows all backups. One is created every night. They are encrypted: without
+`TACHYON_ENCRYPTION_KEYS` nobody can read them, **you neither**. Keep this key in a safe place outside the server, and try
+a restore before you need it.
+
+## Security
+
+- **Components** checks every day whether an installed package has a known vulnerability. A number in the navigation tells
+  you.
+- **Audit log** shows who did what and when. It cannot be changed or deleted, not even by administrators.
+- **Credential types** define your own kinds of credentials. **Windows (WinRM)** is already there.
+- **Secret stores** read passwords from HashiCorp Vault, OpenBao or Azure Key Vault instead of storing them in Tachyon.
+- **Runner profiles** decide on which Kubernetes nodes the jobs of a project run.

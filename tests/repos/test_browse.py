@@ -162,3 +162,76 @@ def test_submodules_and_lfs_findings():
     on = analyze({**base, "load_submodules": True, "load_lfs": True})
     assert [f.level for f in on.findings] == ["ok"]
     assert on.playbooks[0]["roles"][0]["state"] == "ok"
+
+
+def test_roles_in_subfolders():
+    from playbooks.models import Template, as_role
+    from repos.options import template_options
+
+    data = snap(
+        {
+            "playbooks/win.yml": "- hosts: all\n  roles: [windows/updates]\n",
+            "roles/linux/updates/tasks/main.yml": "- apt: {name: a}\n",
+            "roles/windows/updates/tasks/main.yml": "- ansible.windows.win_updates: {}\n",
+            "roles/windows/updates/tasks/sub/reboot.yml": "- ansible.windows.win_reboot: {}\n",
+            "roles/base/tasks/main.yml": "- debug: {}\n",
+        }
+    )
+    a = analyze(data)
+    assert a.roles == ["roles/base", "roles/linux/updates", "roles/windows/updates"]
+    assert a.playbooks[0]["roles"][0]["where"] == "roles/windows/updates" and all(f.level == "ok" for f in a.findings)
+    o = template_options(data)
+    assert o["roles"]["roles/windows/updates"] == ["main", "sub/reboot"] and set(o["roles"]) == set(a.roles)
+    assert o["systems"]["playbooks/win.yml"][0] == o["systems"]["roles/windows/updates"][0] == "windows"
+    assert o["systems"]["roles/linux/updates"][0] == "unix"
+    assert as_role("roles/windows/updates/tasks/main.yml") == ("roles/windows/updates", "main")
+    assert as_role("roles/windows/updates/tasks/sub/reboot.yml") is None
+    assert Template(role_path="ansible/roles/windows/updates").role_name == "windows/updates"
+
+
+def test_folders_per_system_with_roles_path():
+    a = analyze(
+        snap(
+            {
+                "ansible.cfg": "[defaults]\nroles_path = roles/linux:roles/windows\n",
+                "playbooks/linux/updates.yml": "- hosts: all\n  roles: [updates]\n",
+                "playbooks/windows/updates.yml": "- hosts: all\n  roles: [windows_updates]\n",
+                "roles/linux/updates/tasks/main.yml": "- apt: {name: a}\n",
+                "roles/windows/windows_updates/tasks/main.yml": "- ansible.windows.win_updates: {}\n",
+            }
+        )
+    )
+    assert [p["roles"][0]["where"] for p in a.playbooks] == [
+        "roles/linux/updates",
+        "roles/windows/windows_updates",
+    ]
+    assert not [f for f in a.findings if f.level == "error"]
+
+
+LAYOUTS = {
+    "flach": ("", ["roles/a", "roles/b"]),
+    "pro System": ("", ["roles/linux/a", "roles/windows/b"]),
+    "pro System mit roles_path": ("roles/linux:roles/windows", ["roles/linux/a", "roles/windows/b"]),
+    "gemischt": ("roles:roles/windows", ["roles/a", "roles/windows/b"]),
+    "drei Ebenen": ("", ["roles/windows/sql/a", "roles/windows/b"]),
+    "eigener Ordner": ("my_roles", ["my_roles/a", "roles/b"]),
+    "im Unterordner": ("", ["ansible/roles/a", "ansible/roles/linux/b"]),
+}
+
+
+@pytest.mark.parametrize("name", LAYOUTS)
+def test_template_offers_exactly_the_roles_of_the_repository_view(name):
+    """Repository-Ansicht, Auswahl im Job-Template und Formularprüfung müssen dieselben Rollen kennen"""
+    from playbooks.models import validate_role_path
+    from repos.options import template_options
+
+    roles_path, roles = LAYOUTS[name]
+    files = {f"{r}/tasks/main.yml": "- debug: {}\n" for r in roles}
+    files |= {f"{r}/templates/x.j2": "x" for r in roles} | {"playbooks/tasks/main.yml": "- debug: {}\n"}
+    if roles_path:
+        files["ansible.cfg"] = f"[defaults]\nroles_path = {roles_path}\n"
+    data = snap(files)
+    assert analyze(data).roles == sorted(roles)
+    assert template_options(data)["roles"] == {r: ["main"] for r in sorted(roles)}
+    for r in roles:
+        validate_role_path(r)

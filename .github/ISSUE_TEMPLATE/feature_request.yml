@@ -22,4 +22,4 @@ body:
     attributes:
       label: Security
       options:
-        - label: The proposal does not weaken an existing security rule (see README, section Security)
+        - label: The proposal does not weaken an existing security rule (see docs/security.md)

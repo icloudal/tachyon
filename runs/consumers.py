@@ -39,12 +39,12 @@ def _allowed(user, session, slug: str, pk: int):
 
 
 def _batch(run_id: int, after: int):
+    from runs.diff import classify
     from runs.models import Run, RunLine
-    from ui.templatetags.ui import line_class
 
     run = Run.objects.only("status", "line_count").get(pk=run_id)
     rows = list(RunLine.objects.filter(run_id=run_id, n__gt=after).values_list("n", "text")[:BATCH])
-    return run, [[n, text, line_class(text)] for n, text in rows]
+    return run, [list(row) for row in classify(run_id, rows)]
 
 
 class RunOutputConsumer(AsyncJsonWebsocketConsumer):

@@ -47,7 +47,9 @@
       box.innerHTML = best.html.split("@ROOT@").join(ROOT);
       var el = box.content.querySelector(".dash-widget"), o = want.opts;
       el.className = el.className.replace(/\b(dw|dh|col|lw|ld|lg)-\w+/g, "").trim() + " dw-" + want.w + " dh-" + want.h + (o.color ? " col-" + o.color : "") + " lw-" + (o.width || 2) + " ld-" + (o.dash || "solid") + " lg-" + (o.legend || "bottom");
-      el.setAttribute("data-w", want.w); el.setAttribute("data-h", want.h); el.setAttribute("data-title", want.title); el.setAttribute("data-opts", JSON.stringify(o));
+      el.setAttribute("data-w", want.w); el.setAttribute("data-h", want.h);
+      ["x", "y"].forEach(function (k) { el.setAttribute("data-" + k, /^\d+$/.test(body.get(k)) ? body.get(k) : ""); });
+      el.setAttribute("data-title", want.title); el.setAttribute("data-opts", JSON.stringify(o));
       if (want.title) { el.querySelector("h2").firstChild.textContent = want.title; }
       return new Response(el.outerHTML, { status: 200, headers: { "Content-Type": "text/html" } });
     });
@@ -58,8 +60,8 @@
       return String(url).indexOf(OFF) >= 0 ? Promise.resolve(new Response("", { status: 503 })) : window.__realFetch(url, o);
     }
     if (o.body && o.body.get && o.body.get("type") && o.body.get("w")) { return widget(o.body); }
-    // Anheften in der Navigation klappt bis zum Neuladen
-    if (o.body && o.body.get && o.body.get("key")) { return Promise.resolve(new Response(null, { status: 204 })); }
+    // Anheften in der Navigation und Verschieben im Kanban klappen bis zum Neuladen
+    if (o.body && o.body.get && (o.body.get("key") || o.body.get("column") || o.body.get("to"))) { return Promise.resolve(new Response(null, { status: 204 })); }
     say();
     return Promise.resolve(new Response("", { status: 503 }));
   };

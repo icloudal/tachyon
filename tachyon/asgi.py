@@ -8,6 +8,7 @@ import os
 from django.core.asgi import get_asgi_application
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "tachyon.settings")
+os.environ.setdefault("TACHYON_DB_POOL", "10")  # pro Webprozess, 3 Prozesse je Kopie; PostgreSQL erlaubt 100
 django_asgi_app = get_asgi_application()  # zuerst: lädt die Apps, bevor Consumer importiert werden
 
 from channels.auth import AuthMiddlewareStack  # noqa: E402

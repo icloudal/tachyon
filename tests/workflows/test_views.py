@@ -170,3 +170,36 @@ def test_api_start_and_status(client, env):
     assert data["status"] == "running" and data["steps"][0]["run"]
     r = client.get(reverse("api:workflow_run", args=["web", data["id"]]), **h)
     assert r.json()["steps"][0]["status"] == "running"
+
+
+def test_edit_and_drag_steps(client, env):
+    _, t = env
+    wf = Workflow.objects.create(project=_, name="Patchday")
+    a, b, c = (Step.objects.create(workflow=wf, position=i, kind="template", template=t, mode="run") for i in (1, 2, 3))
+    login(client, "mgr")
+    order = lambda: [s.pk for s in wf.steps.all()]  # noqa: E731
+    head = {"HTTP_X_REQUESTED_WITH": "fetch"}
+    assert client.post(url("step_move", wf.pk, a.pk), {"to": 3}, **head).status_code == 204
+    assert order() == [b.pk, c.pk, a.pk] and [s.position for s in wf.steps.all()] == [1, 2, 3]
+    client.post(url("step_move", wf.pk, a.pk), {"to": 99999}, **head)
+    assert order() == [b.pk, c.pk, a.pk]
+    client.post(url("step_move", wf.pk, a.pk), {"to": 0}, **head)
+    assert order() == [a.pk, b.pk, c.pk]
+    client.post(url("step_move", wf.pk, c.pk), {"to": "³"}, **head)
+    assert order() == [a.pk, b.pk, c.pk]  # Unsinn verhält sich wie «nach unten» ganz unten
+
+    assert 'class="wf-step is-open"' in client.get(url("step_edit", wf.pk, b.pk)).content.decode()
+    data = {"kind": "approval", "prompt": "Weiter?", "mode": "run", "on_failure": "stop", "timeout_hours": 5}
+    r = client.post(url("step_edit", wf.pk, b.pk), data)
+    b.refresh_from_db()
+    assert r.status_code == 302 and (b.kind, b.prompt, b.timeout_hours, b.template, b.position) == (
+        "approval",
+        "Weiter?",
+        5,
+        None,
+        2,
+    )
+    assert client.post(url("step_edit", wf.pk, b.pk), {**data, "timeout_hours": 99999}).status_code == 200
+    login(client, "op")
+    assert client.get(url("step_edit", wf.pk, b.pk)).status_code == 403
+    assert client.post(url("step_move", wf.pk, a.pk), {"to": 2}).status_code == 403

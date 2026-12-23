@@ -15,7 +15,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_GET, require_POST
 
-from projects.permissions import get_project_or_404
+from projects.permissions import can, get_project_or_404
 from runs.models import Run, SavedFilter
 from ui import sorting
 
@@ -125,6 +125,7 @@ def run_list(request, slug):
         {
             "project": project,
             "runs": runs[:PAGE],
+            "may_run": can(request.user, project, "run"),
             "more": len(runs) > PAGE,
             "page_size": PAGE,
             "f": f,

@@ -1,58 +1,45 @@
-{% extends "base.html" %}{% load ui i18n %}
+{% extends "base.html" %}{% load static ui i18n %}
+{% block scripts %}<script src="{% static 'js/workflow.js' %}" defer blocking="render"></script>{% endblock %}
 {% block title %}{% translate "Workflow" %}{% endblock %}
 {% block content %}
 <div class="page-title"><a class="crumb" href="{% url 'workflows:list' project.slug %}">{% translate "Workflows" %}</a><span class="sep">›</span><h1>{% if wf %}{{ wf.name }}{% else %}{% translate "Neu" %}{% endif %}</h1></div>
 <p class="lead">{% blocktranslate with name=project.name %}Projekt {{ name }}{% endblocktranslate %}</p>
 <section class="card form-card">
   <form method="post" class="form" autocomplete="off" action="{% if wf %}{% url 'workflows:edit' project.slug wf.pk %}{% else %}{% url 'workflows:create' project.slug %}{% endif %}">{% csrf_token %}{{ form.as_div }}
-    <div class="actions"><a class="btn" href="{% url 'workflows:list' project.slug %}">{% if wf %}{% translate "Fertig" %}{% else %}{% translate "Abbrechen" %}{% endif %}</a><button type="submit" class="btn btn-act btn-primary" aria-label="{% translate "Speichern" %}" data-tip="{% translate "Speichern" %}">{% icon "save" %}</button></div>
+    <div class="actions"><a class="btn btn-act" href="{% url 'workflows:list' project.slug %}" aria-label="{% translate "Abbrechen" %}" data-tip="{% translate "Abbrechen" %}">{% icon "x" %}</a><button type="submit" class="btn btn-act btn-primary" aria-label="{% translate "Speichern" %}" data-tip="{% translate "Speichern" %}">{% icon "save" %}</button></div>
   </form>
 </section>
 {% if wf %}
+{% if steps %}<section class="card">
+  <div class="card-head"><h2>{% translate "Ablauf im Überblick" %}{% info _("Die obere Linie läuft, solange alles erfolgreich ist. Nach einem Fehler geht es auf der unteren Linie weiter") %}</h2></div>
+  {% include "workflows/_flow.html" with steps=steps %}
+</section>{% endif %}
 <section class="card">
-  <div class="card-head"><h2>{% translate "Schritte" %}</h2><span class="muted">{% translate "Laufen nacheinander. Nach einem Fehler mit «Workflow stoppen» laufen nur noch Schritte «nach einem Fehler» und «immer»" %}</span></div>
-  {% if steps %}<ol class="wf-steps">{% for s in steps %}<li class="wf-step">
+  <div class="card-head"><h2>{% translate "Schritte" %}{% info _("Laufen nacheinander. Nach einem Fehler mit «Workflow stoppen» laufen nur noch Schritte «nach einem Fehler» und «immer»") %}</h2></div>
+  {% if steps %}<ol class="wf-steps" id="wf-edit" data-failed="{% translate "Der Schritt konnte nicht verschoben werden" %}">{% csrf_token %}{% for s in steps %}<li id="s{{ s.pk }}" class="wf-step{% if s.pk == editing %} is-open{% endif %}" data-url="{% url 'workflows:step_move' project.slug wf.pk s.pk %}">
+    {% if s.pk == editing %}<form method="post" class="form step-form" action="{% url 'workflows:step_edit' project.slug wf.pk s.pk %}#s{{ s.pk }}" autocomplete="off">{% csrf_token %}
+      {% include "workflows/_step_form.html" with form=step_form %}
+      <div class="actions"><a class="btn btn-act" href="{% url 'workflows:edit' project.slug wf.pk %}#s{{ s.pk }}" aria-label="{% translate "Abbrechen" %}" data-tip="{% translate "Abbrechen" %}">{% icon "x" %}</a><button type="submit" class="btn btn-act btn-primary" aria-label="{% translate "Speichern" %}" data-tip="{% translate "Speichern" %}">{% icon "save" %}</button></div>
+    </form>{% else %}
+    <button type="button" class="wf-grip" hidden aria-label="{% blocktranslate with name=s.label %}{{ name }} verschieben: ziehen oder Pfeiltasten{% endblocktranslate %}" data-tip="{% translate "Ziehen oder Pfeiltasten" %}"></button>
     <span class="wf-num">{{ s.position }}</span>
-    <span class="wf-body"><b>{% if s.kind == "approval" %}{% translate "Freigabe" %}: {{ s.prompt|default:"–" }}{% else %}{{ s.label }}{% endif %}</b>
+    <span class="wf-body"><a class="row-link" href="{% url 'workflows:step_edit' project.slug wf.pk s.pk %}#s{{ s.pk }}"><b>{% if s.kind == "approval" %}{% translate "Freigabe" %}: {{ s.prompt|default:"–" }}{% else %}{{ s.label }}{% endif %}</b></a>
       <small class="muted">{% if s.kind == "approval" %}{% if s.timeout_hours %}{% blocktranslate count n=s.timeout_hours %}Frist {{ n }} Stunde{% plural %}Frist {{ n }} Stunden{% endblocktranslate %}{% else %}{% translate "ohne Frist" %}{% endif %}{% else %}{{ s.get_mode_display }} · {% translate "bei Fehler" %}: {{ s.get_on_failure_display }}{% endif %}{% if s.run_when != "success" %} · <span class="wf-when wf-when-{{ s.run_when }}">{{ s.get_run_when_display }}</span>{% endif %}</small></span>
     <span class="row-actions">
-      {% if not forloop.first %}<form method="post" action="{% url 'workflows:step_move' project.slug wf.pk s.pk %}">{% csrf_token %}<input type="hidden" name="direction" value="up"><button class="btn btn-small btn-icon icon-up" aria-label="{% translate "Nach oben" %}" data-tip="{% translate "Nach oben" %}">{% icon "chevron-down" %}</button></form>{% endif %}
-      {% if not forloop.last %}<form method="post" action="{% url 'workflows:step_move' project.slug wf.pk s.pk %}">{% csrf_token %}<input type="hidden" name="direction" value="down"><button class="btn btn-small btn-icon" aria-label="{% translate "Nach unten" %}" data-tip="{% translate "Nach unten" %}">{% icon "chevron-down" %}</button></form>{% endif %}
+      <form method="post" class="wf-up" action="{% url 'workflows:step_move' project.slug wf.pk s.pk %}">{% csrf_token %}<input type="hidden" name="direction" value="up"><button class="btn btn-small btn-icon icon-up" aria-label="{% translate "Nach oben" %}" data-tip="{% translate "Nach oben" %}">{% icon "chevron-down" %}</button></form>
+      <form method="post" class="wf-down" action="{% url 'workflows:step_move' project.slug wf.pk s.pk %}">{% csrf_token %}<input type="hidden" name="direction" value="down"><button class="btn btn-small btn-icon" aria-label="{% translate "Nach unten" %}" data-tip="{% translate "Nach unten" %}">{% icon "chevron-down" %}</button></form>
+      <a class="btn btn-small btn-icon" href="{% url 'workflows:step_edit' project.slug wf.pk s.pk %}#s{{ s.pk }}" aria-label="{% translate "Bearbeiten" %}" data-tip="{% translate "Bearbeiten" %}">{% icon "edit" %}</a>
       <form method="post" action="{% url 'workflows:step_delete' project.slug wf.pk s.pk %}" data-confirm="{% translate "Schritt entfernen?" %}">{% csrf_token %}<button class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Entfernen" %}" data-tip="{% translate "Entfernen" %}">{% icon "trash" %}</button></form>
-    </span>
+    </span>{% endif %}
   </li>{% endfor %}</ol>
   {% else %}<p class="empty">{% translate "Noch keine Schritte" %}</p>{% endif %}
 </section>
-<section class="card form-card">
+{% if not editing %}<section class="card form-card">
   <div class="card-head"><h2>{% translate "Schritt hinzufügen" %}</h2></div>
   <form method="post" class="form step-form" action="{% url 'workflows:step_add' project.slug wf.pk %}" autocomplete="off">{% csrf_token %}
-    {% with k=step_form.kind.value|default:"template" m=step_form.mode.value|default:"run" %}
-    <fieldset class="mode-choice">
-      <legend>{% translate "Art" %}</legend>
-      <label class="mode-option"><input type="radio" name="kind" value="template"{% if k == "template" %} checked{% endif %}>
-        <span class="mode-icon">{% icon "doc" %}</span><span><b>{% translate "Job-Template" %}</b><small>{% translate "Startet einen Job und wartet auf das Ergebnis" %}</small></span></label>
-      <label class="mode-option"><input type="radio" name="kind" value="approval"{% if k == "approval" %} checked{% endif %}>
-        <span class="mode-icon">{% icon "lock" %}</span><span><b>{% translate "Freigabe" %}</b><small>{% translate "Wartet, bis ein Maintainer oder Owner zustimmt" %}</small></span></label>
-    </fieldset>
-    <div class="only-template">
-      <div>{{ step_form.template.as_field_group }}</div>
-      <fieldset class="mode-choice">
-        <legend>{% translate "Modus" %}</legend>
-        <label class="mode-option"><input type="radio" name="mode" value="check"{% if m == "check" %} checked{% endif %}>
-          <span class="mode-icon">{% icon "flask" %}</span><span><b>{% translate "Check-Mode" %}</b><small>{% translate "--check --diff, ändert nichts" %}</small></span></label>
-        <label class="mode-option"><input type="radio" name="mode" value="run"{% if m == "run" %} checked{% endif %}>
-          <span class="mode-icon">{% icon "play" %}</span><span><b>{% translate "Apply" %}</b><small>{% translate "Änderungen werden auf den Hosts durchgeführt" %}</small></span></label>
-      </fieldset>
-      <div>{{ step_form.on_failure.as_field_group }}</div>
-    </div>
-    <div>{{ step_form.run_when.as_field_group }}</div>
-    <div class="only-approval">
-      <div>{{ step_form.prompt.as_field_group }}</div>
-      <div>{{ step_form.timeout_hours.as_field_group }}</div>
-    </div>
-    {% endwith %}
+    {% include "workflows/_step_form.html" with form=step_form %}
     <div class="actions"><button type="submit" class="btn btn-act btn-primary" aria-label="{% translate "Hinzufügen" %}" data-tip="{% translate "Hinzufügen" %}">{% icon "plus" %}</button></div>
   </form>
-</section>
+</section>{% endif %}
 {% endif %}
 {% endblock %}
