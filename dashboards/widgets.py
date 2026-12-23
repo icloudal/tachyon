@@ -184,8 +184,9 @@ def place(items: list[dict]) -> list[dict]:
 class Builder:
     """Baut die Widgets einer Seite; Kennzahlen pro Projektfilter nur einmal berechnet"""
 
-    def __init__(self, user, rng):
-        self.user, self.rng = user, rng
+    def __init__(self, user, rng, focus=None):
+        """focus: Projektfilter des Dashboards. Ein Widget mit eigenem Projekt behält seines"""
+        self.user, self.rng, self.focus = user, rng, focus
         self._stats: dict[tuple, dict] = {}
         self._seen: Counter = Counter()
         self._may: dict[int, bool] = {}
@@ -225,6 +226,9 @@ class Builder:
 
     def build(self, item: dict, color: str = "", turn: int = 0) -> dict:
         spec = CATALOG[item["type"]]
+        own_project = item["project"]
+        if self.focus and own_project is None:
+            item = {**item, "project": self.focus.pk}
         opts_json = json.dumps(item["opts"])
         if turn:  # einzeln geladen: das wievielte Diagramm dieses Typs auf dem Dashboard
             self._seen[item["opts"].get("visual")] = turn - 1
@@ -238,7 +242,7 @@ class Builder:
             "min_w": minimum[0],
             "min_h": minimum[1],
             "heading": item["title"] or spec.title,
-            "project_name": scope[0].name if item["project"] and scope else "",
+            "project_name": scope[0].name if own_project and scope else "",
             "template": f"dashboards/w/{item['type']}.html",
             "from": str(int(self.range_of(item).start.timestamp())),
             "to": str(ceil(self.range_of(item).end.timestamp())),

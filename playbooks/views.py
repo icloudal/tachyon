@@ -1,8 +1,13 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.db.models import OuterRef, Subquery
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from audit.record import record
@@ -11,16 +16,21 @@ from playbooks.models import Template
 from projects.permissions import can, get_project_or_404
 from repos.git import GitError
 from repos.models import Repository
+from runs.models import Run
 
 
 @login_required
 def template_list(request, slug):
     project = get_project_or_404(request.user, slug, "view")
-    templates = list(project.templates.select_related("repository", "inventory"))
+    last = Run.objects.filter(template=OuterRef("pk")).order_by("-pk").values("pk")[:1]
+    templates = list(project.templates.select_related("repository", "inventory").annotate(last_run_id=Subquery(last)))
     labels = sorted({x for t in templates for x in t.label_list()})
     label = request.GET.get("label", "")
     if label:
         templates = [t for t in templates if label in t.label_list()]
+    runs = Run.objects.only("pk", "status", "mode", "created_at").in_bulk([t.last_run_id for t in templates])
+    for t in templates:
+        t.last_run = runs.get(t.last_run_id)
     return render(
         request,
         "playbooks/list.html",
@@ -33,6 +43,67 @@ def template_list(request, slug):
             "may_run": can(request.user, project, "run"),
         },
     )
+
+
+@login_required
+@require_GET
+def template_export(request, slug):
+    """Alle Job-Templates des Projekts (oder eines Labels) als Datei, ohne Geheimnisse"""
+    from playbooks import transfer
+
+    project = get_project_or_404(request.user, slug, "edit")
+    templates = project.templates.all()
+    if label := request.GET.get("label", ""):
+        templates = templates.filter(pk__in=[t.pk for t in templates if label in t.label_list()])
+    record("template.export", actor=request.user, project=project, data={"count": templates.count()}, request=request)
+    return transfer.export(project, templates)
+
+
+@login_required
+@require_POST
+def template_import(request, slug):
+    """Zuerst zeigen, was geschieht. Gespeichert wird erst beim zweiten Absenden, und nur das Angekreuzte"""
+    from playbooks import transfer
+
+    project = get_project_or_404(request.user, slug, "edit")
+    upload = request.FILES.get("file")
+    try:
+        if upload is not None:
+            if upload.size > transfer.MAX_BYTES:
+                raise ValidationError(_("Die Datei ist zu gross (höchstens 1 MB)"))
+            text = upload.read().decode("utf-8-sig")
+        else:
+            text = request.POST.get("data", "")
+        items = transfer.check(project, transfer.parse(text))
+    except UnicodeDecodeError:
+        messages.error(request, _("Die Datei ist kein gültiges JSON"))
+        return redirect("playbooks:list", slug=slug)
+    except ValidationError as exc:
+        messages.error(request, " ".join(exc.messages))
+        return redirect("playbooks:list", slug=slug)
+    if request.POST.get("save") != "1":
+        context = {"project": project, "items": items, "data": text, "ready": sum(not i.errors for i in items)}
+        return render(request, "playbooks/import.html", context)
+    chosen = set(request.POST.getlist("pick"))
+    done = [i for i in items if str(i.index) in chosen and not i.errors]
+    with transaction.atomic():
+        for item in done:
+            obj = item.form.save(commit=False)
+            if not item.exists:
+                obj.created_by = request.user
+            obj.save()
+            item.form.save_m2m()
+            record(
+                "template.import",
+                actor=request.user,
+                project=project,
+                target=obj.name,
+                data={"updated": item.exists},
+                request=request,
+            )
+    text = ngettext("%(n)s Job-Template geladen", "%(n)s Job-Templates geladen", len(done)) % {"n": len(done)}
+    (messages.success if done else messages.warning)(request, text if done else _("Nichts ausgewählt"))
+    return redirect("playbooks:list", slug=slug)
 
 
 @login_required
@@ -72,7 +143,10 @@ def _repo_values(project, repo, inv_id: str, refresh: bool = False) -> dict:
     from repos.options import inventory_patterns, template_options
     from repos.views import _snapshot
 
-    error, opts = "", {"playbooks": [], "systems": {}, "roles": {}, "tags": [], "missing": 0, "commit": ""}
+    error, opts = (
+        "",
+        {"playbooks": [], "systems": {}, "roles": {}, "tags": [], "targets": [], "missing": 0, "commit": ""},
+    )
     try:
         opts = template_options(_snapshot(repo, refresh=refresh))
     except GitError as exc:
@@ -89,6 +163,7 @@ def _repo_values(project, repo, inv_id: str, refresh: bool = False) -> dict:
         "tasks": tasks,
         "playbooks": opts["playbooks"],
         "tags": opts["tags"],
+        "targets": opts["targets"],
         "missing": opts["missing"],
         "commit": opts["commit"],
         "inv": inv,

@@ -1,9 +1,9 @@
 {% load ui i18n %}{% if x.rows %}<table class="table dash-table" data-nosort>
-  <thead><tr><th class="c">{% translate "Modus" %}</th><th>{% translate "Job-Template" %}</th><th>{% translate "Projekt" %}</th><th>{% translate "Nächster Start" %}</th></tr></thead>
+  <thead><tr><th class="c">{% translate "Modus" %}</th><th>{% translate "Job-Template" %}</th><th class="w-proj">{% translate "Projekt" %}</th><th>{% translate "Nächster Start" %}</th></tr></thead>
   <tbody>{% for s in x.rows %}<tr>
     <td class="c">{% mode_icon s.mode s.get_mode_display %}</td>
     <td><a href="{% url 'schedules:list' s.project.slug %}">{{ s.template.name }}</a></td>
-    <td class="muted">{{ s.project.name }}</td>
+    <td class="muted w-proj">{{ s.project.name }}</td>
     <td class="num nowrap">{{ s.next_run_at|date:"d.m. H:i" }}</td>
   </tr>{% endfor %}</tbody>
 </table>{% else %}<p class="note">{% translate "Noch keine Zeitpläne" %}</p>{% endif %}

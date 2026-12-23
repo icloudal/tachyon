@@ -10,12 +10,12 @@
   </div>
 </div>
 <form method="get" class="card toolbar audit-filter">{% if sorting.value %}<input type="hidden" name="sort" value="{{ sorting.value }}">{% endif %}
-  <label class="lbl" for="f-aktion">{% translate "Aktion" %}</label><input id="f-aktion" type="search" name="aktion" value="{{ f.aktion }}" placeholder="run." class="mono">
-  <label class="lbl" for="f-benutzer">{% translate "Benutzer" %}</label><input id="f-benutzer" type="search" name="benutzer" value="{{ f.benutzer }}">
-  {% if not project %}<label class="lbl" for="f-projekt">{% translate "Projekt" %}</label><input id="f-projekt" type="search" name="projekt" value="{{ f.projekt }}" placeholder="{% translate "Kurzname" %}">{% endif %}
-  <button type="submit" class="btn btn-md">{% icon "search" %}{% translate "Filtern" %}</button>
-  <span class="lbl period-lbl">{% translate "Zeitraum" %}</span>
-  <div class="seg">{% for key, label in periods %}<button type="submit" name="zeitraum" value="{{ key }}" class="{% if f.zeitraum == key %}on{% endif %}">{{ label }}</button>{% endfor %}</div>
+  <input type="hidden" name="zeitraum" value="{{ f.zeitraum }}">
+  <div class="seg" role="group" aria-label="{% translate "Zeitraum" %}">{% for key, label in periods %}<a href="?{% if sorting.value %}sort={{ sorting.value|urlencode }}&amp;{% endif %}aktion={{ f.aktion|urlencode }}&amp;benutzer={{ f.benutzer|urlencode }}{% if not project %}&amp;projekt={{ f.projekt|urlencode }}{% endif %}&amp;zeitraum={{ key }}" class="{% if f.zeitraum == key %}on{% endif %}"{% if f.zeitraum == key %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}</div>
+  <span class="audit-pick"><select name="benutzer" aria-label="{% translate "Benutzer" %}" data-autosubmit><option value="">{% translate "Alle Benutzer" %}</option>{% for p in people %}<option value="{{ p }}"{% if p == f.benutzer %} selected{% endif %}>{{ p }}</option>{% endfor %}</select></span>
+  {% if not project %}<span class="audit-pick"><select name="projekt" aria-label="{% translate "Projekt" %}" data-autosubmit><option value="">{% translate "Alle Projekte" %}</option>{% for slug, name in all_projects %}<option value="{{ slug }}"{% if slug == f.projekt %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></span>{% endif %}
+  <label class="search-box">{% icon "search" %}<input type="search" name="aktion" value="{{ f.aktion }}" list="audit-actions" placeholder="{% translate "Aktion, z. B. run." %}" aria-label="{% translate "Aktion" %}" class="mono"></label>
+  <datalist id="audit-actions">{% for a in actions %}<option value="{{ a }}">{% endfor %}</datalist>
 </form>
 <section class="card">
   {% if events %}
@@ -23,7 +23,7 @@
     <thead><tr>{% sort_th sorting "zeitpunkt" _("Zeitpunkt") %}{% sort_th sorting "benutzer" _("Benutzer") %}{% sort_th sorting "aktion" _("Aktion") %}{% if not project %}{% sort_th sorting "projekt" _("Projekt") %}{% endif %}{% sort_th sorting "ziel" _("Ziel") %}<th>{% translate "Details" %}</th>{% sort_th sorting "ip" "IP" %}</tr></thead>
     <tbody>{% for e in events %}<tr>
       <td class="nowrap">{{ e.created_at|date:"d.m.Y H:i:s" }}</td>
-      <td>{{ e.actor_name|default:"–" }}</td>
+      <td>{% if e.actor_name %}{% person e.actor_name %}{% else %}–{% endif %}</td>
       <td class="mono">{{ e.action }}</td>
       {% if not project %}<td>{{ e.project_slug|default:"–" }}</td>{% endif %}
       <td>{{ e.target }}</td>

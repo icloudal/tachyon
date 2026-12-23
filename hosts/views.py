@@ -7,9 +7,11 @@ from django.shortcuts import render
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_GET
 
+from inventories import known
 from projects.permissions import get_project_or_404
 from ui import sorting
 
+from . import patches
 from .models import HostFacts, HostResult
 
 STATES = {"alle": _("Alle"), "failed": "failed", "unreachable": "unreachable", "changed": "changed", "ok": "ok"}
@@ -82,6 +84,12 @@ def host_list(request, slug):
     query = request.GET.get("q", "").strip()[:255]
     order = sorting.Sorting(HOST_COLUMNS, request.GET)
     hosts = latest_per_host(project, "" if state == "alle" else state, query, order)
+    current = known.hosts([project]).get(project.pk, set())
+    seen = set(HostResult.objects.filter(project=project).order_by().values_list("host", flat=True).distinct())
+    # Nur wenn alle Inventories bekannt sind, lässt sich sagen, dass ein Host in keinem mehr steht
+    sure = not project.inventories.filter(host_names__isnull=True).exists()
+    for h in hosts:
+        h["gone"] = sure and h["host"] not in current
     return render(
         request,
         "hosts/list.html",
@@ -92,6 +100,8 @@ def host_list(request, slug):
             "states": STATES,
             "q": query,
             "sorting": order.shown(hosts),
+            "current": len(current),
+            "waiting": sorted(current - seen, key=sorting.natural_key),
         },
     )
 
@@ -119,5 +129,33 @@ def host_detail(request, slug):
             "partial": bool(order.value) and len(results) == MAX_HISTORY,
             "facts": facts,
             "facts_json": pretty,
+            "patch": patches.of_host(project, name),
+        },
+    )
+
+
+@login_required
+@require_GET
+def patch_list(request, slug):
+    """Update-Stand aller Hosts, auf denen schon ein Job lief"""
+    project = get_project_or_404(request.user, slug, "view")
+    order = sorting.Sorting(patches.COLUMNS, request.GET)
+    query = request.GET.get("q", "").strip()[:255]
+    rows = patches.rows(project)
+    state = request.GET.get("stand", "")
+    shown = [r for r in rows if r.matches(state) and query.lower() in r.host.lower()]
+    shown = (order.order_rows(shown) if order.value else shown)[:MAX_HOSTS]
+    return render(
+        request,
+        "hosts/patches.html",
+        {
+            "project": project,
+            "rows": shown,
+            "tiles": patches.tiles(rows),
+            "total": len(rows),
+            "state": state if state in patches.STATES else "",
+            "q": query,
+            "days": patches.DAYS,
+            "sorting": order.shown(shown),
         },
     )

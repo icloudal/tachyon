@@ -1,6 +1,6 @@
-# Collections im Runner-Image, für dynamische Inventories (Proxmox VE, Azure).
-# Mindestversionen = Stand im Ansible-Paket 15.1.0; beim Bauen holt ansible-galaxy die neueste passende Version.
-# Collections, die ein Playbook selbst braucht, gehören weiterhin in collections/requirements.yml im Repository.
+# Collections in the runner image, for dynamic inventories (Proxmox VE, Azure).
+# Minimum versions = those in the Ansible package 15.1.0; the build takes the latest version that matches.
+# Collections a playbook needs itself still belong in collections/requirements.yml in the repository.
 collections:
   - name: community.proxmox
     version: ">=2.1.0,<3.0.0"

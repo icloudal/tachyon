@@ -3,14 +3,15 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.shortcuts import redirect, render
+from django.http import Http404, HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from audit.record import record
 from projects.forms import MemberForm, ProjectEditForm, ProjectForm
-from projects.models import Membership, Role
+from projects.models import Membership, ProjectImage, Role
 from projects.permissions import can, get_project_or_404, visible_projects
 
 LAST_OWNER = gettext_lazy("Das Projekt braucht mindestens einen Owner")
@@ -22,11 +23,10 @@ def _may_create(user) -> bool:
 
 @login_required
 def project_list(request):
-    return render(
-        request,
-        "projects/list.html",
-        {"projects": visible_projects(request.user), "may_create": _may_create(request.user)},
-    )
+    from projects import overview
+
+    cards = overview.cards(visible_projects(request.user))
+    return render(request, "projects/list.html", {"cards": cards, "may_create": _may_create(request.user)})
 
 
 @login_required
@@ -40,6 +40,7 @@ def project_create(request):
             project = form.save(commit=False)
             project.created_by = request.user
             project.save()
+            form.save_image(project)
             Membership.objects.create(project=project, user=request.user, role=Role.OWNER)
             record(
                 "project.create",
@@ -59,9 +60,22 @@ def project_edit(request, slug):
     project = get_project_or_404(request.user, slug, "manage_members")
     form = ProjectEditForm(request.POST or None, instance=project)
     if request.method == "POST" and form.is_valid():
-        form.save()
-        record("project.update", actor=request.user, project=project, target=project.slug, request=request)
-        return redirect("projects:detail", slug=slug)
+        with transaction.atomic():
+            form.save()
+            form.save_image(project)
+            form.save_alias(project)
+        moved = {"from": form.old_slug, "to": project.slug} if project.slug != form.old_slug else {}
+        record(
+            "project.update",
+            actor=request.user,
+            project=project,
+            target=project.slug,
+            data=moved,
+            request=request,
+        )
+        return redirect("projects:detail", slug=project.slug)
+    if form.errors:  # sonst stünden ungespeicherte Namen in Titel und Links
+        project.refresh_from_db()
     context = {"project": project, "form": form, "may_delete": can(request.user, project, "delete")}
     return render(request, "projects/edit.html", context)
 
@@ -69,13 +83,13 @@ def project_edit(request, slug):
 @login_required
 @require_POST
 def project_delete(request, slug):
-    """Mit allem, was dazugehört. Der Kurzname muss eingetippt werden"""
+    """Mit allem, was dazugehört. Der Projektname muss eingetippt werden"""
     from runs.models import Run
 
     project = get_project_or_404(request.user, slug, "delete")
     error = ""
-    if request.POST.get("confirm", "").strip() != project.slug:
-        error = _("Der Kurzname stimmt nicht")
+    if request.POST.get("confirm", "").strip() != project.name.strip():
+        error = _("Der Projektname stimmt nicht")
     elif project.runs.filter(status__in=[Run.Status.QUEUED, Run.Status.RUNNING]).exists():
         error = _("Es laufen noch Jobs in diesem Projekt")
     if error:
@@ -92,6 +106,18 @@ def project_delete(request, slug):
     return redirect("projects:list")
 
 
+@login_required
+@require_GET
+def project_image(request, slug, key):
+    """Eigenes Bild, nur für Mitglieder. Die Adresse ändert sich mit dem Bild"""
+    project = get_project_or_404(request.user, slug, "view")
+    image = get_object_or_404(ProjectImage, project=project)
+    if key != project.icon:
+        raise Http404
+    headers = {"Cache-Control": "private, max-age=31536000, immutable"}
+    return HttpResponse(bytes(image.png), content_type="image/png", headers=headers)
+
+
 def _detail_context(request, project, member_form=None, error=None):
     return {
         "project": project,
@@ -105,8 +131,9 @@ def _detail_context(request, project, member_form=None, error=None):
 
 @login_required
 def project_detail(request, slug):
-    project = get_project_or_404(request.user, slug, "view")
-    return render(request, "projects/detail.html", _detail_context(request, project))
+    from projects import overview
+
+    return overview.page(request, get_project_or_404(request.user, slug, "view"))
 
 
 def _owner_count(project) -> int:
@@ -114,17 +141,21 @@ def _owner_count(project) -> int:
 
 
 @login_required
-@require_POST
-def member_set(request, slug):
+@require_http_methods(["GET", "POST"])
+def members(request, slug):
+    """Mitglieder und Rollen ansehen; ein POST setzt die Rolle einer Person"""
+    if request.method == "GET":
+        project = get_project_or_404(request.user, slug, "view")
+        return render(request, "projects/members.html", _detail_context(request, project))
     project = get_project_or_404(request.user, slug, "manage_members")
     form = MemberForm(request.POST)
     if not form.is_valid():
-        return render(request, "projects/detail.html", _detail_context(request, project, member_form=form))
+        return render(request, "projects/members.html", _detail_context(request, project, member_form=form))
     with transaction.atomic():
         existing = Membership.objects.select_for_update().filter(project=project, user=form.user).first()
         new_role = form.cleaned_data["role"]
         if existing and existing.role == Role.OWNER and new_role != Role.OWNER and _owner_count(project) <= 1:
-            return render(request, "projects/detail.html", _detail_context(request, project, error=LAST_OWNER))
+            return render(request, "projects/members.html", _detail_context(request, project, error=LAST_OWNER))
         Membership.objects.update_or_create(project=project, user=form.user, defaults={"role": new_role})
         record(
             "project.member.set",
@@ -134,7 +165,7 @@ def member_set(request, slug):
             data={"role": new_role},
             request=request,
         )
-    return redirect("projects:detail", slug=slug)
+    return redirect("projects:members", slug=slug)
 
 
 @login_required
@@ -144,10 +175,10 @@ def member_remove(request, slug, username):
     user = get_user_model().objects.filter(username=username).first()
     m = Membership.objects.filter(project=project, user=user).first() if user else None
     if m is None:
-        return redirect("projects:detail", slug=slug)
+        return redirect("projects:members", slug=slug)
     with transaction.atomic():
         if m.role == Role.OWNER and _owner_count(project) <= 1:
-            return render(request, "projects/detail.html", _detail_context(request, project, error=LAST_OWNER))
+            return render(request, "projects/members.html", _detail_context(request, project, error=LAST_OWNER))
         m.delete()
         record("project.member.remove", actor=request.user, project=project, target=username, request=request)
-    return redirect("projects:detail", slug=slug)
+    return redirect("projects:members", slug=slug)

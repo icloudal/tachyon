@@ -108,7 +108,7 @@ def run_language(run) -> str:
     from django.conf import settings
 
     lang = getattr(run.created_by, "language", "") if run.created_by_id else ""
-    return lang or settings.LANGUAGE_CODE
+    return lang or settings.FALLBACK_LANGUAGE
 
 
 def build_spec(run) -> dict:

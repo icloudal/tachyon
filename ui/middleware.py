@@ -1,4 +1,6 @@
 from django.http import RawPostDataException
+from django.shortcuts import redirect
+from django.urls import reverse
 
 from ui.errors import bad_request
 
@@ -15,6 +17,31 @@ class PermissionsPolicyMiddleware:
         response = self.get_response(request)
         response.setdefault("Permissions-Policy", self.POLICY)
         return response
+
+
+class OldProjectNameMiddleware:
+    """Seite unter einem früheren Kurznamen eines Projekts: zur heutigen Adresse. Formulare und API gehen auch so
+    (projects.permissions.find). Wer das Projekt nicht sehen darf, erfährt den neuen Namen nicht"""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        return self.get_response(request)
+
+    def process_view(self, request, view_func, view_args, view_kwargs):
+        slug, match = view_kwargs.get("slug"), request.resolver_match
+        if not slug or request.method != "GET" or match.app_name == "api" or "HX-Request" in request.headers:
+            return None
+        from projects.models import ProjectAlias
+        from projects.permissions import can
+
+        alias = ProjectAlias.objects.filter(slug=slug).select_related("project").first()
+        if alias is None or not can(request.user, alias.project, "view"):
+            return None
+        url = reverse(match.view_name, args=view_args, kwargs={**view_kwargs, "slug": alias.project.slug})
+        query = request.META.get("QUERY_STRING", "")
+        return redirect(f"{url}?{query}" if query else url)
 
 
 class RejectNulMiddleware:

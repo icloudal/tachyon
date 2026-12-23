@@ -19,7 +19,7 @@ from django.views.decorators.http import require_GET
 from audit.models import AuditEvent
 from audit.record import record
 from projects.models import Project
-from projects.permissions import get_project_or_404
+from projects.permissions import find, get_project_or_404
 from ui import sorting
 
 PAGE = 200
@@ -45,7 +45,7 @@ def _filtered(request, project=None):
         qs = qs.filter(project_id=project.pk)
         f["projekt"] = project.slug
     elif f["projekt"]:
-        p = Project.objects.filter(slug=f["projekt"]).first()
+        p = find(f["projekt"])
         qs = qs.filter(project_id=p.pk if p else -1)
     if f["aktion"]:
         qs = qs.filter(action__startswith=f["aktion"])
@@ -56,6 +56,18 @@ def _filtered(request, project=None):
     if f["zeitraum"]:
         qs = qs.filter(created_at__gte=timezone.now() - PERIODS[f["zeitraum"]])
     return qs, f
+
+
+def _choices(project=None) -> dict:
+    """Auswahl für die Filter: nur Personen, die im sichtbaren Teil des Protokolls vorkommen"""
+    qs = AuditEvent.objects.order_by()
+    if project is not None:
+        qs = qs.filter(project_id=project.pk)
+    return {
+        "people": sorted(set(qs.exclude(actor_name="").values_list("actor_name", flat=True).distinct()), key=str.lower),
+        "actions": sorted(qs.values_list("action", flat=True).distinct()),
+        "all_projects": [] if project is not None else Project.objects.order_by("name").values_list("slug", "name"),
+    }
 
 
 def _cell(value) -> str:
@@ -127,6 +139,7 @@ def _view(request, project=None):
             "query": query,
             "sorting": order.shown(events),
             "page_size": PAGE,
+            **_choices(project),
             "title": _("Prüfprotokoll"),
             "periods": [
                 ("", _("Alle")),

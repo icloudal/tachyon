@@ -125,6 +125,10 @@ def handle_event(run: Run, sink: LineSink, kind: str, text: str, state: dict) ->
         from hosts.models import store_facts
 
         store_facts(run, text)
+    elif kind == "U":
+        from hosts.patches import store
+
+        store(run, text)
     elif kind == "N":
         from runs.lint import add_finding
 

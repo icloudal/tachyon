@@ -1,5 +1,6 @@
-{% load ui i18n %}<div id="run-hosts"{% if oob %} hx-swap-oob="true"{% endif %}>{% if run.is_final %}{% with page=run.host_page %}{% if page.rows %}<section class="card">
-  <div class="card-head"><h2>{% translate "Ergebnis pro Host" %}{% info _("Die Zahlen sind Tasks: wie viele auf dem Host ohne Änderung liefen, etwas geändert haben oder fehlgeschlagen sind") %}</h2><a href="{% url 'hosts:list' project.slug %}">{% translate "Alle Hosts" %}</a></div>
+{% load ui i18n %}<div id="run-hosts"{% if oob %} hx-swap-oob="true"{% endif %}>{% if run.is_final %}{% with page=run.host_page %}{% if page.rows %}<details class="card host-fold" data-keep-open="hosts">
+  <summary><h2>{% translate "Ergebnis pro Host" %}</h2><span class="host-sums">{% for state, n in page.states %}<span>{% include "hosts/_state.html" with state=state %}<b>{{ n|num }}</b></span>{% endfor %}</span>{% icon "chevron-down" %}</summary>
+  <div class="host-fold-body">
   <table class="table host-results"{% if page.total > page.rows|length %} data-nosort{% endif %}>
     <thead><tr><th>{% translate "Host" %}</th><th>{% translate "Ergebnis" %}</th><th class="c">ok</th><th class="c">changed</th><th class="c">failed</th><th class="c">unreachable</th><th class="c">skipped</th></tr></thead>
     <tbody>{% for r in page.rows %}<tr class="{% if r.state == 'failed' or r.state == 'unreachable' %}row-fail{% endif %}">
@@ -9,4 +10,6 @@
     </tr>{% endfor %}</tbody>
   </table>
   {% if page.total > page.rows|length %}<p class="muted table-note">{% blocktranslate with n=page.rows|length total=page.total %}Gezeigt werden {{ n }} von {{ total }} Hosts, Probleme zuerst{% endblocktranslate %}</p>{% endif %}
-</section>{% endif %}{% endwith %}{% endif %}</div>
+<p class="muted table-note">{% translate "Die Zahlen sind Tasks: wie viele auf dem Host ohne Änderung liefen, etwas geändert haben oder fehlgeschlagen sind" %}. <a href="{% url 'hosts:list' project.slug %}">{% translate "Alle Hosts" %}</a></p>
+  </div>
+</details>{% endif %}{% endwith %}{% endif %}</div>

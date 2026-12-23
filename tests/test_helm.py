@@ -79,7 +79,6 @@ def test_beat_separate_and_worker_scalable(docs):
     assert "beat" in beat["spec"]["template"]["spec"]["containers"][0]["command"]
     worker = by(docs, "Deployment", "tachyon-worker")
     assert "--beat" not in worker["spec"]["template"]["spec"]["containers"][0]["command"]
-    assert by(docs, "ConfigMap", "tachyon-config")["data"]["TACHYON_BEAT_BACKUP"] == "false"
     assert not [d for d in docs if d["kind"] == "PodDisruptionBudget"]
 
 
@@ -89,6 +88,15 @@ def render(*sets):
         args += ["--set", s]
     out = subprocess.run(args, capture_output=True, text=True, check=True).stdout
     return [d for d in yaml.safe_load_all(out) if d]
+
+
+def test_daily_backup_is_not_switched_off(docs):
+    """Der CronJob fragt die Einstellung «Tägliches Backup» ab. Stand sie hier auf false, lief nie ein Backup"""
+    data = by(docs, "ConfigMap", "tachyon-config")["data"]
+    assert data["TACHYON_BACKUP_CRONJOB"] == "true" and "TACHYON_BEAT_BACKUP" not in data
+    off = render("postgres.backup.enabled=false")
+    assert by(off, "ConfigMap", "tachyon-config")["data"]["TACHYON_BEAT_BACKUP"] == "false"
+    assert not [d for d in off if d["kind"] == "CronJob"]
 
 
 def test_ha_values():

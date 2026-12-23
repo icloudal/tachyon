@@ -4,7 +4,7 @@ metadata:
   name: tachyon-worker
   labels: {{- include "tachyon.labels" . | nindent 4 }}
 spec:
-  # Mehrere Worker sind möglich (mehr Jobs gleichzeitig); die Zeitpläne laufen im eigenen Pod tachyon-beat
+  # Several workers are possible (more jobs at the same time); schedules run in their own pod tachyon-beat
   replicas: {{ .Values.worker.replicas }}
   selector:
     matchLabels: {app.kubernetes.io/name: tachyon-worker}
@@ -18,7 +18,7 @@ spec:
         checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
     spec:
       serviceAccountName: tachyon-worker
-      # Beim Update laufende Jobs zu Ende führen lassen (Celery beendet sich «warm»)
+      # Let running jobs finish during an update (warm shutdown of Celery)
       terminationGracePeriodSeconds: {{ .Values.worker.terminationGracePeriodSeconds }}
       securityContext: {{- include "tachyon.podSecurity" . | nindent 8 }}
       containers:

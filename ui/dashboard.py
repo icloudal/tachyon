@@ -19,8 +19,8 @@ from runs.diagnose import hints
 from runs.models import Run
 from ui import timerange
 
-FIX_FIRST_MAX = 6
-TROUBLE_MAX = 5
+FIX_FIRST_MAX = 12
+TROUBLE_MAX = 20
 S = Run.Status
 BAD = [S.FAILED, S.ERROR]
 SCORED = [S.SUCCESS, S.FAILED, S.ERROR]
@@ -241,9 +241,6 @@ class Stats(dict):
     def _donut(self):
         return _donut(self["counts"])
 
-    def _donut_c(self):
-        return f"{DONUT_C:.2f}"
-
     def _delta_failures(self):
         rng = self.rng
         prev = self.qs.filter(created_at__gte=rng.prev_start, created_at__lt=rng.prev_end, status__in=BAD).count()
@@ -288,7 +285,7 @@ class Stats(dict):
         return _trend(self.qs, self.rng)
 
     def _recent(self):
-        return list(self.window.select_related("project", "created_by").defer("stats", "timeline")[:20])
+        return list(self.window.select_related("project", "created_by").defer("stats", "timeline")[:50])
 
 
 def build(qs, rng) -> Stats:

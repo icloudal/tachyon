@@ -6,12 +6,12 @@ __pycache__/
 build/
 dist/
 
-# Virtuelle Umgebungen
+# Virtual environments
 .venv/
 venv/
 env/
 
-# Werkzeuge
+# Tools
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
@@ -20,7 +20,7 @@ env/
 htmlcov/
 .tox/
 
-# Geheimnisse und lokale Einstellungen: nur .env.example gehört ins Repository
+# Secrets and local settings: only .env.example belongs in the repository
 .env
 .env.*
 !.env.example
@@ -44,7 +44,7 @@ celerybeat-schedule*
 deploy/helm/*/charts/*.tgz
 *.tgz
 
-# Editoren und Betriebssystem
+# Editors and operating system
 .vscode/
 .idea/
 *.swp
@@ -52,12 +52,16 @@ deploy/helm/*/charts/*.tgz
 Thumbs.db
 desktop.ini
 
-# Lokale Ablage von Claude und Werkzeugen
+# Local files of tools
 /Claude outputs/
 .superpowers/
 /docs/superpowers/
-# Live-Demo entsteht in GitHub Actions (deploy: demo.yml)
+# The live demo is built in GitHub Actions (demo.yml)
 /docs/demo/
 /docs/.nojekyll
 /site/
 .claude/settings.local.json
+
+# Logos of other companies are only for your own installation
+/static/brand/targets/*
+!/static/brand/targets/README.md

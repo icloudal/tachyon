@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Holt den aktuellen Stand aus dem Windows-Ordner nach ~/tachyon (WSL) und startet Tachyon
-# Aufruf in WSL: bash /mnt/c/Users/<name>/Downloads/Tachyon/scripts/wsl-update-and-start.sh
-# Die Python-Umgebung (.venv) und die Einstellungen (~/.config/tachyon) bleiben erhalten
+# Copies the current state from the Windows folder to ~/tachyon (WSL) and starts Tachyon
+# Run in WSL: bash /mnt/c/Users/<name>/Downloads/Tachyon/scripts/wsl-update-and-start.sh
+# The Python environment (.venv) and the settings (~/.config/tachyon) are kept
 set -euo pipefail
 
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
@@ -9,28 +9,28 @@ DST="$HOME/tachyon"
 
 case "$SRC" in
   /mnt/*) ;;
-  *) echo "Dieses Skript wird aus dem Windows-Ordner gestartet (/mnt/c/...), nicht aus $SRC"; exit 1 ;;
+  *) echo "This script is started from the Windows folder (/mnt/c/...), not from $SRC"; exit 1 ;;
 esac
-[ -f "$SRC/manage.py" ] || { echo "In $SRC liegt kein Tachyon"; exit 1; }
+[ -f "$SRC/manage.py" ] || { echo "There is no Tachyon in $SRC"; exit 1; }
 
 if ! command -v rsync >/dev/null 2>&1; then
   sudo apt-get update
   sudo apt-get install -y rsync
 fi
 
-echo "Aktualisiere $DST aus $SRC"
+echo "Updating $DST from $SRC"
 mkdir -p "$DST"
-# --delete entfernt Dateien, die es im Windows-Ordner nicht mehr gibt; ausgeschlossene Pfade bleiben unberührt
+# --delete removes files that no longer exist in the Windows folder; excluded paths are not touched
 rsync -rt --delete \
   --exclude '.venv/' --exclude 'static_collected/' --exclude '__pycache__/' \
   --exclude '.pytest_cache/' --exclude '.ruff_cache/' --exclude 'dump.rdb' --exclude '.env' \
   "$SRC"/ "$DST"/
 
-# Kurzbefehl «tachyon» einmalig anlegen, damit der Start künftig nur noch ein Wort ist
+# Create the command "tachyon" once, so that one word is enough from then on
 if [ -f "$HOME/.bashrc" ] && ! grep -q "^alias tachyon=" "$HOME/.bashrc"; then
-  printf '\n# Tachyon: Stand aus Windows holen und starten\nalias tachyon=%q\n' \
+  printf '\n# Tachyon: copy the state from Windows and start\nalias tachyon=%q\n' \
     "bash $(printf '%q' "$SRC/scripts/wsl-update-and-start.sh")" >> "$HOME/.bashrc"
-  echo "Kurzbefehl angelegt: in einem neuen Debian-Fenster startest du Tachyon künftig mit «tachyon»"
+  echo "Command created: in a new Debian window, start Tachyon with: tachyon"
 fi
 
 exec bash "$DST/scripts/wsl-start.sh"

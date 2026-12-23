@@ -15,7 +15,8 @@ No playbook yet? Put this in your repository as `playbooks/ping.yml`. It only te
 
 ## 1. Create a project
 
-**Start › Projects › New project**. Only administrators can do this. Add your colleagues under **Members**:
+**Start › Projects › New project**. Only administrators can do this. The short name follows the name; it is part of the
+address and cannot be changed later. Add your colleagues under **Members**:
 
 | Role | May |
 |---|---|
@@ -52,22 +53,21 @@ web-02 ansible_host=192.0.2.12
 ```
 
 Then open the inventory and click **Scan host keys**. Tachyon shows the SSH keys of the servers. Compare them, then
-accept. Without this step Ansible refuses the connection, because it could be the wrong server.
+click **Trust selected**. Without this step Ansible refuses the connection, because it could be the wrong server.
 
 ## 5. Create the job template
 
 **Run › Job templates › New job template**:
 
-1. Name, repository and playbook. The playbook field shows the playbooks from the repository.
-2. **Target system**: Linux. The form then only shows the fields you need.
-3. Inventory and SSH key.
-4. Optional, under **Execution**: **Limit** restricts the job to some servers. **Choose from inventory** shows the
+1. **Target system**: Linux. The form then only shows the playbooks and fields that fit.
+2. Name, repository and playbook. The playbook field shows the playbooks from the repository.
+3. Inventory and SSH key. Optional: **Limit** restricts the job to some servers. **Choose from inventory** shows the
    names, so there are no typing mistakes.
 
 ## 6. Start it
 
-In the list of job templates, click the flask for **Check mode**. It shows what would change and changes nothing. If the
-result looks right, click the play button for **Apply**.
+In the list of job templates, click the play button. **Check mode** is preselected: it shows what would change and
+changes nothing. If the result looks right, start again with **Apply**.
 
 At the end of the output is the summary:
 

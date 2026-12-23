@@ -55,6 +55,8 @@ class Analysis:
     collections_search: list = field(default_factory=list)
     findings: list = field(default_factory=list)
     truncated: bool = False
+    # find_role(name, ordner_des_playbooks): wo Ansible diese Rolle findet, siehe _resolve_role
+    find_role: object = field(default=None, repr=False, compare=False)
 
     @property
     def problems(self) -> int:
@@ -197,6 +199,10 @@ def analyze(snap: dict) -> Analysis:
         raw_cols = defaults.get("collections_path", "") or defaults.get("collections_paths", "")
         cols_cfg, ignored_c = _cfg_paths(raw_cols)
         a.cfg = {"settings": sorted(defaults.items()), "overridden": sorted(k for k in defaults if k in CFG_OVERRIDDEN)}
+        for p in roles_cfg:
+            if p and p not in dirs:
+                text = _("Den Ordner %(p)s aus roles_path gibt es im Repository nicht")
+                a.findings.append(Finding("warn", text % {"p": p}, "ansible.cfg"))
         for p in ignored_r + ignored_c:
             a.findings.append(
                 Finding(
@@ -285,6 +291,11 @@ def analyze(snap: dict) -> Analysis:
             a.collections.append({"path": d, "name": f"{parts[-2]}.{parts[-1]}"})
     repo_cols = {c["name"] for c in a.collections}
 
+    def find_role(name: str, base_dir: str) -> dict:
+        return _resolve_role(name, base_dir, is_role, roles_cfg, req_roles, req_cols, repo_cols)
+
+    a.find_role = find_role
+
     # Inventories, group_vars/host_vars, Vault-Dateien
     for p in sorted(paths):
         base = p.rsplit("/", 1)[-1]
@@ -315,9 +326,7 @@ def analyze(snap: dict) -> Analysis:
         base_dir = posixpath.dirname(p)
         refs = []
         for name in dict.fromkeys(_role_refs(data)):
-            refs.append(
-                {"name": name, **_resolve_role(name, base_dir, is_role, roles_cfg, req_roles, req_cols, repo_cols)}
-            )
+            refs.append({"name": name, **find_role(name, base_dir)})
         a.playbooks.append({"path": p, "roles": refs})
         for ref in refs:
             if ref["state"] == "missing":
@@ -335,6 +344,8 @@ def analyze(snap: dict) -> Analysis:
                         p,
                     )
                 )
+    _duplicates(a, texts)
+    _unused_group_vars(a, texts)
     if not a.playbooks:
         a.findings.append(
             Finding("warn", _("Kein Playbook gefunden (YAML-Datei mit einer Liste von Plays mit hosts:)"))
@@ -342,6 +353,105 @@ def analyze(snap: dict) -> Analysis:
     if not a.findings:
         a.findings.append(Finding("ok", _("Alles gefunden: jede Rolle, die ein Playbook verwendet, ist erreichbar")))
     return a
+
+
+# Module, die fast überall vorkommen: gleiche davon sagen nichts über doppelten Code
+COMMON_MODULES = {
+    "apt", "assert", "async_status", "blockinfile", "command", "copy", "debug", "dnf", "dnf5", "fail", "fetch",
+    "file", "find", "gather_facts", "get_url", "group", "import_playbook", "import_role", "import_tasks",
+    "include_role", "include_tasks", "include_vars", "lineinfile", "meta", "package", "package_facts", "pause",
+    "ping", "raw", "reboot", "replace", "script", "service", "service_facts", "set_fact", "set_stats", "setup",
+    "shell", "slurp", "stat", "systemd", "systemd_service", "template", "unarchive", "uri", "user", "wait_for",
+    "wait_for_connection", "win_command", "win_copy", "win_file", "win_package", "win_ping", "win_powershell",
+    "win_reboot", "win_reg_stat", "win_regedit", "win_service", "win_service_info", "win_shell", "win_stat",
+    "win_template", "yum",
+}  # fmt: skip
+TASK_WORDS = {
+    "action", "any_errors_fatal", "args", "async", "become", "become_exe", "become_flags", "become_method",
+    "become_user", "changed_when", "check_mode", "collections", "connection", "debugger", "delay",
+    "delegate_facts", "delegate_to", "diff", "environment", "failed_when", "ignore_errors",
+    "ignore_unreachable", "listen", "local_action", "loop", "loop_control", "module_defaults", "name", "no_log",
+    "notify", "poll", "port", "register", "remote_user", "retries", "run_once", "tags", "throttle", "timeout",
+    "until", "vars", "when",
+}  # fmt: skip
+
+
+def _modules(tasks) -> set[str]:
+    """Module einer Task-Liste mit ihrem kurzen Namen, auch in Blöcken"""
+    found: set[str] = set()
+    for task in tasks if isinstance(tasks, list) else ():
+        if not isinstance(task, dict):
+            continue
+        for key in task:
+            if key in TASK_LISTS:
+                found |= _modules(task[key])
+            elif isinstance(key, str) and key not in TASK_WORDS and not key.startswith("with_"):
+                found.add(key.rsplit(".", 1)[-1])
+    return found
+
+
+def _duplicates(a: Analysis, texts: dict) -> None:
+    """Playbook, das dieselbe Arbeit selbst macht wie eine Rolle im selben Repository"""
+    roles = {}
+    for role in a.roles:
+        own = set()
+        for path, text in texts.items():
+            if path.startswith(f"{role}/tasks/") and path.endswith((".yml", ".yaml")):
+                own |= _modules(_load(text))
+        if special := own - COMMON_MODULES:
+            roles[role] = special
+    for pb in a.playbooks:
+        own = set()
+        for play in _load(texts[pb["path"]]) or []:
+            for key in TASK_LISTS:
+                own |= _modules(play.get(key))
+        used = {r["where"] for r in pb["roles"]}
+        for role, special in roles.items():
+            shared = sorted(own & special)
+            # Mindestens die Hälfte der besonderen Module der Rolle, sonst ist es wohl Zufall
+            if role in used or not shared or 2 * len(shared) < len(special):
+                continue
+            text = _("Doppelt: %(p)s nutzt %(m)s selbst wie die Rolle %(r)s. Besser ruft das Playbook die Rolle auf")
+            values = {"p": pb["path"].rsplit("/", 1)[-1], "m": ", ".join(shared[:3]), "r": role.rsplit("/", 1)[-1]}
+            a.findings.append(Finding("warn", text % values, pb["path"]))
+
+
+def _groups(path: str, text: str) -> set[str] | None:
+    """Gruppen eines statischen Inventorys; None, wenn es sich nicht lesen lässt oder dynamisch ist"""
+    if path.endswith((".yml", ".yaml")):
+        data = _load(text)
+        if not isinstance(data, dict) or "plugin" in data:
+            return None
+        found: set[str] = set()
+
+        def walk(node):
+            for name, body in node.items() if isinstance(node, dict) else ():
+                found.add(str(name))
+                walk(body.get("children") if isinstance(body, dict) else None)
+
+        walk(data)
+        return found
+    return {m.split(":", 1)[0] for m in re.findall(r"^\s*\[([^\]\s]+)\]", text, re.MULTILINE)}
+
+
+def _unused_group_vars(a: Analysis, texts: dict) -> None:
+    """group_vars/x.yml ohne Gruppe x im Inventory daneben: Ansible liest die Datei nie"""
+    for folder in (d for d in a.vars_dirs if d.rsplit("/", 1)[-1] == "group_vars"):
+        base = posixpath.dirname(folder)
+        beside = [p for p in a.inventories if posixpath.dirname(p) == base and p in texts]
+        known = [_groups(p, texts[p]) for p in beside]
+        if not known or None in known:
+            continue
+        groups = set().union({"all", "ungrouped"}, *known)
+        names = {}
+        for path, _size in a.files:
+            if path.startswith(folder + "/"):
+                first = path[len(folder) + 1 :].split("/", 1)[0]
+                names.setdefault(re.sub(r"\.(ya?ml|json)$", "", first), path)
+        for name, path in sorted(names.items()):
+            if name not in groups and not name.startswith("."):
+                text = _("Wird nie gelesen: im Inventory gibt es keine Gruppe «%(g)s»")
+                a.findings.append(Finding("warn", text % {"g": name}, path))
 
 
 JINJA = re.compile(r"{{|{%")

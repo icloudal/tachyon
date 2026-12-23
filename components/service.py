@@ -14,7 +14,3 @@ def run_scan() -> Scan:
     old = Scan.objects.values_list("pk", flat=True)[KEEP_SCANS:]
     Scan.objects.filter(pk__in=list(old)).delete()
     return scan
-
-
-def latest_ok() -> Scan | None:
-    return Scan.objects.filter(ok=True).first()

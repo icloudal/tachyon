@@ -5,6 +5,8 @@ from playbooks import views
 app_name = "playbooks"
 urlpatterns = [
     path("<slug:slug>/vorlagen/", views.template_list, name="list"),
+    path("<slug:slug>/vorlagen/export", views.template_export, name="export"),
+    path("<slug:slug>/vorlagen/import", views.template_import, name="import"),
     path("<slug:slug>/vorlagen/neu", views.template_edit, name="create"),
     path("<slug:slug>/vorlagen/rollen", views.template_roles, name="roles"),
     path("<slug:slug>/vorlagen/<int:pk>/callback", views.template_callback, name="callback"),

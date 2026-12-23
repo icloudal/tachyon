@@ -114,14 +114,14 @@ def test_member_form_is_select_of_active_users(client, project, make_user):
     gesperrt.is_active = False
     gesperrt.save()
     login(client, owner)
-    html = client.get(reverse("projects:detail", args=["web"])).content.decode()
+    html = client.get(reverse("projects:members", args=["web"])).content.decode()
     assert '<select name="username"' in html
     assert 'value="aktiv"' in html and 'value="gesperrt"' not in html
 
 
 def test_roles_use_ansible_terms(client, project):
     login(client, project.memberships.get().user)
-    html = client.get(reverse("projects:detail", args=["web"])).content.decode()
+    html = client.get(reverse("projects:members", args=["web"])).content.decode()
     assert "Owner" in html and "Maintainer" in html and "Operator" in html and "Viewer" in html
     assert ">Besitzer<" not in html and ">Gast<" not in html
 
@@ -152,16 +152,17 @@ def test_edit_and_delete_project(client, project, make_user):
     client.login(username="m2", password=PW)
     assert client.get(edit).status_code == client.post(delete, {"confirm": "web"}).status_code == 403
     client.login(username="owner", password=PW)
-    client.post(edit, {"name": "Webserver", "description": "Neu", "slug": "anders"})
+    client.post(edit, {"name": "Webserver", "description": "Neu"})
     project.refresh_from_db()
     assert (project.name, project.slug, project.description) == ("Webserver", "web", "Neu")
-    client.post(delete, {"confirm": "falsch"})
+    client.post(delete, {"confirm": "web"})  # der Kurzname genügt nicht
+    assert Project.objects.exists()
     run = Run.objects.create(project=project, template_name="Patch", status=Run.Status.RUNNING)
-    client.post(delete, {"confirm": "web"})
+    client.post(delete, {"confirm": "Webserver"})
     assert Project.objects.filter(slug="web").exists()
     run.status = Run.Status.SUCCESS
     run.save()
-    assert client.post(delete, {"confirm": "web"}).status_code == 302
+    assert client.post(delete, {"confirm": "Webserver"}).status_code == 302
     assert not Project.objects.exists() and not Run.objects.exists()
 
 
@@ -172,3 +173,41 @@ def test_used_repository_and_inventory_cannot_be_deleted(client, project):
         html = client.post(reverse(f"{name}:delete", args=["web", obj.pk]), follow=True).content.decode()
         assert "wird noch verwendet von: Patch" in html
         assert type(obj).objects.filter(pk=obj.pk).exists()
+
+
+def test_short_name_can_be_changed_and_old_addresses_go_on(client, project, make_user):
+    client.login(username="owner", password=PW)
+    edit = reverse("projects:edit", args=["web"])
+    r = client.post(edit, {"name": "Ansible", "slug": "ansible"})
+    assert r.status_code == 302 and r.url == reverse("projects:detail", args=["ansible"])
+    project.refresh_from_db()
+    assert (project.name, project.slug) == ("Ansible", "ansible")
+    event = AuditEvent.objects.filter(action="project.update").latest("pk")
+    assert event.data == {"from": "web", "to": "ansible"}
+    # Seiten leiten weiter, samt Parametern; Formulare aus einem alten Tab gehen auch so
+    r = client.get("/projekte/web/laeufe/?status=failed")
+    assert r.status_code == 302 and r.url == "/projekte/ansible/laeufe/?status=failed"
+    client.post("/projekte/web/bearbeiten", {"name": "Ansible 2"})
+    project.refresh_from_db()
+    assert (project.name, project.slug) == ("Ansible 2", "ansible")
+    # Ein zweites Mal: beide früheren Namen führen zum heutigen
+    client.post(reverse("projects:edit", args=["ansible"]), {"name": "Ops", "slug": "ops"})
+    assert client.get("/projekte/web/").url == client.get("/projekte/ansible/").url == "/projekte/ops/"
+    # Zurück zum ersten Namen
+    client.post(reverse("projects:edit", args=["ops"]), {"name": "Ops", "slug": "web"})
+    assert client.get("/projekte/web/").status_code == 200 and client.get("/projekte/ops/").url == "/projekte/web/"
+    # Fremde erfahren nichts
+    make_user("fremd")
+    client.login(username="fremd", password=PW)
+    assert client.get("/projekte/ops/").status_code == 404
+
+
+def test_old_short_name_stays_reserved(client, project, make_user):
+    make_user("admin", is_superuser=True, is_staff=True)
+    client.login(username="admin", password=PW)
+    client.post(reverse("projects:edit", args=["web"]), {"name": "Ansible", "slug": "ansible"})
+    r = client.post(reverse("projects:create"), {"name": "Neu", "slug": "web"})
+    assert "slug" in r.context["form"].errors
+    Project.objects.create(name="X", slug="x")
+    r = client.post(reverse("projects:edit", args=["ansible"]), {"name": "Anders", "slug": "x"})
+    assert "slug" in r.context["form"].errors and "«Ansible» eingeben" in r.content.decode()

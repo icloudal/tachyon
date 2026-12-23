@@ -101,6 +101,7 @@ def test_timeline_and_task_seconds(tpl, client, monkeypatch):  # noqa: F811
     assert run.timeline == [[1, 1000.0], [2, 1001.0], [4, 1003.5], [5, 1007.5]]
     assert run.task_seconds() == {1: 1.0, 2: 2.5, 4: 4.0}
     client.login(username="owner", password=PW)
-    assert client.get(reverse("runs:tasks", args=["web", run.pk])).json() == {"tasks": {"1": 1.0, "2": 2.5, "4": 4.0}}
+    data = client.get(reverse("runs:tasks", args=["web", run.pk])).json()
+    assert data["tasks"] == {"1": 1.0, "2": 2.5, "4": 4.0} and data["running"] >= 0
     client.logout()
     assert client.get(reverse("runs:tasks", args=["web", run.pk])).status_code == 302

@@ -28,17 +28,21 @@
   if (!board) { return; }
   var field = document.getElementById("kb-filter"), card = null, from = null, next = null;
 
+  function hidden(n) { return document.querySelector("#kb-reset span").getAttribute("data-text").replace("%s", String(n)); }
   function refresh() {
     board.querySelectorAll(".kb-col").forEach(function (col) {
       var shown = col.querySelectorAll(".kb-card:not([hidden])").length, limit = Number(col.getAttribute("data-limit"));
-      col.querySelector(".kb-empty").hidden = shown > 0;
+      var empty = col.querySelector(".kb-empty"), note = empty.querySelector("span"), gone = col.querySelectorAll(".kb-card[hidden]").length;
+      empty.hidden = shown > 0;
+      // «Keine Karten» stimmt nur, wenn wirklich keine da sind
+      if (!note.hasAttribute("data-none")) { note.setAttribute("data-none", note.textContent); }
+      note.textContent = gone ? hidden(gone) : note.getAttribute("data-none");
       col.classList.remove("is-over");
       col.classList.toggle("is-full", limit > 0 && Number(col.querySelector(".kb-count").textContent) > limit);
     });
   }
 
-  // Filtern: Text, Personen und Label. Bleibt in diesem Tab bis zum Zurücksetzen
-  var KEY = "kanban:" + window.location.pathname;
+  // Filtern: Text, Personen und Label. Gilt nur, bis die Seite neu geladen wird: ein vergessener Filter versteckt sonst Karten
   function filter() {
     var words = field.value.toLowerCase().split(/\s+/).filter(Boolean), who = [];
     each.call(document.querySelectorAll(".kb-people [aria-pressed=true]"), function (b) { who.push(b.getAttribute("data-who")); });
@@ -46,20 +50,21 @@
       var text = c.textContent.toLowerCase();
       c.hidden = who.length > 0 && who.indexOf(c.getAttribute("data-who")) < 0 || !words.every(function (w) { return text.indexOf(w) >= 0; });
     });
-    try { window.sessionStorage.setItem(KEY, JSON.stringify([field.value, who])); } catch (e) { /* ohne Speicher */ }
+    // Nie still ausblenden: ein Klick auf ein Label oder eine Person filtert, sonst sieht das Board plötzlich leer aus
+    var gone = board.querySelectorAll(".kb-card[hidden]").length, reset = document.getElementById("kb-reset");
+    reset.hidden = gone === 0;
+    reset.querySelector("span").textContent = hidden(gone);
     refresh();
   }
-  try {
-    var kept = JSON.parse(window.sessionStorage.getItem(KEY) || "null");
-    if (kept) {
-      field.value = kept[0];
-      each.call(document.querySelectorAll(".kb-people button"), function (b) { b.setAttribute("aria-pressed", String(kept[1].indexOf(b.getAttribute("data-who")) >= 0)); });
-    }
-  } catch (e) { /* ohne Speicher */ }
   field.addEventListener("input", filter);
   document.addEventListener("click", function (e) {
     var person = e.target.closest(".kb-people button"), label = e.target.closest("[data-label]"), open = document.querySelector(".kb-limit[open]");
     if (person) { person.setAttribute("aria-pressed", String(person.getAttribute("aria-pressed") !== "true")); filter(); }
+    if (e.target.closest("#kb-reset")) {
+      field.value = "";
+      each.call(document.querySelectorAll(".kb-people button"), function (b) { b.setAttribute("aria-pressed", "false"); });
+      filter();
+    }
     if (label) { var text = label.getAttribute("data-label"); field.value = field.value === text ? "" : text; filter(); }
     if (open && !open.contains(e.target)) { open.open = false; }
   });

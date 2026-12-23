@@ -210,7 +210,7 @@ class Template(models.Model):
         WINDOWS = "windows", "Windows"
         MACOS = "macos", "macOS"
         NETWORK = "network", _("Netzwerkgeräte")
-        MIXED = "", _("Gemischt")
+        MIXED = "", _("Andere oder gemischt")
 
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="templates")
     name = models.CharField(_("Name"), max_length=100)

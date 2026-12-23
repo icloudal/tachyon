@@ -1,97 +1,103 @@
-# Lernumgebung: Tachyon auf k3s in der WSL
+# Learning lab: Tachyon on k3s in WSL
 
-Diese Anleitung baut Tachyon auf deinem eigenen PC so auf, wie es später auf dem Server läuft: k3s, Helm,
-eigene Pods für jeden Job. Ziel ist, **zu verstehen, was passiert**. Darum steht bei jedem Schritt, was entsteht
-und wie du es dir ansiehst.
+Set up Tachyon on your own computer the way it runs on a server later: k3s, Helm and a separate pod for every job. Each step
+says what is created and how to look at it.
 
-> Nur zum Lernen und Testen. Die WSL ist kein Server für das Team. Für den Betrieb gilt
-> [installation-k3s-debian13.md](installation-k3s-debian13.md).
+> Only for learning and testing. For a team, use the [installation on Debian 13](installation-k3s-debian13.md).
 
-Voraussetzungen: Windows 11 mit WSL 2 und Debian oder Ubuntu, etwa 8 GB freier Arbeitsspeicher, 20 GB Platz.
+You need Windows 11 with WSL 2 and Debian or Ubuntu, about 8 GB of free memory and 20 GB of disk space.
 
-## Das Bild im Kopf
+## The big picture
 
+```mermaid
+flowchart LR
+  B[Browser in Windows] --> T[Traefik<br>Ingress]
+  subgraph tachyon [Namespace tachyon]
+    W[tachyon-web<br>interface, API, WebSocket]
+    K[tachyon-worker<br>starts job pods]
+    S[tachyon-beat<br>schedules]
+    P[(tachyon-postgres)]
+    R[(tachyon-redis<br>queue)]
+    C[CronJob tachyon-backup]
+  end
+  subgraph runs [Namespace tachyon-runs]
+    J[One pod per job]
+  end
+  T --> W
+  W --> P & R
+  S --> R
+  R --> K
+  K --> J
+  C --> P
 ```
-Windows-Browser ──► https://tachyon.localhost
-                       │
-                 ┌─────▼──────────────── k3s (ein Knoten = deine WSL) ────────────────────────┐
-                 │  Traefik (Ingress)   leitet die Anfrage an den Web-Pod weiter               │
-                 │                                                                            │
-                 │  Namespace tachyon                                                         │
-                 │   ├─ tachyon-web       Oberfläche, API, WebSocket                          │
-                 │   ├─ tachyon-worker    holt Jobs aus der Warteschlange, startet Job-Pods    │
-                 │   ├─ tachyon-beat      prüft jede Minute die Zeitpläne (immer 1 Kopie)       │
-                 │   ├─ tachyon-postgres  Datenbank (Volume)                                   │
-                 │   ├─ tachyon-redis     Warteschlange                                        │
-                 │   └─ CronJob tachyon-backup  tägliche verschlüsselte Sicherung              │
-                 │                                                                            │
-                 │  Namespace tachyon-runs                                                    │
-                 │   └─ ein Pod pro Job: ansible-playbook, danach gelöscht.                    │
-                 │      NetworkPolicy: kein Zugriff auf Datenbank, Redis oder Kubernetes-API   │
-                 └────────────────────────────────────────────────────────────────────────────┘
-```
 
-Begriffe in einem Satz:
+A NetworkPolicy keeps the job pods away from the database, Redis and the Kubernetes API.
 
-| Begriff | Bedeutung |
+| Word | Meaning |
 |---|---|
-| **Pod** | Ein laufender Container (oder mehrere) mit eigener IP |
-| **Deployment** | Sorgt dafür, dass eine bestimmte Anzahl Pods läuft, ersetzt abgestürzte |
-| **Service** | Fester Name und Adresse für Pods, z. B. `tachyon-postgres` |
-| **Ingress** | Regel, welche Adresse von aussen zu welchem Service geht (hier über Traefik) |
-| **Namespace** | Abgetrennter Bereich mit eigenen Regeln |
-| **NetworkPolicy** | Firewall zwischen Pods |
-| **Secret / ConfigMap** | Geheime bzw. normale Einstellungen, die Pods als Umgebungsvariablen bekommen |
-| **Helm-Chart** | Vorlage, die alle diese Objekte aus einer `values.yaml` erzeugt |
+| **Pod** | One or more running containers with their own IP address |
+| **Deployment** | Keeps a certain number of pods running and replaces crashed ones |
+| **Service** | A fixed name and address for pods, for example `tachyon-postgres` |
+| **Ingress** | Rule that leads an address from outside to a service, here through Traefik |
+| **Namespace** | Separate area with its own rules |
+| **NetworkPolicy** | Firewall between pods |
+| **Secret / ConfigMap** | Secret and normal settings that pods receive as environment variables |
+| **Helm chart** | Template that creates all these objects from one `values.yaml` |
 
-## 1. systemd in der WSL einschalten
+## 1. Turn on systemd in WSL
 
-k3s läuft als systemd-Dienst. In der WSL:
+k3s runs as a systemd service. Check first, new installations often have it already:
 
 ```bash
-sudo tee /etc/wsl.conf >/dev/null <<'EOF'
-[boot]
-systemd=true
-EOF
+systemctl is-system-running        # "running" or "degraded" are both fine: continue with step 2
 ```
 
-In Windows (PowerShell): `wsl --shutdown`, dann die WSL neu öffnen. Prüfen: `systemctl is-system-running`
-zeigt `running` oder `degraded` (beides ist in Ordnung).
+Otherwise add these lines to `/etc/wsl.conf` (`sudo nano /etc/wsl.conf`), run `wsl --shutdown` in PowerShell and open WSL again:
 
-## 2. Docker zum Bauen der Images
+```ini
+[boot]
+systemd=true
+```
 
-k3s braucht nur fertige Images. Gebaut werden sie mit Docker:
+## 2. Docker, to build the images
 
 ```bash
 sudo apt-get update
 sudo apt-get install -y docker.io git curl
-sudo usermod -aG docker "$USER"   # danach WSL neu öffnen, damit die Gruppe gilt
+sudo usermod -aG docker "$USER"   # then open WSL again, so that the group applies
 ```
 
-Mit Docker Desktop und eingeschalteter WSL-Integration ist das schon erledigt.
+Docker Desktop with WSL integration works as well.
 
-## 3. k3s installieren
+## 3. Install k3s
+
+Download the install script, read it, then run it:
 
 ```bash
-curl -sfL https://get.k3s.io | sh -
-mkdir -p ~/.kube && sudo cp /etc/rancher/k3s/k3s.yaml ~/.kube/config && sudo chown "$USER" ~/.kube/config
-kubectl get nodes                                # ein Knoten, Status Ready
+curl -sfL https://get.k3s.io -o install-k3s.sh
+less install-k3s.sh
+sudo sh install-k3s.sh
 ```
 
-**Was ist entstanden?** `kubectl get pods -A` zeigt die Bausteine von k3s selbst: `coredns` (Namen im Cluster),
-`traefik` (Ingress), `local-path-provisioner` (Volumes als Ordner auf der Festplatte), `metrics-server`.
-Das Installationsskript legt `kubectl` gleich mit an; dank der kopierten Config läuft es ohne sudo.
-
-## 4. Helm installieren
+Give your own user access, so that `kubectl` and `helm` work without `sudo`:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4 | bash
-helm version
+mkdir -p ~/.kube
+sudo cp /etc/rancher/k3s/k3s.yaml ~/.kube/config && sudo chown "$USER" ~/.kube/config && chmod 600 ~/.kube/config
+echo 'export KUBECONFIG=~/.kube/config' >> ~/.bashrc && . ~/.bashrc
+kubectl get nodes                 # one node, status Ready
 ```
 
-## 5. Images bauen und in k3s laden
+`kubectl get pods -A` shows the parts of k3s itself: `coredns` (names in the cluster), `traefik` (Ingress),
+`local-path-provisioner` (volumes as folders on the disk) and `metrics-server`.
 
-Im Tachyon-Ordner (in der WSL, nicht unter `/mnt/c`):
+## 4. Install Helm
+
+Follow "From Apt (Debian/Ubuntu)" on <https://helm.sh/docs/intro/install/>, then check with `helm version`.
+
+## 5. Build the images and load them into k3s
+
+In the Tachyon folder inside WSL, not below `/mnt/c`:
 
 ```bash
 cd ~/tachyon
@@ -101,13 +107,9 @@ docker save tachyon:dev tachyon-runner:dev | sudo k3s ctr images import -
 sudo k3s ctr images ls | grep tachyon
 ```
 
-**Warum `ctr images import`?** k3s nutzt nicht Docker, sondern containerd. Images aus Docker sind dort nicht
-automatisch sichtbar. Der Import legt sie direkt in den Speicher von k3s, ohne Registry. Auf dem Server nimmst du
-stattdessen die Images aus ghcr.io oder eurer Registry.
+k3s uses containerd, not Docker, and does not see Docker's images. The import copies them over without a registry.
 
-## 6. Secrets anlegen
-
-Die Geheimnisse legst du selbst an, das Chart erzeugt sie bewusst nicht:
+## 6. Create the secrets
 
 ```bash
 kubectl create namespace tachyon
@@ -115,12 +117,11 @@ kubectl -n tachyon create secret generic tachyon-secrets \
   --from-literal=DJANGO_SECRET_KEY="$(openssl rand -base64 64 | tr -d '\n')" \
   --from-literal=DB_PASSWORD="$(openssl rand -base64 32 | tr -d '\n=/+')" \
   --from-literal=TACHYON_ENCRYPTION_KEYS="k1:$(openssl rand -base64 32 | tr -d '\n')"
-kubectl -n tachyon get secret tachyon-secrets -o jsonpath='{.data}' | head -c 120; echo   # base64, nicht verschlüsselt!
 ```
 
-Merke: Ein Kubernetes-Secret ist nur base64-kodiert. Wer im Namespace Secrets lesen darf, sieht die Werte.
+A Kubernetes secret is only encoded with base64. Whoever may read secrets in the namespace sees the values.
 
-## 7. Tachyon installieren
+## 7. Install Tachyon
 
 ```bash
 helm install tachyon deploy/helm/tachyon -n tachyon \
@@ -128,103 +129,84 @@ helm install tachyon deploy/helm/tachyon -n tachyon \
   --set tls.createIssuer=false \
   --set image.repository=tachyon --set image.tag=dev \
   --set runnerImage.repository=tachyon-runner --set runnerImage.tag=dev
-kubectl -n tachyon get pods -w      # warten, bis web, worker, beat, postgres und redis «Running» sind (Strg+C)
+kubectl -n tachyon get pods -w      # wait until web, worker, beat, postgres and redis are "Running", then Ctrl+C
 ```
 
-`tls.createIssuer=false`: In der Lernumgebung gibt es kein Let's Encrypt. Traefik antwortet dann mit seinem
-eigenen, selbst signierten Zertifikat. Der Browser warnt einmal, das ist hier erwartet.
+There is no Let's Encrypt in the lab. Traefik answers with its own self-signed certificate, so the browser warns you once.
 
-**Was ist entstanden?**
+Look at what was created:
 
 ```bash
 kubectl -n tachyon get deploy,svc,ingress,cronjob,pvc
-kubectl get namespace tachyon-runs --show-labels   # pod-security.kubernetes.io/enforce=restricted
-kubectl get networkpolicy -A                       # runs-isolation, tachyon-postgres, tachyon-redis, tachyon-web
-kubectl -n tachyon get configmap tachyon-config -o yaml   # alle normalen Einstellungen
+kubectl get namespace tachyon-runs --show-labels          # pod-security.kubernetes.io/enforce=restricted
+kubectl get networkpolicy -A
+kubectl -n tachyon get configmap tachyon-config -o yaml   # all normal settings
 ```
 
-- Der **Migrations-Job** (`tachyon-migrate-1`) lief einmal nach der Installation und hat die Datenbank angelegt.
-  Helm startet ihn bei jedem Update wieder.
-- Die **PVCs** sind die Festplatten für Postgres und Backups (local-path: Ordner unter `/var/lib/rancher/k3s/storage`).
+A migration job sets up the database after every installation and update.
 
-## 8. Erster Login
+## 8. First sign-in
 
 ```bash
 kubectl -n tachyon exec -it deploy/tachyon-web -- python manage.py createsuperuser
 ```
 
-Im Windows-Browser: **https://tachyon.localhost** (Adressen auf `.localhost` zeigen immer auf den eigenen
-Rechner, WSL 2 leitet `localhost` weiter). Beim ersten Login richtest du den zweiten Faktor ein.
+Open **https://tachyon.localhost** in Windows. At the first sign-in you register the second factor.
 
-## 9. Einen Job beobachten
+## 9. Watch a job
 
-Lege ein Projekt, ein Repository, ein Inventory und ein Job-Template an und starte einen Check-Mode-Job. Dabei
-in der WSL:
+Create a job template as described in [your first job](../guide/first-job.md) and start it in check mode. Meanwhile, in two
+WSL windows:
 
 ```bash
-kubectl -n tachyon-runs get pods -w          # ein Pod erscheint, läuft und verschwindet wieder
+kubectl -n tachyon-runs get pods -w               # a pod appears, runs and disappears
 kubectl -n tachyon logs deploy/tachyon-worker -f
 ```
 
-**Was passiert?** Der Web-Pod schreibt den Job in die Datenbank und in die Warteschlange (Redis). Der Worker holt
-ihn, baut die Job-Beschreibung mit den entschlüsselten Zugangsdaten und startet im Namespace `tachyon-runs` einen
-Pod mit dem Runner-Image. Die Ausgabe fliesst zurück in die Datenbank, die Seite zeigt sie per WebSocket live.
-Danach wird der Pod gelöscht, die Zugangsdaten verschwinden mit ihm.
+The steps in between are drawn in the [architecture](../architecture.md#one-job-step-by-step). To test that a job pod cannot
+reach the database, use the command under
+[Verify the isolation](installation-k3s-debian13.md#9-verify-the-isolation), here without `sudo k3s`.
 
-Die Isolation selbst prüfen (Erwartung: Timeout, der Job-Namespace erreicht die Datenbank nicht):
+## 10. When something does not work
 
-```bash
-kubectl -n tachyon-runs run nettest --rm -it --restart=Never --image=busybox:1.37 \
-  --overrides='{"spec":{"securityContext":{"runAsNonRoot":true,"runAsUser":10001,"seccompProfile":{"type":"RuntimeDefault"}},"containers":[{"name":"nettest","image":"busybox:1.37","command":["nc","-zv","-w","5","tachyon-postgres.tachyon.svc.cluster.local","5432"],"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]}}}]}}'
-```
-
-## 10. Nachschauen, wenn etwas nicht geht
-
-| Frage | Befehl |
+| Question | Command |
 |---|---|
-| Welche Pods laufen nicht? | `kubectl -n tachyon get pods` |
-| Warum startet ein Pod nicht? | `kubectl -n tachyon describe pod <name>` (unten stehen die Events) |
-| Was sagt die Anwendung? | `kubectl -n tachyon logs deploy/tachyon-web` |
-| Ist die Migration durchgelaufen? | `kubectl -n tachyon get jobs` |
-| Kommt der Ingress an? | `kubectl -n kube-system logs deploy/traefik` |
-| Hängt ein Job-Pod? | `kubectl -n tachyon-runs get pods`, dann `describe` |
+| Which pods are not running? | `kubectl -n tachyon get pods` |
+| Why does a pod not start? | `kubectl -n tachyon describe pod <name>`, events are at the end |
+| What does the application say? | `kubectl -n tachyon logs deploy/tachyon-web` |
+| Has the migration finished? | `kubectl -n tachyon get jobs` |
+| Does the request arrive? | `kubectl -n kube-system logs deploy/traefik` |
+| Is a job pod stuck? | `kubectl -n tachyon-runs get pods`, then `describe` |
 
-Häufige Ursachen: `ErrImageNeverPull` oder `ImagePullBackOff` (Images nicht importiert oder falscher Tag),
-`CrashLoopBackOff` beim Web-Pod (Secret fehlt oder ist falsch benannt).
+- `ErrImageNeverPull` or `ImagePullBackOff`: the images are not imported, or the tag is wrong.
+- `CrashLoopBackOff` of the web pod: the secret is missing or has the wrong name.
 
-## 11. Ändern und aktualisieren
-
-Neues Image bauen, importieren, dann Helm anstossen:
+## 11. Update
 
 ```bash
 docker build -f deploy/Dockerfile -t tachyon:dev2 . && docker save tachyon:dev2 | sudo k3s ctr images import -
-helm upgrade tachyon deploy/helm/tachyon -n tachyon --reuse-values --set image.tag=dev2
+helm upgrade tachyon deploy/helm/tachyon -n tachyon --reset-then-reuse-values --set image.tag=dev2
 kubectl -n tachyon rollout status deploy/tachyon-web
 ```
 
-Helm vergleicht die neue Vorlage mit dem Stand im Cluster und ändert nur, was nötig ist. `helm history tachyon -n
-tachyon` zeigt die Versionen, `helm rollback tachyon 1 -n tachyon` geht zurück.
+`helm history tachyon -n tachyon` lists the versions, `helm rollback tachyon 1 -n tachyon` goes back to the first one. It does
+not undo database migrations.
 
-## 12. Aufräumen
+## 12. Try several copies
+
+```bash
+helm upgrade tachyon deploy/helm/tachyon -n tachyon --reset-then-reuse-values --set web.replicas=2 --set worker.replicas=2
+kubectl -n tachyon get pods
+kubectl -n tachyon delete "$(kubectl -n tachyon get pod -l app.kubernetes.io/name=tachyon-web -o name | head -1)"
+```
+
+The page stays available while Kubernetes starts a new pod. This protects against a crashed pod, not against the loss of the
+computer: see [High availability](installation-k3s-debian13.md#high-availability-more-copies).
+
+## 13. Clean up
 
 ```bash
 helm uninstall tachyon -n tachyon
-kubectl delete namespace tachyon tachyon-runs      # löscht auch Datenbank-Volume und Backups
-/usr/local/bin/k3s-uninstall.sh                     # k3s komplett entfernen
+kubectl delete namespace tachyon tachyon-runs      # also deletes the database and the backups
+/usr/local/bin/k3s-uninstall.sh                    # removes k3s completely
 ```
-
-## Nächster Schritt: mehrere Kopien
-
-Probier es direkt aus:
-
-```bash
-helm upgrade tachyon deploy/helm/tachyon -n tachyon --reuse-values --set web.replicas=2 --set worker.replicas=2
-kubectl -n tachyon get pods -o wide        # zwei Web- und zwei Worker-Pods
-kubectl -n tachyon get pdb                 # PodDisruptionBudget: mindestens 1 Web-Pod bleibt
-kubectl -n tachyon delete "$(kubectl -n tachyon get pod -l app.kubernetes.io/name=tachyon-web -o name | head -1)"
-                                           # ein Web-Pod weg: die Seite bleibt erreichbar, Kubernetes startet ihn neu
-```
-
-Auf einem einzigen Knoten schützt das vor abgestürzten Pods und Ausfällen beim Update, nicht vor dem Ausfall des
-Rechners. Dafür braucht es drei k3s-Knoten und eine hochverfügbare Datenbank, siehe «High availability» in
-[installation-k3s-debian13.md](installation-k3s-debian13.md).

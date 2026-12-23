@@ -1,13 +1,16 @@
 """Klick ins Diagramm: die Liste zeigt genau die Jobs, die das Diagramm gezählt hat"""
 
+import json
 from datetime import timedelta
 from urllib.parse import parse_qsl, urlsplit
 
 import pytest
+from django.contrib.auth import get_user_model
 from django.http import QueryDict
 from django.urls import reverse
 
 from dashboards import jobs, query
+from dashboards.widgets import clean_layout
 from projects.models import Project
 from runs.models import Run
 from tests.runs.conftest import PW, make_user, project  # noqa: F401
@@ -90,16 +93,21 @@ def test_page_filters_rights_and_csv(client, data):
     assert len(lines) == 7 and "'=cmd()" in "\n".join(lines) and "attachment" in r["Content-Disposition"]
 
 
-def test_chart_csv(client, data):
+def test_dashboard_csv_has_all_charts(client, data):
     client.login(username="owner", password=PW)
-    rng = timerange.resolve({"zeitraum": "7"})[0]
-    base = {"from": int(rng.start.timestamp()), "to": int(rng.end.timestamp()) + 1}
-    url = reverse("dashboards:csv")
-    r = client.get(url, {**base, "opts": '{"visual": "ranking", "metric": "jobs", "group": "template"}'})
-    lines = b"".join(r.streaming_content).decode("utf-8-sig").splitlines()
-    assert lines[0] == "Job-Template,Jobs" and sorted(lines[1:]) == ["T0,4", "T1,4", "T2,4"]
-    for visual in query.VISUALS:
-        r = client.get(url, {**base, "opts": f'{{"visual": "{visual}", "group": "template"}}'})
-        assert len(b"".join(r.streaming_content).splitlines()) > 1, visual
-    assert client.get(url, {"from": "5", "to": "1"}).status_code == 400
-    assert client.get(url).status_code == 400
+    r = client.get(reverse("dashboards:csv_standard") + "?zeitraum=7")
+    text = b"".join(r.streaming_content).decode("utf-8-sig")
+    assert r["Content-Disposition"].startswith("attachment") and text.count("\r\n\r\n") > 5
+    user = get_user_model().objects.get(username="owner")
+    layout = [
+        {"type": "chart", "w": 6, "h": 6, "title": "Rang", "opts": {"visual": v, "metric": "jobs", "group": "template"}}
+        for v in query.VISUALS
+    ]
+    board = user.dashboards.create(name="Mein Board", layout=clean_layout(json.dumps(layout)))
+    r = client.get(reverse("dashboards:csv", args=[board.pk]) + "?zeitraum=7")
+    blocks = b"".join(r.streaming_content).decode("utf-8-sig").strip().split("\r\n\r\n")
+    assert len(blocks) == len(query.VISUALS) and "tachyon-mein-board-" in r["Content-Disposition"]
+    rank = blocks[list(query.VISUALS).index("ranking")].split("\r\n")
+    assert rank[:2] == ["Rang", "Job-Template,Jobs"] and sorted(rank[2:]) == ["T0,4", "T1,4", "T2,4"]
+    client.logout()
+    assert client.get(reverse("dashboards:csv", args=[board.pk])).status_code == 302

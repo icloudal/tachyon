@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 15:13+0100\n"
+"POT-Creation-Date: 2026-12-24 00:25+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: it\n"
@@ -25,8 +25,7 @@ msgstr "Utente %(name)s salvato"
 #, python-format
 msgid ""
 "Passwort von %(user)s neu gesetzt, bestehende Anmeldungen sind abgemeldet"
-msgstr ""
-"Password di %(user)s reimpostata, le sessioni aperte sono state chiuse"
+msgstr "Password di %(user)s reimpostata, le sessioni aperte sono state chiuse"
 
 msgid "Anmeldung fehlgeschlagen"
 msgstr "Accesso non riuscito"
@@ -70,8 +69,7 @@ msgstr "Attivo"
 msgid "Gesperrte Benutzer können sich nicht anmelden"
 msgstr "Gli utenti bloccati non possono accedere"
 
-msgid ""
-"Du kannst dich nicht selbst sperren oder dir die Admin-Rechte entziehen"
+msgid "Du kannst dich nicht selbst sperren oder dir die Admin-Rechte entziehen"
 msgstr "Non puoi bloccare te stesso né toglierti i diritti di amministratore"
 
 msgid "Bisheriges Passwort"
@@ -175,12 +173,180 @@ msgstr "24 h"
 msgid "7 Tage"
 msgstr "7 giorni"
 
+msgid "SAS-URL des Containers"
+msgstr "URL SAS del container"
+
+msgid ""
+"Im Azure-Portal beim Container unter «Shared access tokens» erstellen, mit "
+"den Rechten Lesen, Erstellen, Schreiben, Löschen und Auflisten"
+msgstr ""
+"Da creare nel portale di Azure, nel container, in «Shared access tokens», "
+"con i permessi Read, Create, Write, Delete e List"
+
+msgid "Das Passwort des Windows- oder NAS-Benutzers"
+msgstr "La password dell’utente Windows o NAS"
+
+msgid "Windows-Domäne: DOMÄNE\\benutzer"
+msgstr "Dominio Windows: DOMINIO\\utente"
+
+msgid "Nur wenn der Anbieter eine verlangt"
+msgstr "Solo se il fornitore la richiede"
+
+msgid "Oder privater SSH-Schlüssel"
+msgstr "Oppure chiave SSH privata"
+
+msgid "Eigener Ordner für diese Installation. Leer: oberste Ebene"
+msgstr "Cartella propria per questa installazione. Vuoto: livello superiore"
+
+msgid ""
+"Ältere werden am Ziel gelöscht. 0: nie löschen, etwa bei unveränderlichem "
+"Speicher"
+msgstr ""
+"I più vecchi vengono eliminati nella destinazione. 0: non eliminare mai, ad "
+"es. con storage immutabile"
+
+msgid ""
+"So viele Monate bleibt zusätzlich das letzte Backup des Monats. 0: keine"
+msgstr ""
+"Per questo numero di mesi viene conservato anche l'ultimo backup del mese. "
+"0: nessuno"
+
+msgid ""
+"Leer: wird beim Speichern vom Server geholt. Vergleiche danach den "
+"Fingerprint"
+msgstr "Vuoto: viene letta dal server al salvataggio. Poi confronta l'impronta"
+
+msgid "Nur nötig, wenn der Speicher ein Zertifikat einer internen CA hat"
+msgstr "Necessario solo se lo storage usa un certificato di una CA interna"
+
+msgid "gespeichert, leer lassen = unverändert"
+msgstr "salvato, lasciare vuoto = invariato"
+
+msgid "Ungültiger Ordner"
+msgstr "Cartella non valida"
+
+msgid "Die Adresse muss mit https:// beginnen"
+msgstr "L'indirizzo deve iniziare con https://"
+
+msgid "Nur Server und Port, z. B. https://s3.example.com:9000"
+msgstr "Solo server e porta, ad es. https://s3.example.com:9000"
+
+msgid "Nur Name oder IP-Adresse des Servers"
+msgstr "Solo il nome o l'indirizzo IP del server"
+
+msgid "Kein gültiger SSH-Host-Key"
+msgstr "Chiave host SSH non valida"
+
+msgid "Pflichtfeld"
+msgstr "Campo obbligatorio"
+
+msgid "S3-kompatibel (MinIO, Wasabi, Backblaze B2 …)"
+msgstr "Compatibile S3 (MinIO, Wasabi, Backblaze B2 …)"
+
+msgid "SFTP (Linux-Server, NAS, Storage Box)"
+msgstr "SFTP (server Linux, NAS, Storage Box)"
+
+msgid "SMB (Windows-Freigabe, NAS)"
+msgstr "SMB (condivisione Windows, NAS)"
+
+msgid "Art"
+msgstr "Tipo"
+
+msgid "Endpunkt"
+msgstr "Endpoint"
+
+msgid "Region"
+msgstr "Regione"
+
+msgid "Bucket"
+msgstr "Bucket"
+
+msgid "Access Key ID"
+msgstr "Access Key ID"
+
+msgid "Server"
+msgstr "Server"
+
+msgid "Port"
+msgstr "Porta"
+
+msgctxt "SMB"
+msgid "Freigabe"
+msgstr "Condivisione"
+
+msgid "Benutzer"
+msgstr "Utente"
+
+msgid "Ordner"
+msgstr "Cartella"
+
+msgid "SSH-Host-Key"
+msgstr "Chiave host SSH"
+
+msgid "CA-Zertifikat (PEM)"
+msgstr "Certificato CA (PEM)"
+
+msgid "Anzahl aufbewahrter Backups"
+msgstr "Numero di backup conservati"
+
+msgid "Zusätzlich monatliche Backups"
+msgstr "Backup mensili aggiuntivi"
+
+msgid "Die Datei kam unvollständig an"
+msgstr "Il file è arrivato incompleto"
+
+msgid "Löschen ist am Ziel nicht erlaubt, alte Backups bleiben dort liegen"
+msgstr ""
+"L'eliminazione non è consentita nella destinazione, i vecchi backup restano "
+"lì"
+
+#, python-format
+msgid "Backup nicht auf «%(name)s» kopiert"
+msgstr "Backup non copiato su «%(name)s»"
+
+msgid "Automatisches Backup fehlgeschlagen"
+msgstr "Backup automatico non riuscito"
+
+msgid "Ungültiger Backup-Name"
+msgstr "Nome del backup non valido"
+
+msgid "SAS-URL wie https://KONTO.blob.core.windows.net/CONTAINER?sv=…"
+msgstr "URL SAS come https://ACCOUNT.blob.core.windows.net/CONTENITORE?sv=…"
+
+msgid "Schlüssel mit Passphrase werden nicht unterstützt"
+msgstr "Le chiavi con passphrase non sono supportate"
+
+msgid "Privater SSH-Schlüssel nicht lesbar"
+msgstr "Chiave SSH privata non leggibile"
+
+msgid "Kein SSH-Host-Key hinterlegt"
+msgstr "Nessuna chiave host SSH salvata"
+
+msgid "Der SSH-Host-Key des Servers hat sich geändert, Verbindung abgebrochen"
+msgstr "La chiave host SSH del server è cambiata, connessione interrotta"
+
+#, python-format
+msgid "Server nicht erreichbar: %(err)s"
+msgstr "Server non raggiungibile: %(err)s"
+
+msgid "Anmeldung abgelehnt: Benutzer, Passwort oder Schlüssel stimmt nicht"
+msgstr "Accesso rifiutato: utente, password o chiave errati"
+
+msgid "Manuell"
+msgstr "Manuale"
+
+msgid "Automatisch"
+msgstr "Automatico"
+
+#, python-format
+msgid "Vor Wiederherstellung von %(name)s"
+msgstr "Prima del ripristino di %(name)s"
+
 msgid "Kein Backup-Ordner konfiguriert (TACHYON_BACKUP_DIR)"
 msgstr "Nessuna cartella di backup configurata (TACHYON_BACKUP_DIR)"
 
 #, python-format
-msgid ""
-"Schlüssel %(kid)s fehlt in TACHYON_ENCRYPTION_KEYS, Backup nicht lesbar"
+msgid "Schlüssel %(kid)s fehlt in TACHYON_ENCRYPTION_KEYS, Backup nicht lesbar"
 msgstr ""
 "La chiave %(kid)s manca in TACHYON_ENCRYPTION_KEYS, backup non leggibile"
 
@@ -202,9 +368,6 @@ msgstr "Non è un file di backup di Tachyon"
 msgid "Backup-Kopf ungültig"
 msgstr "Intestazione del backup non valida"
 
-msgid "Ungültiger Backup-Name"
-msgstr "Nome del backup non valido"
-
 msgid "Backup nicht gefunden"
 msgstr "Backup non trovato"
 
@@ -214,6 +377,14 @@ msgstr "Backup danneggiato o creato con un'altra chiave"
 #, python-format
 msgid "Backup %(name)s erstellt"
 msgstr "Backup %(name)s creato"
+
+#, python-format
+msgid "Auf «%(name)s» kopiert"
+msgstr "Copiato su «%(name)s»"
+
+#, python-format
+msgid "Nicht auf «%(name)s» kopiert: %(err)s"
+msgstr "Non copiato su «%(name)s»: %(err)s"
 
 #, python-format
 msgid "Backup %(name)s gelöscht"
@@ -229,6 +400,25 @@ msgstr "Digita «%(word)s» per confermare"
 #, python-format
 msgid "Backup %(name)s wiederhergestellt. Bitte neu anmelden"
 msgstr "Backup %(name)s ripristinato. Accedi di nuovo"
+
+#, python-format
+msgid "Verbindung zu «%(name)s» fehlgeschlagen: %(err)s"
+msgstr "Connessione a «%(name)s» non riuscita: %(err)s"
+
+#, python-format
+msgid "Verbindung zu «%(name)s» funktioniert"
+msgstr "La connessione a «%(name)s» funziona"
+
+#, python-format
+msgid "SSH-Host-Key gespeichert, bitte mit dem Server vergleichen: %(fp)s"
+msgstr "Chiave host SSH salvata, confrontala con il server: %(fp)s"
+
+msgid "Noch keine Backups"
+msgstr "Ancora nessun backup"
+
+#, python-format
+msgid "Backup %(name)s geholt"
+msgstr "Backup %(name)s recuperato"
 
 msgid "z.B. sicherheit, windows"
 msgstr "ad es. sicurezza, windows"
@@ -314,7 +504,7 @@ msgstr "Fonte non consentita: %(url)s"
 msgid "%(host)s nicht erreichbar: %(error)s"
 msgstr "%(host)s non raggiungibile: %(error)s"
 
-msgid "Antwort zu groß"
+msgid "Antwort zu gross"
 msgstr "Risposta troppo grande"
 
 msgid "Antwort nicht lesbar"
@@ -463,9 +653,6 @@ msgstr ""
 msgid "Beim Bearbeiten leer lassen, um den Wert zu behalten"
 msgstr "Lascia vuoto in modifica per mantenere il valore"
 
-msgid "Pflichtfeld"
-msgstr "Campo obbligatorio"
-
 msgid "Kein gültiger privater SSH-Key"
 msgstr "Chiave SSH privata non valida"
 
@@ -543,8 +730,8 @@ msgid ""
 "Ungültiger Benutzername: Buchstaben, Ziffern, _ . @ - erlaubt, nicht mit - "
 "beginnend, max. 64 Zeichen"
 msgstr ""
-"Nome utente non valido: consentiti lettere, cifre, _ . @ -, non può iniziare"
-" con -, max. 64 caratteri"
+"Nome utente non valido: consentiti lettere, cifre, _ . @ -, non può iniziare "
+"con -, max. 64 caratteri"
 
 msgid "kein OpenSSH-Schlüssel"
 msgstr "non è una chiave OpenSSH"
@@ -554,9 +741,6 @@ msgstr "Campi (YAML)"
 
 msgid "Injektoren (YAML)"
 msgstr "Iniettori (YAML)"
-
-msgid "Art"
-msgstr "Tipo"
 
 msgid "SSH-Benutzer"
 msgstr "Utente SSH"
@@ -937,9 +1121,6 @@ msgstr "Giorno"
 
 msgid "Stunde"
 msgstr "Ora"
-
-msgid "Automatisch"
-msgstr "Automatico"
 
 msgid "Nur mit Fehlern"
 msgstr "Solo con errori"
@@ -1419,8 +1600,8 @@ msgid ""
 "Jinja, z. B. «{{ vault_db_password }}»"
 msgstr ""
 "Le variabili contengono segreti in chiaro (%(names)s). Salvali come "
-"credenziale o cifrati con ansible-vault e richiamali con Jinja, ad es. «{{ "
-"vault_db_password }}»"
+"credenziale o cifrati con ansible-vault e richiamali con Jinja, ad es. "
+"«{{ vault_db_password }}»"
 
 #, python-format
 msgid "Höchstens %(n)s Umgebungsvariablen"
@@ -1462,8 +1643,7 @@ msgstr ""
 msgid "Umgebungsvariablen"
 msgstr "Variabili d'ambiente"
 
-msgid ""
-"Eine pro Zeile im Format NAME=Wert, z. B. HTTPS_PROXY=http://proxy:3128"
+msgid "Eine pro Zeile im Format NAME=Wert, z. B. HTTPS_PROXY=http://proxy:3128"
 msgstr ""
 "Una per riga nel formato NOME=valore, ad es. HTTPS_PROXY=http://proxy:3128"
 
@@ -1491,6 +1671,18 @@ msgstr "Memoria"
 
 msgid "Python"
 msgstr "Python"
+
+msgid "Update fehlgeschlagen"
+msgstr "Aggiornamento non riuscito"
+
+msgid "Neustart ausstehend"
+msgstr "Riavvio in sospeso"
+
+msgid "Veraltet"
+msgstr "Non aggiornato"
+
+msgid "Aktuell"
+msgstr "Aggiornato"
 
 msgid "Zeitplan"
 msgstr "Pianificazione"
@@ -1563,8 +1755,8 @@ msgstr "%(name)s non trovato, openssh-client è installato?"
 msgid ""
 "Zeile %(n)s: das ist ein öffentlicher Benutzer-Schlüssel (z. B. aus "
 "id_ed25519.pub), kein Host-Key. Eine known_hosts-Zeile beginnt mit Hostname "
-"oder IP. Host-Key holen mit «ssh-keyscan -t ed25519 HOST» oder hier mit "
-"«SSH-Host-Keys scannen»"
+"oder IP. Host-Key holen mit «ssh-keyscan -t ed25519 HOST» oder hier mit «SSH-"
+"Host-Keys scannen»"
 msgstr ""
 "Riga %(n)s: questa è una chiave pubblica utente (ad es. da id_ed25519.pub), "
 "non una chiave host. Una riga known_hosts inizia con il nome host o l'IP. "
@@ -1713,8 +1905,7 @@ msgid ""
 "Das war Windows Hello oder ein eingebauter Schlüssel. Bitte einen externen "
 "Security-Key verwenden"
 msgstr ""
-"Era Windows Hello o una chiave integrata. Usa una chiave di sicurezza "
-"esterna"
+"Era Windows Hello o una chiave integrata. Usa una chiave di sicurezza esterna"
 
 msgid "Dieser Security-Key ist bereits registriert"
 msgstr "Questa chiave di sicurezza è già registrata"
@@ -1884,6 +2075,9 @@ msgstr "Approvazione necessaria"
 msgid "Alarm ausgelöst"
 msgstr "Allarme"
 
+msgid "Backup fehlgeschlagen"
+msgstr "Backup non riuscito"
+
 #, python-format
 msgid "Job #%(n)s %(name)s fehlgeschlagen"
 msgstr "Job #%(n)s %(name)s non riuscito"
@@ -1939,8 +2133,8 @@ msgid "Senden fehlgeschlagen: %(err)s"
 msgstr "Invio non riuscito: %(err)s"
 
 msgid ""
-"«Rolle ausführen» startet eine Task-Datei einer Rolle, ohne eigenes Playbook"
-" im Repository"
+"«Rolle ausführen» startet eine Task-Datei einer Rolle, ohne eigenes Playbook "
+"im Repository"
 msgstr ""
 "«Esegui un ruolo» avvia un file di task di un ruolo, senza un playbook "
 "proprio nel repository"
@@ -1961,11 +2155,11 @@ msgstr ""
 "vars del ruolo"
 
 msgid ""
-"Zeigt nur die passenden Felder. Linux gilt für alle Distributionen (Debian, "
-"Ubuntu, RHEL, SUSE …). Gemischt zeigt alles"
+"Danach richten sich Playbooks, Anmeldung und Felder. Linux gilt für alle "
+"Distributionen. «Andere oder gemischt» zeigt alles"
 msgstr ""
-"Mostra solo i campi adatti. Linux vale per tutte le distribuzioni (Debian, "
-"Ubuntu, RHEL, SUSE …). Misto mostra tutto"
+"Determina quali playbook, accesso e campi vengono mostrati. Linux vale per "
+"tutte le distribuzioni. «Altri o misto» mostra tutto"
 
 msgid "Optional, z. B. web-0* oder web:!web-03"
 msgstr "Facoltativo, ad es. web-0* o web:!web-03"
@@ -1999,23 +2193,16 @@ msgstr "Accesso con utente e password"
 msgid ""
 "Credential eines Typs, der ansible_password setzt, z. B. «Windows (WinRM)»"
 msgstr ""
-"Credenziale di un tipo che imposta ansible_password, ad es. «Windows "
-"(WinRM)»"
+"Credenziale di un tipo che imposta ansible_password, ad es. «Windows (WinRM)»"
 
 msgid "Allgemein"
 msgstr "Generale"
 
-msgid "Playbook oder Rolle aus einem Repository"
-msgstr "Playbook o ruolo da un repository"
-
 msgid "Ziel und Anmeldung"
 msgstr "Destinazione e autenticazione"
 
-msgid "Hosts aus dem Inventory, Anmeldung per Credential"
-msgstr "Host dall'inventario, accesso tramite credenziale"
-
-msgid "Rechte und weitere Credentials"
-msgstr "Privilegi e altre credenziali"
+msgid "Tags und Ausführung"
+msgstr "Tag ed esecuzione"
 
 msgid "Variablen"
 msgstr "Variabili"
@@ -2026,8 +2213,8 @@ msgstr ""
 "Prima l'environment; le variabili del template sostituiscono quelle con lo "
 "stesso nome"
 
-msgid "Ausführung"
-msgstr "Esecuzione"
+msgid "Optionen"
+msgstr "Opzioni"
 
 msgid "Beim Start abfragen"
 msgstr "Chiedi all'avvio"
@@ -2037,15 +2224,6 @@ msgstr "Ciò che è spuntato qui si può cambiare per job all'avvio"
 
 msgid "Labels und Beschreibung"
 msgstr "Etichette e descrizione"
-
-msgid "Standardwerte"
-msgstr "Valori predefiniti"
-
-msgid "Nichts, der Job startet direkt"
-msgstr "Niente, il job parte subito"
-
-msgid "Zusätzliche Variablen"
-msgstr "Variabili aggiuntive"
 
 msgid "Limit"
 msgstr "Limite"
@@ -2059,8 +2237,8 @@ msgstr "Ambiente"
 msgid "Ausführungsoptionen"
 msgstr "Opzioni di esecuzione"
 
-msgid "Survey"
-msgstr "Survey"
+msgid "Noch keine im Projekt"
+msgstr "Ancora nessuna nel progetto"
 
 msgid "Bitte zuerst den SSH-Key für die Hosts wählen"
 msgstr "Scegli prima la chiave SSH per gli host"
@@ -2102,16 +2280,16 @@ msgid ""
 "hosts: …»). Wähle «Rolle ausführen» mit Rolle %(role_path)s und Task-Datei "
 "%(file)s"
 msgstr ""
-"%(path)s appartiene al ruolo «%(role)s» e non è un playbook (manca «- hosts:"
-" …»). Scegli «Esegui un ruolo» con il ruolo %(role_path)s e il file di task "
+"%(path)s appartiene al ruolo «%(role)s» e non è un playbook (manca «- hosts: "
+"…»). Scegli «Esegui un ruolo» con il ruolo %(role_path)s e il file di task "
 "%(file)s"
 
 msgid ""
-"Pfad zur Rolle im Repository, z. B. roles/firewall oder "
-"ansible/roles/firewall"
+"Pfad zur Rolle im Repository, z. B. roles/firewall oder ansible/roles/"
+"firewall"
 msgstr ""
-"Percorso del ruolo nel repository, ad es. roles/firewall o "
-"ansible/roles/firewall"
+"Percorso del ruolo nel repository, ad es. roles/firewall o ansible/roles/"
+"firewall"
 
 msgid "Name der Task-Datei ohne .yml, z. B. audit oder main"
 msgstr "Nome del file di task senza .yml, ad es. audit o main"
@@ -2119,8 +2297,8 @@ msgstr "Nome del file di task senza .yml, ad es. audit o main"
 msgid ""
 "Erlaubt sind Host- und Gruppennamen, Platzhalter * und die Zeichen : ! & ,"
 msgstr ""
-"Sono consentiti nomi di host e gruppi, il carattere jolly * e i caratteri : "
-"! & ,"
+"Sono consentiti nomi di host e gruppi, il carattere jolly * e i "
+"caratteri : ! & ,"
 
 msgid "Tags durch Komma trennen, ohne Leerzeichen"
 msgstr "Separa i tag con virgole, senza spazi"
@@ -2152,8 +2330,8 @@ msgid ""
 "B. «{{ vault_db_password }}»"
 msgstr ""
 "extra_vars contiene segreti in chiaro (%(names)s). Salvali come credenziale "
-"o cifrati con ansible-vault e richiamali con Jinja, ad es. «{{ "
-"vault_db_password }}»"
+"o cifrati con ansible-vault e richiamali con Jinja, ad es. "
+"«{{ vault_db_password }}»"
 
 msgid "Playbook ausführen"
 msgstr "Esegui un playbook"
@@ -2164,8 +2342,8 @@ msgstr "Esegui un ruolo"
 msgid "Netzwerkgeräte"
 msgstr "Dispositivi di rete"
 
-msgid "Gemischt"
-msgstr "Misto"
+msgid "Andere oder gemischt"
+msgstr "Altri o misto"
 
 msgid "Playbook"
 msgstr "Playbook"
@@ -2262,8 +2440,8 @@ msgid ""
 "Vor dem Playbook collections/requirements.yml, roles/requirements.yml und "
 "requirements.yml aus dem Repository mit ansible-galaxy installieren"
 msgstr ""
-"Prima del playbook installa collections/requirements.yml, "
-"roles/requirements.yml e requirements.yml dal repository con ansible-galaxy"
+"Prima del playbook installa collections/requirements.yml, roles/requirements."
+"yml e requirements.yml dal repository con ansible-galaxy"
 
 msgid "Apply erst nach Check-Mode (Stunden)"
 msgstr "Apply solo dopo il check mode (ore)"
@@ -2281,8 +2459,7 @@ msgstr "Consenti job simultanei"
 msgid ""
 "Aus: ein neuer Job wartet, bis der laufende Job dieses Templates fertig ist"
 msgstr ""
-"Disattivato: un nuovo job attende la fine del job in corso di questo "
-"template"
+"Disattivato: un nuovo job attende la fine del job in corso di questo template"
 
 msgid "Facts speichern"
 msgstr "Salva i fact"
@@ -2360,8 +2537,7 @@ msgstr "Survey: la domanda %(i)s ha campi sconosciuti: %(f)s"
 msgid ""
 "Survey: Frage %(i)s braucht einen gültigen Variablennamen (nicht ansible_…)"
 msgstr ""
-"Survey: la domanda %(i)s richiede un nome di variabile valido (non "
-"ansible_…)"
+"Survey: la domanda %(i)s richiede un nome di variabile valido (non ansible_…)"
 
 #, python-format
 msgid "Survey: Variable %(v)s doppelt"
@@ -2449,6 +2625,9 @@ msgstr "«%(l)s» è obbligatorio"
 msgid "Ziel"
 msgstr "Destinazione"
 
+msgid "Ausführung"
+msgstr "Esecuzione"
+
 msgid "Hosts oder Gruppen, z. B. web01 oder webserver:!web03"
 msgstr "Host o gruppi, ad es. web01 o webserver:!web03"
 
@@ -2466,6 +2645,32 @@ msgstr "Come nel template"
 msgid "Fragen"
 msgstr "Domande"
 
+msgid "Die Datei ist zu gross (höchstens 1 MB)"
+msgstr "Il file è troppo grande (massimo 1 MB)"
+
+msgid "Die Datei enthält keine Job-Templates von Tachyon"
+msgstr "Il file non contiene job template di Tachyon"
+
+#, python-format
+msgid "Höchstens %(n)s Job-Templates pro Datei"
+msgstr "Al massimo %(n)s job template per file"
+
+#, python-format
+msgid "Fehlt in diesem Projekt: %(what)s"
+msgstr "Manca in questo progetto: %(what)s"
+
+msgid "Der Name kommt in der Datei mehrmals vor"
+msgstr "Il nome compare più volte nel file"
+
+#, python-format
+msgid "%(n)s Job-Template geladen"
+msgid_plural "%(n)s Job-Templates geladen"
+msgstr[0] "%(n)s job template importato"
+msgstr[1] "%(n)s job template importati"
+
+msgid "Nichts ausgewählt"
+msgstr "Nessuna selezione"
+
 msgid " (Kopie)"
 msgstr " (copia)"
 
@@ -2473,14 +2678,34 @@ msgstr " (copia)"
 msgid " (Kopie %(n)s)"
 msgstr " (copia %(n)s)"
 
+msgid ""
+"Dieser Kurzname gehörte zu einem anderen Projekt und leitet dorthin weiter"
+msgstr "Questo nome breve apparteneva a un altro progetto e porta lì"
+
+msgid "Bitte ein Bild wählen"
+msgstr "Scegli un’immagine"
+
+msgid "Unbekanntes Symbol"
+msgstr "Simbolo sconosciuto"
+
+msgid "Steht in Adressen und API-Aufrufen"
+msgstr "Compare negli indirizzi e nelle chiamate API"
+
+msgid ""
+"Steht in Adressen und API-Aufrufen. Nach dem Ändern funktionieren die alten "
+"weiter"
+msgstr ""
+"Compare negli indirizzi e nelle chiamate API. Dopo la modifica quelli vecchi "
+"continuano a funzionare"
+
 msgid "Benutzer wählen"
 msgstr "Seleziona utente"
 
-msgid "Benutzer"
-msgstr "Utente"
-
 msgid "Benutzer nicht gefunden"
 msgstr "Utente non trovato"
+
+msgid "Das Bild konnte nicht gelesen werden"
+msgstr "Impossibile leggere l’immagine"
 
 msgid "Owner"
 msgstr "Owner"
@@ -2511,6 +2736,24 @@ msgstr "CPU per pod di job"
 
 msgid "Arbeitsspeicher pro Job-Pod"
 msgstr "Memoria per pod di job"
+
+msgid "Symbol"
+msgstr "Simbolo"
+
+msgid "Job-Templates"
+msgstr "Modelli di job"
+
+msgid "Inventories"
+msgstr "Inventari"
+
+msgid "Repositories"
+msgstr "Repository"
+
+msgid "Credentials"
+msgstr "Credenziali"
+
+msgid "Mitglieder"
+msgstr "Membri"
 
 msgid "Projekt nicht gefunden"
 msgstr "Progetto non trovato"
@@ -2575,8 +2818,8 @@ msgstr "ad es. 512Mi o 2Gi"
 msgid "Das Projekt braucht mindestens einen Owner"
 msgstr "Il progetto richiede almeno un owner"
 
-msgid "Der Kurzname stimmt nicht"
-msgstr "Il nome breve non è corretto"
+msgid "Der Projektname stimmt nicht"
+msgstr "Il nome del progetto non corrisponde"
 
 msgid "Es laufen noch Jobs in diesem Projekt"
 msgstr "In questo progetto ci sono ancora job in esecuzione"
@@ -2590,9 +2833,12 @@ msgid "ansible.cfg ist ungültig: %(e)s"
 msgstr "ansible.cfg non è valido: %(e)s"
 
 #, python-format
+msgid "Den Ordner %(p)s aus roles_path gibt es im Repository nicht"
+msgstr "La cartella %(p)s di roles_path non esiste nel repository"
+
+#, python-format
 msgid ""
-"Pfad %(p)s in ansible.cfg liegt ausserhalb des Repositorys und wird "
-"ignoriert"
+"Pfad %(p)s in ansible.cfg liegt ausserhalb des Repositorys und wird ignoriert"
 msgstr ""
 "Il percorso %(p)s in ansible.cfg è fuori dal repository e viene ignorato"
 
@@ -2606,8 +2852,7 @@ msgstr ""
 "%(p)s non viene letto: vale solo l’ansible.cfg nella cartella principale"
 
 #, python-format
-msgid ""
-"Git-Submodule werden nicht geladen (beim Repository einschalten): %(m)s"
+msgid "Git-Submodule werden nicht geladen (beim Repository einschalten): %(m)s"
 msgstr ""
 "I sottomoduli Git non vengono caricati (attivali nel repository): %(m)s"
 
@@ -2636,8 +2881,8 @@ msgid ""
 "Collection für %(r)s steht nicht in requirements.yml: muss im Runner-Image "
 "sein"
 msgstr ""
-"La collection per %(r)s non è in requirements.yml: deve essere nell’immagine"
-" del runner"
+"La collection per %(r)s non è in requirements.yml: deve essere nell’immagine "
+"del runner"
 
 msgid ""
 "Kein Playbook gefunden (YAML-Datei mit einer Liste von Plays mit hosts:)"
@@ -2646,13 +2891,25 @@ msgstr "Nessun playbook trovato (file YAML con un elenco di play con hosts:)"
 msgid "Alles gefunden: jede Rolle, die ein Playbook verwendet, ist erreichbar"
 msgstr "Tutto trovato: ogni ruolo usato da un playbook è raggiungibile"
 
+#, python-format
+msgid ""
+"Doppelt: %(p)s nutzt %(m)s selbst wie die Rolle %(r)s. Besser ruft das "
+"Playbook die Rolle auf"
+msgstr ""
+"Duplicato: %(p)s usa %(m)s da solo, come il ruolo %(r)s. Meglio che il "
+"playbook richiami il ruolo"
+
+#, python-format
+msgid "Wird nie gelesen: im Inventory gibt es keine Gruppe «%(g)s»"
+msgstr "Mai letto: l’inventario non ha un gruppo «%(g)s»"
+
 msgid ""
 "Nur bei SSH: die Zeile(n) aus known_hosts des Git-Servers, z. B. mit ssh-"
 "keyscan ermittelt und mit dem Fingerabdruck auf der Seite des Anbieters "
 "verglichen"
 msgstr ""
-"Solo per SSH: la riga o le righe known_hosts del server Git, ad es. ottenute"
-" con ssh-keyscan e confrontate con l'impronta pubblicata dal fornitore"
+"Solo per SSH: la riga o le righe known_hosts del server Git, ad es. ottenute "
+"con ssh-keyscan e confrontate con l'impronta pubblicata dal fornitore"
 
 msgid "https://… oder git@host:pfad. Credentials nie in die URL schreiben"
 msgstr "https://… o git@host:percorso. Mai credenziali nell'URL"
@@ -2767,9 +3024,6 @@ msgstr "nessuno"
 msgid "Collections im Repository"
 msgstr "Collection nel repository"
 
-msgid "Inventories"
-msgstr "Inventari"
-
 msgid "keine ansible.cfg im Hauptordner"
 msgstr "nessun ansible.cfg nella cartella principale"
 
@@ -2835,12 +3089,9 @@ msgstr "Commit"
 msgid "Tags überspringen"
 msgstr "Salta tag"
 
-msgid "Optionen"
-msgstr "Opzioni"
-
 msgid ""
-"Host key verification failed: der SSH-Host-Key fehlt in known_hosts oder hat"
-" sich geändert. Im Inventory mit «SSH-Host-Keys scannen» übernehmen oder "
+"Host key verification failed: der SSH-Host-Key fehlt in known_hosts oder hat "
+"sich geändert. Im Inventory mit «SSH-Host-Keys scannen» übernehmen oder "
 "manuell eintragen"
 msgstr ""
 "Host key verification failed: la chiave host SSH manca in known_hosts o è "
@@ -2885,20 +3136,20 @@ msgstr ""
 "rifiuta la connessione"
 
 msgid ""
-"WinRM über HTTPS (Port 5986) antwortet nicht. Zeigt «winrm enumerate "
-"winrm/config/listener» auf dem Server nur HTTP, im Inventory ansible_port: "
-"5985 setzen oder einen HTTPS-Listener einrichten"
+"WinRM über HTTPS (Port 5986) antwortet nicht. Zeigt «winrm enumerate winrm/"
+"config/listener» auf dem Server nur HTTP, im Inventory ansible_port: 5985 "
+"setzen oder einen HTTPS-Listener einrichten"
 msgstr ""
-"WinRM su HTTPS (porta 5986) non risponde. Se «winrm enumerate "
-"winrm/config/listener» sul server mostra solo HTTP, imposta ansible_port: "
-"5985 nell’inventario o crea un listener HTTPS"
+"WinRM su HTTPS (porta 5986) non risponde. Se «winrm enumerate winrm/config/"
+"listener» sul server mostra solo HTTP, imposta ansible_port: 5985 "
+"nell’inventario o crea un listener HTTPS"
 
 msgid ""
 "WinRM lehnt die Anmeldung ab: Benutzer (DOMÄNE\\Benutzer) und Passwort im "
 "Credential prüfen, das Konto braucht Administratorrechte auf dem Server"
 msgstr ""
-"WinRM rifiuta l’accesso: controlla utente (DOMINIO\\utente) e password nella"
-" credenziale; l’account deve avere diritti di amministratore sul server"
+"WinRM rifiuta l’accesso: controlla utente (DOMINIO\\utente) e password nella "
+"credenziale; l’account deve avere diritti di amministratore sul server"
 
 msgctxt "job output"
 msgid "Fehler"
@@ -2970,8 +3221,7 @@ msgstr ""
 msgid ""
 "Der Worker hat sich während des Jobs beendet. Bitte den Zustand der Hosts "
 "prüfen"
-msgstr ""
-"Il worker si è interrotto durante il job. Verifica lo stato degli host"
+msgstr "Il worker si è interrotto durante il job. Verifica lo stato degli host"
 
 msgid "Der Job ist noch nicht beendet"
 msgstr "Il job non è ancora terminato"
@@ -3062,11 +3312,10 @@ msgstr "Modalità check (rilevamento drift)"
 msgid "Cron-Ausdruck"
 msgstr "Espressione cron"
 
-msgid ""
-"Minute Stunde Tag Monat Wochentag, z. B. «0 3 * * 1-5» = Mo–Fr um 03:00"
+msgid "Minute Stunde Tag Monat Wochentag, z. B. «0 3 * * 1-5» = Mo–Fr um 03:00"
 msgstr ""
-"Minuto ora giorno mese giorno della settimana, ad es. «0 3 * * 1-5» = "
-"lun–ven alle 03:00"
+"Minuto ora giorno mese giorno della settimana, ad es. «0 3 * * 1-5» = lun–"
+"ven alle 03:00"
 
 msgid "Inaktive Zeitpläne starten keine Jobs"
 msgstr "Le pianificazioni inattive non avviano job"
@@ -3211,9 +3460,6 @@ msgstr "Indicare il role ID"
 msgid "Für Azure Key Vault nötig"
 msgstr "Necessario per Azure Key Vault"
 
-msgid "Die Adresse muss mit https:// beginnen"
-msgstr "L'indirizzo deve iniziare con https://"
-
 msgid "Ungültige Adresse"
 msgstr "Indirizzo non valido"
 
@@ -3288,8 +3534,7 @@ msgid ""
 "Der Benutzername %(name)s ist in Tachyon schon vergeben. Bitte die "
 "Administration fragen"
 msgstr ""
-"Il nome utente %(name)s è già in uso in Tachyon. Chiedere "
-"all'amministrazione"
+"Il nome utente %(name)s è già in uso in Tachyon. Chiedere all'amministrazione"
 
 msgid "Dieses Konto ist gesperrt"
 msgstr "Questo account è bloccato"
@@ -3305,9 +3550,6 @@ msgstr "Rimuovi"
 
 msgid "vom Server gesetzt"
 msgstr "impostato sul server"
-
-msgid "gespeichert, leer lassen = unverändert"
-msgstr "salvato, lasciare vuoto = invariato"
 
 msgid "Standard"
 msgstr "Standard"
@@ -3332,12 +3574,6 @@ msgid ""
 "ausgeschaltet."
 msgstr ""
 "Per le notifiche via e-mail. Senza server i canali e-mail sono disattivati."
-
-msgid "Server"
-msgstr "Server"
-
-msgid "Port"
-msgstr "Porta"
 
 msgid "Leer: 587, bei SSL 465"
 msgstr "Vuoto: 587, con SSL 465"
@@ -3405,9 +3641,6 @@ msgstr "URL"
 
 msgid "StartTLS (bei ldap://)"
 msgstr "StartTLS (con ldap://)"
-
-msgid "CA-Zertifikat (PEM)"
-msgstr "Certificato CA (PEM)"
 
 msgid "Nur nötig, wenn die interne CA nicht im System bekannt ist"
 msgstr "Necessario solo se la CA interna non è nota al sistema"
@@ -3486,9 +3719,6 @@ msgstr "Ora del backup"
 
 msgid "Zeitzone von Tachyon. Das Backup startet spätestens 15 Minuten danach"
 msgstr "Fuso orario di Tachyon. Il backup parte al massimo 15 minuti dopo"
-
-msgid "Anzahl aufbewahrter Backups"
-msgstr "Numero di backup conservati"
 
 msgid "1 bis 10; ältere werden gelöscht"
 msgstr "Da 1 a 10; i più vecchi vengono eliminati"
@@ -3572,13 +3802,13 @@ msgstr ""
 "aziendale»"
 
 msgid ""
-"Adresse des Anmeldedienstes. Entra ID: "
-"https://login.microsoftonline.com/<Tenant-ID>/v2.0, Keycloak: "
-"https://<server>/realms/<realm>, GitLab: https://<gitlab-server>"
+"Adresse des Anmeldedienstes. Entra ID: https://login.microsoftonline.com/"
+"<Tenant-ID>/v2.0, Keycloak: https://<server>/realms/<realm>, GitLab: https://"
+"<gitlab-server>"
 msgstr ""
-"Indirizzo del servizio di accesso. Entra ID: "
-"https://login.microsoftonline.com/<ID tenant>/v2.0, Keycloak: "
-"https://<server>/realms/<realm>, GitLab: https://<server-gitlab>"
+"Indirizzo del servizio di accesso. Entra ID: https://login.microsoftonline."
+"com/<ID tenant>/v2.0, Keycloak: https://<server>/realms/<realm>, GitLab: "
+"https://<server-gitlab>"
 
 msgid ""
 "Nur ausfüllen, wenn die Metadaten nicht unter <Issuer>/.well-known/openid-"
@@ -3591,8 +3821,8 @@ msgid ""
 "Kennung der App-Registrierung beim Anmeldedienst (Entra ID: «Anwendungs-ID "
 "(Client)»)"
 msgstr ""
-"ID della registrazione dell’app presso il servizio di accesso (Entra ID: «ID"
-" applicazione (client)»)"
+"ID della registrazione dell’app presso il servizio di accesso (Entra ID: «ID "
+"applicazione (client)»)"
 
 msgid ""
 "Geheimer Schlüssel der App-Registrierung. Als Weiterleitungs-URL dort "
@@ -3668,12 +3898,11 @@ msgstr ""
 "rifiuta la connessione"
 
 msgid ""
-"Dienstkonto, mit dem Tachyon Benutzer sucht, z. B. CN=svc-"
-"tachyon,OU=Dienstkonten,DC=firma,DC=local. Leserechte reichen"
+"Dienstkonto, mit dem Tachyon Benutzer sucht, z. B. CN=svc-tachyon,"
+"OU=Dienstkonten,DC=firma,DC=local. Leserechte reichen"
 msgstr ""
-"Account di servizio con cui Tachyon cerca gli utenti, ad es. CN=svc-"
-"tachyon,OU=Account di servizio,DC=firma,DC=local. Bastano i diritti di "
-"lettura"
+"Account di servizio con cui Tachyon cerca gli utenti, ad es. CN=svc-tachyon,"
+"OU=Account di servizio,DC=firma,DC=local. Bastano i diritti di lettura"
 
 msgid ""
 "Passwort des Dienstkontos. Wird verschlüsselt gespeichert und nie wieder "
@@ -3689,13 +3918,11 @@ msgstr ""
 
 #, python-brace-format
 msgid ""
-"Leer lassen passt meistens. AD-Standard: "
-"(&(objectClass=user)(sAMAccountName={username})). {username} ist der "
-"eingegebene Name"
+"Leer lassen passt meistens. AD-Standard: (&(objectClass=user)"
+"(sAMAccountName={username})). {username} ist der eingegebene Name"
 msgstr ""
-"Lasciarlo vuoto di solito va bene. Predefinito per AD: "
-"(&(objectClass=user)(sAMAccountName={username})). {username} è il nome "
-"inserito"
+"Lasciarlo vuoto di solito va bene. Predefinito per AD: (&(objectClass=user)"
+"(sAMAccountName={username})). {username} è il nome inserito"
 
 msgid ""
 "Leer lassen passt meistens. Standard: sAMAccountName (AD) oder uid (generic)"
@@ -3732,8 +3959,8 @@ msgid ""
 msgstr "CPU massima che un job può usare. 1 = un core, 500m = mezzo core"
 
 msgid ""
-"Höchstens so viel Arbeitsspeicher darf ein Job verbrauchen, z. B. 512Mi oder"
-" 2Gi. Bei zu wenig bricht Kubernetes den Job ab"
+"Höchstens so viel Arbeitsspeicher darf ein Job verbrauchen, z. B. 512Mi oder "
+"2Gi. Bei zu wenig bricht Kubernetes den Job ab"
 msgstr ""
 "Memoria massima che un job può usare, ad es. 512Mi o 2Gi. Se è troppo poca, "
 "Kubernetes interrompe il job"
@@ -3742,25 +3969,24 @@ msgid ""
 "Collections und Rollen aus requirements.yml werden so lange wiederverwendet "
 "statt bei jedem Job neu geladen. 0 schaltet den Cache aus"
 msgstr ""
-"Collection e ruoli di requirements.yml vengono riutilizzati per questo tempo"
-" invece di essere scaricati a ogni job. 0 disattiva la cache"
+"Collection e ruoli di requirements.yml vengono riutilizzati per questo tempo "
+"invece di essere scaricati a ogni job. 0 disattiva la cache"
 
 msgid ""
-"Löscht jede Nacht den Output älterer Jobs. Der Job selbst bleibt mit Status,"
-" Dauer und Ergebnis pro Host erhalten. Gelöschter Output lässt sich nur aus "
+"Löscht jede Nacht den Output älterer Jobs. Der Job selbst bleibt mit Status, "
+"Dauer und Ergebnis pro Host erhalten. Gelöschter Output lässt sich nur aus "
 "einem Backup zurückholen"
 msgstr ""
 "Elimina ogni notte l'output dei job più vecchi. Il job resta con stato, "
-"durata e risultato per host. L'output eliminato si recupera solo da un "
-"backup"
+"durata e risultato per host. L'output eliminato si recupera solo da un backup"
 
 msgid ""
 "Löscht jede Nacht ältere Jobs ganz, auch aus dem Verlauf der Hosts und der "
 "Übersicht. Der letzte Check-Mode- und Apply-Job jedes Templates und das "
 "Prüfprotokoll bleiben erhalten"
 msgstr ""
-"Elimina ogni notte i job più vecchi per intero, anche dalla cronologia degli"
-" host e dalla panoramica. Restano l'ultimo job in modalità check e Apply di "
+"Elimina ogni notte i job più vecchi per intero, anche dalla cronologia degli "
+"host e dalla panoramica. Restano l'ultimo job in modalità check e Apply di "
 "ogni template e il registro di audit"
 
 msgid ""
@@ -3778,33 +4004,33 @@ msgid ""
 "So viele Backups bleiben gespeichert (1 bis 10). Beim nächsten Backup wird "
 "das älteste gelöscht"
 msgstr ""
-"Numero di backup conservati (da 1 a 10). Al backup successivo il più vecchio"
-" viene eliminato"
+"Numero di backup conservati (da 1 a 10). Al backup successivo il più vecchio "
+"viene eliminato"
 
 msgid ""
-"Prometheus schickt dieses Token als «Authorization: Bearer …». Leer: "
-"/metrics ist ausgeschaltet"
+"Prometheus schickt dieses Token als «Authorization: Bearer …». Leer: /"
+"metrics ist ausgeschaltet"
 msgstr ""
-"Prometheus invia questo token come «Authorization: Bearer …». Vuoto: "
-"/metrics è disattivato"
+"Prometheus invia questo token come «Authorization: Bearer …». Vuoto: /"
+"metrics è disattivato"
 
 msgid ""
-"Nur von diesen Servern dürfen Repositories geklont werden, z. B. "
-"gitlab.firma.ch, github.com. Leer: alle"
+"Nur von diesen Servern dürfen Repositories geklont werden, z. B. gitlab."
+"firma.ch, github.com. Leer: alle"
 msgstr ""
-"I repository si possono clonare solo da questi server, ad es. "
-"gitlab.firma.ch, github.com. Vuoto: tutti"
+"I repository si possono clonare solo da questi server, ad es. gitlab.firma."
+"ch, github.com. Vuoto: tutti"
 
 msgid ""
-"Nur an diese Domains darf Tachyon Benachrichtigungen schicken (Teams, Slack,"
-" Webhooks). Schützt davor, Daten an fremde Server zu senden"
+"Nur an diese Domains darf Tachyon Benachrichtigungen schicken (Teams, Slack, "
+"Webhooks). Schützt davor, Daten an fremde Server zu senden"
 msgstr ""
 "Tachyon può inviare notifiche solo a questi domini (Teams, Slack, webhook). "
 "Evita di inviare dati a server esterni"
 
 msgid ""
-"Bitte zuerst neu anmelden: Einstellungen lassen sich nur bis 15 Minuten nach"
-" der Anmeldung ändern"
+"Bitte zuerst neu anmelden: Einstellungen lassen sich nur bis 15 Minuten nach "
+"der Anmeldung ändern"
 msgstr ""
 "Accedere di nuovo: le impostazioni si possono modificare solo fino a 15 "
 "minuti dopo l'accesso"
@@ -3990,8 +4216,7 @@ msgstr "Autenticatore (TOTP)"
 
 msgid "Anmeldung über OIDC, den zweiten Faktor prüft der Anmeldedienst"
 msgstr ""
-"Accesso tramite OIDC, il secondo fattore è verificato dal servizio di "
-"accesso"
+"Accesso tramite OIDC, il secondo fattore è verificato dal servizio di accesso"
 
 msgid "Fehlt"
 msgstr "Mancante"
@@ -4081,8 +4306,14 @@ msgstr "Ancora nessun token"
 msgid "Eine JSON-Zeile pro Eintrag, z. B. für ein SIEM"
 msgstr "Una riga JSON per voce, es. per un SIEM"
 
-msgid "Filtern"
-msgstr "Filtra"
+msgid "Alle Benutzer"
+msgstr "Tutti gli utenti"
+
+msgid "Alle Projekte"
+msgstr "Tutti i progetti"
+
+msgid "Aktion, z. B. run."
+msgstr "Azione, ad es. run."
 
 msgid "Zeitpunkt"
 msgstr "Momento"
@@ -4114,19 +4345,88 @@ msgstr "Backup in corso …"
 msgid "Backup erstellen"
 msgstr "Crea backup"
 
-msgid "Automatisches Backup"
-msgstr "Backup automatico"
+msgid "Noch keines"
+msgstr "Ancora nessuno"
+
+msgid "Letztes Backup"
+msgstr "Ultimo backup"
 
 #, python-format
-msgid "Täglich um %(time)s, höchstens %(keep)s Backups"
-msgstr "Ogni giorno alle %(time)s, al massimo %(keep)s backup"
+msgid "Täglich %(time)s"
+msgstr "Ogni giorno %(time)s"
 
 msgid "Ausgeschaltet"
 msgstr "Disattivato"
 
+msgid "Automatisches Backup"
+msgstr "Backup automatico"
+
+msgid "Kopien ausserhalb"
+msgstr "Copie esterne"
+
 #, python-format
-msgid "Ändern ist nur bis %(m)s Minuten nach der Anmeldung möglich."
-msgstr "Le modifiche sono possibili solo fino a %(m)s minuti dopo l'accesso."
+msgid "%(n)s von max. %(keep)s Backups"
+msgstr "%(n)s di max. %(keep)s backup"
+
+msgid "Zeitplan und Aufbewahrung"
+msgstr "Pianificazione e conservazione"
+
+msgid "Backup-Ziele"
+msgstr "Destinazioni di backup"
+
+msgid ""
+"Jedes Backup wird zusätzlich an diese Orte kopiert, verschlüsselt wie auf "
+"dem Server. Ist ein Ziel nicht erreichbar, versucht Tachyon es alle 15 "
+"Minuten wieder. Meldungen: im Projekt unter Benachrichtigungen das Ereignis "
+"«Backup fehlgeschlagen» wählen"
+msgstr ""
+"Ogni backup viene copiato anche in questi luoghi, cifrato come sul server. "
+"Se una destinazione non è raggiungibile, Tachyon riprova ogni 15 minuti. "
+"Messaggi: scegliere l'evento «Backup non riuscito» nel progetto, in Notifiche"
+
+msgid "Neues Ziel"
+msgstr "Nuova destinazione"
+
+msgid "Ort"
+msgstr "Posizione"
+
+msgid "Letzte Kopie"
+msgstr "Ultima copia"
+
+msgid "Hinweis"
+msgstr "Nota"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Noch keine"
+msgstr "Ancora nessuna"
+
+msgid "Verbindung testen"
+msgstr "Verifica connessione"
+
+msgid "Neustes Backup jetzt kopieren"
+msgstr "Copiare ora l'ultimo backup"
+
+msgid "Backups am Ziel"
+msgstr "Backup nella destinazione"
+
+msgid "Backups am Ziel ansehen und zurückholen"
+msgstr "Vedere e recuperare i backup nella destinazione"
+
+#, python-format
+msgid "Ziel «%(name)s» entfernen? Die Backups dort bleiben erhalten"
+msgstr "Rimuovere la destinazione «%(name)s»? I backup lì presenti restano"
+
+msgid "Löschen"
+msgstr "Elimina"
+
+msgid ""
+"Alle Backups liegen nur auf diesem Server. Mit einem Ziel wie S3, SFTP oder "
+"SMB überstehen sie auch seinen Ausfall"
+msgstr ""
+"Tutti i backup sono solo su questo server. Con una destinazione come S3, "
+"SFTP o SMB sopravvivono anche alla sua perdita"
 
 msgid "Gespeicherte Backups"
 msgstr "Backup salvati"
@@ -4136,12 +4436,8 @@ msgid ""
 "Wiederherstellen nur mit demselben TACHYON_ENCRYPTION_KEYS. Die ältesten "
 "werden gelöscht"
 msgstr ""
-"Database completo (pg_dump), cifrato con AES-256-GCM. Ripristino solo con le"
-" stesse TACHYON_ENCRYPTION_KEYS. I più vecchi vengono eliminati"
-
-#, python-format
-msgid "%(n)s von max. %(keep)s"
-msgstr "%(n)s di max. %(keep)s"
+"Database completo (pg_dump), cifrato con AES-256-GCM. Ripristino solo con le "
+"stesse TACHYON_ENCRYPTION_KEYS. I più vecchi vengono eliminati"
 
 msgid "Backup"
 msgstr "Backup"
@@ -4152,7 +4448,7 @@ msgstr "Motivo"
 msgid "Version"
 msgstr "Versione"
 
-msgid "Größe"
+msgid "Grösse"
 msgstr "Dimensione"
 
 #, python-format
@@ -4171,15 +4467,6 @@ msgstr "Ripristina"
 #, python-format
 msgid "Backup %(name)s endgültig löschen?"
 msgstr "Eliminare definitivamente il backup %(name)s?"
-
-msgid "Löschen"
-msgstr "Elimina"
-
-msgid "Noch keine Backups"
-msgstr "Ancora nessun backup"
-
-msgid "Ordner"
-msgstr "Cartella"
 
 msgid "Backup wiederherstellen"
 msgstr "Ripristina backup"
@@ -4203,6 +4490,34 @@ msgstr "Digita <span class=\"mono\">%(confirm_word)s</span> per confermare"
 
 msgid "Wird wiederhergestellt …"
 msgstr "Ripristino …"
+
+msgid "Backup-Ziel"
+msgstr "Destinazione di backup"
+
+msgid "Weitere Optionen"
+msgstr "Altre opzioni"
+
+msgid "Ordner, Aufbewahrung, Port"
+msgstr "Cartella, conservazione, porta"
+
+msgid "Gespeicherter Host-Key"
+msgstr "Chiave host salvata"
+
+msgid "Speichern und Verbindung testen"
+msgstr "Salvare e provare la connessione"
+
+msgid ""
+"Ein geholtes Backup liegt danach unter «Gespeicherte Backups» und lässt sich "
+"dort wiederherstellen. Nötig ist derselbe TACHYON_ENCRYPTION_KEYS"
+msgstr ""
+"Un backup recuperato appare in «Backup salvati» e può essere ripristinato "
+"lì. Serve lo stesso TACHYON_ENCRYPTION_KEYS"
+
+msgid "Auf dem Server"
+msgstr "Sul server"
+
+msgid "Zurückholen"
+msgstr "Recuperare"
 
 msgid "Navigation minimieren oder erweitern (Strg+B)"
 msgstr "Riduci o espandi la navigazione (Ctrl+B)"
@@ -4265,6 +4580,13 @@ msgstr "Le mie schede"
 
 msgid "Karten filtern"
 msgstr "Filtra schede"
+
+msgid "Filter zurücksetzen"
+msgstr "Reimposta filtro"
+
+#, python-format
+msgid "%%s ausgeblendet"
+msgstr "%%s nascoste"
 
 msgid "Neue Karte"
 msgstr "Nuova scheda"
@@ -4370,8 +4692,8 @@ msgid "Noch nicht geprüft"
 msgstr "Non ancora controllato"
 
 msgid ""
-"«Jetzt prüfen» gleicht alle installierten Python-Pakete mit OSV.dev und PyPI"
-" ab. Danach automatisch täglich um 06:41"
+"«Jetzt prüfen» gleicht alle installierten Python-Pakete mit OSV.dev und PyPI "
+"ab. Danach automatisch täglich um 06:41"
 msgstr ""
 "«Controlla ora» confronta tutti i pacchetti Python installati con OSV.dev e "
 "PyPI. Poi automaticamente ogni giorno alle 06:41"
@@ -4384,8 +4706,8 @@ msgstr "Pacchetti"
 
 msgid ""
 "Quellen: OSV.dev (u. a. GitHub Advisory Database, PyPA) für Schwachstellen, "
-"PyPI für die neueste Version. Schweregrad aus dem CVSS-v3-Vektor nach FIRST,"
-" sonst laut Quelle"
+"PyPI für die neueste Version. Schweregrad aus dem CVSS-v3-Vektor nach FIRST, "
+"sonst laut Quelle"
 msgstr ""
 "Fonti: OSV.dev (tra cui GitHub Advisory Database e PyPA) per le "
 "vulnerabilità, PyPI per l'ultima versione. Gravità dal vettore CVSS v3 "
@@ -4393,9 +4715,6 @@ msgstr ""
 
 msgid "Betroffen"
 msgstr "Interessati"
-
-msgid "Veraltet"
-msgstr "Obsoleti"
 
 msgid "Paket"
 msgstr "Pacchetto"
@@ -4431,9 +4750,6 @@ msgstr "Nessuna vulnerabilità nota"
 msgid "Alles aktuell"
 msgstr "Tutto aggiornato"
 
-msgid "Credentials"
-msgstr "Credenziali"
-
 #, python-format
 msgid "Projekt %(name)s"
 msgstr "Progetto %(name)s"
@@ -4466,8 +4782,8 @@ msgid "Noch keine Credentials"
 msgstr "Ancora nessuna credenziale"
 
 msgid ""
-"Meist beginnt es mit einem SSH-Key für die Hosts und einem Token für das "
-"Git-Repository"
+"Meist beginnt es mit einem SSH-Key für die Hosts und einem Token für das Git-"
+"Repository"
 msgstr ""
 "Di solito si comincia con una chiave SSH per gli host e un token per il "
 "repository Git"
@@ -4536,8 +4852,8 @@ msgid "Als Kopie speichern"
 msgstr "Salva come copia"
 
 msgid ""
-"Titel ziehen zum Verschieben, rechten oder unteren Rand oder die Ecke ziehen"
-" für die Grösse"
+"Titel ziehen zum Verschieben, rechten oder unteren Rand oder die Ecke ziehen "
+"für die Grösse"
 msgstr ""
 "Trascina il titolo per spostare, il bordo destro, quello inferiore o "
 "l'angolo per ridimensionare"
@@ -4569,6 +4885,9 @@ msgstr "Eliminare la dashboard «%(name)s»?"
 msgid "Filtern …"
 msgstr "Filtra …"
 
+msgid "Filtern"
+msgstr "Filtra"
+
 msgid "Thema"
 msgstr "Tema"
 
@@ -4580,9 +4899,6 @@ msgstr "Visualizzazione"
 
 msgid "Diagrammtyp"
 msgstr "Tipo di grafico"
-
-msgid "Alle Projekte"
-msgstr "Tutti i progetti"
 
 msgid "Wie Dashboard"
 msgstr "Come la dashboard"
@@ -4658,8 +4974,8 @@ msgid "Ziehen zum Verschieben"
 msgstr "Trascina per spostare"
 
 msgid ""
-"Jeder Punkt ist ein Abschnitt mit abgeschlossenen Jobs. Abschnitte ohne Jobs"
-" werden übersprungen. Grün ab 80 Prozent, gelb ab 50 Prozent, rot darunter"
+"Jeder Punkt ist ein Abschnitt mit abgeschlossenen Jobs. Abschnitte ohne Jobs "
+"werden übersprungen. Grün ab 80 Prozent, gelb ab 50 Prozent, rot darunter"
 msgstr ""
 "Ogni punto è un intervallo con job terminati. Gli intervalli senza job "
 "vengono saltati. Verde da 80 per cento, giallo da 50, rosso sotto"
@@ -4668,11 +4984,8 @@ msgid ""
 "Job-Templates, deren letzter abgeschlossener Job im Zeitraum fehlgeschlagen "
 "ist, neueste zuerst"
 msgstr ""
-"Modelli di job il cui ultimo job terminato nel periodo non è riuscito, i più"
-" recenti prima"
-
-msgid "Daten als CSV herunterladen"
-msgstr "Scarica i dati in CSV"
+"Modelli di job il cui ultimo job terminato nel periodo non è riuscito, i più "
+"recenti prima"
 
 msgid "Widget einstellen"
 msgstr "Impostazioni del widget"
@@ -4740,16 +5053,16 @@ msgid ""
 "Gezeigt werden die ersten %(n)s Jobs in dieser Sortierung. Mehr stehen in "
 "der CSV-Datei (höchstens 50’000)"
 msgstr ""
-"Vengono mostrati i primi %(n)s job in questo ordine. Il file CSV ne contiene"
-" di più (al massimo 50.000)"
+"Vengono mostrati i primi %(n)s job in questo ordine. Il file CSV ne contiene "
+"di più (al massimo 50.000)"
 
 #, python-format
 msgid ""
 "Gezeigt werden die neuesten %(n)s Jobs. Mehr stehen in der CSV-Datei "
 "(höchstens 50’000)"
 msgstr ""
-"Mostrati i %(n)s job più recenti. Il file CSV ne contiene di più (al massimo"
-" 50.000)"
+"Mostrati i %(n)s job più recenti. Il file CSV ne contiene di più (al massimo "
+"50.000)"
 
 msgid "Keine Jobs für diesen Filter"
 msgstr "Nessun job per questo filtro"
@@ -4886,9 +5199,6 @@ msgstr ""
 msgid "Neues Environment"
 msgstr "Nuovo ambiente"
 
-msgid "Job-Templates"
-msgstr "Modelli di job"
-
 #, python-format
 msgid "Environment «%(name)s» löschen?"
 msgstr "Eliminare l'ambiente «%(name)s»?"
@@ -4919,16 +5229,22 @@ msgid_plural "Ergebnisse dieses Hosts in den letzten %(n)s Jobs"
 msgstr[0] "Risultato di questo host nell'ultimo job"
 msgstr[1] "Risultati di questo host negli ultimi %(n)s job"
 
+msgid "Updates"
+msgstr "Aggiornamenti"
+
+msgid "Letztes Update"
+msgstr "Ultimo aggiornamento"
+
+#, python-format
+msgid "Job #%(n)s"
+msgstr "Job #%(n)s"
+
 msgid "Facts"
 msgstr "Facts"
 
 #, python-format
 msgid "Stand %(t)s"
 msgstr "Aggiornato al %(t)s"
-
-#, python-format
-msgid "Job #%(n)s"
-msgstr "Job #%(n)s"
 
 msgid "Alle Facts (JSON)"
 msgstr "Tutti i fact (JSON)"
@@ -4942,11 +5258,29 @@ msgstr "Terminato"
 msgid "Ergebnis"
 msgstr "Risultato"
 
+#, python-format
+msgid "%(n)s Host in den Inventories"
+msgid_plural "%(n)s Hosts in den Inventories"
+msgstr[0] "%(n)s host negli inventory"
+msgstr[1] "%(n)s host negli inventory"
+
+#, python-format
+msgid "%(n)s noch ohne Job"
+msgid_plural "%(n)s noch ohne Job"
+msgstr[0] "%(n)s ancora senza job"
+msgstr[1] "%(n)s ancora senza job"
+
 msgid "Letztes Ergebnis"
 msgstr "Ultimo risultato"
 
 msgid "Host suchen"
 msgstr "Cerca host"
+
+msgid "Steht in keinem Inventory mehr, hier bleiben nur alte Ergebnisse"
+msgstr "Non è più in nessun inventory, qui restano solo vecchi risultati"
+
+msgid "Nicht im Inventory"
+msgstr "Non nell’inventory"
 
 msgid "Keine Hosts für diesen Filter"
 msgstr "Nessun host per questo filtro"
@@ -4954,10 +5288,33 @@ msgstr "Nessun host per questo filtro"
 msgid "Noch keine Hosts"
 msgstr "Ancora nessun host"
 
-msgid ""
-"Hosts erscheinen hier von selbst, sobald ein Job auf ihnen gelaufen ist"
+msgid "Hosts erscheinen hier von selbst, sobald ein Job auf ihnen gelaufen ist"
 msgstr ""
 "Gli host compaiono qui da soli appena un job è stato eseguito su di essi"
+
+msgid ""
+"Tachyon liest den Stand aus deinen Update-Jobs: apt, dnf, yum, zypper, "
+"win_updates und Neustarts. Hosts ohne solchen Job sind unbekannt"
+msgstr ""
+"Tachyon legge lo stato dai tuoi job di aggiornamento: apt, dnf, yum, zypper, "
+"win_updates e riavvii. Gli host senza un job simile sono sconosciuti"
+
+#, python-format
+msgid ""
+"Letztes Update und ausstehende Neustarts pro Host. Veraltet: seit mehr als "
+"%(n)s Tagen ohne Update"
+msgstr ""
+"Ultimo aggiornamento e riavvii in sospeso per host. Non aggiornato: da più "
+"di %(n)s giorni senza aggiornamenti"
+
+msgid "Nach Stand filtern"
+msgstr "Filtra per stato"
+
+msgid "Stand"
+msgstr "Stato"
+
+msgid "Neustart nötig"
+msgstr "Riavvio necessario"
 
 #, python-format
 msgid "%(n)s Quelle"
@@ -4972,8 +5329,8 @@ msgid ""
 "Holt die SSH-Host-Keys aller Hosts (ssh-keyscan, bis 5 Sekunden pro Host). "
 "Übernommen wird erst nach deiner Prüfung"
 msgstr ""
-"Recupera le chiavi host SSH di tutti gli host (ssh-keyscan, fino a 5 secondi"
-" per host). Vengono salvate solo dopo la tua verifica"
+"Recupera le chiavi host SSH di tutti gli host (ssh-keyscan, fino a 5 secondi "
+"per host). Vengono salvate solo dopo la tua verifica"
 
 msgid "Host-Keys scannen"
 msgstr "Scansiona chiavi host"
@@ -5033,8 +5390,8 @@ msgstr "Verifica chiavi host SSH"
 msgid ""
 "Ansible verbindet nur mit Servern, deren Host-Key in known_hosts steht. So "
 "erkennt Tachyon, wenn sich jemand als dein Server ausgibt (Man-in-the-"
-"Middle). Der Scan holt die Schlüssel, übernommen werden sie erst nach deinem"
-" Vergleich"
+"Middle). Der Scan holt die Schlüssel, übernommen werden sie erst nach deinem "
+"Vergleich"
 msgstr ""
 "Ansible si connette solo a server la cui chiave host è in known_hosts. Così "
 "Tachyon riconosce se qualcuno si spaccia per il tuo server (man in the "
@@ -5068,8 +5425,8 @@ msgstr ""
 
 msgid ""
 "Zeigt den Fingerprint des eigenen Host-Keys. Stimmt er mit der Zeile hier "
-"überein, ist der Schlüssel echt. Für RSA oder ECDSA den Dateinamen anpassen,"
-" z. B. ssh_host_rsa_key.pub"
+"überein, ist der Schlüssel echt. Für RSA oder ECDSA den Dateinamen anpassen, "
+"z. B. ssh_host_rsa_key.pub"
 msgstr ""
 "Mostra l'impronta della chiave host del server. Se corrisponde alla riga "
 "qui, la chiave è autentica. Per RSA o ECDSA adatta il nome del file, ad es. "
@@ -5169,8 +5526,8 @@ msgid ""
 "Tachyon vertraut danach den ausgewählten Hosts. Hast du ihre Fingerprints "
 "mit den Servern verglichen?"
 msgstr ""
-"Tachyon considererà poi attendibili gli host selezionati. Hai confrontato le"
-" loro impronte con i server?"
+"Tachyon considererà poi attendibili gli host selezionati. Hai confrontato le "
+"loro impronte con i server?"
 
 msgid "Wird übernommen …"
 msgstr "Salvataggio …"
@@ -5181,8 +5538,7 @@ msgstr "Considera attendibili i selezionati"
 msgid ""
 "Ziel-Hosts der Jobs. Statisch hier gepflegt oder als Datei aus einem "
 "Repository"
-msgstr ""
-"Host di destinazione dei job. Gestiti qui o come file da un repository"
+msgstr "Host di destinazione dei job. Gestiti qui o come file da un repository"
 
 msgid "Neues Inventory"
 msgstr "Nuovo inventario"
@@ -5325,8 +5681,7 @@ msgid "Passwort ändern"
 msgstr "Cambia password"
 
 msgid ""
-"Danach sind alle anderen Anmeldungen dieses Kontos beendet, diese hier "
-"bleibt"
+"Danach sind alle anderen Anmeldungen dieses Kontos beendet, diese hier bleibt"
 msgstr ""
 "Tutti gli altri accessi di questo account terminano, questo resta attivo"
 
@@ -5462,8 +5817,8 @@ msgid ""
 "Tachyon prüft alle 5 Minuten und meldet nur den Wechsel: wenn der Alarm "
 "auslöst und wenn der Wert wieder in Ordnung ist"
 msgstr ""
-"Tachyon controlla ogni 5 minuti e segnala solo il cambiamento: quando scatta"
-" l'allarme e quando il valore torna a posto"
+"Tachyon controlla ogni 5 minuti e segnala solo il cambiamento: quando scatta "
+"l'allarme e quando il valore torna a posto"
 
 msgid "Bedingung"
 msgstr "Condizione"
@@ -5521,6 +5876,10 @@ msgstr "Clicca su un file di task per usare quel ruolo e quel file"
 msgid "Tags im Repository"
 msgstr "Tag nel repository"
 
+#, python-brace-format
+msgid "Tags in {p}"
+msgstr "Tag in {p}"
+
 msgid "Aus Repository wählen"
 msgstr "Scegli dal repository"
 
@@ -5531,6 +5890,45 @@ msgstr "Usa moduli Linux ({m}) che non funzionano su Windows"
 #, python-brace-format
 msgid "Benutzt Windows-Module ({m}), die nur auf Windows laufen"
 msgstr "Usa moduli Windows ({m}) che funzionano solo su Windows"
+
+#, python-brace-format
+msgid "Gibt es in {p} nicht: {t}"
+msgstr "Non presente in {p}: {t}"
+
+msgid "Läuft: alles"
+msgstr "Viene eseguito: tutto"
+
+#, python-brace-format
+msgid "Läuft: alles ausser {t}"
+msgstr "Viene eseguito: tutto tranne {t}"
+
+#, python-brace-format
+msgid "Läuft: nur {t}"
+msgstr "Viene eseguito: solo {t}"
+
+#, python-brace-format
+msgid "Läuft: alles, auch {t}"
+msgstr "Viene eseguito: tutto, anche {t}"
+
+msgid "Ein Host nach dem anderen"
+msgstr "Un host alla volta"
+
+msgid "Das legt das Playbook mit serial: 1 fest, Forks hätte keine Wirkung"
+msgstr "Lo stabilisce il playbook con serial: 1, forks non avrebbe effetto"
+
+#, python-brace-format
+msgid "In Gruppen: {n}"
+msgstr "A gruppi: {n}"
+
+msgid ""
+"Das Playbook startet die Hosts in Gruppen (serial). Forks gilt innerhalb "
+"einer Gruppe"
+msgstr ""
+"Il playbook avvia gli host a gruppi (serial). Forks vale all’interno di un "
+"gruppo"
+
+msgid "Grenze im Playbook (serial)"
+msgstr "Limite nel playbook (serial)"
 
 msgid "Nicht im Repository gefunden"
 msgstr "Non trovato nel repository"
@@ -5545,39 +5943,21 @@ msgstr "Scegli dall'inventario"
 msgid "Ohne Gruppe"
 msgstr "Senza gruppo"
 
-msgid ""
-"Check-Mode (--check --diff), ändert nichts. Zuerst die Fragen beantworten"
-msgstr ""
-"Check mode (--check --diff), non modifica nulla. Prima rispondi alle domande"
-
-msgid "Apply gesperrt"
-msgstr "Apply bloccato"
-
-msgid ""
-"Zuerst im Check-Mode starten: Apply ist erst nach einem erfolgreichen Check-"
-"Mode-Lauf frei"
-msgstr ""
-"Avvia prima in check mode: apply si sblocca dopo un check mode riuscito"
-
-msgid "Apply: Job ausführen. Zuerst die Fragen beantworten"
-msgstr "Apply: esegui il job. Prima rispondi alle domande"
-
-msgid "Check-Mode (--check --diff), ändert nichts"
-msgstr "Modalità check (--check --diff), non modifica nulla"
-
-msgid "Apply ausführen"
-msgstr "Esegui con Applica"
-
 #, python-format
-msgid ""
-"«%(name)s» wird mit Apply auf dem Inventory «%(t_inventory_name)s» "
-"ausgeführt. Die Änderungen werden auf den Hosts wirklich durchgeführt"
-msgstr ""
-"«%(name)s» viene eseguito con Apply sull'inventario «%(t_inventory_name)s». "
-"Le modifiche vengono applicate davvero sugli host"
+msgid "%(name)s starten"
+msgstr "Avvia %(name)s"
 
-msgid "Apply: Job ausführen"
-msgstr "Applica: esegui job"
+msgid "Starten"
+msgstr "Avvia"
+
+msgid "--check --diff, ändert nichts"
+msgstr "--check --diff, non modifica nulla"
+
+msgid "Änderungen werden auf den Hosts durchgeführt"
+msgstr "Le modifiche vengono eseguite sugli host"
+
+msgid "Erst nach einem erfolgreichen Check-Mode mit denselben Werten"
+msgstr "Solo dopo un check mode riuscito con gli stessi valori"
 
 msgid "Provisioning-Callback"
 msgstr "Callback di provisioning"
@@ -5609,16 +5989,39 @@ msgstr "Fatto"
 msgid "Alle sichtbaren"
 msgstr "Tutti i visibili"
 
+msgid "Dieses Playbook hat keine Tags"
+msgstr "Questo playbook non ha tag"
+
+msgid "alles, auch Tasks ohne Tag"
+msgstr "tutto, anche i task senza tag"
+
+msgid "läuft nur, wenn gewählt"
+msgstr "viene eseguito solo se scelto"
+
+msgid ""
+"Ein Teil der Dateien steht erst beim Job fest: weitere Tags sind möglich"
+msgstr ""
+"Alcuni file si conoscono solo durante il job: possono esserci altri tag"
+
+msgid "Alle Tags des Repositorys zeigen"
+msgstr "Mostra tutti i tag del repository"
+
 #, python-format
 msgid "Job-Template «%(name)s» löschen?"
 msgstr "Eliminare il job template «%(name)s»?"
 
 msgid ""
-"Ein neuer Host ruft eine URL auf und bekommt diesen Job, nur für sich selbst"
-" (z. B. am Ende von cloud-init)"
+"Ein neuer Host ruft eine URL auf und bekommt diesen Job, nur für sich selbst "
+"(z. B. am Ende von cloud-init)"
 msgstr ""
 "Un nuovo host chiama un URL e riceve questo job, solo per sé (ad es. alla "
 "fine di cloud-init)"
+
+msgid "Neuen Schlüssel erzeugen? Der alte gilt danach nicht mehr"
+msgstr "Creare una nuova chiave? La vecchia non funzionerà più"
+
+msgid "Neuer Schlüssel"
+msgstr "Nuova chiave"
 
 msgid ""
 "Callback ausschalten? Hosts mit dem alten Schlüssel bekommen danach keinen "
@@ -5630,14 +6033,31 @@ msgstr ""
 msgid "Ausschalten"
 msgstr "Disattiva"
 
-msgid "Neuen Schlüssel erzeugen? Der alte gilt danach nicht mehr"
-msgstr "Creare una nuova chiave? La vecchia non funzionerà più"
-
-msgid "Neuer Schlüssel"
-msgstr "Nuova chiave"
-
 msgid "Callback einschalten"
 msgstr "Attiva callback"
+
+msgid "Job-Templates laden"
+msgstr "Importa job template"
+
+msgid "Noch ist nichts gespeichert. Übernommen wird nur, was angekreuzt ist"
+msgstr ""
+"Non è ancora stato salvato nulla. Viene importato solo ciò che è selezionato"
+
+msgid "Playbook / Rolle"
+msgstr "Playbook / ruolo"
+
+msgid "Hinweise"
+msgstr "Note"
+
+msgid "Nicht möglich"
+msgstr "Non possibile"
+
+msgid "Überschreiben"
+msgstr "Sovrascrivi"
+
+#, python-format
+msgid "Bleibt leer, fehlt hier: %(m)s"
+msgstr "Resta vuoto, manca qui: %(m)s"
 
 msgid ""
 "Ein Job-Template verbindet Playbook, Inventory und Credentials. Von hier "
@@ -5646,26 +6066,33 @@ msgstr ""
 "Un modello di job unisce playbook, inventario e credenziali. Da qui avvii i "
 "job"
 
+msgid "Exportieren und laden"
+msgstr "Esporta e importa"
+
+#, python-format
+msgid "Label «%(label)s» exportieren (JSON)"
+msgstr "Esporta etichetta «%(label)s» (JSON)"
+
+msgid "Alle exportieren (JSON)"
+msgstr "Esporta tutto (JSON)"
+
+msgid "Aus Datei laden …"
+msgstr "Importa da file…"
+
 msgid "Neues Job-Template"
 msgstr "Nuovo modello di job"
+
+msgid "Job-Templates durchsuchen"
+msgstr "Cerca job template"
 
 msgid "Label"
 msgstr "Etichetta"
 
-msgid "Playbook / Rolle"
-msgstr "Playbook / ruolo"
-
-msgid "alle"
-msgstr "tutti"
-
-msgid "Mit Optionen starten"
-msgstr "Avvia con opzioni"
-
-msgid "Mit Optionen starten: Limit, Variablen, Verbosity … nur für diesen Job"
-msgstr "Avvia con opzioni: limite, variabili, verbosity … solo per questo job"
-
 msgid "Kopie mit allen Einstellungen anlegen"
 msgstr "Creare una copia con tutte le impostazioni"
+
+msgid "Nichts gefunden"
+msgstr "Nessun risultato"
 
 msgid "Keine Job-Templates mit diesem Label"
 msgstr "Nessun job template con questa etichetta"
@@ -5674,8 +6101,24 @@ msgid ""
 "Es braucht ein Repository, ein Inventory und einen SSH-Key. Dann genügt ein "
 "Klick zum Starten"
 msgstr ""
-"Servono un repository, un inventario e una chiave SSH. Poi basta un clic per"
-" avviare"
+"Servono un repository, un inventario e una chiave SSH. Poi basta un clic per "
+"avviare"
+
+msgid ""
+"Ein eigenes Bild wird auf ein Quadrat von 128 Pixeln verkleinert. "
+"Quadratische Bilder mit durchsichtigem Hintergrund wirken am besten"
+msgstr ""
+"La tua immagine viene ridotta a un quadrato di 128 pixel. Le immagini "
+"quadrate con sfondo trasparente rendono meglio"
+
+msgid "Anfangsbuchstaben"
+msgstr "Iniziali"
+
+msgid "Eigenes Bild"
+msgstr "Immagine propria"
+
+msgid "Bild wählen"
+msgstr "Scegli immagine"
 
 msgid "Neues Projekt"
 msgstr "Nuovo progetto"
@@ -5683,11 +6126,50 @@ msgstr "Nuovo progetto"
 msgid "Du wirst automatisch Owner des Projekts"
 msgstr "Diventi automaticamente owner del progetto"
 
-msgid "Projekt bearbeiten"
-msgstr "Modifica progetto"
+msgid "Projekt löschen"
+msgstr "Elimina progetto"
 
-msgid "Mitglieder"
-msgstr "Membri"
+#, python-format
+msgid ""
+"Projekt «%(name)s» endgültig löschen? Job-Templates, Inventories, "
+"Credentials, Zeitpläne und alle Jobs gehen verloren"
+msgstr ""
+"Eliminare definitivamente il progetto «%(name)s»? Modelli, inventari, "
+"credenziali, pianificazioni e tutti i job andranno persi"
+
+msgid ""
+"Löscht auch alle Job-Templates, Inventories, Credentials, Zeitpläne und Jobs "
+"dieses Projekts. Das lässt sich nur mit einem Backup rückgängig machen"
+msgstr ""
+"Elimina anche tutti i modelli, gli inventari, le credenziali, le "
+"pianificazioni e i job di questo progetto. Si può annullare solo con un "
+"backup"
+
+#, python-format
+msgid "Zur Bestätigung «%(slug)s» eingeben"
+msgstr "Inserisci «%(slug)s» per confermare"
+
+msgid "Jedes Projekt hat eigene Mitglieder, Rollen und Credentials"
+msgstr "Ogni progetto ha i propri membri, ruoli e credenziali"
+
+msgid "Projekte durchsuchen"
+msgstr "Cerca progetti"
+
+#, python-format
+msgid "%(n)s Job-Template"
+msgid_plural "%(n)s Job-Templates"
+msgstr[0] "%(n)s job template"
+msgstr[1] "%(n)s job template"
+
+msgid "Noch keine Projekte"
+msgstr "Ancora nessun progetto"
+
+msgid ""
+"Ein Projekt pro Team oder Kunde. Wer nicht Mitglied ist, sieht nichts davon"
+msgstr "Un progetto per team o cliente. Chi non è membro non ne vede nulla"
+
+msgid "Personen"
+msgstr "Persone"
 
 #, python-format
 msgid "%(username)s aus dem Projekt entfernen?"
@@ -5701,9 +6183,10 @@ msgstr "Persona non in elenco"
 
 #, python-format
 msgid ""
-"Lege die Person unter <a href=\"%(users_url)s\">Administration › "
-"Benutzer</a> an"
-msgstr "Crea la persona in <a href=\"%(users_url)s\">Amministrazione › Utenti</a>"
+"Lege die Person unter <a href=\"%(users_url)s\">Administration › Benutzer</"
+"a> an"
+msgstr ""
+"Crea la persona in <a href=\"%(users_url)s\">Amministrazione › Utenti</a>"
 
 msgid "Eine Person mit Admin-Rechten legt neue Benutzer an"
 msgstr "Una persona con diritti di amministratore crea i nuovi utenti"
@@ -5726,38 +6209,21 @@ msgstr "in più modificare modelli di job, inventari e credenziali"
 msgid "zusätzlich Mitglieder verwalten und das Projekt löschen"
 msgstr "in più gestire i membri ed eliminare il progetto"
 
-msgid "Projekt löschen"
-msgstr "Elimina progetto"
+msgid "Projekt bearbeiten"
+msgstr "Modifica progetto"
+
+msgid "Inhalt des Projekts"
+msgstr "Contenuto del progetto"
+
+msgid "Erste Schritte"
+msgstr "Primi passi"
 
 #, python-format
-msgid ""
-"Projekt «%(name)s» endgültig löschen? Job-Templates, Inventories, "
-"Credentials, Zeitpläne und alle Jobs gehen verloren"
-msgstr ""
-"Eliminare definitivamente il progetto «%(name)s»? Modelli, inventari, "
-"credenziali, pianificazioni e tutti i job andranno persi"
+msgid "%(done)s von %(total)s erledigt"
+msgstr "%(done)s di %(total)s completati"
 
-msgid ""
-"Löscht auch alle Job-Templates, Inventories, Credentials, Zeitpläne und Jobs"
-" dieses Projekts. Das lässt sich nur mit einem Backup rückgängig machen"
-msgstr ""
-"Elimina anche tutti i modelli, gli inventari, le credenziali, le "
-"pianificazioni e i job di questo progetto. Si può annullare solo con un "
-"backup"
-
-#, python-format
-msgid "Zur Bestätigung «%(slug)s» eingeben"
-msgstr "Inserisci «%(slug)s» per confermare"
-
-msgid "Jedes Projekt hat eigene Mitglieder, Rollen und Credentials"
-msgstr "Ogni progetto ha i propri membri, ruoli e credenziali"
-
-msgid "Noch keine Projekte"
-msgstr "Ancora nessun progetto"
-
-msgid ""
-"Ein Projekt pro Team oder Kunde. Wer nicht Mitglied ist, sieht nichts davon"
-msgstr "Un progetto per team o cliente. Chi non è membro non ne vede nulla"
+msgid "Sobald der erste Job gelaufen ist, erscheint hier die Auswertung"
+msgstr "La panoramica appare qui non appena è stato eseguito il primo job"
 
 msgid "Runner-Profil"
 msgstr "Profilo runner"
@@ -5766,17 +6232,17 @@ msgid "Runner-Profile"
 msgstr "Profili runner"
 
 msgid ""
-"Job-Pods tragen die Labels tachyon/project und tachyon/runner-profile. Damit"
-" lassen sich eigene NetworkPolicies pro Projekt oder Profil schreiben, z. B."
-" Zugriff nur auf das DMZ-Netz"
+"Job-Pods tragen die Labels tachyon/project und tachyon/runner-profile. Damit "
+"lassen sich eigene NetworkPolicies pro Projekt oder Profil schreiben, z. B. "
+"Zugriff nur auf das DMZ-Netz"
 msgstr ""
 "I pod dei job hanno le label tachyon/project e tachyon/runner-profile. Così "
 "puoi scrivere NetworkPolicy proprie per progetto o profilo, ad es. accesso "
 "solo alla rete DMZ"
 
 msgid ""
-"Wo die Jobs eines Projekts in Kubernetes laufen: eigene Knoten, z. B. in der"
-" DMZ, und eigene Grenzen"
+"Wo die Jobs eines Projekts in Kubernetes laufen: eigene Knoten, z. B. in der "
+"DMZ, und eigene Grenzen"
 msgstr ""
 "Dove vengono eseguiti i job di un progetto in Kubernetes: nodi dedicati, ad "
 "es. nella DMZ, e limiti dedicati"
@@ -5790,6 +6256,9 @@ msgstr "Nodi"
 msgid "Grenzen"
 msgstr "Limiti"
 
+msgid "alle"
+msgstr "tutti"
+
 #, python-format
 msgid "%(n)s Toleration"
 msgid_plural "%(n)s Tolerations"
@@ -5798,8 +6267,7 @@ msgstr[1] "%(n)s toleration"
 
 #, python-format
 msgid ""
-"Profil «%(name)s» löschen? Die Projekte laufen danach wieder auf allen "
-"Knoten"
+"Profil «%(name)s» löschen? Die Projekte laufen danach wieder auf allen Knoten"
 msgstr ""
 "Eliminare il profilo «%(name)s»? I progetti verranno poi eseguiti di nuovo "
 "su tutti i nodi"
@@ -5848,8 +6316,8 @@ msgid "Binärdatei oder zu gross für die Vorschau"
 msgstr "File binario o troppo grande per l’anteprima"
 
 msgid ""
-"Prüft Playbooks und Rollen auf Fehler und bewährte Regeln. Läuft als eigener"
-" Job ohne Zugang zu den Hosts. Eine Datei .ansible-lint im Repository wird "
+"Prüft Playbooks und Rollen auf Fehler und bewährte Regeln. Läuft als eigener "
+"Job ohne Zugang zu den Hosts. Eine Datei .ansible-lint im Repository wird "
 "berücksichtigt"
 msgstr ""
 "Controlla errori e buone pratiche in playbook e ruoli. Viene eseguito come "
@@ -5893,9 +6361,6 @@ msgstr "Raggiungibile"
 msgid "Nicht geprüft"
 msgstr "Non verificato"
 
-msgid "Repositories"
-msgstr "Repository"
-
 #, python-format
 msgid "%(n)s Datei"
 msgid_plural "%(n)s Dateien"
@@ -5935,9 +6400,9 @@ msgid "Links eine Datei anklicken, um sie anzusehen"
 msgstr "Fai clic su un file a sinistra per vederlo"
 
 msgid ""
-"Was Tachyon im Repository erkennt. Gelb markierte Einstellungen in "
-"ansible.cfg legt Tachyon selbst fest. Suchpfade: in dieser Reihenfolge sucht"
-" Ansible beim Job; Pfade ausserhalb des Repositorys werden ignoriert"
+"Was Tachyon im Repository erkennt. Gelb markierte Einstellungen in ansible."
+"cfg legt Tachyon selbst fest. Suchpfade: in dieser Reihenfolge sucht Ansible "
+"beim Job; Pfade ausserhalb des Repositorys werden ignoriert"
 msgstr ""
 "Ciò che Tachyon rileva nel repository. Le impostazioni di ansible.cfg in "
 "ambra le imposta Tachyon. Percorsi di ricerca: Ansible cerca in questo "
@@ -5955,9 +6420,6 @@ msgstr "Nuovo repository"
 msgid "Inhalt und Struktur"
 msgstr "Contenuto e struttura"
 
-msgid "Verbindung testen"
-msgstr "Verifica connessione"
-
 #, python-format
 msgid "Repository «%(name)s» löschen?"
 msgstr "Eliminare il repository «%(name)s»?"
@@ -5969,8 +6431,8 @@ msgid ""
 "Verbinde das Git-Repository mit deinen Playbooks. Danach stehen Playbooks "
 "und Rollen zur Auswahl"
 msgstr ""
-"Collega il repository Git con i tuoi playbook. Poi potrai scegliere playbook"
-" e ruoli"
+"Collega il repository Git con i tuoi playbook. Poi potrai scegliere playbook "
+"e ruoli"
 
 msgid "Jobs stoppen"
 msgstr "Ferma job"
@@ -6007,8 +6469,8 @@ msgid ""
 "Ein Klick auf einen Eintrag zeigt die Stelle im Job-Output. Fehler, die das "
 "Playbook ignoriert oder abfängt, fehlen hier"
 msgstr ""
-"Un clic su una voce mostra il punto nell’output del job. Gli errori ignorati"
-" o gestiti dal playbook non compaiono"
+"Un clic su una voce mostra il punto nell’output del job. Gli errori ignorati "
+"o gestiti dal playbook non compaiono"
 
 msgid "Keine lesbare Meldung, Details im Job-Output"
 msgstr "Nessun messaggio leggibile, dettagli nell’output del job"
@@ -6042,6 +6504,13 @@ msgstr "Diagnosi"
 msgid "Ergebnis pro Host"
 msgstr "Risultato per host"
 
+msgid "Verlauf dieses Hosts"
+msgstr "Cronologia di questo host"
+
+#, python-format
+msgid "Gezeigt werden %(n)s von %(total)s Hosts, Probleme zuerst"
+msgstr "Mostrati %(n)s host su %(total)s, prima i problemi"
+
 msgid ""
 "Die Zahlen sind Tasks: wie viele auf dem Host ohne Änderung liefen, etwas "
 "geändert haben oder fehlgeschlagen sind"
@@ -6051,13 +6520,6 @@ msgstr ""
 
 msgid "Alle Hosts"
 msgstr "Tutti gli host"
-
-msgid "Verlauf dieses Hosts"
-msgstr "Cronologia di questo host"
-
-#, python-format
-msgid "Gezeigt werden %(n)s von %(total)s Hosts, Probleme zuerst"
-msgstr "Mostrati %(n)s host su %(total)s, prima i problemi"
 
 msgid "Befunde im Repository ansehen"
 msgstr "Vedi le segnalazioni nel repository"
@@ -6101,8 +6563,8 @@ msgstr "Riesegui con Applica"
 
 #, python-format
 msgid ""
-"Job #%(n)s wird mit denselben Einstellungen erneut mit Apply ausgeführt. Die"
-" Änderungen werden auf den Hosts wirklich durchgeführt"
+"Job #%(n)s wird mit denselben Einstellungen erneut mit Apply ausgeführt. Die "
+"Änderungen werden auf den Hosts wirklich durchgeführt"
 msgstr ""
 "Il job #%(n)s verrà rieseguito con le stesse impostazioni in modalità "
 "Applica. Le modifiche verranno davvero eseguite sugli host"
@@ -6264,15 +6726,23 @@ msgstr "Vengono mostrate le ultime %(n)s righe."
 msgid "Ganzen Output herunterladen"
 msgstr "Scarica l’output completo"
 
+#, python-brace-format
+msgid "läuft seit {t}"
+msgstr "in corso da {t}"
+
+#, python-brace-format
+msgid "wartet auf {h}"
+msgstr "in attesa di {h}"
+
+#, python-brace-format
+msgid "und {n} weitere"
+msgstr "e altri {n}"
+
 msgid "Dieser Job hat keinen Output"
 msgstr "Questo job non ha output"
 
 msgid "Warte auf Output"
 msgstr "In attesa di output"
-
-#, python-format
-msgid "%(name)s starten"
-msgstr "Avvia %(name)s"
 
 #, python-format
 msgid "%(target)s auf «%(inv)s». Werte gelten nur für diesen Job"
@@ -6284,15 +6754,6 @@ msgid ""
 msgstr ""
 "Come editor puoi modificare tutti i valori di questo job. I valori del "
 "template sono già inseriti"
-
-msgid "--check --diff, ändert nichts"
-msgstr "--check --diff, non modifica nulla"
-
-msgid "Erst nach einem erfolgreichen Check-Mode mit denselben Werten"
-msgstr "Solo dopo un check mode riuscito con gli stessi valori"
-
-msgid "Änderungen werden auf den Hosts durchgeführt"
-msgstr "Le modifiche vengono eseguite sugli host"
 
 msgid "Im Check-Mode starten"
 msgstr "Avvia in check mode"
@@ -6400,8 +6861,8 @@ msgid "Ansehen"
 msgstr "Esamina"
 
 msgid ""
-"«changed» heisst: Apply würde hier etwas ändern. Der Job zeigt, welcher Task"
-" und welche Zeilen abweichen."
+"«changed» heisst: Apply würde hier etwas ändern. Der Job zeigt, welcher Task "
+"und welche Zeilen abweichen."
 msgstr ""
 "«changed» significa che Apply qui modificherebbe qualcosa. Il job mostra "
 "quale task e quali righe differiscono."
@@ -6422,8 +6883,8 @@ msgid ""
 "Drift unsichtbar."
 msgstr ""
 "Una pianificazione in modalità check controlla automaticamente, ad esempio "
-"ogni notte. La modalità check di solito salta i task con command o shell: lì"
-" il drift resta invisibile."
+"ogni notte. La modalità check di solito salta i task con command o shell: lì "
+"il drift resta invisibile."
 
 msgid "Letzte Prüfung"
 msgstr "Ultimo controllo"
@@ -6472,8 +6933,8 @@ msgid ""
 "Guter Anfang: jede Nacht ein Job im Check-Mode. Er ändert nichts und zeigt "
 "am Morgen, wo etwas abweicht"
 msgstr ""
-"Un buon inizio: ogni notte un job in modalità check. Non modifica nulla e al"
-" mattino mostra le differenze"
+"Un buon inizio: ogni notte un job in modalità check. Non modifica nulla e al "
+"mattino mostra le differenze"
 
 msgid "Sperrzeiten und Wartungsfenster"
 msgstr "Periodi bloccati e finestre di manutenzione"
@@ -6551,8 +7012,8 @@ msgid "Secret-Stores"
 msgstr "Secret store"
 
 msgid ""
-"Die Rechte im Tresor (Policy oder Zugriffsrichtlinie) sollen nur die Secrets"
-" der freigegebenen Projekte erlauben"
+"Die Rechte im Tresor (Policy oder Zugriffsrichtlinie) sollen nur die Secrets "
+"der freigegebenen Projekte erlauben"
 msgstr ""
 "I permessi nel vault (policy o criteri di accesso) devono consentire solo i "
 "secret dei progetti abilitati"
@@ -6570,9 +7031,6 @@ msgstr ""
 msgid "Neuer Secret-Store"
 msgstr "Nuovo secret store"
 
-msgid "OK"
-msgstr "OK"
-
 msgid "Anmeldung prüfen"
 msgstr "Verifica autenticazione"
 
@@ -6586,17 +7044,24 @@ msgid ""
 "Nur nötig, wenn deine Passwörter schon in Vault, OpenBao oder Azure liegen. "
 "Sonst genügen Credentials"
 msgstr ""
-"Serve solo se le tue password sono già in Vault, OpenBao o Azure. Altrimenti"
-" bastano le credenziali"
+"Serve solo se le tue password sono già in Vault, OpenBao o Azure. Altrimenti "
+"bastano le credenziali"
 
 msgid "Test-Mail an mich"
 msgstr "E-mail di prova a me"
 
-msgid "Eine Variable auf dem Server hat Vorrang und sperrt das Feld"
-msgstr "Una variabile sul server ha la precedenza e blocca il campo"
+#, python-format
+msgid "Ändern ist nur bis %(m)s Minuten nach der Anmeldung möglich."
+msgstr "Le modifiche sono possibili solo fino a %(m)s minuti dopo l'accesso."
 
 msgid "Neu anmelden"
 msgstr "Accedi di nuovo"
+
+msgid "Eine Variable auf dem Server hat Vorrang und sperrt das Feld"
+msgstr "Una variabile sul server ha la precedenza e blocca il campo"
+
+msgid "Eingerichtet"
+msgstr "Configurato"
 
 msgid "Team"
 msgstr "Team"
@@ -6617,15 +7082,12 @@ msgid "Noch keine Teams"
 msgstr "Ancora nessun team"
 
 msgid ""
-"Ein Team gibt allen Mitgliedern eine Rolle in Projekten. Mitglieder von Hand"
-" eintragen oder bei der Anmeldung aus einer Gruppe in Entra ID, Keycloak "
-"oder Active Directory übernehmen"
+"Ein Team gibt allen Mitgliedern eine Rolle in Projekten. Mitglieder von Hand "
+"eintragen oder bei der Anmeldung aus einer Gruppe in Entra ID, Keycloak oder "
+"Active Directory übernehmen"
 msgstr ""
 "Un team dà a tutti i membri un ruolo nei progetti. Aggiungi i membri a mano "
 "o prendili da un gruppo di Entra ID, Keycloak o Active Directory all'accesso"
-
-msgid "aus"
-msgstr "disattivato"
 
 msgid "Nächster Fehler"
 msgstr "Errore successivo"
@@ -6695,6 +7157,33 @@ msgstr ""
 msgid "Hosts der Gruppe anzeigen"
 msgstr "Mostra gli host del gruppo"
 
+msgid "Kalender öffnen"
+msgstr "Apri calendario"
+
+msgid "Uhrzeit wählen"
+msgstr "Scegli l'ora"
+
+msgid "Voriger Monat"
+msgstr "Mese precedente"
+
+msgid "Nächster Monat"
+msgstr "Mese successivo"
+
+msgid "TT.MM.JJJJ"
+msgstr "GG.MM.AAAA"
+
+msgid "Bitte ein gültiges Datum eingeben"
+msgstr "Inserisci una data valida"
+
+msgid "Bitte eine gültige Uhrzeit eingeben"
+msgstr "Inserisci un orario valido"
+
+msgid "Leeren"
+msgstr "Cancella"
+
+msgid "Minute"
+msgstr "Minuto"
+
 msgid "Wechseln"
 msgstr "Cambia"
 
@@ -6704,18 +7193,12 @@ msgstr "Fissa in alto"
 msgid "Oben anheften oder lösen"
 msgstr "Fissa in alto o rimuovi"
 
-msgid "Starten"
-msgstr "Avvia"
-
 msgid "Alle Treffer"
 msgstr "Tutti i risultati"
 
 #, python-format
 msgid "Nichts gefunden für «%(query)s»"
 msgstr "Nessun risultato per «%(query)s»"
-
-msgid "Eigenen Zeitraum wählen"
-msgstr "Scegli un periodo"
 
 msgid "Von – bis"
 msgstr "Da – a"
@@ -6725,6 +7208,9 @@ msgstr "A"
 
 msgid "Anwenden"
 msgstr "Applica"
+
+msgid "Fortschritt"
+msgstr "Avanzamento"
 
 msgid "Hilfe"
 msgstr "Guida"
@@ -6797,6 +7283,9 @@ msgstr ""
 "Un check mode pianificato segnala changed: l'host si discosta dallo stato "
 "desiderato"
 
+msgid "Survey"
+msgstr "Survey"
+
 msgid "Fragen beim Start; die Antworten werden zu Variablen"
 msgstr "Domande all'avvio; le risposte diventano variabili"
 
@@ -6851,8 +7340,7 @@ msgstr ""
 msgid "Zuerst im Check-Mode starten, dann mit Apply"
 msgstr "Avvia prima in check mode, poi con apply"
 
-msgid ""
-"Nach einem Fehler startet «X fehlgeschlagene Hosts» nur diese Hosts neu"
+msgid "Nach einem Fehler startet «X fehlgeschlagene Hosts» nur diese Hosts neu"
 msgstr "Dopo un errore, «X host falliti» riesegue solo quegli host"
 
 msgid ""
@@ -6866,8 +7354,8 @@ msgid ""
 "YAML-Felder werden beim Tippen geprüft; ein Klick auf den Fehler springt in "
 "die Zeile"
 msgstr ""
-"I campi YAML vengono controllati durante la digitazione; un clic sull'errore"
-" porta alla riga"
+"I campi YAML vengono controllati durante la digitazione; un clic sull'errore "
+"porta alla riga"
 
 msgid "Zeitraum und Aktionen"
 msgstr "Periodo e azioni"
@@ -6881,8 +7369,11 @@ msgstr "Presentazione: mostra le dashboard una dopo l’altra"
 msgid "Vollbild für einen Wandbildschirm (Esc beendet)"
 msgstr "Schermo intero per un monitor a parete (Esc per uscire)"
 
-msgid "Dashboard als Datei herunterladen (JSON)"
-msgstr "Scarica la dashboard come file (JSON)"
+msgid "Daten aller Diagramme (CSV)"
+msgstr "Dati di tutti i grafici (CSV)"
+
+msgid "Aufbau zum Weitergeben (JSON)"
+msgstr "Layout da condividere (JSON)"
 
 msgid "Anpassen"
 msgstr "Personalizza"
@@ -6920,22 +7411,12 @@ msgstr "nei componenti installati. Vedi dettagli e correzioni disponibili"
 msgid "Als gelesen markieren"
 msgstr "Segna come letto"
 
-msgid "Erste Schritte"
-msgstr "Primi passi"
-
 #, python-format
 msgid "im Projekt %(name)s"
 msgstr "nel progetto %(name)s"
 
-#, python-format
-msgid "%(done)s von %(total)s erledigt"
-msgstr "%(done)s di %(total)s completati"
-
 msgid "Überblick"
 msgstr "Panoramica"
-
-msgid "Fortschritt"
-msgstr "Avanzamento"
 
 msgid ""
 "Lege ein Projekt an, verbinde ein Git-Repository mit deinen Playbooks und "
@@ -6948,8 +7429,8 @@ msgid ""
 "Du bist noch in keinem Projekt Mitglied. Bitte eine Person mit Admin-"
 "Rechten, dich hinzuzufügen"
 msgstr ""
-"Non sei ancora membro di alcun progetto. Chiedi a una persona con diritti di"
-" amministratore di aggiungerti"
+"Non sei ancora membro di alcun progetto. Chiedi a una persona con diritti di "
+"amministratore di aggiungerti"
 
 msgid "Noch keine Widgets"
 msgstr "Ancora nessun widget"
@@ -6983,8 +7464,7 @@ msgid ""
 "Ansible ist eine Marke von Red Hat, Inc. %(APP_NAME)s ist ein unabhängiges "
 "Projekt"
 msgstr ""
-"Ansible è un marchio di Red Hat, Inc. %(APP_NAME)s è un progetto "
-"indipendente"
+"Ansible è un marchio di Red Hat, Inc. %(APP_NAME)s è un progetto indipendente"
 
 msgid "Name eines Templates, Hosts, Inventories … oder #Jobnummer"
 msgstr "Nome di un template, host, inventario … o #numero di job"
@@ -7025,6 +7505,9 @@ msgstr "Avvia"
 
 msgid "Letzter Aufruf"
 msgstr "Ultima chiamata"
+
+msgid "aus"
+msgstr "disattivato"
 
 msgid "URL kopieren"
 msgstr "Copia URL"
@@ -7127,8 +7610,8 @@ msgid "Workflows"
 msgstr "Workflows"
 
 msgid ""
-"Die obere Linie läuft, solange alles erfolgreich ist. Nach einem Fehler geht"
-" es auf der unteren Linie weiter"
+"Die obere Linie läuft, solange alles erfolgreich ist. Nach einem Fehler geht "
+"es auf der unteren Linie weiter"
 msgstr ""
 "La linea superiore prosegue finché tutto riesce. Dopo un errore si continua "
 "sulla linea inferiore"
@@ -7172,8 +7655,8 @@ msgid "Noch keine Schritte"
 msgstr "Ancora nessun passo"
 
 msgid ""
-"Job-Templates und Freigaben nacheinander ausführen, zum Beispiel Check-Mode,"
-" Freigabe, Apply"
+"Job-Templates und Freigaben nacheinander ausführen, zum Beispiel Check-Mode, "
+"Freigabe, Apply"
 msgstr ""
 "Eseguire job template e approvazioni uno dopo l'altro, ad esempio check "
 "mode, approvazione, apply"
@@ -7198,11 +7681,9 @@ msgid "Noch keine Workflows"
 msgstr "Ancora nessun workflow"
 
 msgid ""
-"Typisch sind drei Schritte: zuerst prüfen, dann gibt jemand frei, dann "
-"ändern"
+"Typisch sind drei Schritte: zuerst prüfen, dann gibt jemand frei, dann ändern"
 msgstr ""
-"Di solito tre passaggi: prima verificare, poi qualcuno approva, poi "
-"applicare"
+"Di solito tre passaggi: prima verificare, poi qualcuno approva, poi applicare"
 
 msgid "Verlauf"
 msgstr "Cronologia"
@@ -7258,8 +7739,7 @@ msgid "Kein Zugriff"
 msgstr "Nessun accesso"
 
 msgid ""
-"Dein Konto darf das nicht. Frage eine Person mit Admin-Rechten oder den "
-"Owner"
+"Dein Konto darf das nicht. Frage eine Person mit Admin-Rechten oder den Owner"
 msgstr ""
 "Il tuo account non può farlo. Chiedi a un amministratore o al proprietario"
 
@@ -7334,45 +7814,18 @@ msgid_plural "%(n)s Schwachstellen"
 msgstr[0] "%(n)s vulnerabilità"
 msgstr[1] "%(n)s vulnerabilità"
 
+#, python-format
+msgid "%(n)s Problem mit Backups"
+msgid_plural "%(n)s Probleme mit Backups"
+msgstr[0] "%(n)s problema con i backup"
+msgstr[1] "%(n)s problemi con i backup"
+
 msgid "Angeheftet"
 msgstr "Fissati"
 
 #, python-format
 msgid "Höchstens %(n)s angeheftete Seiten"
 msgstr "Al massimo %(n)s pagine fissate"
-
-msgid "Konto absichern"
-msgstr "Proteggi l'account"
-
-msgid "Zweiten Faktor einrichten: Authenticator-App oder Security-Key"
-msgstr ""
-"Configura un secondo fattore: app di autenticazione o chiave di sicurezza"
-
-msgid "Einrichten"
-msgstr "Configura"
-
-msgid "Projekt anlegen"
-msgstr "Crea un progetto"
-
-msgid ""
-"Ein Projekt bündelt Repositories, Inventories, Credentials und Jobs eines "
-"Teams"
-msgstr ""
-"Un progetto raggruppa repository, inventari, credenziali e job di un team"
-
-msgid ""
-"Bitte eine Person mit Admin-Rechten, dich zu einem Projekt hinzuzufügen"
-msgstr "Chiedi a un amministratore di aggiungerti a un progetto"
-
-msgid "Ersten Job starten"
-msgstr "Avvia il primo job"
-
-msgid ""
-"Unter Job-Templates einen Job im Check-Mode starten: zeigt Änderungen, "
-"ändert nichts"
-msgstr ""
-"Nei template avvia un job in check mode: mostra le modifiche, non cambia "
-"nulla"
 
 msgid "Repository verbinden"
 msgstr "Collega un repository"
@@ -7393,17 +7846,20 @@ msgid "Inventory anlegen"
 msgstr "Crea un inventario"
 
 msgid ""
-"Liste der Hosts und Gruppen, direkt eingetragen, aus dem Repository oder aus"
-" Proxmox/Azure"
-msgstr ""
-"Elenco di host e gruppi, inserito direttamente, dal repository o da "
+"Liste der Hosts und Gruppen, direkt eingetragen, aus dem Repository oder aus "
 "Proxmox/Azure"
+msgstr ""
+"Elenco di host e gruppi, inserito direttamente, dal repository o da Proxmox/"
+"Azure"
 
 msgid "Job-Template anlegen"
 msgstr "Crea un template"
 
 msgid "Verbindet Playbook, Inventory und Credential zu einem startbaren Job"
 msgstr "Unisce playbook, inventario e credenziale in un job avviabile"
+
+msgid "Ersten Job starten"
+msgstr "Avvia il primo job"
 
 msgid ""
 "Zuerst im Check-Mode: zeigt, was sich ändern würde, ohne etwas zu ändern"
@@ -7414,6 +7870,35 @@ msgstr "Configura una notifica"
 
 msgid "Bei Fehlern eine Meldung per E-Mail, Teams, Slack oder Mattermost"
 msgstr "Un messaggio via e-mail, Teams, Slack o Mattermost in caso di errore"
+
+msgid "Einrichten"
+msgstr "Configura"
+
+msgid "Konto absichern"
+msgstr "Proteggi l'account"
+
+msgid "Zweiten Faktor einrichten: Authenticator-App oder Security-Key"
+msgstr ""
+"Configura un secondo fattore: app di autenticazione o chiave di sicurezza"
+
+msgid "Projekt anlegen"
+msgstr "Crea un progetto"
+
+msgid ""
+"Ein Projekt bündelt Repositories, Inventories, Credentials und Jobs eines "
+"Teams"
+msgstr ""
+"Un progetto raggruppa repository, inventari, credenziali e job di un team"
+
+msgid "Bitte eine Person mit Admin-Rechten, dich zu einem Projekt hinzuzufügen"
+msgstr "Chiedi a un amministratore di aggiungerti a un progetto"
+
+msgid ""
+"Unter Job-Templates einen Job im Check-Mode starten: zeigt Änderungen, "
+"ändert nichts"
+msgstr ""
+"Nei template avvia un job in check mode: mostra le modifiche, non cambia "
+"nulla"
 
 msgid "gerade eben"
 msgstr "proprio ora"
@@ -7565,8 +8050,7 @@ msgstr "Questo nome esiste già in questo progetto"
 msgid "z. B. Patch auf Produktion ausrollen?"
 msgstr "es. Distribuire la patch in produzione?"
 
-msgid ""
-"Ohne Entscheid bis dann gilt die Freigabe als abgelehnt. 0 = ohne Frist"
+msgid "Ohne Entscheid bis dann gilt die Freigabe als abgelehnt. 0 = ohne Frist"
 msgstr ""
 "Senza decisione entro allora, l'approvazione è considerata rifiutata. 0 = "
 "senza scadenza"

@@ -742,3 +742,23 @@ def test_collections_path_order(tmp_path):
         str((repo / "vendor").resolve()),
         SYSTEM_COLLECTIONS,
     ]
+
+
+def test_patch_state_reported_and_repo_callbacks_kept(tmp_path):
+    """Update-Stand kommt aus den Modulergebnissen; callbacks_enabled aus der ansible.cfg des Repositorys gilt weiter"""
+    play = (
+        "- hosts: all\n  gather_facts: false\n  tasks:\n    - ansible.builtin.stat: {path: /var/run/reboot-required}\n"
+    )
+    cfg = "[defaults]\ncallbacks_enabled = own_cb\ncallback_plugins = plugins\n"
+    plugin = (
+        "from ansible.plugins.callback import CallbackBase\n\n\nclass CallbackModule(CallbackBase):\n"
+        "    CALLBACK_VERSION = 2.0\n    CALLBACK_TYPE = 'aggregate'\n    CALLBACK_NAME = 'own_cb'\n"
+        "    CALLBACK_NEEDS_ENABLED = True\n\n    def v2_playbook_on_stats(self, stats):\n"
+        "        self._display.display('EIGENER CALLBACK')\n"
+    )
+    bare = make_repo(tmp_path, {"site.yml": play, "ansible.cfg": cfg, "plugins/own_cb.py": plugin})
+    code, ev = execute(spec(bare, tmp_path / "x"))
+    assert code == 0, lines(ev, "L") + lines(ev, "E")
+    assert [json.loads(t)["host"] for t in lines(ev, "U")] == ["localhost"]
+    assert type(json.loads(lines(ev, "U")[0])["reboot"]) is bool
+    assert any("EIGENER CALLBACK" in t for t in lines(ev, "L"))

@@ -51,7 +51,9 @@ def channel_edit(request, slug, pk=None):
     project = get_project_or_404(request.user, slug, "edit")
     instance = get_object_or_404(Channel, pk=pk, project=project) if pk else None
     initial = None if instance else {"language": _initial_language(request)}
-    form = ChannelForm(request.POST or None, instance=instance, project=project, initial=initial)
+    form = ChannelForm(
+        request.POST or None, instance=instance, project=project, initial=initial, admin=request.user.is_superuser
+    )
     if request.method == "POST" and form.is_valid():
         is_new = form.instance.pk is None
         obj = form.save(commit=False)

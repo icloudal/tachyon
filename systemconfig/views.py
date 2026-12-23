@@ -38,6 +38,8 @@ def settings_view(request):
     group = request.POST.get("group", "")
     forms_ = []
     for g, *_rest in GROUPS:
+        if g in BACK_PAGES and g != group:
+            continue  # steht auf der eigenen Seite, nicht doppelt
         if request.method == "POST" and g == group:
             forms_.append(GroupForm(g, request.POST))
         else:

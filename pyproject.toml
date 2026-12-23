@@ -1,7 +1,7 @@
 [project]
 name = "tachyon"
 version = "0.1.0"
-description = "Team-Weboberfläche für Ansible-Playbooks"
+description = "Web app for teams to run Ansible playbooks"
 authors = [{ name = "icloudal" }]
 requires-python = ">=3.13"
 

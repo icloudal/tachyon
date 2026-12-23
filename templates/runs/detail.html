@@ -41,6 +41,7 @@
   </div>
   <p id="log-more" class="log-more" data-hidden="{{ hidden_lines }}"{% if not hidden_lines %} hidden{% endif %}>{% blocktranslate with n=max_lines %}Gezeigt werden die letzten {{ n }} Zeilen.{% endblocktranslate %} <a href="{% url 'runs:download' project.slug run.pk %}">{% translate "Ganzen Output herunterladen" %}</a></p>
   <div id="log" class="log" data-max="{{ max_lines }}" data-tasks-url="{% url 'runs:tasks' project.slug run.pk %}" role="log" aria-live="polite">{% for n, text, cls in lines %}<div class="ln {{ cls }}" data-n="{{ n }}">{{ text }}</div>{% endfor %}</div>
+  {% if not run.is_final %}<p id="log-wait" class="log-wait" data-since="{% translate "läuft seit {t}" %}" data-hosts="{% translate "wartet auf {h}" %}" data-more="{% translate "und {n} weitere" %}" hidden><i class="spin" aria-hidden="true"></i><b></b> <span></span></p>{% endif %}
   <p class="log-empty">{% if run.output_deleted %}{% translate "Der Output wurde nach Ablauf der Aufbewahrungsfrist gelöscht" %}{% elif run.is_final %}{% translate "Dieser Job hat keinen Output" %}{% else %}{% translate "Warte auf Output" %}{% endif %}</p>
   {# Live-Ausgabe per WebSocket; das Skript schaltet bei Bedarf auf Polling (htmx) zurück #}
   <div id="poller"{% if not run.is_final or last < run.line_count %} data-live data-ws="/ws/projekte/{{ project.slug }}/laeufe/{{ run.pk }}/" data-lines-url="{% url 'runs:lines' project.slug run.pk %}" data-last="{{ last }}"{% endif %}></div>

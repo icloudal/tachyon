@@ -75,3 +75,22 @@ def test_many_hosts_problems_first_and_limited(tpl):  # noqa: F811
     )
     page = run.host_page()
     assert page["total"] == 600 and len(page["rows"]) == 500 and page["rows"][0].host == "h0599"
+
+
+def test_stop_works_when_the_worker_is_gone(project):
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from runs import tasks
+    from runs.models import Run
+
+    run = Run.objects.create(
+        project=project, template_name="T", mode="run", status="running", started_at=timezone.now()
+    )
+    Run.objects.filter(pk=run.pk).update(heartbeat_at=timezone.now(), cancel_requested=True)
+    assert tasks.stop_without_worker(run.pk) is False  # der Worker lebt und beendet den Job selbst
+    Run.objects.filter(pk=run.pk).update(heartbeat_at=timezone.now() - timedelta(seconds=60))
+    tasks.reap()
+    run.refresh_from_db()
+    assert run.status == "canceled" and run.finished_at

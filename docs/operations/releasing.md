@@ -39,7 +39,7 @@ Then open the pull request on GitHub. Try the branch locally with `scripts/wsl-s
 you are satisfied: **Merge pull request**, then **Delete branch**.
 
 A branch with a new database migration changes your local database. Create a backup under
-**Settings › Backup** before you try it.
+**Administration › Backups** before you try it.
 
 ## Publish a version
 

@@ -71,8 +71,6 @@ def test_login_animation_respects_reduced_motion(client, db):
     html = client.get(reverse("login")).content.decode()
     assert '<label for="id_username">' in html and '<label for="id_password">' in html
     css = (ROOT / "static" / "css" / "tachyon.css").read_text(encoding="utf-8")
-    block = css[css.index("@media (prefers-reduced-motion: reduce) {\n  .d1") :]
-    assert "opacity: 1; clip-path: none;" in block
     assert "* { transition: none !important; animation: none !important; }" in css
 
 
@@ -127,8 +125,7 @@ def test_icon_buttons_labelled_with_tooltip_and_delete_confirmed(client, django_
         for form in re.findall(r"<form[^>]*/(?:loeschen|entfernen)[^>]*>", html):
             assert "data-confirm=" in form, form
     html = client.get("/projekte/p/vorlagen/").content.decode()
-    assert ">Check-Mode<" not in html and ">Apply<" not in html
-    assert 'aria-label="Check-Mode"' in html and 'aria-label="Apply"' in html
+    assert 'aria-label="T starten"' in html
 
 
 @pytest.mark.django_db

@@ -7,6 +7,8 @@ from django.utils.translation import ngettext, pgettext
 from django.views.decorators.http import require_POST
 
 MAX_PINS = 8
+GROUPS = ("pins", "start", "project", "resources", "project-settings", "admin", "account", "system")
+OPEN = ("pins", "start", "project", "resources")  # am Anfang offen: die tägliche Arbeit
 
 
 def _item(key, label, icon, active, *args, badge=0, tone="", hint="") -> dict:
@@ -24,8 +26,8 @@ def _project_sections(app, url, ctx, alert_page) -> list[tuple]:
     }
     waiting_hint = ngettext("%(n)s offene Freigabe", "%(n)s offene Freigaben", waiting) % {"n": waiting}
     drift_hint = ngettext("%(n)s Job-Template mit Drift", "%(n)s Job-Templates mit Drift", drift) % {"n": drift}
-    members = app == "projects" and url in ("detail", "members", "member_remove")
     run = [
+        _item("projects:detail", _("Übersicht"), "folder", app == "projects" and url in ("detail", "edit"), slug),
         _item(
             "playbooks:list", _("Job-Templates"), "doc", app == "playbooks" or (app, url) == ("runs", "launch"), slug
         ),
@@ -62,7 +64,8 @@ def _project_sections(app, url, ctx, alert_page) -> list[tuple]:
         ),
     ]
     resources = [
-        _item("hosts:list", _("Hosts"), "monitor", app == "hosts", slug),
+        _item("hosts:list", _("Hosts"), "monitor", app == "hosts" and url != "patches", slug),
+        _item("hosts:patches", _("Updates"), "download", (app, url) == ("hosts", "patches"), slug),
         _item("inventories:list", _("Inventories"), "server", app == "inventories", slug),
         _item("repos:list", _("Repositories"), "git", app == "repos", slug),
         _item("credentials:list", _("Credentials"), "key", app == "credentials", slug),
@@ -70,7 +73,7 @@ def _project_sections(app, url, ctx, alert_page) -> list[tuple]:
     ]
     settings = [
         _item("board:board", "Kanban", "kanban", app == "board", slug),
-        _item("projects:detail", _("Mitglieder"), "users", members, slug),
+        _item("projects:members", _("Mitglieder"), "users", app == "projects" and url == "members", slug),
         _item("notifications:list", _("Benachrichtigungen"), "bell", app == "notifications" or alert_page, slug),
         _item("webhooks:list", _("Webhooks"), "plug", app == "webhooks", slug),
     ]
@@ -84,12 +87,13 @@ def _project_sections(app, url, ctx, alert_page) -> list[tuple]:
     ]
 
 
-def _admin_items(app, alerts) -> list[dict]:
+def _admin_items(app, alerts, backups) -> list[dict]:
     hint = ngettext("%(n)s Schwachstelle", "%(n)s Schwachstellen", alerts) % {"n": alerts}
+    backup_hint = ngettext("%(n)s Problem mit Backups", "%(n)s Probleme mit Backups", backups) % {"n": backups}
     return [
         _item("accounts:user_list", pgettext("Mehrzahl", "Benutzer"), "users", app == "accounts"),
         _item("teams:list", _("Teams"), "users", app == "teams"),
-        _item("backups:list", _("Backups"), "archive", app == "backups"),
+        _item("backups:list", _("Backups"), "archive", app == "backups", badge=backups, hint=backup_hint),
         _item("credtypes:list", _("Credential-Typen"), "key", app == "credtypes"),
         _item("runnerprofiles:list", _("Runner-Profile"), "server", app == "runnerprofiles"),
         _item("secretstores:list", _("Secret-Stores"), "lock", app == "secretstores"),
@@ -114,7 +118,13 @@ def build(request, ctx) -> list[dict]:
     if ctx.get("current_project"):
         sections += _project_sections(app, url, ctx, alert_page)
     if request.user.is_superuser:
-        sections.append(("admin", _("Administration"), _admin_items(app, ctx.get("components_alert") or 0)))
+        sections.append(
+            (
+                "admin",
+                _("Administration"),
+                _admin_items(app, ctx.get("components_alert") or 0, ctx.get("backups_alert") or 0),
+            )
+        )
     account = [
         _item("mfa:setup", _("Sicherheit"), "key", app == "mfa"),
         _item("api:tokens", _("API-Tokens"), "plug", app == "api"),
@@ -129,12 +139,11 @@ def build(request, ctx) -> list[dict]:
         found[key]["pinned"] = True
     sections.insert(0, ("pins", _("Angeheftet"), [found[k] for k in pins]))
 
+    chosen = request.user.nav_groups
+
     def is_open(key, items):
-        """Gleiche Regel wie in tachyon.js. Hier schon richtig, damit beim Laden nichts springt"""
-        if key == "pins" or (key == "start" and not pins):
-            return True
-        # Angeheftete Seiten stehen schon oben, ihre Gruppe bleibt darum zu
-        return any(i["active"] and not i.get("pinned") for i in items)
+        """Was jemand auf- oder zuklappt, bleibt so. Sonst: die tägliche Arbeit und die Gruppe der aktuellen Seite"""
+        return chosen.get(key, key in OPEN or any(i["active"] for i in items))
 
     return [{"key": k, "title": title, "items": items, "closed": not is_open(k, items)} for k, title, items in sections]
 
@@ -154,4 +163,17 @@ def pin(request):
         pins.append(key)
     user.nav_pins = pins
     user.save(update_fields=["nav_pins"])
+    return HttpResponse(status=204)
+
+
+@require_POST
+def group(request):
+    """Gruppe auf- oder zugeklappt: gilt auf jeder Seite und jedem Gerät"""
+    user, key = request.user, request.POST.get("key", "")
+    if not user.is_authenticated:
+        return HttpResponse(status=403)
+    if key not in GROUPS:
+        return HttpResponseBadRequest()
+    user.nav_groups = {**user.nav_groups, key: request.POST.get("open") == "1"}
+    user.save(update_fields=["nav_groups"])
     return HttpResponse(status=204)

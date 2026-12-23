@@ -21,6 +21,8 @@ from repos.models import Repository
 from runs.lint import start_lint
 from runs.models import Run
 from runs.service import start_run
+from systemconfig import runtime
+from systemconfig.models import ConfigValue
 
 user = get_user_model().objects.create_superuser("smoke", password=secrets.token_urlsafe(24))
 project = Project.objects.create(name="Smoke", slug="smoke")
@@ -75,7 +77,12 @@ if lint.status != Run.Status.SUCCESS or repo.lint_result.get("commit") != lint.c
     raise SystemExit(f"ansible-lint fehlgeschlagen: {lint.status} {lint.error}")
 print("ansible-lint:", repo.lint_result["total"], "Befunde")
 
-call_command("tachyon_backup")
+# So ruft es der CronJob auf, mit denselben Umgebungsvariablen. Er muss ein Backup erstellen
+ConfigValue.objects.update_or_create(key="TACHYON_BACKUP_TIME", defaults={"value": "00:00"})
+runtime.clear()
+call_command("tachyon_backup", "--if-due")
+if not service.list_backups():
+    raise SystemExit("Der CronJob erstellt kein Backup")
 name = service.list_backups()[0].name
 Project.objects.create(name="Nach dem Backup", slug="danach")
 call_command("tachyon_restore", name, "--yes")

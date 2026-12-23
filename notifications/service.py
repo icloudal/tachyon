@@ -261,7 +261,7 @@ def deliver(channel: Channel, msg: Message) -> bool:
         send(channel, msg)
     except Exception as exc:  # noqa: BLE001 (eine kaputte Meldung darf nichts anderes stören)
         Channel.objects.filter(pk=channel.pk).update(last_error=str(exc)[:500])
-        log.warning("Benachrichtigung %s fehlgeschlagen: %s", channel.pk, exc)
+        log.warning("Notification %s failed: %s", channel.pk, exc)
         return False
     Channel.objects.filter(pk=channel.pk).update(last_error="", last_sent_at=timezone.now())
     return True
@@ -297,6 +297,23 @@ def notify_started(run: Run) -> int:
 
 def notify_approval(step) -> int:
     return _notify(step.wrun.project_id, "approval", lambda: build_approval_message(step))
+
+
+def notify_backup(title, text: str) -> int:
+    """Fehler beim Backup, an alle Kanäle mit diesem Ereignis. title wird erst in der Sprache des Kanals übersetzt"""
+    sent = 0
+    base = settings.TACHYON_BASE_URL
+    for channel in Channel.objects.filter(enabled=True, on_backup=True):
+        with translation.override(channel.language):
+            msg = Message(
+                title=f"Tachyon: {title()}",
+                text=text,
+                url=f"{base}{reverse('backups:list')}" if base else "",
+                color="attention",
+                event="backup",
+            )
+        sent += deliver(channel, msg)
+    return sent
 
 
 def test_message(channel: Channel) -> Message:

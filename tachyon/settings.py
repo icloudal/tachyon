@@ -64,6 +64,7 @@ MIDDLEWARE = [
     "ui.middleware.RejectNulMiddleware",
     "ui.feedback.FeedbackMiddleware",
     "mfa.middleware.RequireSecondFactorMiddleware",
+    "ui.middleware.OldProjectNameMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
@@ -99,7 +100,9 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
+# Sprache der Quelltexte. Wer keine der Sprachen spricht (Browser, API), bekommt FALLBACK_LANGUAGE
 LANGUAGE_CODE = "de"
+FALLBACK_LANGUAGE = "en"
 # Deutsch ist die Ausgangssprache, die anderen kommen aus locale/<code>/LC_MESSAGES/django.po
 LANGUAGES = [
     ("de", "Deutsch"),
@@ -148,6 +151,8 @@ LOGGING = {
     "formatters": {"plain": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"}},
     "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "plain"}},
     "root": {"handlers": ["console"], "level": "INFO"},
+    # Diese Bibliotheken melden jeden Verbindungsschritt. Fehler zeigt Tachyon selbst, als kurze Meldung am Ziel
+    "loggers": {n: {"level": "CRITICAL"} for n in ("paramiko", "smbprotocol", "smbclient", "spnego", "botocore")},
 }
 if globals().get("TACHYON_LOG_DIR"):
     os.makedirs(TACHYON_LOG_DIR, mode=0o700, exist_ok=True)  # noqa: F821 (aus config.load)
@@ -207,6 +212,8 @@ CELERY_BEAT_SCHEDULE = {
     },
     # Alte Jobs und Outputs löschen (Einstellungen › Jobs, Standard: nie)
     "alte-jobs-taeglich": {"task": "runs.cleanup", "schedule": crontab(hour=3, minute=37)},
+    # Hosts der Inventories aus Repositories nachführen
+    "inventory-hosts": {"task": "inventories.hosts", "schedule": crontab(minute="11,41"), "options": {"expires": 900}},
     "komponenten-taeglich": {"task": "components.scan", "schedule": crontab(hour=6, minute=41)},
 }
 # Ob das tägliche Backup läuft, entscheidet der Task selbst (Einstellung «Tägliches Backup»)

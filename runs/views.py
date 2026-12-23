@@ -1,3 +1,5 @@
+import time
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -160,6 +162,9 @@ def cancel(request, run: Run) -> None:
         raise ValidationError(_("Der Job ist schon beendet"))
     Run.objects.filter(pk=run.pk).update(cancel_requested=True)
     record("run.cancel", actor=request.user, project=run.project, target=str(run.pk), request=request)
+    from runs.tasks import stop_without_worker
+
+    stop_without_worker(run.pk)
 
 
 def _get_run(request, slug, pk, action="view"):
@@ -250,7 +255,9 @@ def run_lines(request, slug, pk):
 def run_tasks(request, slug, pk):
     """Dauer pro Task in Sekunden, nach Zeilennummer der Überschrift"""
     _project, run = _get_run(request, slug, pk)
-    return JsonResponse({"tasks": run.task_seconds()})
+    started = run.timeline[-1][1] if run.timeline and not run.is_final else None
+    # Seit wann der letzte Task läuft: als Dauer, die Uhr des Browsers kann falsch gehen
+    return JsonResponse({"tasks": run.task_seconds(), "running": max(0, time.time() - started) if started else None})
 
 
 @login_required

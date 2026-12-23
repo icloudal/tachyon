@@ -16,8 +16,6 @@ from runs.models import Run
 
 from .models import Step, StepRun, Workflow, WorkflowRun
 
-DONE_OK = {StepRun.Status.SUCCESS, StepRun.Status.APPROVED}
-
 
 def check_startable(workflow: Workflow) -> list[Step]:
     """Alle Schritte prüfen, bevor etwas startet. Job-Templates laufen mit ihren Standardwerten"""

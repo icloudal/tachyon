@@ -6,11 +6,17 @@
   <div class="page-title">{% if editing %}<a class="crumb" href="{% if board %}{% url 'dashboards:show' board.pk %}{% else %}{% url 'home' %}{% endif %}">{% translate "Dashboards" %}</a><span class="sep">›</span><h1>{% if board %}{{ board.name }}{% elif overview %}{% translate "Übersicht" %}{% else %}{% translate "Neues Dashboard" %}{% endif %}</h1>{% else %}<h1>{% translate "Dashboards" %}</h1>{% endif %}</div>
   {% if not editing %}<button type="button" class="btn btn-act" id="dash-actions" aria-expanded="false" aria-label="{% translate "Zeitraum und Aktionen" %}">{% icon "menu" %}</button>
   <div class="head-actions" id="dash-head-actions">
+    {% if filter_projects %}<details class="range-pick proj-filter"><summary class="btn btn-md{% if focus %} on{% endif %}" data-tip="{% translate "Projekt" %}">{% if focus %}{% project_icon focus %}<span>{{ focus.name }}</span>{% else %}{% icon "folder" %}<span>{% translate "Alle Projekte" %}</span>{% endif %}</summary>
+      <nav class="range-form menu-list" aria-label="{% translate "Projekt" %}">{% if filter_projects|length > 10 %}<input type="search" data-filter=".proj-filter nav a" placeholder="{% translate "Filtern …" %}" aria-label="{% translate "Filtern" %}">{% endif %}
+        <a href="?projekt=alle"{% if not focus %} aria-current="true"{% endif %}><span class="tile">{% icon "folder" %}</span>{% translate "Alle Projekte" %}</a>
+        {% for p in filter_projects %}<a href="?projekt={{ p.slug }}"{% if p.pk == focus.pk %} aria-current="true"{% endif %}>{% project_icon p %}{{ p.name }}</a>{% endfor %}</nav></details>{% endif %}
     {% include "ui/_range.html" %}
     {% if board and board.user_id != request.user.pk %}<form method="post" action="{% url 'dashboards:set_home' board.pk %}">{% csrf_token %}{% if board.pk != home_id %}<input type="hidden" name="on" value="1">{% endif %}<button type="submit" class="btn btn-md{% if board.pk == home_id %} on{% endif %}" aria-pressed="{% if board.pk == home_id %}true{% else %}false{% endif %}">{% icon "home" %}{% translate "Startseite" %}</button></form>{% endif %}
     {% if has_slides %}<button type="button" class="btn btn-md btn-icon" data-tv="pause" aria-label="{% translate "Diashow: Dashboards nacheinander zeigen" %}" data-tip="{% translate "Diashow: Dashboards nacheinander zeigen" %}">{% icon "play" %}{% icon "pause" %}</button>{% endif %}
     <button type="button" class="btn btn-md btn-icon" id="dash-tv" data-tv="on" aria-label="{% translate "Vollbild für einen Wandbildschirm (Esc beendet)" %}" data-tip="{% translate "Vollbild für einen Wandbildschirm (Esc beendet)" %}">{% icon "maximize" %}</button>
-    {% if board %}<a class="btn btn-act btn-md" href="{% url 'dashboards:export' board.pk %}" download aria-label="{% translate "Dashboard als Datei herunterladen (JSON)" %}" data-tip="{% translate "Dashboard als Datei herunterladen (JSON)" %}">{% icon "download" %}</a>{% endif %}
+    <details class="range-pick"><summary class="btn btn-act btn-md" aria-label="{% translate "Herunterladen" %}" data-tip="{% translate "Herunterladen" %}">{% icon "download" %}</summary>
+      <div class="range-form menu-list"><a href="{% if board %}{% url 'dashboards:csv' board.pk %}{% else %}{% url 'dashboards:csv_standard' %}{% endif %}?{{ request.GET.urlencode }}" download>{% translate "Daten aller Diagramme (CSV)" %}</a>{% if board %}<a href="{% url 'dashboards:export' board.pk %}" download>{% translate "Aufbau zum Weitergeben (JSON)" %}</a>{% endif %}</div>
+    </details>
     {% if may_edit_board %}<a class="btn btn-act btn-md" href="{% if board %}{% url 'dashboards:edit' board.pk %}{% else %}{% url 'dashboards:create' %}?uebersicht=1{% endif %}" aria-label="{% translate "Anpassen" %}" data-tip="{% translate "Anpassen" %}">{% icon "edit" %}</a>{% endif %}
   </div>{% endif %}
 </div>
@@ -28,6 +34,7 @@
     <a class="dash-tab-new" href="{% url 'dashboards:create' %}" aria-label="{% translate "Neues Dashboard" %}" title="{% translate "Neues Dashboard" %}">{% icon "plus" %}</a>
   </nav>
   <div class="dash-tv-tools">
+    {% if focus %}<span class="tv-project">{% project_icon focus %}{{ focus.name }}</span>{% endif %}
     {% if has_slides %}<label class="dash-tv-secs">{% translate "Dauer pro Dashboard" %}<select data-native data-tv-secs><option value="0">{% translate "Wie eingestellt" %}</option>{% for n in slide_seconds %}<option value="{{ n }}">{{ n }} s</option>{% endfor %}</select></label>{% endif %}
     {% if has_slides %}<button type="button" class="btn btn-small btn-icon" data-tv="pause" aria-label="{% translate "Diashow anhalten oder fortsetzen (Leertaste)" %}" title="{% translate "Diashow anhalten oder fortsetzen (Leertaste)" %}">{% icon "play" %}{% icon "pause" %}</button>{% endif %}
     <button type="button" class="btn btn-small btn-icon" data-tv="off" aria-label="{% translate "Vollbild beenden (Esc)" %}" title="{% translate "Vollbild beenden (Esc)" %}">{% icon "minimize" %}</button>
@@ -45,14 +52,7 @@
       <form method="post" action="{% url 'onboarding_hide' %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-icon" aria-label="{% translate "Ausblenden" %}" data-tip="{% translate "Ausblenden" %}">{% icon "x" %}</button></form>
     </div>
   </div>
-  <progress class="onb-bar" max="{{ onboarding.total }}" value="{{ onboarding.done }}" aria-label="{% translate "Fortschritt" %}"></progress>
-  <ol class="onb-steps">{% for st in onboarding.steps %}
-    <li class="onb-step{% if st.done %} is-done{% elif st.key == onboarding.current %} is-current{% endif %}">
-      <span class="onb-num">{% if st.done %}{% icon "check" %}{% else %}{{ forloop.counter }}{% endif %}</span>
-      <div class="onb-text"><b>{{ st.title }}</b><small>{{ st.text }}</small></div>
-      {% if not st.done and st.url %}<a class="btn btn-small{% if st.key == onboarding.current %} btn-primary{% endif %}" href="{{ st.url }}">{{ st.action }}</a>{% endif %}
-    </li>{% endfor %}
-  </ol>
+  {% include "ui/_steps.html" with steps=onboarding only %}
 </section>
 {% endif %}
 {% if not project_count and not onboarding %}

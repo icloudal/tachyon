@@ -8,6 +8,7 @@ from django.db import transaction
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.text import slugify
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_GET, require_POST
@@ -38,6 +39,20 @@ def pick_range(request, preset=""):
         if request.session.get(SESSION_RANGE) != value:
             request.session[SESSION_RANGE] = value
     return rng, error
+
+
+def pick_project(request):
+    """Projektfilter: aus der Adresse (?projekt=kurzname oder alle), sonst die letzte Wahl der Person"""
+    user, slug = request.user, request.GET.get("projekt", "")
+    projects = visible_projects(user)
+    if slug:
+        project = projects.filter(slug=slug).first()
+        # Wie beim Zeitraum: nur eine Änderung speichern
+        if (project or slug == "alle") and user.dashboard_project_id != (project.pk if project else None):
+            user.dashboard_project = project
+            user.save(update_fields=["dashboard_project"])
+        return project
+    return projects.filter(pk=user.dashboard_project_id).first() if user.dashboard_project_id else None
 
 
 class DashboardForm(forms.ModelForm):
@@ -83,7 +98,8 @@ def _overview(user) -> Dashboard | None:
 def _page(request, board, *, layout=None, editing=False, form=None, status=200, overview=False):
     user = request.user
     rng, range_error = pick_range(request, board.period if board else "")
-    builder = Builder(user, rng)
+    focus = None if editing else pick_project(request)
+    builder = Builder(user, rng, focus)
     # Die eigene Übersicht zuerst, an der Stelle der mitgelieferten
     boards = sorted(
         visible_to(user).select_related("user").order_by("name", "pk"),
@@ -124,6 +140,8 @@ def _page(request, board, *, layout=None, editing=False, form=None, status=200, 
             },
             "all_projects": builder.projects if editing else [],
             "project_count": len(builder.projects),
+            "filter_projects": builder.projects if not editing and len(builder.projects) > 1 else [],
+            "focus": focus,
             "may_create": user.is_active and (user.is_staff or user.is_superuser),
             "rng": rng,
             "range_error": range_error,
@@ -334,16 +352,20 @@ def widget(request):
 
 @login_required
 @require_GET
-def widget_csv(request):
-    """Die Daten eines Diagramms als CSV, mit demselben Zeitraum wie auf der Seite"""
-    item = clean_widget(
-        {"type": "chart", "project": request.GET.get("project", ""), "opts": _json(request.GET.get("opts"))}
-    )
-    f = jobs.read(request.GET)
-    if "from" not in f or "to" not in f or not 0 < f["to"] - f["from"] <= timerange.MAX_DAYS * 86400 * 2:
-        return HttpResponseBadRequest()
-    start, end = jobs._time(f["from"]), jobs._time(f["to"])
-    rng = timerange.Range(timerange.CUSTOM, start, end, start.date(), end.date())
-    c = Builder(request.user, rng).build(item)["x"].get("c", {})
-    data = c.get("data") or {"head": [], "rows": []}
-    return jobs.csv_response([data["head"], *data["rows"]], "dashboard")
+def data_csv(request, pk=None):
+    """Alle Diagramme eines Dashboards in einer Datei, mit dem gewählten Zeitraum: Titel, Spalten, Werte, Leerzeile"""
+    board = _visible(request, pk) if pk else _overview(request.user)
+    rng, _error = pick_range(request, board.period if board else "")
+    items = [clean_widget(i) for i in (board.layout if board else catalog.standard())]
+    rows = []
+    focus = pick_project(request)
+    for w in Builder(request.user, rng, focus).build_all([i for i in items if i["type"] == "chart"]):
+        data = w["x"].get("c", {}).get("data")
+        if data:
+            title = " · ".join(
+                str(t)
+                for t in (w["heading"], w["project_name"] or (focus.name if focus else ""), w["period_label"])
+                if t
+            )
+            rows += [[title], data["head"], *data["rows"], []]
+    return jobs.csv_response(rows, slugify(board.name) if board else "dashboard")

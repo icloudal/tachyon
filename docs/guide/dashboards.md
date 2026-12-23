@@ -7,6 +7,11 @@
   <img src="../assets/board-patch-day.png" alt="Dashboard for a patch day" width="49%">
 </p>
 
+## Overview of a project
+
+Every project has its own start page under **Run › Overview**: its size, jobs, failures, drift, approvals, next schedules and open
+cards. A new project shows the steps up to the first job there instead.
+
 ## Create one
 
 Click **+** next to the tabs. Choose a template, for example **Errors** or **Wall screen**, start with an empty one or load a
@@ -39,21 +44,24 @@ colors, line shape, fill and legend.
 ## Use it
 
 - A click on a bar, a line or a number opens the jobs behind it.
-- The download button of a chart gives you its data as CSV.
-- A short list shows "3 more" when there is no room. A click shows all rows.
+- **All projects** at the top shows the whole dashboard for one project. Tachyon remembers your choice. A widget with its own
+  project keeps it.
+- The download button at the top saves the data of all charts in one CSV file, for the period you see.
+- Long tables scroll inside the widget, the column titles stay in place. Rankings, and everything on a wall display, show
+  as many rows as fit and say how many more there are.
 
 ## Share
 
 Under **Settings**, choose a project or a team. **Others may edit** allows changes. Everyone only sees data of projects they
 are a member of, even in a shared dashboard.
 
-The download button in the header saves the dashboard as a file, to pass it on or keep it.
+The download button at the top also saves the layout as a file (JSON), to pass it on or keep it.
 
 ## Wall display
 
 The full screen button hides everything but the widgets. The play button shows your dashboards one after another. For each
-one you decide under **In the slideshow** how long it stays, or whether it is left out. Keys: arrow keys to switch, space to
-pause, Esc to leave.
+one you decide under **In the slideshow** how long it stays, or whether it is left out. Moving the mouse holds the current
+dashboard for a moment. Keys: arrow keys to switch, space to pause, Esc to leave.
 
 To start directly in this view, add `?tv=slides` to the address, and `&sek=20` for 20 seconds each.
 

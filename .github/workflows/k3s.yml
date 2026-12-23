@@ -1,5 +1,5 @@
-# Installiert Tachyon in einem echten k3s auf dem GitHub-Runner: Images bauen, Helm-Chart installieren, einen Job im
-# eigenen Pod ausführen, Backup einspielen, Netzwerkregeln prüfen
+# Installs Tachyon in a real k3s on the GitHub runner: build images, install the Helm chart, run a job in its own pod,
+# restore a backup, check the network rules
 name: k3s
 
 on:
@@ -63,7 +63,7 @@ jobs:
           kubectl -n tachyon exec deploy/tachyon-web -- env SMOKE_TOKEN="$SMOKE_TOKEN" SMOKE_URL="$SMOKE_URL" \
             SMOKE_BRANCH="$SMOKE_BRANCH" python manage.py shell -c "$(cat deploy/ci/smoke.py)" | tee /tmp/smoke.txt
           grep -q "SMOKE OK" /tmp/smoke.txt
-          # Nach dem Job bleiben weder Pod noch Secret mit Zugangsdaten zurück
+          # After the job neither the pod nor the secret with credentials is left
           sleep 10
           [ -z "$(kubectl -n tachyon-runs get secrets -l app.kubernetes.io/name=tachyon-run -o name)" ]
       - name: Job pods cannot reach the database

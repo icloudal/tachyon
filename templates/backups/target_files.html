@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load backups ui i18n %}
+{% block title %}{{ t.name }}{% endblock %}
+{% block content %}
+<div class="page-title"><a class="crumb" href="{% url 'backups:list' %}">{% translate "Backups" %}</a><span class="sep">›</span><h1>{{ t.name }}</h1>{% target_icon t.kind %}</div>
+{% if error %}<p class="result result-fail">{{ error }}</p>{% endif %}
+<section class="card">
+  <div class="card-head"><h2>{% translate "Backups am Ziel" %}{% info _("Ein geholtes Backup liegt danach unter «Gespeicherte Backups» und lässt sich dort wiederherstellen. Nötig ist derselbe TACHYON_ENCRYPTION_KEYS") %}</h2><span class="muted mono">{{ t.place }}</span></div>
+  {% if files %}<table class="table">
+    <thead><tr><th>{% translate "Backup" %}</th><th class="right">{% translate "Grösse" %}</th><th class="c">{% translate "Aktion" %}</th></tr></thead>
+    <tbody>{% for f in files %}<tr>
+      <td class="mono">{{ f.name }}</td>
+      <td class="right num nowrap" data-sort="{{ f.size }}">{{ f.size|filesizeformat }}</td>
+      <td class="c">{% if f.here %}<span class="muted">{% translate "Auf dem Server" %}</span>{% else %}<div class="row-actions"><form method="post" action="{% url 'backups:target_fetch' t.pk f.name %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-icon" aria-label="{% translate "Zurückholen" %}" data-tip="{% translate "Zurückholen" %}">{% icon "download" %}</button></form></div>{% endif %}</td>
+    </tr>{% endfor %}</tbody>
+  </table>{% elif not error %}<p class="note">{% translate "Noch keine Backups" %}</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,9 +1,9 @@
 {% load ui i18n %}{% if x.fix_first %}<table class="table dash-table" data-nosort>
-  <thead><tr><th class="c">{% translate "Status" %}</th><th>{% translate "Job" %}</th><th>{% translate "Projekt" %}</th><th class="opt">{% translate "Gestartet" %}</th></tr></thead>
+  <thead><tr><th class="c">{% translate "Status" %}</th><th>{% translate "Job" %}</th><th class="w-proj">{% translate "Projekt" %}</th><th class="opt">{% translate "Gestartet" %}</th></tr></thead>
   <tbody>{% for r in x.fix_first %}<tr>
     <td class="c">{% status_icon r.status r.get_status_display %}</td>
     <td><a href="{% url 'runs:detail' r.project.slug r.pk %}">#{{ r.pk }} {{ r.template_name }}</a>{% if r.hint %}<p class="fix-hint">{{ r.hint }}</p>{% endif %}</td>
-    <td class="muted">{{ r.project.name }}</td>
+    <td class="muted w-proj">{{ r.project.name }}</td>
     <td class="muted nowrap opt" data-tip="{{ r.created_at|date:'d.m.Y H:i' }}">{{ r.created_at|ago }}</td>
   </tr>{% endfor %}</tbody>
 </table>{% else %}<p class="empty-ok">{% status_icon "success" _("Alles in Ordnung") %}{% translate "Keine fehlgeschlagenen Job-Templates im Zeitraum" %}</p>{% endif %}

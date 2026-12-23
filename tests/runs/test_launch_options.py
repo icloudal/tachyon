@@ -103,13 +103,13 @@ def test_launch_form_limited_for_runner(client, tpl, runner_user):  # noqa: F811
     html = client.get(reverse("runs:launch", args=["web", tpl.pk])).content.decode()
     assert 'name="extra_vars"' not in html and 'name="verbosity"' not in html
     html = client.get(reverse("playbooks:list", args=["web"])).content.decode()
-    assert "Mit Optionen starten" not in html
+    assert "data-start=" in html and "data-options" not in html
 
 
 def test_editor_sees_options_button(client, tpl, editor):  # noqa: F811
     client.login(username="editor", password=PW)
     html = client.get(reverse("playbooks:list", args=["web"])).content.decode()
-    assert "Mit Optionen starten" in html
+    assert "data-options" in html
 
 
 def test_api_options(client, tpl, editor):  # noqa: F811
@@ -155,8 +155,8 @@ def test_password_answers_are_masked(tpl, runner_user):  # noqa: F811
     assert "Geheim-1234" in build_spec(run)["secrets"]
 
 
-def test_template_with_prompt_same_buttons_mode_asked_once(client, tpl, editor):  # noqa: F811
-    """Mit Fragen beim Start: dieselben Knöpfe wie ohne; der gewählte Modus steht im Formular fest"""
+def test_template_with_prompt_leads_to_the_questions(client, tpl, editor):  # noqa: F811
+    """Mit Fragen beim Start: der Startknopf führt direkt auf die Seite mit den Fragen, dort steht auch der Modus"""
     from django.urls import reverse
 
     tpl.ask_limit = True
@@ -164,8 +164,8 @@ def test_template_with_prompt_same_buttons_mode_asked_once(client, tpl, editor):
     client.force_login(editor)
     html = client.get(reverse("playbooks:list", args=["web"])).content.decode()
     launch = reverse("runs:launch", args=["web", tpl.pk])
-    assert f"{launch}?mode=check" in html and f"{launch}?mode=run" in html
-    form = client.get(launch + "?mode=run").content.decode()
+    assert f'href="{launch}"' in html and "data-start=" not in html
+    form = client.get(launch + "?mode=run").content.decode().split("<main", 1)[1]
     assert 'name="mode" value="run"' in form and 'type="radio"' not in form and "Mit Apply starten" in form
-    free = client.get(launch).content.decode()  # «Mit Optionen»: Modus wählbar
+    free = client.get(launch).content.decode().split("<main", 1)[1]  # «Mit Optionen»: Modus wählbar
     assert 'type="radio" name="mode" value="check" checked' in free

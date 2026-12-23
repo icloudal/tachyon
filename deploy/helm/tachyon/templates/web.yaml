@@ -20,7 +20,7 @@ spec:
       automountServiceAccountToken: false
       securityContext: {{- include "tachyon.podSecurity" . | nindent 8 }}
       {{- if .Values.web.spread }}
-      # Kopien möglichst auf verschiedene Knoten verteilen (braucht ein Backup-Volume mit ReadWriteMany)
+      # Spread copies across nodes if possible (needs a backup volume with ReadWriteMany)
       affinity:
         podAntiAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
@@ -59,7 +59,7 @@ spec:
       volumes:
         - {name: tmp, emptyDir: {medium: Memory, sizeLimit: 512Mi}}
         {{- if .Values.postgres.backup.enabled }}
-        # ReadWriteOnce: Web-Pods und Backup-Job müssen auf demselben Knoten laufen (k3s mit einem Knoten)
+        # ReadWriteOnce: web pods and backup job must run on the same node (k3s with one node)
         - {name: backups, persistentVolumeClaim: {claimName: tachyon-backups}}
         {{- end }}
         {{- if .Values.secretStores.caConfigMap }}

@@ -1,4 +1,4 @@
-# Datenbank-Migration bei jeder Installation und jedem Update
+# Database migration for every installation and update
 apiVersion: batch/v1
 kind: Job
 metadata:

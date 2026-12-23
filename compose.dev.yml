@@ -1,4 +1,4 @@
-# Nur für die Entwicklung auf dem eigenen Rechner. Ports nur auf 127.0.0.1, nie im Netz
+# Only for development on your own computer. Ports only on 127.0.0.1, never on the network
 # Start: docker compose -f compose.dev.yml --env-file .env up -d
 services:
   db:

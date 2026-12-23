@@ -76,6 +76,25 @@ def test_browser_language(client, db, code, text):
     assert f'<html lang="{code}">' in html and text in html
 
 
+def test_unknown_browser_language_gets_english(client, db, settings):
+    settings.FALLBACK_LANGUAGE = "en"
+    for header in ({}, {"HTTP_ACCEPT_LANGUAGE": "pl,xx;q=0.5"}, {"HTTP_ACCEPT_LANGUAGE": "*"}):
+        assert '<html lang="en">' in client.get(reverse("login"), **header).content.decode()
+        assert client.get("/api/v1/me", **header).json() == {"error": "Token missing or invalid"}
+    assert '<html lang="de">' in client.get(reverse("login"), HTTP_ACCEPT_LANGUAGE="de-CH").content.decode()
+
+
+def test_first_visit_keeps_browser_language_for_jobs(client, user):
+    """Ohne Wahl im Profil gilt die Sprache des Browsers, auch später im Job und in E-Mails"""
+    client.login(username="ana", password=PW)
+    client.get(reverse("home"))
+    user.refresh_from_db()
+    assert user.language == ""
+    client.get(reverse("home"), HTTP_ACCEPT_LANGUAGE="fr-CH,fr;q=0.9")
+    user.refresh_from_db()
+    assert user.language == "fr"
+
+
 def test_switch_sets_cookie_and_profile(client, user):
     client.login(username="ana", password=PW)
     r = client.post(reverse("set_language"), {"language": "es", "next": "/projekte/"})

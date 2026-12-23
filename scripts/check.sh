@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Alle Prüfungen: Stil, Sicherheit, Abhängigkeiten, Tests
+# All checks: style, security, dependencies, tests
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ruff check .

@@ -4,16 +4,18 @@
 <div class="page-head">
   <div><div class="page-title"><a class="crumb" href="{% url 'home' %}">{% translate "Start" %}</a><span class="sep">›</span><h1>{% translate "Projekte" %}</h1></div>
   <p class="lead">{% translate "Jedes Projekt hat eigene Mitglieder, Rollen und Credentials" %}</p></div>
-  {% if may_create %}<a class="btn btn-primary" href="{% url 'projects:create' %}">{% icon "plus" %}{% translate "Neues Projekt" %}</a>{% endif %}
+  <div class="head-actions">{% if cards|length > 5 %}<label class="search-box">{% icon "search" %}<input type="search" data-filter=".proj-card" placeholder="{% translate "Projekte durchsuchen" %}" aria-label="{% translate "Projekte durchsuchen" %}"></label>{% endif %}
+  {% if may_create %}<a class="btn btn-primary" href="{% url 'projects:create' %}">{% icon "plus" %}{% translate "Neues Projekt" %}</a>{% endif %}</div>
 </div>
-<section class="card">
-  {% if projects %}
-  <table class="table">
-    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Kurzname" %}</th><th>{% translate "Beschreibung" %}</th></tr></thead>
-    <tbody>{% for p in projects %}<tr><td><a href="{% url 'projects:detail' p.slug %}">{{ p.name }}</a></td><td class="mono muted">{{ p.slug }}</td><td class="muted">{{ p.description|truncatechars:90 }}</td></tr>{% endfor %}</tbody>
-  </table>
-  {% else %}
+{% if cards %}
+<div class="proj-cards">{% for c in cards %}<article class="card proj-card">
+  <header>{% project_icon c.p %}
+    <div><h2><a href="{% url 'projects:detail' c.p.slug %}">{{ c.p.name }}</a></h2><p>{% blocktranslate count n=c.hosts %}{{ n }} Host{% plural %}{{ n }} Hosts{% endblocktranslate %} · {% blocktranslate count n=c.templates %}{{ n }} Job-Template{% plural %}{{ n }} Job-Templates{% endblocktranslate %}</p></div></header>
+  {% if c.p.description %}<p class="proj-text">{{ c.p.description }}</p>{% endif %}
+  <footer>{% if c.last %}<a href="{% url 'runs:detail' c.p.slug c.last.pk %}">{% status_icon c.last.status c.last.get_status_display %}<span>{{ c.last.template_name }}</span></a><time data-tip="{{ c.last.created_at|date:"d.m.Y H:i" }}">{{ c.last.created_at|ago }}</time>{% else %}<span>{% translate "Noch keine Jobs" %}</span>{% endif %}</footer>
+</article>{% endfor %}</div>
+<p class="card empty" data-filter-empty hidden>{% translate "Nichts gefunden" %}</p>
+{% else %}<section class="card">
   {% url 'projects:create' as empty_url %}{% if may_create %}{% include "ui/_empty.html" with icon="folder" title=_("Noch keine Projekte") text=_("Ein Projekt pro Team oder Kunde. Wer nicht Mitglied ist, sieht nichts davon") url=empty_url label=_("Neues Projekt") only %}{% else %}{% include "ui/_empty.html" with icon="folder" title=_("Noch keine Projekte") text=_("Ein Projekt pro Team oder Kunde. Wer nicht Mitglied ist, sieht nichts davon") only %}{% endif %}
-  {% endif %}
-</section>
+</section>{% endif %}
 {% endblock %}

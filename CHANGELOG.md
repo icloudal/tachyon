@@ -9,7 +9,7 @@ First public version.
 
 ### Added
 
-- **Jobs:** job templates for playbooks and single roles, check mode and apply, live output with search and colored diffs,
+- **Jobs:** job templates for playbooks and single roles, with the tags and host order of the chosen playbook, check mode and apply, live output with search and colored diffs,
   causes of failure, rerun on failed hosts, comparison of two jobs, surveys, ad hoc commands
 - **Repositories:** any Git server over HTTPS or SSH, submodules and Git LFS, a view of playbooks and roles with checks,
   ansible-lint, collections and roles from `requirements.yml`
@@ -17,13 +17,16 @@ First public version.
 - **Windows:** credentials for WinRM, target system per job template, a warning for roles that do not fit
 - **Automation:** schedules without cron syntax and with a week calendar, maintenance windows, drift detection, workflows
   with approval, webhooks from GitLab and Azure DevOps, provisioning callback, REST API
-- **Overview:** dashboards with widgets, chart builder, sharing, alerts and wall display; hosts with history and facts;
+- **Overview:** a start page and an own symbol or picture for every project, dashboards with widgets and a project filter, chart builder, sharing, alerts and wall display; hosts with history and facts;
   Kanban board per project; global search
 - **Notifications:** e-mail, Microsoft Teams, Slack, Mattermost, webhook and browser
 - **Access:** projects with four roles, teams, single sign-on (OpenID Connect), LDAP and Active Directory, mandatory second
   factor with authenticator app or security key, API tokens
 - **Secrets:** encrypted storage, HashiCorp Vault, OpenBao and Azure Key Vault, custom credential types
-- **Operation:** Helm chart for k3s, settings in the browser, encrypted backups with restore, audit log with export,
+- **Operation:** Helm chart for k3s, settings in the browser, encrypted backups with restore and copies to
+  S3, Cloudflare R2, Azure, SFTP and SMB, audit log with export,
   check of installed components for vulnerabilities, Prometheus metrics, runner profiles
+- **Updates:** last update, pending reboots and outdated hosts per project; hints about duplicate code and unused files in a
+  repository; job templates as a file from one project to another
 - **Interface:** eight languages, light and dark, for desktop, tablet and phone, usable by keyboard
 - **Documentation:** user guide, installation, configuration, architecture, REST API and a live demo

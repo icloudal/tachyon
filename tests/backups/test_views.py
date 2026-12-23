@@ -34,7 +34,7 @@ def test_create_list_download_delete(client, admin):
     assert r.status_code == 302
     b = service.list_backups()[0]
     html = client.get(reverse("backups:list")).content.decode()
-    assert b.name in html and "manuell" in html
+    assert b.name in html and "Manuell" in html
     d = client.get(reverse("backups:download", args=[b.name]))
     assert d.status_code == 200 and d["Content-Disposition"].endswith(f'"{b.name}"')
     assert b"".join(d.streaming_content).startswith(service.MAGIC)
@@ -60,6 +60,7 @@ def test_restore_requires_password_and_confirmation(client, admin, monkeypatch):
     assert calls == []
     r = client.post(url, {"password": PW, "confirm": "WIEDERHERSTELLEN"})
     assert r.status_code == 302 and calls == [name]
+    assert "wiederhergestellt. Bitte neu anmelden" in client.get(r["Location"]).content.decode()
     assert AuditEvent.objects.filter(action="backup.restored").exists()
 
 
@@ -105,6 +106,8 @@ def test_backup_plan_editable_on_backups_page(client, admin):
 
     html = client.get(reverse("backups:list")).content.decode()
     assert 'name="TACHYON_BACKUP_TIME"' in html and 'type="time"' in html
+    # und nur dort: in den Einstellungen steht es nicht noch einmal
+    assert "TACHYON_BACKUP_TIME" not in client.get(reverse("systemconfig:settings")).content.decode()
     # das eingebettete Formular sendet an die Einstellungen, nicht an die Backup-Seite (dort nur GET)
     assert f'action="{reverse("systemconfig:settings")}"' in html
     session = client.session

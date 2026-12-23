@@ -31,10 +31,21 @@
 
 ## Why Tachyon
 
-- **Isolated.** Every job runs in its own short-lived container and cannot reach the database or other jobs.
-- **Traceable.** Every job records the commit it ran. Every action is in an audit log that cannot be changed.
-- **Secure.** A second factor is mandatory. Credentials are encrypted and masked in the output.
-- **Easy to start.** Every field has a short help text, and every job can first run in check mode, which changes nothing.
+Known security holes are attacked within days of becoming public, and AI is making that time even shorter, warns the
+[UK's National Cyber Security Centre](https://www.ncsc.gov.uk/news/ai-to-2027-threat-assessment). Patching now and then,
+with scripts on one laptop, no longer keeps up. Tachyon turns patching and hardening into a routine for the whole team.
+
+| You want to know or do | Tachyon |
+|---|---|
+| **Which servers are behind?** | One page with the last update and pending reboot of every host you patch with Tachyon |
+| **Patch without surprises** | Check mode first, then server by server, inside a maintenance window, with an approval if you like |
+| **Stay hardened** | Drift detection reports servers that no longer match your playbook |
+| **Notice problems early** | Dashboards for all projects, alerts by e-mail, Teams, Slack or Mattermost |
+| **Prove what happened** | An audit log that cannot be changed, and the exact commit of every job |
+| **Keep the tool itself safe** | Mandatory second factor, encrypted credentials, an isolated container per job, daily check for vulnerable components |
+
+Tachyon does not replace a firewall, a virus scanner or a backup of your servers. It runs your playbooks: what they do not
+cover, it does not patch.
 
 ## See it in action
 
@@ -62,6 +73,7 @@
 | **Schedules** | Week calendar, maintenance windows, and drift detection for servers that no longer match the playbook |
 | **Dashboards** | More than 50 widgets, shared with a project or team, with alerts and a view for wall displays |
 | **Kanban board** | Tasks and improvements per project. A failed job becomes a card with one click |
+| **Backups** | Encrypted, every night, with copies to S3, Cloudflare R2, Azure, SFTP or SMB |
 | **Teams and roles** | Viewer, Operator, Maintainer and Owner per project, also from groups in Entra ID, Keycloak or LDAP |
 | **Integrations** | REST API, webhooks from GitLab and Azure DevOps, messages to Teams, Slack, Mattermost and e-mail, secrets from Vault, OpenBao or Azure Key Vault |
 
@@ -106,8 +118,10 @@ Next: [your first job](docs/guide/first-job.md).
 Tachyon runs on **k3s** and is installed with a Helm chart. One server with 4 CPU cores and 8 GB of memory is enough for a
 team.
 
-- [Installation on Debian 13](docs/operations/installation-k3s-debian13.md) ([German](docs/betrieb/installation-k3s-debian13.md))
+- [Installation on Debian 13](docs/operations/installation-k3s-debian13.md)
+- [Learning lab in WSL](docs/operations/k3s-lab-wsl.md): the same setup on your own computer
 - [Configuration](docs/operations/configuration.md): single sign-on, e-mail, webhooks, secret stores, monitoring
+- [Backups, retention and logs](docs/operations/backups.md): what is saved, for how long, and how to restore
 - [Architecture](docs/architecture.md): components, the path of a job, data model
 
 ## Contributing

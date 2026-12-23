@@ -2,8 +2,7 @@ from datetime import timedelta
 
 from django.utils import timezone
 
-from projects.models import Project
-from projects.permissions import can
+from projects.permissions import can, find
 from tachyon import branding
 
 
@@ -26,7 +25,7 @@ def current_project(request):
         slug = request.session.get(LAST_PROJECT)
     if not slug:
         return {"current_project": None}
-    project = Project.objects.filter(slug=slug).first()
+    project = find(slug)
     if project is None or not can(request.user, project, "view"):
         if not from_url and hasattr(request, "session"):
             request.session.pop(LAST_PROJECT, None)
@@ -64,7 +63,9 @@ def nav_state(request):
     }
     user = getattr(request, "user", None)
     if user is not None and user.is_authenticated and user.is_superuser:
+        from backups.models import problem_count
         from components.models import unseen_count
 
         data["components_alert"] = unseen_count(user)
+        data["backups_alert"] = problem_count()
     return data

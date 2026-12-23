@@ -1,3 +1,5 @@
+import re
+
 import pytest
 from django.urls import reverse
 
@@ -223,14 +225,15 @@ def _forms(html):
     return re.findall(r"<form\b[^>]*>.*?</form>", html, flags=re.S)
 
 
-def test_apply_needs_confirmation_check_mode_not(client, tpl, runner_user):
+def test_one_start_button_with_check_mode_preselected(client, tpl, runner_user):
     client.login(username="runner", password=PW)
     html = client.get(reverse("playbooks:list", args=["web"])).content.decode()
-    forms = _forms(html)
-    apply_form = next(f for f in forms if 'value="run"' in f)
-    check_form = next(f for f in forms if 'value="check"' in f)
-    assert "data-confirm=" in apply_form and 'data-confirm-ok="Apply"' in apply_form
-    assert "data-confirm" not in check_form
+    assert html.count(f'data-start="{reverse("runs:start", args=["web", tpl.pk])}"') == 1
+    dialog = html[html.index('id="start-dialog"') :]
+    assert re.findall(r'name="mode" value="(\w+)"( checked)?', dialog[: dialog.index("</dialog>")]) == [
+        ("check", " checked"),
+        ("run", ""),
+    ]
 
 
 def test_stop_and_apply_rerun_need_confirmation(client, tpl, runner_user):

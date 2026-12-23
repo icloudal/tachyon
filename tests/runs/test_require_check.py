@@ -76,10 +76,10 @@ def test_off_by_default(tpl, runner_user):  # noqa: F811
 def test_list_shows_lock(client, gated, runner_user):  # noqa: F811
     client.login(username="runner", password=PW)
     html = client.get(reverse("playbooks:list", args=["web"])).content.decode()
-    assert "Zuerst im Check-Mode" in html
+    assert " data-locked aria-label" in html
     check_run(gated)
     html = client.get(reverse("playbooks:list", args=["web"])).content.decode()
-    assert "Zuerst im Check-Mode" not in html
+    assert " data-locked aria-label" not in html
 
 
 def test_view_shows_error(client, gated, runner_user):  # noqa: F811

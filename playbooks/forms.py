@@ -1,6 +1,5 @@
 from django import forms
 from django.core.exceptions import ValidationError
-from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
 from credentials.models import Credential, Kind
@@ -8,15 +7,6 @@ from environments.models import Environment
 from inventories.models import Inventory
 from playbooks.models import Template
 from repos.models import Repository
-
-
-class FoldSummary(str):
-    """Zusammenfassung eines zugeklappten Abschnitts; «empty» steht da, wenn nichts vom Standard abweicht"""
-
-    def __new__(cls, text: str, empty: str):
-        obj = super().__new__(cls, text or empty)
-        obj.empty, obj.changed = empty, bool(text)
-        return obj
 
 
 class TemplateForm(forms.ModelForm):
@@ -89,8 +79,8 @@ class TemplateForm(forms.ModelForm):
             "role_path": _("Pfad zur Rolle. Die Liste zeigt die Rollen des gewählten Repositorys"),
             "role_tasks": _("Datei aus tasks/ ohne .yml, z. B. audit. Leer: main. defaults und vars der Rolle gelten"),
             "platform": _(
-                "Zeigt nur die passenden Felder. Linux gilt für alle Distributionen (Debian, Ubuntu, RHEL, SUSE …). "
-                "Gemischt zeigt alles"
+                "Danach richten sich Playbooks, Anmeldung und Felder. Linux gilt für alle Distributionen. "
+                "«Andere oder gemischt» zeigt alles"
             ),
             "limit": _("Optional, z. B. web-0* oder web:!web-03"),
             "tags": _("Optional, durch Komma getrennt"),
@@ -118,33 +108,36 @@ class TemplateForm(forms.ModelForm):
         "": (),
     }
 
-    # Abschnitte des Bearbeiten-Formulars: zuerst das Nötige, der Rest zugeklappt (siehe FOLDED)
-    SECTIONS = (
+    # Karten des Formulars: (Schlüssel, Titel, Hilfe, Felder). MAIN steht links, SIDE rechts in der schmalen Spalte
+    MAIN = (
         (
             "what",
             _("Allgemein"),
-            _("Playbook oder Rolle aus einem Repository"),
-            ("name", "repository", "kind", "playbook", "role_path", "role_tasks"),
+            "",
+            ("platform", "name", "repository", "kind", "playbook", "role_path", "role_tasks"),
         ),
         (
             "where",
             _("Ziel und Anmeldung"),
-            _("Hosts aus dem Inventory, Anmeldung per Credential"),
-            ("platform", "inventory", "ssh_credential", "login_credential"),
-        ),
-        (
-            "access",
-            _("Rechte und weitere Credentials"),
             "",
             (
+                "inventory",
+                "limit",
+                "ssh_credential",
+                "login_credential",
                 "become_credential",
                 "become_user",
                 "vault_credential",
                 "galaxy_credential",
-                "extra_credentials",
                 "extra_ssh_credentials",
-                "become",
+                "extra_credentials",
             ),
+        ),
+        (
+            "run",
+            _("Tags und Ausführung"),
+            "",
+            ("tags", "skip_tags", "forks", "timeout_seconds", "verbosity", "require_check_hours"),
         ),
         (
             "vars",
@@ -152,24 +145,9 @@ class TemplateForm(forms.ModelForm):
             _("Environment zuerst, die Variablen des Templates überschreiben gleichnamige"),
             ("environment", "extra_vars"),
         ),
-        (
-            "options",
-            _("Ausführung"),
-            "",
-            (
-                "limit",
-                "tags",
-                "skip_tags",
-                "forks",
-                "verbosity",
-                "timeout_seconds",
-                "require_check_hours",
-                "diff",
-                "install_requirements",
-                "store_facts",
-                "allow_concurrent",
-            ),
-        ),
+    )
+    SIDE = (
+        ("options", _("Optionen"), "", ("become", "diff", "install_requirements", "store_facts", "allow_concurrent")),
         (
             "prompts",
             _("Beim Start abfragen"),
@@ -187,77 +165,26 @@ class TemplateForm(forms.ModelForm):
         ("info", _("Labels und Beschreibung"), "", ("labels", "description")),
     )
 
-    # Zugeklappte Abschnitte und ihre Zusammenfassung, wenn nichts vom Standard abweicht
-    FOLDED = {
-        "access": _("Standardwerte"),
-        "vars": _("Keine"),
-        "options": _("Standardwerte"),
-        "prompts": _("Nichts, der Job startet direkt"),
-        "info": _("Keine"),
-    }
-
-    # Kürzere Namen für die Zusammenfassung, sonst gilt die Feldbeschriftung
+    # Unter dem Titel «Beim Start abfragen» genügt der kurze Name
     SHORT_LABELS = {
-        "extra_vars": _("Zusätzliche Variablen"),
         "ask_inventory": _("Inventory"),
         "ask_limit": _("Limit"),
         "ask_tags": _("Tags"),
         "ask_variables": _("Variablen"),
         "ask_environment": _("Environment"),
         "ask_options": _("Ausführungsoptionen"),
-        "survey_spec": _("Survey"),
     }
 
-    def _mark_folded(self) -> None:
-        """Name und Standardwert an die Felder: tachyon.js hält damit die Zusammenfassung aktuell"""
-        for key, _title, _help, names in self.SECTIONS:
-            for name in names if key in self.FOLDED else ():
-                if name not in self.fields:
-                    continue
-                field = self.fields[name]
-                field.widget.attrs["data-fold-label"] = self.SHORT_LABELS.get(name, field.label)
-                if not isinstance(field, forms.ModelMultipleChoiceField):
-                    default = Template._meta.get_field(name).get_default()
-                    if isinstance(default, bool):
-                        default = "1" if default else ""
-                    field.widget.attrs["data-default"] = "" if default is None else str(default)
+    def _cards(self, spec) -> list:
+        """[(Schlüssel, Titel, Hilfe, Felder)] ohne Karten, von denen kein Feld übrig ist"""
+        cards = [(key, title, text, [self[n] for n in names if n in self.fields]) for key, title, text, names in spec]
+        return [c for c in cards if c[3]]
 
-    def _deviation(self, name) -> str:
-        """«Tags: audit», wenn das Feld vom Standard abweicht, sonst leer. Gleiche Regeln wie setupFolds im JS"""
-        bf = self[name]
-        value, attrs = bf.value(), bf.field.widget.attrs
-        label = str(attrs["data-fold-label"])
-        if isinstance(bf.field, forms.BooleanField):
-            if bool(value) == bool(attrs["data-default"]):
-                return ""
-            return label if value else f"{label}: {gettext('aus')}"
-        if isinstance(bf.field, forms.ModelMultipleChoiceField):
-            chosen = {str(v) for v in bf.field.prepare_value(value) or []}
-            text = ", ".join(str(text) for v, text in bf.field.choices if str(v) in chosen)
-            return f"{label}: {text}" if text else ""
-        text = "" if value is None else str(value).strip()
-        if text in ("", attrs["data-default"]):
-            return ""
-        if isinstance(bf.field.widget, forms.Textarea):
-            return label
-        if isinstance(bf.field.widget, forms.Select):
-            text = next((str(shown) for v, shown in bf.field.choices if str(v) == text), text)
-        return f"{label}: {text}"
+    def main_cards(self) -> list:
+        return self._cards(self.MAIN)
 
-    def summary(self, key, names) -> FoldSummary:
-        parts = [d for n in names if n in self.fields and (d := self._deviation(n))]
-        return FoldSummary(" · ".join(parts), str(self.FOLDED[key]))
-
-    def sections(self):
-        out = []
-        for key, title, help_text, names in self.SECTIONS:
-            fields = [self[n] for n in names if n in self.fields]
-            if not fields:
-                continue
-            folded = key in self.FOLDED
-            collapsed = folded and not any(f.errors for f in fields)
-            out.append((key, title, help_text, fields, self.summary(key, names) if folded else "", collapsed))
-        return out
+    def side_cards(self) -> list:
+        return self._cards(self.SIDE)
 
     def clean_require_check_hours(self):
         return self.cleaned_data.get("require_check_hours") or 0
@@ -292,13 +219,21 @@ class TemplateForm(forms.ModelForm):
         self.fields["extra_credentials"].queryset = custom_creds
         self.fields["extra_credentials"].widget = forms.CheckboxSelectMultiple()
         self.fields["extra_credentials"].widget.choices = self.fields["extra_credentials"].choices
-        if not custom_creds.exists() and not (self.instance.pk and self.instance.extra_credentials.exists()):
+        # Nur anbieten, was es im Projekt gibt: eine Auswahl mit «Keine» als einzigem Eintrag hilft niemandem
+        if not custom_creds.exists():
             del self.fields["extra_credentials"]
+        for f in ("vault_credential", "become_credential", "galaxy_credential"):
+            if not self.fields[f].queryset.exists():
+                del self.fields[f]
+        # Diese Auswahl bleibt: Windows ohne Anmeldung geht nicht, und so sieht man, was noch fehlt
+        if not logins.exists():
+            self.fields["login_credential"].empty_label = _("Noch keine im Projekt")
         self.fields["kind"].required = False
         self.fields["environment"].queryset = Environment.objects.filter(project=project)
         self.fields["environment"].empty_label = _("Keines")
         for f in ("ssh_credential", "vault_credential", "become_credential", "galaxy_credential"):
-            self.fields[f].empty_label = _("Keine")
+            if f in self.fields:
+                self.fields[f].empty_label = _("Keine")
         self.fields["platform"].required = False
         self.fields["platform"].choices = Template.Platform.choices
         for platform, names in self.NOT_FOR.items():
@@ -308,7 +243,8 @@ class TemplateForm(forms.ModelForm):
                     attrs["data-not-for"] = f"{attrs.get('data-not-for', '')} {platform}".strip()
         for f in ("repository", "inventory"):
             self.fields[f].empty_label = _("Bitte wählen")
-        self._mark_folded()
+        for name, label in self.SHORT_LABELS.items():
+            self.fields[name].label = label
 
     def clean_extra_ssh_credentials(self):
         from runner.job import MAX_EXTRA_SSH_KEYS

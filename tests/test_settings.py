@@ -63,7 +63,7 @@ def test_dev_is_never_insecure_by_accident():
 
 
 def test_secret_key_must_be_long():
-    with pytest.raises(ImproperlyConfigured, match="mindestens 50"):
+    with pytest.raises(ImproperlyConfigured, match="at least 50"):
         load({**PROD, "DJANGO_SECRET_KEY": "short"})
 
 
@@ -162,7 +162,7 @@ def test_smtp_settings():
     s = load({**PROD, "TACHYON_SMTP_HOST": "smtp.example.com", "TACHYON_SMTP_SECURITY": "ssl"})
     assert s["EMAIL_PORT"] == 465 and s["EMAIL_USE_SSL"] and not s["EMAIL_USE_TLS"]
     assert load({**PROD, "TACHYON_SMTP_HOST": "smtp.example.com"})["EMAIL_USE_TLS"]
-    with pytest.raises(ImproperlyConfigured, match="ohne Verschlüsselung"):
+    with pytest.raises(ImproperlyConfigured, match="without encryption"):
         load({**PROD, "TACHYON_SMTP_HOST": "smtp.example.com", "TACHYON_SMTP_SECURITY": "none"})
     with pytest.raises(ImproperlyConfigured, match="TACHYON_SMTP_SECURITY"):
         load({**PROD, "TACHYON_SMTP_SECURITY": "tls"})
@@ -196,7 +196,7 @@ def test_ldap_settings():
     cfg = load(env)["TACHYON_LDAP"]
     assert cfg["username_attr"] == "sAMAccountName" and not cfg["starttls"] and cfg["name"] == "Active Directory"
     assert load({**env, "TACHYON_LDAP_URL": "ldap://dc1.firma.ch"})["TACHYON_LDAP"]["starttls"]
-    with pytest.raises(ImproperlyConfigured, match="ohne TLS"):
+    with pytest.raises(ImproperlyConfigured, match="without TLS"):
         load({**env, "TACHYON_LDAP_URL": "ldap://dc1.firma.ch", "TACHYON_LDAP_STARTTLS": "false"})
     with pytest.raises(ImproperlyConfigured, match="username"):
         load({**env, "TACHYON_LDAP_USER_FILTER": "(uid=x)"})

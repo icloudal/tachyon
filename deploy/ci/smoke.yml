@@ -1,4 +1,4 @@
-# Playbook für den k3s-Test in GitHub Actions (.github/workflows/k3s.yml): läuft im Job-Pod gegen sich selbst
+# Playbook for the k3s test in GitHub Actions (.github/workflows/k3s.yml): runs in the job pod against itself
 - name: Smoke test
   hosts: all
   gather_facts: true

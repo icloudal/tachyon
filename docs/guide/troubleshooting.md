@@ -5,7 +5,7 @@ the output.
 
 | Message | Cause | What to do |
 |---|---|---|
-| `Host key verification failed` | The SSH key of the server is unknown or has changed | Open the inventory, **Scan host keys**, compare and accept |
+| `Host key verification failed` | The SSH key of the server is unknown or has changed | Open the inventory, **Scan host keys**, compare, **Trust selected** |
 | `Permission denied (publickey…)` | Wrong SSH key or user | Check the SSH key in the job template and the user in the credential |
 | `Connection timed out` | Firewall or wrong port | Check the address, the port and the firewall |
 | `No route to host` | Server is off, has another address, or a firewall rejects | Check the server and its IP address |
