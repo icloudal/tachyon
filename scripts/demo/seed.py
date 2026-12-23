@@ -495,6 +495,21 @@ def make_dashboards(demo, colleague):
         add(demo, name, [{**w, "project": pk} for w in parts], color={"windows": "3", "databases": "8"}.get(slug, "1"))
 
 
+def make_patches(runs):
+    """Update-Stand: die meisten Hosts aktuell, einige veraltet, mit offenem Neustart oder fehlgeschlagen"""
+    from hosts.models import HostPatch
+
+    rows = {}
+    for run in runs:
+        if "patch" in run.template_name.lower() and run.mode == "run" and run.status in ("success", "failed"):
+            for host, s in run.stats.items():
+                rows[run.project_id, host] = HostPatch(
+                    project_id=run.project_id, host=host, patched_at=run.finished_at,
+                    count=rnd.choice([0, 0, 2, 5, 11]), failed=bool(s["failed"]), reboot=rnd.random() < 0.06, run=run,
+                )  # fmt: skip
+    HostPatch.objects.bulk_create(rows.values(), batch_size=2000)
+
+
 def make_cards(project, templates, people):
     """Kanban-Board mit Beispielkarten. In der Checkliste steht «*» für erledigt"""
     rows = [
@@ -542,6 +557,7 @@ def main() -> None:
     runs = make_runs(templates, hosts, [demo, *others])
     add_outputs(templates, runs)
     link_runs(runs)
+    make_patches(runs)
     lint_job()
     make_dashboards(demo, others[0])
     infra = Project.objects.get(slug="infrastructure")

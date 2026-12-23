@@ -58,6 +58,20 @@ def _blocked_by_window(run: Run) -> str:
         return windows.blocked(run.project_id, run.inventory, run.mode)
 
 
+def stop_without_worker(run_id: int) -> bool:
+    """Der Worker lebt nicht mehr und kann den Abbruch nicht sehen: den Job hier beenden"""
+    from datetime import timedelta
+
+    old = timezone.now() - timedelta(seconds=STOP_SECONDS)
+    with transaction.atomic():
+        run = Run.objects.select_for_update(of=("self",)).get(pk=run_id)
+        if run.status != Run.Status.RUNNING or (run.heartbeat_at or run.started_at or timezone.now()) > old:
+            return False
+        _delete_pod(run)
+        _finish(run, {"canceled": True})
+    return True
+
+
 def _finish(run: Run, state: dict) -> str:
     run = finalize(run, state)
     record(
@@ -81,6 +95,8 @@ def _workflow_next(run: Run) -> None:
 
 
 LOST_SECONDS = 180
+# So lange ohne Lebenszeichen, dann wirkt «Stop» ohne den Worker: er meldet sich sonst alle 15 Sekunden
+STOP_SECONDS = 45
 QUEUE_LOST_SECONDS = 300
 
 
@@ -99,6 +115,8 @@ def reap() -> dict:
     from runs.spec import run_language
 
     now = timezone.now()
+    for pk in Run.objects.filter(status=Run.Status.RUNNING, cancel_requested=True).values_list("pk", flat=True)[:100]:
+        stop_without_worker(pk)
     lost = list(
         Run.objects.filter(status=Run.Status.RUNNING)
         .annotate(seen=Coalesce("heartbeat_at", "started_at"))

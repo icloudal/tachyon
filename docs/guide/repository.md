@@ -19,28 +19,27 @@ playbooks/
   windows/updates.yml
   windows/sql-updates.yml
 roles/
-  linux/
-    updates/
-    firewall/
-  windows/
-    windows_updates/
-    mssql_check/
+  updates/
+  firewall/
+  windows_updates/
+  windows_services/
 ```
 
-One line in `ansible.cfg` lets playbooks call the roles by their short name:
+Roles lie directly in `roles/`, without folders in between: Ansible finds them by their short name and ansible-lint does not
+complain. One line in `ansible.cfg` is enough:
 
 ```ini
 [defaults]
-roles_path = roles/linux:roles/windows
+roles_path = roles
 ```
 
 Rules that keep it clean as it grows:
 
 - A playbook is for one system only: `hosts: linux` or `hosts: windows`.
-- Every role name exists only once. With `linux/updates` **and** `windows/updates`, Ansible always takes the first one it
-  finds. Hence the name `windows_updates`.
-- Tachyon finds roles in subfolders too, shows for each role whether it is for Linux or Windows, and warns if it does not
-  match the target system of the job template.
+- Roles for Windows start with `windows_`. This way nobody confuses `updates` with `windows_updates`.
+- A file in `group_vars/` has exactly the name of its group. Ansible silently ignores all others.
+- Tachyon shows for each role whether it is for Linux or Windows, and warns if it does not match the target system of the job
+  template.
 
 After moving a playbook, change its path in the job templates that use it. Their schedules fail until then.
 
@@ -69,15 +68,16 @@ windows:
   max_fail_percentage: 0
   roles:
     - windows_updates
-    - mssql_check
+    - windows_services
 ```
 
 `serial: 1` takes one server after the other, `max_fail_percentage: 0` stops at the first problem.
+The second role waits until the SQL services are running again.
 
 ## See what Tachyon finds
 
 The folder icon in **Resources › Repositories** opens the content as a job will use it: files, playbooks, roles and a check
-for roles that are missing. Nothing is executed. **ansible-lint** on the same page checks the style of your playbooks.
+for roles that are missing, playbooks that repeat the work of a role, and `group_vars` without a group. Nothing is executed. **ansible-lint** on the same page checks the style of your playbooks.
 
 - **Submodules** and **Git LFS** are switched on in the settings of the repository. Submodules must be on the same server.
 - After a push, **Reload** shows the new state at once. Otherwise it takes up to five minutes.

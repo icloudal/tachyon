@@ -665,16 +665,36 @@ def build_command(spec, work: Path, repo_dir: Path) -> tuple[list[str], dict]:
         }
     )
     env.update(inv_env)
-    if spec.get("store_facts") and not adhoc:
-        # Facts pro Host als JSON-Datei; nach dem Lauf an Tachyon gemeldet (Hosts-Ansicht)
+    if not adhoc:
+        # Eigene Callbacks schreiben Dateien, die nach dem Lauf an Tachyon gemeldet werden: Update-Stand und Facts
         env.update(
-            {
-                "ANSIBLE_CALLBACK_PLUGINS": str(Path(__file__).resolve().parent / "callbacks"),
-                "ANSIBLE_CALLBACKS_ENABLED": "tachyon_facts",
-                "TACHYON_FACTS_FILE": str(work / "facts.json"),
-            }
+            callback_env(env, repo_dir, ["tachyon_patch", *(["tachyon_facts"] if spec.get("store_facts") else [])])
         )
+        env["TACHYON_PATCH_FILE"] = str(work / "patch.json")
+        if spec.get("store_facts"):
+            env["TACHYON_FACTS_FILE"] = str(work / "facts.json")
     return cmd, env
+
+
+def callback_env(env: dict, repo_dir: Path, names: list[str]) -> dict:
+    """Eigene Callbacks einschalten, ohne die des Repositorys auszuschalten: die Umgebungsvariable hätte sonst
+    Vorrang vor callbacks_enabled in seiner ansible.cfg"""
+    import configparser
+
+    parser = configparser.ConfigParser(interpolation=None, strict=False)
+    try:
+        parser.read(repo_dir / "ansible.cfg", encoding="utf-8")
+    except (configparser.Error, OSError, UnicodeDecodeError):
+        parser = configparser.ConfigParser()
+    enabled = env.get("ANSIBLE_CALLBACKS_ENABLED") or parser.get("defaults", "callbacks_enabled", fallback="")
+    own = str(Path(__file__).resolve().parent / "callbacks")
+    # Nur Ordner innerhalb des Repositorys, wie bei Rollen und Collections
+    paths = _repo_search_paths(Path(own), repo_dir, "callback_plugins", ("callback_plugins",))
+    listed = [x.strip() for x in enabled.split(",") if x.strip()]
+    return {
+        "ANSIBLE_CALLBACK_PLUGINS": os.pathsep.join(paths),
+        "ANSIBLE_CALLBACKS_ENABLED": ",".join([*names, *(x for x in listed if x not in names)]),
+    }
 
 
 def _repo_search_paths(first: Path, repo_dir: Path, folder: str, cfg_keys: tuple[str, ...]) -> list[str]:
@@ -753,6 +773,25 @@ def report_facts(work: Path, mask, emit) -> None:
         line = json.dumps({"host": mask(host), "facts": facts}, separators=(",", ":"), default=str)
         if isinstance(facts, dict) and len(host) <= 255 and len(line) <= FACTS_MAX_BYTES:
             emit("F", mask(line))
+
+
+PATCH_FIELDS = {"patched": bool, "failed": bool, "reboot": bool, "count": int, "errors": int}
+
+
+def report_patches(work: Path, mask, emit) -> None:
+    """Update-Stand pro Host, nur Wahrheitswerte und Zahlen (siehe callbacks/tachyon_patch.py)"""
+    path = work / "patch.json"
+    if path.is_symlink() or not path.is_file():
+        return
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    for host in sorted(data)[:FACTS_MAX_HOSTS] if isinstance(data, dict) else ():
+        raw = data[host] if isinstance(data[host], dict) else {}
+        found = {k: raw[k] for k, kind in PATCH_FIELDS.items() if type(raw.get(k)) is kind}
+        if found and len(host) <= 255:
+            emit("U", json.dumps({"host": mask(host), **found}, separators=(",", ":")))
 
 
 # Collections im Runner-Image (deploy/Dockerfile.runner)
@@ -1182,6 +1221,7 @@ def _run(spec: dict, out) -> int:
             # ansible-lint nennt in seiner Ausgabe nur Regel und Ort; report_lint schreibt sie lesbar
             quiet = (lambda kind, text: raw.append(text) if kind == "L" else emit(kind, text)) if lint else emit
             code = stream(cmd, env, repo_dir, max(1, int(deadline - time.monotonic())), mask, quiet)
+            report_patches(work, mask, emit)
             if spec.get("store_facts"):
                 report_facts(work, mask, emit)
             if lint:

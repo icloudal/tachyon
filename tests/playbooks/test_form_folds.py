@@ -58,8 +58,25 @@ def test_only_needed_fields_visible(client, setup, template, existing):  # noqa:
     assert names - {"csrfmiddlewaretoken", "neu"} == {
         *("name", "repository", "kind", "playbook", "role_path", "role_tasks", "inventory", "ssh_credential"),
         "platform",
+        "limit",
         "login_credential",
     }
+
+
+def test_choices_without_entries_are_not_shown(client, setup, project):  # noqa: F811
+    """Eine Auswahl, in der es nur «Keine» gibt, verwirrt bloss"""
+    from credentials.models import Credential, Kind
+
+    client.login(username=setup[0].username, password=PW)
+    url = reverse("playbooks:create", args=["web"])
+    Credential.objects.filter(kind=Kind.VAULT_PASSWORD).delete()
+    html = client.get(url).content.decode()
+    for name in ("vault_credential", "galaxy_credential", "extra_credentials"):
+        assert f'name="{name}"' not in html
+    Credential.objects.create(project=project, name="v", kind=Kind.VAULT_PASSWORD)
+    assert 'name="vault_credential"' in client.get(url).content.decode()
+    # Windows braucht eine Anmeldung: das Feld bleibt und sagt, dass noch keine da ist
+    assert "Noch keine im Projekt" in html
 
 
 def test_every_field_is_in_a_section(project):

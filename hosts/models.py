@@ -100,6 +100,26 @@ class HostFacts(models.Model):
         return [(k, str(v)) for k, v in rows if v not in ("", None)]
 
 
+class HostPatch(models.Model):
+    """Update-Stand eines Hosts, wie ihn die Jobs gemeldet haben (hosts/patches.py)"""
+
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="+")
+    host = models.CharField(_("Host"), max_length=255)
+    patched_at = models.DateTimeField(null=True, blank=True)
+    count = models.PositiveIntegerField(null=True, blank=True)
+    failed = models.BooleanField(default=False)
+    reboot = models.BooleanField(null=True, blank=True)
+    # Job mit dem letzten Update oder dem letzten Versuch
+    run = models.ForeignKey(Run, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["project", "host"], name="unique_host_patch")]
+
+    def __str__(self) -> str:
+        return self.host
+
+
 def store_facts(run: Run, text: str) -> None:
     """Zeile «F» des Runners: {"host": …, "facts": {…}}"""
     import json

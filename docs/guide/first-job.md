@@ -59,10 +59,9 @@ click **Trust selected**. Without this step Ansible refuses the connection, beca
 
 **Run › Job templates › New job template**:
 
-1. Name, repository and playbook. The playbook field shows the playbooks from the repository.
-2. **Target system**: Linux. The form then only shows the fields you need.
-3. Inventory and SSH key.
-4. Optional, under **Execution**: **Limit** restricts the job to some servers. **Choose from inventory** shows the
+1. **Target system**: Linux. The form then only shows the playbooks and fields that fit.
+2. Name, repository and playbook. The playbook field shows the playbooks from the repository.
+3. Inventory and SSH key. Optional: **Limit** restricts the job to some servers. **Choose from inventory** shows the
    names, so there are no typing mistakes.
 
 ## 6. Start it

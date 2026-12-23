@@ -223,10 +223,8 @@
     });
   }
 
-  // Handy: Zeitraum und Knöpfe hinter einem Schalter, Dashboards als Auswahlliste. Datei laden: gleich nach der Wahl
+  // Handy: Zeitraum und Knöpfe hinter einem Schalter, Dashboards als Auswahlliste.
   function setupPhone() {
-    var file = document.querySelector("[data-submit-on-change]");
-    if (file) { file.addEventListener("change", function () { if (file.files.length) { file.form.requestSubmit(); } }); }
     var toggle = document.getElementById("dash-actions");
     if (toggle) {
       toggle.addEventListener("click", function () {

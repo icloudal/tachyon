@@ -89,8 +89,8 @@ class TemplateForm(forms.ModelForm):
             "role_path": _("Pfad zur Rolle. Die Liste zeigt die Rollen des gewählten Repositorys"),
             "role_tasks": _("Datei aus tasks/ ohne .yml, z. B. audit. Leer: main. defaults und vars der Rolle gelten"),
             "platform": _(
-                "Zeigt nur die passenden Felder. Linux gilt für alle Distributionen (Debian, Ubuntu, RHEL, SUSE …). "
-                "Gemischt zeigt alles"
+                "Danach richten sich Playbooks, Anmeldung und Felder. Linux gilt für alle Distributionen. "
+                "«Andere oder gemischt» zeigt alles"
             ),
             "limit": _("Optional, z. B. web-0* oder web:!web-03"),
             "tags": _("Optional, durch Komma getrennt"),
@@ -123,14 +123,14 @@ class TemplateForm(forms.ModelForm):
         (
             "what",
             _("Allgemein"),
-            _("Playbook oder Rolle aus einem Repository"),
-            ("name", "repository", "kind", "playbook", "role_path", "role_tasks"),
+            "",
+            ("platform", "name", "repository", "kind", "playbook", "role_path", "role_tasks"),
         ),
         (
             "where",
             _("Ziel und Anmeldung"),
-            _("Hosts aus dem Inventory, Anmeldung per Credential"),
-            ("platform", "inventory", "ssh_credential", "login_credential"),
+            "",
+            ("inventory", "limit", "ssh_credential", "login_credential"),
         ),
         (
             "access",
@@ -154,15 +154,14 @@ class TemplateForm(forms.ModelForm):
         ),
         (
             "options",
-            _("Ausführung"),
+            _("Tags und Ausführung"),
             "",
             (
-                "limit",
                 "tags",
                 "skip_tags",
                 "forks",
-                "verbosity",
                 "timeout_seconds",
+                "verbosity",
                 "require_check_hours",
                 "diff",
                 "install_requirements",
@@ -292,13 +291,21 @@ class TemplateForm(forms.ModelForm):
         self.fields["extra_credentials"].queryset = custom_creds
         self.fields["extra_credentials"].widget = forms.CheckboxSelectMultiple()
         self.fields["extra_credentials"].widget.choices = self.fields["extra_credentials"].choices
-        if not custom_creds.exists() and not (self.instance.pk and self.instance.extra_credentials.exists()):
+        # Nur anbieten, was es im Projekt gibt: eine Auswahl mit «Keine» als einzigem Eintrag hilft niemandem
+        if not custom_creds.exists():
             del self.fields["extra_credentials"]
+        for f in ("vault_credential", "become_credential", "galaxy_credential"):
+            if not self.fields[f].queryset.exists():
+                del self.fields[f]
+        # Diese Auswahl bleibt: Windows ohne Anmeldung geht nicht, und so sieht man, was noch fehlt
+        if not logins.exists():
+            self.fields["login_credential"].empty_label = _("Noch keine im Projekt")
         self.fields["kind"].required = False
         self.fields["environment"].queryset = Environment.objects.filter(project=project)
         self.fields["environment"].empty_label = _("Keines")
         for f in ("ssh_credential", "vault_credential", "become_credential", "galaxy_credential"):
-            self.fields[f].empty_label = _("Keine")
+            if f in self.fields:
+                self.fields[f].empty_label = _("Keine")
         self.fields["platform"].required = False
         self.fields["platform"].choices = Template.Platform.choices
         for platform, names in self.NOT_FOR.items():

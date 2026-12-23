@@ -1,0 +1,1 @@
+<span class="pill {% if r.state == "current" %}pill-ok{% elif r.state == "failed" %}pill-fail{% elif r.state != "unknown" %}pill-wait{% endif %}">{{ r.label }}</span>

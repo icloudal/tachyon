@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 19:43+0100\n"
+"POT-Creation-Date: 2026-12-23 22:44+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: it\n"
@@ -1677,6 +1677,18 @@ msgstr "Memoria"
 msgid "Python"
 msgstr "Python"
 
+msgid "Update fehlgeschlagen"
+msgstr "Aggiornamento non riuscito"
+
+msgid "Neustart ausstehend"
+msgstr "Riavvio in sospeso"
+
+msgid "Veraltet"
+msgstr "Non aggiornato"
+
+msgid "Aktuell"
+msgstr "Aggiornato"
+
 msgid "Zeitplan"
 msgstr "Pianificazione"
 
@@ -2149,11 +2161,11 @@ msgstr ""
 "vars del ruolo"
 
 msgid ""
-"Zeigt nur die passenden Felder. Linux gilt für alle Distributionen (Debian, "
-"Ubuntu, RHEL, SUSE …). Gemischt zeigt alles"
+"Danach richten sich Playbooks, Anmeldung und Felder. Linux gilt für alle "
+"Distributionen. «Andere oder gemischt» zeigt alles"
 msgstr ""
-"Mostra solo i campi adatti. Linux vale per tutte le distribuzioni (Debian, "
-"Ubuntu, RHEL, SUSE …). Misto mostra tutto"
+"Determina quali playbook, accesso e campi vengono mostrati. Linux vale per "
+"tutte le distribuzioni. «Altri o misto» mostra tutto"
 
 msgid "Optional, z. B. web-0* oder web:!web-03"
 msgstr "Facoltativo, ad es. web-0* o web:!web-03"
@@ -2193,14 +2205,8 @@ msgstr ""
 msgid "Allgemein"
 msgstr "Generale"
 
-msgid "Playbook oder Rolle aus einem Repository"
-msgstr "Playbook o ruolo da un repository"
-
 msgid "Ziel und Anmeldung"
 msgstr "Destinazione e autenticazione"
-
-msgid "Hosts aus dem Inventory, Anmeldung per Credential"
-msgstr "Host dall'inventario, accesso tramite credenziale"
 
 msgid "Rechte und weitere Credentials"
 msgstr "Privilegi e altre credenziali"
@@ -2214,8 +2220,8 @@ msgstr ""
 "Prima l'environment; le variabili del template sostituiscono quelle con lo "
 "stesso nome"
 
-msgid "Ausführung"
-msgstr "Esecuzione"
+msgid "Tags und Ausführung"
+msgstr "Tag ed esecuzione"
 
 msgid "Beim Start abfragen"
 msgstr "Chiedi all'avvio"
@@ -2249,6 +2255,9 @@ msgstr "Opzioni di esecuzione"
 
 msgid "Survey"
 msgstr "Survey"
+
+msgid "Noch keine im Projekt"
+msgstr "Ancora nessuna nel progetto"
 
 msgid "Bitte zuerst den SSH-Key für die Hosts wählen"
 msgstr "Scegli prima la chiave SSH per gli host"
@@ -2352,8 +2361,8 @@ msgstr "Esegui un ruolo"
 msgid "Netzwerkgeräte"
 msgstr "Dispositivi di rete"
 
-msgid "Gemischt"
-msgstr "Misto"
+msgid "Andere oder gemischt"
+msgstr "Altri o misto"
 
 msgid "Playbook"
 msgstr "Playbook"
@@ -2637,6 +2646,9 @@ msgstr "«%(l)s» è obbligatorio"
 msgid "Ziel"
 msgstr "Destinazione"
 
+msgid "Ausführung"
+msgstr "Esecuzione"
+
 msgid "Hosts oder Gruppen, z. B. web01 oder webserver:!web03"
 msgstr "Host o gruppi, ad es. web01 o webserver:!web03"
 
@@ -2653,6 +2665,32 @@ msgstr "Come nel template"
 
 msgid "Fragen"
 msgstr "Domande"
+
+msgid "Die Datei ist zu gross (höchstens 1 MB)"
+msgstr "Il file è troppo grande (massimo 1 MB)"
+
+msgid "Die Datei enthält keine Job-Templates von Tachyon"
+msgstr "Il file non contiene job template di Tachyon"
+
+#, python-format
+msgid "Höchstens %(n)s Job-Templates pro Datei"
+msgstr "Al massimo %(n)s job template per file"
+
+#, python-format
+msgid "Fehlt in diesem Projekt: %(what)s"
+msgstr "Manca in questo progetto: %(what)s"
+
+msgid "Der Name kommt in der Datei mehrmals vor"
+msgstr "Il nome compare più volte nel file"
+
+#, python-format
+msgid "%(n)s Job-Template geladen"
+msgid_plural "%(n)s Job-Templates geladen"
+msgstr[0] "%(n)s job template importato"
+msgstr[1] "%(n)s job template importati"
+
+msgid "Nichts ausgewählt"
+msgstr "Nessuna selezione"
 
 msgid " (Kopie)"
 msgstr " (copia)"
@@ -2795,6 +2833,10 @@ msgid "ansible.cfg ist ungültig: %(e)s"
 msgstr "ansible.cfg non è valido: %(e)s"
 
 #, python-format
+msgid "Den Ordner %(p)s aus roles_path gibt es im Repository nicht"
+msgstr "La cartella %(p)s di roles_path non esiste nel repository"
+
+#, python-format
 msgid ""
 "Pfad %(p)s in ansible.cfg liegt ausserhalb des Repositorys und wird "
 "ignoriert"
@@ -2850,6 +2892,18 @@ msgstr "Nessun playbook trovato (file YAML con un elenco di play con hosts:)"
 
 msgid "Alles gefunden: jede Rolle, die ein Playbook verwendet, ist erreichbar"
 msgstr "Tutto trovato: ogni ruolo usato da un playbook è raggiungibile"
+
+#, python-format
+msgid ""
+"Doppelt: %(p)s nutzt %(m)s selbst wie die Rolle %(r)s. Besser ruft das "
+"Playbook die Rolle auf"
+msgstr ""
+"Duplicato: %(p)s usa %(m)s da solo, come il ruolo %(r)s. Meglio che il "
+"playbook richiami il ruolo"
+
+#, python-format
+msgid "Wird nie gelesen: im Inventory gibt es keine Gruppe «%(g)s»"
+msgstr "Mai letto: l’inventario non ha un gruppo «%(g)s»"
 
 msgid ""
 "Nur bei SSH: die Zeile(n) aus known_hosts des Git-Servers, z. B. mit ssh-"
@@ -4668,9 +4722,6 @@ msgstr ""
 msgid "Betroffen"
 msgstr "Interessati"
 
-msgid "Veraltet"
-msgstr "Obsoleti"
-
 msgid "Paket"
 msgstr "Pacchetto"
 
@@ -5184,16 +5235,22 @@ msgid_plural "Ergebnisse dieses Hosts in den letzten %(n)s Jobs"
 msgstr[0] "Risultato di questo host nell'ultimo job"
 msgstr[1] "Risultati di questo host negli ultimi %(n)s job"
 
+msgid "Updates"
+msgstr "Aggiornamenti"
+
+msgid "Letztes Update"
+msgstr "Ultimo aggiornamento"
+
+#, python-format
+msgid "Job #%(n)s"
+msgstr "Job #%(n)s"
+
 msgid "Facts"
 msgstr "Facts"
 
 #, python-format
 msgid "Stand %(t)s"
 msgstr "Aggiornato al %(t)s"
-
-#, python-format
-msgid "Job #%(n)s"
-msgstr "Job #%(n)s"
 
 msgid "Alle Facts (JSON)"
 msgstr "Tutti i fact (JSON)"
@@ -5223,6 +5280,30 @@ msgid ""
 "Hosts erscheinen hier von selbst, sobald ein Job auf ihnen gelaufen ist"
 msgstr ""
 "Gli host compaiono qui da soli appena un job è stato eseguito su di essi"
+
+msgid ""
+"Tachyon liest den Stand aus deinen Update-Jobs: apt, dnf, yum, zypper, "
+"win_updates und Neustarts. Hosts ohne solchen Job sind unbekannt"
+msgstr ""
+"Tachyon legge lo stato dai tuoi job di aggiornamento: apt, dnf, yum, zypper,"
+" win_updates e riavvii. Gli host senza un job simile sono sconosciuti"
+
+#, python-format
+msgid ""
+"Letztes Update und ausstehende Neustarts pro Host. Veraltet: seit mehr als "
+"%(n)s Tagen ohne Update"
+msgstr ""
+"Ultimo aggiornamento e riavvii in sospeso per host. Non aggiornato: da più "
+"di %(n)s giorni senza aggiornamenti"
+
+msgid "Nach Stand filtern"
+msgstr "Filtra per stato"
+
+msgid "Stand"
+msgstr "Stato"
+
+msgid "Neustart nötig"
+msgstr "Riavvio necessario"
 
 #, python-format
 msgid "%(n)s Quelle"
@@ -5786,6 +5867,10 @@ msgstr "Clicca su un file di task per usare quel ruolo e quel file"
 msgid "Tags im Repository"
 msgstr "Tag nel repository"
 
+#, python-brace-format
+msgid "Tags in {p}"
+msgstr "Tag in {p}"
+
 msgid "Aus Repository wählen"
 msgstr "Scegli dal repository"
 
@@ -5796,6 +5881,25 @@ msgstr "Usa moduli Linux ({m}) che non funzionano su Windows"
 #, python-brace-format
 msgid "Benutzt Windows-Module ({m}), die nur auf Windows laufen"
 msgstr "Usa moduli Windows ({m}) che funzionano solo su Windows"
+
+#, python-brace-format
+msgid "Gibt es in {p} nicht: {t}"
+msgstr "Non presente in {p}: {t}"
+
+msgid "Ein Host nach dem anderen"
+msgstr "Un host alla volta"
+
+msgid "Das legt das Playbook mit serial: 1 fest, Forks hätte keine Wirkung"
+msgstr "Lo stabilisce il playbook con serial: 1, forks non avrebbe effetto"
+
+#, python-brace-format
+msgid ""
+"In Gruppen: {n} (serial im Playbook). Forks gilt innerhalb einer Gruppe"
+msgstr ""
+"A gruppi: {n} (serial nel playbook). Forks vale all’interno di un gruppo"
+
+msgid "Das Playbook begrenzt mit serial, wie viele Hosts gleichzeitig laufen"
+msgstr "Il playbook limita con serial quanti host girano insieme"
 
 msgid "Nicht im Repository gefunden"
 msgstr "Non trovato nel repository"
@@ -5874,6 +5978,23 @@ msgstr "Fatto"
 msgid "Alle sichtbaren"
 msgstr "Tutti i visibili"
 
+msgid "Dieses Playbook hat keine Tags"
+msgstr "Questo playbook non ha tag"
+
+msgid "alles, auch Tasks ohne Tag"
+msgstr "tutto, anche i task senza tag"
+
+msgid "läuft nur, wenn gewählt"
+msgstr "viene eseguito solo se scelto"
+
+msgid ""
+"Ein Teil der Dateien steht erst beim Job fest: weitere Tags sind möglich"
+msgstr ""
+"Alcuni file si conoscono solo durante il job: possono esserci altri tag"
+
+msgid "Alle Tags des Repositorys zeigen"
+msgstr "Mostra tutti i tag del repository"
+
 #, python-format
 msgid "Job-Template «%(name)s» löschen?"
 msgstr "Eliminare il job template «%(name)s»?"
@@ -5904,12 +6025,48 @@ msgstr "Nuova chiave"
 msgid "Callback einschalten"
 msgstr "Attiva callback"
 
+msgid "Job-Templates laden"
+msgstr "Importa job template"
+
+msgid "Noch ist nichts gespeichert. Übernommen wird nur, was angekreuzt ist"
+msgstr ""
+"Non è ancora stato salvato nulla. Viene importato solo ciò che è selezionato"
+
+msgid "Playbook / Rolle"
+msgstr "Playbook / ruolo"
+
+msgid "Hinweise"
+msgstr "Note"
+
+msgid "Nicht möglich"
+msgstr "Non possibile"
+
+msgid "Überschreiben"
+msgstr "Sovrascrivi"
+
+#, python-format
+msgid "Bleibt leer, fehlt hier: %(m)s"
+msgstr "Resta vuoto, manca qui: %(m)s"
+
 msgid ""
 "Ein Job-Template verbindet Playbook, Inventory und Credentials. Von hier "
 "startest du Jobs"
 msgstr ""
 "Un modello di job unisce playbook, inventario e credenziali. Da qui avvii i "
 "job"
+
+msgid "Exportieren und laden"
+msgstr "Esporta e importa"
+
+#, python-format
+msgid "Label «%(label)s» exportieren (JSON)"
+msgstr "Esporta etichetta «%(label)s» (JSON)"
+
+msgid "Alle exportieren (JSON)"
+msgstr "Esporta tutto (JSON)"
+
+msgid "Aus Datei laden …"
+msgstr "Importa da file…"
 
 msgid "Neues Job-Template"
 msgstr "Nuovo modello di job"
@@ -5919,9 +6076,6 @@ msgstr "Cerca job template"
 
 msgid "Label"
 msgstr "Etichetta"
-
-msgid "Playbook / Rolle"
-msgstr "Playbook / ruolo"
 
 msgid "Mit Optionen starten"
 msgstr "Avvia con opzioni"
@@ -6559,6 +6713,18 @@ msgstr "Vengono mostrate le ultime %(n)s righe."
 
 msgid "Ganzen Output herunterladen"
 msgstr "Scarica l’output completo"
+
+#, python-brace-format
+msgid "läuft seit {t}"
+msgstr "in corso da {t}"
+
+#, python-brace-format
+msgid "wartet auf {h}"
+msgstr "in attesa di {h}"
+
+#, python-brace-format
+msgid "und {n} weitere"
+msgstr "e altri {n}"
 
 msgid "Dieser Job hat keinen Output"
 msgstr "Questo job non ha output"

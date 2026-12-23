@@ -314,6 +314,26 @@
     update();
   }
 
+  // Gewähltes Playbook (oder Rolle mit Task-Datei) und was es laut Repository benutzt, siehe repos/targets.py
+  function chosenTarget() {
+    var kind = document.getElementById("id_kind"), role = kind && kind.value === "role";
+    var input = document.getElementById(role ? "id_role_path" : "id_playbook"), tasks = document.getElementById("id_role_tasks");
+    var path = input ? input.value.trim().replace(/\/+$/, "") : "", file = role ? (tasks && tasks.value.trim()) || "main" : "";
+    var hit = path && Array.prototype.find.call(document.querySelectorAll("#repo-targets span"), function (s) {
+      return s.getAttribute("data-path") === path && s.getAttribute("data-file") === file;
+    });
+    if (!hit) { return null; }
+    function list(name) { return (hit.getAttribute(name) || "").split(",").filter(Boolean); }
+    return { name: path.split("/").pop(), tags: list("data-tags"), never: list("data-never"), serial: hit.getAttribute("data-serial"), open: hit.hasAttribute("data-open") };
+  }
+  // Passt ein Playbook oder eine Rolle nicht zum gewählten Zielsystem? Unbekanntes passt immer
+  function otherSystem(path) {
+    var select = document.getElementById("id_platform"), own = select ? select.value : "";
+    var hit = Array.prototype.find.call(document.querySelectorAll("#repo-systems span"), function (s) { return s.getAttribute("data-path") === path; });
+    var system = hit && hit.getAttribute("data-system");
+    return system === "unix" ? own === "windows" : system === "windows" && own !== "" && own !== "windows";
+  }
+
   // Zielsystem: nur passende Felder zeigen und warnen, wenn Playbook oder Rolle für ein anderes System geschrieben ist
   function setupPlatform() {
     var select = document.getElementById("id_platform");
@@ -323,6 +343,20 @@
         var row = el.closest(".is-check, .form-grid > div");
         if (row) { row.hidden = el.getAttribute("data-not-for").split(" ").indexOf(select.value) >= 0; }
       });
+      document.querySelectorAll(".role-pick-list li").forEach(function (li) { li.hidden = otherSystem(li.getAttribute("data-path")); });
+      // Der Haupt-Key steht nicht noch einmal unter «Weitere SSH-Keys»
+      var key = document.getElementById("id_ssh_credential");
+      document.querySelectorAll("input[name=extra_ssh_credentials]").forEach(function (c) {
+        c.closest("label").parentElement.hidden = !!key && c.value === key.value;
+        // Ohne Haupt-Key gibt es auch keine weiteren
+        var row = c.closest(".form-grid > div");
+        if (row) { row.hidden = !!key && !key.value; }
+      });
+      // Abschnitt ohne ein einziges Feld: ganz weg
+      document.querySelectorAll("details.form-section").forEach(function (d) {
+        var rows = d.querySelectorAll(".form-grid > div, .is-check");
+        d.hidden = rows.length > 0 && Array.prototype.every.call(rows, function (x) { return x.hidden; });
+      });
     }
     function warn() {
       var known = document.getElementById("repo-systems"), own = select.value;
@@ -331,16 +365,16 @@
         if (!input || !note || !known) { return; }
         var path = input.value.trim().replace(/\/+$/, "");
         known.querySelectorAll("span").forEach(function (s) { if (s.getAttribute("data-path") === path) { hit = s; } });
-        var system = hit && hit.getAttribute("data-system");
-        var bad = system === "unix" ? own === "windows" : system === "windows" && own !== "" && own !== "windows";
+        var bad = !!hit && otherSystem(path);
         note.hidden = !bad;
         note.textContent = bad ? known.getAttribute(own === "windows" ? "data-windows" : "data-unix").replace("{m}", hit.getAttribute("data-module")) : "";
       });
     }
     select.addEventListener("change", function () { fields(); warn(); });
+    document.addEventListener("change", function (e) { if (e.target.id === "id_ssh_credential") { fields(); } });
     document.addEventListener("input", function (e) { if (e.target.id === "id_playbook" || e.target.id === "id_role_path") { warn(); } });
     document.addEventListener("change", function (e) { if (e.target.id === "id_playbook" || e.target.id === "id_role_path") { warn(); } });
-    document.body.addEventListener("htmx:afterSwap", function (e) { if (e.detail.target && e.detail.target.id === "repo-options") { window.setTimeout(warn, 0); } });
+    document.body.addEventListener("htmx:afterSwap", function (e) { if (e.detail.target && e.detail.target.id === "repo-options") { window.setTimeout(function () { fields(); warn(); }, 0); } });
     fields();
   }
 
@@ -559,8 +593,56 @@
       if (!log.dataset.tasksUrl || (!force && now - loadedAt < 5000) || !log.querySelector(".l-task")) { return; }
       loadedAt = now;
       fetch(log.dataset.tasksUrl, { credentials: "same-origin" }).then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (data) { if (data) { seconds = data.tasks; later(); } }).catch(function () {});
+        .then(function (data) {
+          if (!data) { return; }
+          seconds = data.tasks; later();
+          if (data.running !== null && data.running !== undefined) { startedAt = Date.now() - data.running * 1000; }
+        }).catch(function () {});
     }
+    // Lange Tasks (z. B. Windows-Updates) schweigen bis zum Schluss: zeigen, wie lange und auf welche Hosts gewartet wird
+    var startedAt = Date.now(), waitBox = document.getElementById("log-wait"), waitTask = null, waitDone = false;
+    var RESULT = /^(ok|changed|skipping|fatal|failed|included): \[([^\]]+)\]/, GONE = /^(fatal|failed): /;
+    function clock(ms) {
+      var s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, p = function (n) { return (n < 10 ? "0" : "") + n; };
+      return h ? h + ":" + p(m) + ":" + p(s % 60) : m + ":" + p(s % 60);
+    }
+    function answered(head) {
+      var seen = {}, items = false;
+      for (var el = head && head.nextElementSibling; el && !el.classList.contains("l-task") && !el.classList.contains("l-play"); el = el.nextElementSibling) {
+        var m = RESULT.exec(el.textContent);
+        if (!m) { continue; }
+        // «ok: [host] => (item=…)» ist erst ein Teil: bei einer Schleife weiss man nicht, wann der Host fertig ist
+        if (/\(item=/.test(el.textContent)) { items = true; }
+        var ignored = el.nextElementSibling && el.nextElementSibling.textContent.trim() === "...ignoring";
+        seen[m[2].split(" ")[0]] = !GONE.test(el.textContent) || !!ignored;
+      }
+      return { seen: seen, items: items };
+    }
+    function waiting() {
+      if (!waitBox) { return; }
+      var heads = log.querySelectorAll(".l-task"), head = heads[heads.length - 1];
+      if (waitDone || !head || /^PLAY RECAP/.test((log.lastElementChild || head).textContent)) { waitBox.hidden = true; return; }
+      if (head !== waitTask) { if (waitTask) { startedAt = Date.now(); } waitTask = head; }
+      var ms = Date.now() - startedAt;
+      waitBox.hidden = ms < 10000;
+      if (waitBox.hidden) { return; }
+      var now = answered(head), names = [], text = waitBox.getAttribute("data-since").replace("{t}", clock(ms));
+      // Der Task davor im selben Play zeigt, welche Hosts mitmachen
+      for (var i = heads.length - 2; i >= 0 && !names.length && !now.items; i--) {
+        var before = answered(heads[i]);
+        if (before.items) { continue; }
+        names = Object.keys(before.seen).filter(function (h) { return before.seen[h] && !(h in now.seen); });
+        break;
+      }
+      if (names.length) {
+        var list = names.slice(0, 5).join(", ") + (names.length > 5 ? " " + waitBox.getAttribute("data-more").replace("{n}", names.length - 5) : "");
+        text += ", " + waitBox.getAttribute("data-hosts").replace("{h}", list);
+      }
+      waitBox.querySelector("b").textContent = head.firstChild.textContent.replace(/^(TASK|RUNNING HANDLER) \[|\]\s*$/g, "");
+      waitBox.querySelector("span").textContent = text;
+    }
+    if (waitBox) { loadTimes(true); window.setInterval(waiting, 1000); }
+    document.body.addEventListener("run-finished", function () { waitDone = true; waiting(); });
     log.addEventListener("click", function (e) {
       var head = e.target.closest(".l-task");
       // Beim Markieren von Text nicht zuklappen
@@ -748,7 +830,17 @@
     dlg.returnValue = "";
     dlg.addEventListener("close", function onClose() {
       dlg.removeEventListener("close", onClose);
-      if (dlg.returnValue === "ok") { form.dataset.confirmed = "1"; form.requestSubmit(submitter); }
+      if (dlg.returnValue !== "ok") { return; }
+      // Auf der Job-Seite ersetzt die Aktualisierung den Bereich mit dem Knopf, während der Dialog offen ist.
+      // Das alte Formular hängt dann nicht mehr in der Seite und würde nichts senden: das neue nehmen
+      if (!form.isConnected) {
+        var action = form.getAttribute("action"), same = Array.prototype.filter.call(document.querySelectorAll("form"), function (f) {
+          return f.getAttribute("action") === action && f.getAttribute("data-confirm-title") === form.getAttribute("data-confirm-title");
+        })[0];
+        if (!same) { window.location.reload(); return; }
+        form = same; submitter = undefined;
+      }
+      form.dataset.confirmed = "1"; form.requestSubmit(submitter);
     });
     dlg.showModal();
   }, true);
@@ -1152,6 +1244,12 @@
   keepOpen();
   document.body.addEventListener("htmx:afterSettle", keepOpen);
 
+  // Datei laden: gleich nach der Wahl. Leeren, damit dieselbe Datei nach «Zurück» noch einmal geht
+  document.addEventListener("change", function (e) {
+    if (!e.target.matches("[data-submit-on-change]") || !e.target.files.length) { return; }
+    e.target.form.requestSubmit();
+  });
+
   // Suchfeld über einer Liste: blendet aus, was nicht passt
   document.querySelectorAll("input[data-filter]").forEach(function (input) {
     function run() {
@@ -1446,6 +1544,32 @@
       note.textContent = note.getAttribute("data-msg");
       input.classList.toggle("is-unknown", !note.hidden);
     }
+    // Nur zeigen, was für das gewählte Playbook wirklich gilt: seine Tags und wie viele Hosts gleichzeitig laufen
+    function scope() {
+      var target = chosenTarget(), tags = document.getElementById("id_tags"), note = document.querySelector(".pick-check[data-for='id_tags']");
+      document.querySelectorAll(".pick-open-wrap[data-title-own]").forEach(function (w) {
+        w.querySelector(".pick-count").textContent = target ? target.tags.length : w.querySelectorAll(".pick-items span").length;
+      });
+      if (tags && note) {
+        var special = ["all", "always", "never", "tagged", "untagged"];
+        var wrong = target && !target.open ? tokens(tags, ",").filter(function (v) { return special.indexOf(v) < 0 && target.tags.indexOf(v) < 0; }) : [];
+        note.hidden = !wrong.length;
+        note.textContent = wrong.length ? note.getAttribute("data-msg").replace("{p}", target.name).replace("{t}", wrong.join(", ")) : "";
+      }
+      var forks = document.getElementById("id_forks"), batch = document.querySelector(".batch-note[data-for='id_forks']");
+      if (forks && batch) {
+        var serial = target ? target.serial : "", one = serial === "one", row = rowOf(forks), tip = row.querySelector(".info-tip");
+        forks.hidden = one;
+        batch.hidden = !serial;
+        batch.classList.toggle("is-field", one);
+        batch.textContent = !serial ? "" : one ? batch.getAttribute("data-one") : serial === "?" ? batch.getAttribute("data-open") : batch.getAttribute("data-some").replace("{n}", serial);
+        if (tip) {
+          if (!tip.dataset.own) { tip.dataset.own = tip.getAttribute("data-tip"); }
+          var text = one ? batch.getAttribute("data-one-tip") : tip.dataset.own;
+          tip.setAttribute("data-tip", text); tip.setAttribute("aria-label", text);
+        }
+      }
+    }
     function place() {
       box.querySelectorAll("[data-for]").forEach(function (el) {
         var id = el.getAttribute("data-for"), target = document.getElementById(id);
@@ -1463,11 +1587,12 @@
       });
       markChips();
       checkPlaybook();
+      scope();
     }
     document.body.addEventListener("htmx:beforeSwap", function (e) {
       if (e.detail.target !== box) { return; }
       // Vorschläge der vorigen Antwort weg, die neue Antwort bringt die aktuellen
-      document.querySelectorAll(".repo-read, .pick-chips, .pick-check, .os-warn, .pick-open-wrap").forEach(function (el) { el.remove(); });
+      document.querySelectorAll(".repo-read, .pick-chips, .pick-check, .os-warn, .pick-open-wrap, .batch-note").forEach(function (el) { el.remove(); });
     });
     document.body.addEventListener("htmx:afterSwap", function (e) {
       if (e.detail.target !== box) { return; }
@@ -1497,7 +1622,9 @@
       if (!e.target) { return; }
       if (e.target.id === "id_playbook") { checkPlaybook(); }
       if (["id_tags", "id_skip_tags", "id_limit"].indexOf(e.target.id) >= 0) { markChips(); }
+      if (["id_tags", "id_playbook", "id_role_path", "id_role_tasks"].indexOf(e.target.id) >= 0) { scope(); }
     });
+    document.addEventListener("change", function (e) { if (["id_kind", "id_playbook", "id_role_path", "id_role_tasks"].indexOf(e.target.id) >= 0) { scope(); } });
   }
 
   // Tabellen: Spalten ohne jeden Inhalt ausblenden (z. B. «Beschreibung», wenn keine Zeile eine hat).
@@ -1596,7 +1723,13 @@
         var own = v && Array.prototype.find.call(document.querySelectorAll("datalist.role-task-list"), function (d) { return d.getAttribute("data-role") === v; });
         if (own) { list = own; } else if (v) { return []; }
       }
-      return list ? Array.prototype.map.call(list.options, function (o) { return o.value; }) : [];
+      var all = list ? Array.prototype.map.call(list.options, function (o) { return o.value; }) : [];
+      if (inp.id !== "id_playbook" && inp.id !== "id_role_path") { return all; }
+      // Zum Zielsystem Passendes zuerst, dann was sich nicht zuordnen lässt. Was sicher nicht passt, fehlt
+      var own = {};
+      document.querySelectorAll("#repo-systems span").forEach(function (x) { own[x.getAttribute("data-path")] = true; });
+      var fits = all.filter(function (v) { return !otherSystem(v); });
+      return fits.filter(function (v) { return own[v]; }).concat(fits.filter(function (v) { return !own[v]; }));
     }
     function close() { if (box) { box.remove(); } box = null; input = null; active = -1; }
     function pick(v) {
@@ -1686,6 +1819,7 @@
     var list = dlg.querySelector(".pick-list"), filter = dlg.querySelector(".pick-filter");
     var count = dlg.querySelector(".pick-dialog-count");
     var current = null, groups = [], loose = [], offered = [], chosen = {}, opened = {}, rest = "";
+    var scopeRow = dlg.querySelector(".pick-scope"), scopeBox = scopeRow.querySelector("input"), source = null, hints = {};
     function tokens(input, sep) { return input.value.split(sep).map(function (x) { return x.trim(); }).filter(Boolean); }
     function query() { return filter.value.trim().toLowerCase(); }
     function hit(v, q) { return !q || v.toLowerCase().indexOf(q) >= 0; }
@@ -1698,6 +1832,7 @@
       cb.setAttribute("form", "repo-none");
       txt.title = v;
       label.append(cb, txt);
+      if (hints[v]) { label.classList.add("has-hint"); label.appendChild(el("small", "", hints[v])); }
       return label;
     }
     function rows(values, covered) {
@@ -1726,16 +1861,27 @@
         if (groups.length) { frag.appendChild(el("div", "pick-group-title", rest)); }
         frag.appendChild(rows(free));
       }
-      if (!frag.childNodes.length) { frag.appendChild(el("p", "suggest-none", t("suggest-none", "Kein Treffer"))); }
+      if (!frag.childNodes.length) { frag.appendChild(el("p", "suggest-none", offered.length ? t("suggest-none", "Kein Treffer") : list.getAttribute("data-none"))); }
+      if (hints.open) { frag.appendChild(el("p", "pick-more", hints.open)); }
       list.replaceChildren(frag);
       list.scrollTop = top;
       updateCount();
     }
-    function open(wrap) {
+    // Tags: zuerst nur die des gewählten Playbooks, auf Wunsch alle des Repositorys
+    function own(wrap) {
+      var target = wrap.hasAttribute("data-title-own") ? chosenTarget() : null;
+      scopeRow.hidden = !target;
+      return target && !scopeBox.checked ? target : null;
+    }
+    function open(wrap) { source = wrap; scopeBox.checked = false; if (fill(wrap)) { dlg.showModal(); filter.focus(); } }
+    scopeBox.addEventListener("change", function () { var keep = chosen; fill(source); Object.keys(keep).forEach(function (v) { if (offered.indexOf(v) >= 0) { chosen[v] = true; } }); render(); });
+    function fill(wrap) {
       var input = document.getElementById(wrap.getAttribute("data-for")), box = wrap.querySelector(".pick-items");
-      if (!input) { return; }
+      if (!input) { return false; }
       current = { input: input, sep: wrap.getAttribute("data-sep") };
-      dlg.querySelector("#pick-title").textContent = wrap.getAttribute("data-title");
+      var target = own(wrap);
+      hints = {};
+      dlg.querySelector("#pick-title").textContent = target ? wrap.getAttribute("data-title-own").replace("{p}", target.name) : wrap.getAttribute("data-title");
       groups = []; loose = []; offered = []; chosen = {}; opened = {}; rest = box.getAttribute("data-rest") || "";
       var grouped = {};
       box.querySelectorAll("span").forEach(function (item) {
@@ -1747,6 +1893,14 @@
         groups.push({ name: v, hosts: hosts });
       });
       loose = loose.filter(function (v) { return !grouped[v]; });
+      if (target) { loose = target.tags.slice(); if (target.open) { hints.open = list.getAttribute("data-open"); } }
+      var played = wrap.hasAttribute("data-title-own") ? chosenTarget() : null;
+      if (played) {
+        played.never.forEach(function (v) { hints[v] = list.getAttribute("data-never"); });
+        // Ein Tag, der nur auf Wunsch läuft, schliesst alles andere aus. «all» dazu heisst: beides
+        if (played.never.length && input.id === "id_tags") { loose = ["all"].concat(loose.filter(function (v) { return v !== "all"; })); hints.all = list.getAttribute("data-all"); }
+        offered = loose.slice();
+      }
       var have = tokens(input, current.sep);
       offered.forEach(function (v) { if (have.indexOf(v) >= 0) { chosen[v] = true; } });
       // Gruppen mit einzeln gewählten Hosts gleich zeigen
@@ -1754,8 +1908,7 @@
       filter.value = "";
       list.scrollTop = 0;
       render();
-      dlg.showModal();
-      filter.focus();
+      return true;
     }
     function apply() {
       if (!current) { return; }

@@ -60,6 +60,7 @@ PAGES = [
     "/projekte/",
     "/projekte/neu",
     P + "/mitglieder",
+    P + "/updates/",
     "/suche?q=web",
     "/konto/sicherheit/",
     "/konto/api-tokens/",

@@ -9,7 +9,7 @@ First public version.
 
 ### Added
 
-- **Jobs:** job templates for playbooks and single roles, check mode and apply, live output with search and colored diffs,
+- **Jobs:** job templates for playbooks and single roles, with the tags and host order of the chosen playbook, check mode and apply, live output with search and colored diffs,
   causes of failure, rerun on failed hosts, comparison of two jobs, surveys, ad hoc commands
 - **Repositories:** any Git server over HTTPS or SSH, submodules and Git LFS, a view of playbooks and roles with checks,
   ansible-lint, collections and roles from `requirements.yml`
@@ -26,5 +26,7 @@ First public version.
 - **Operation:** Helm chart for k3s, settings in the browser, encrypted backups with restore and copies to
   S3, Cloudflare R2, Azure, SFTP and SMB, audit log with export,
   check of installed components for vulnerabilities, Prometheus metrics, runner profiles
+- **Updates:** last update, pending reboots and outdated hosts per project; hints about duplicate code and unused files in a
+  repository; job templates as a file from one project to another
 - **Interface:** eight languages, light and dark, for desktop, tablet and phone, usable by keyboard
 - **Documentation:** user guide, installation, configuration, architecture, REST API and a live demo

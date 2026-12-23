@@ -5,31 +5,12 @@ from __future__ import annotations
 
 import hashlib
 
-from repos.browse import _load, analyze
+from repos.browse import analyze
+from repos.targets import Graph, batches
 from runner.job import ROLE_PATH, ROLE_TASKS
 
 MAX_TAGS = 300
 MAX_PATTERNS = 5000
-
-
-def _tags_in(data, found: set[str]) -> None:
-    """Alle Werte unter «tags» in Plays, Tasks, Blocks und Rollen-Einträgen"""
-    stack = [data]
-    while stack and len(found) < MAX_TAGS:
-        node = stack.pop()
-        if isinstance(node, list):
-            stack.extend(node)
-        elif isinstance(node, dict):
-            for key, value in node.items():
-                if key == "tags":
-                    values = value if isinstance(value, list) else str(value).split(",")
-                    for v in values:
-                        v = str(v).strip()
-                        # Jinja und Sondertags (always/never) sind keine sinnvolle Auswahl
-                        if v and "{" not in v and v not in ("always", "never", "all", "tagged", "untagged"):
-                            found.add(v)
-                elif isinstance(value, (dict, list)):
-                    stack.append(value)
 
 
 # Module, die nur auf Unix-Systemen laufen; auf Windows gibt es dafür win_*
@@ -40,21 +21,6 @@ UNIX_MODULES = {
     "hostname", "timezone", "mount", "ping", "stat", "service_facts", "package_facts",
 }  # fmt: skip
 UNIX_COLLECTIONS = ("ansible.builtin.", "ansible.posix.", "community.general.")
-
-
-def modules_of(tasks) -> set[str]:
-    """Modulnamen aus Tasks und Blöcken"""
-    out, stack = set(), [tasks]
-    while stack:
-        node = stack.pop()
-        if isinstance(node, list):
-            stack.extend(node)
-        elif isinstance(node, dict):
-            blocks = [node[k] for k in ("block", "rescue", "always") if k in node]
-            stack.extend(blocks)
-            if not blocks:
-                out.update(str(k) for k in node)
-    return out
 
 
 def system_of(modules: set[str]) -> tuple[str, str]:
@@ -69,58 +35,41 @@ def system_of(modules: set[str]) -> tuple[str, str]:
     return ("windows", windows[0]) if windows else ("unix", unix[0])
 
 
-def _systems(snap: dict, playbooks: list[dict], roles) -> dict[str, tuple[str, str]]:
-    """Pfad von Rolle oder Playbook -> System. Bei Playbooks zählen auch ihre Rollen"""
-    texts = snap["texts"]
-    found = {
-        r: {
-            m
-            for f in files
-            for ext in (".yml", ".yaml")
-            for m in modules_of(_load(texts.get(f"{r}/tasks/{f}{ext}", "")))
-        }
-        for r, files in roles.items()
-    }
-    out = {r: system_of(m) for r, m in found.items()}
-    for pb in playbooks:
-        plays = _load(texts.get(pb["path"], ""))
-        modules = {
-            m
-            for role in pb["roles"]
-            for r in found
-            if r == role.get("where") or r.endswith("/" + role["name"])
-            for m in found[r]
-        }
-        for play in plays if isinstance(plays, list) else []:
-            if isinstance(play, dict):
-                modules |= modules_of([play.get(k) or [] for k in ("pre_tasks", "tasks", "post_tasks", "handlers")])
-        out[pb["path"]] = system_of(modules)
-    return {k: v for k, v in out.items() if v[0]}
-
-
 def template_options(snap: dict) -> dict:
     a = analyze(snap)
     # Dieselben Rollen wie in der Repository-Ansicht (analyze), damit sich beide nie widersprechen
     roles: dict[str, set[str]] = {}
-    task_files = []
     known = [r for r in a.roles if ROLE_PATH.fullmatch(r)]
     for path, _size in snap["files"]:
         stem, dot, ext = path.rpartition(".")
         role, sep, tasks = stem.partition("/tasks/")
         if dot and sep and ext in ("yml", "yaml") and role in known and ROLE_TASKS.fullmatch(tasks):
             roles.setdefault(role, set()).add(tasks)
-            task_files.append(path)
-    tags: set[str] = set()
-    for path in [pb["path"] for pb in a.playbooks] + task_files:
-        text = snap["texts"].get(path)
-        if text and len(tags) < MAX_TAGS:
-            _tags_in(_load(text), tags)
+    # Was jedes Playbook und jede Rolle wirklich benutzt, über alle Verweise hinweg
+    graph = Graph(snap, a)
+    found = {(pb["path"], ""): graph.playbook(pb["path"]) for pb in a.playbooks}
+    found |= {(r, f): graph.role(r, f) for r, files in sorted(roles.items()) for f in sorted(files)}
+    modules: dict[str, set[str]] = {}
+    for (path, _file), t in found.items():
+        modules.setdefault(path, set()).update(t.modules)
+    systems = {path: system_of(m) for path, m in modules.items()}
     return {
         "commit": a.commit,
         "playbooks": [pb["path"] for pb in a.playbooks],
         "roles": {r: sorted(t) for r, t in sorted(roles.items())},
-        "tags": sorted(tags),
-        "systems": _systems(snap, a.playbooks, roles),
+        "tags": sorted({tag for t in found.values() for tag in t.tags})[:MAX_TAGS],
+        "targets": [
+            {
+                "path": path,
+                "file": file,
+                "tags": ",".join(t.tags[:MAX_TAGS]),
+                "never": ",".join(t.never),
+                "open": t.open,
+                "serial": batches(t.serial),
+            }
+            for (path, file), t in found.items()
+        ],
+        "systems": {path: s for path, s in systems.items() if s[0]},
         "missing": sum(1 for f in a.findings if f.level == "error"),
     }
 

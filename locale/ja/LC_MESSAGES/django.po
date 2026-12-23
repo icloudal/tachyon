@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 19:43+0100\n"
+"POT-Creation-Date: 2026-12-23 22:44+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: ja\n"
@@ -1647,6 +1647,18 @@ msgstr "メモリ"
 msgid "Python"
 msgstr "Python"
 
+msgid "Update fehlgeschlagen"
+msgstr "更新失敗"
+
+msgid "Neustart ausstehend"
+msgstr "再起動待ち"
+
+msgid "Veraltet"
+msgstr "古い"
+
+msgid "Aktuell"
+msgstr "最新"
+
 msgid "Zeitplan"
 msgstr "スケジュール"
 
@@ -2095,11 +2107,10 @@ msgstr ""
 "tasks/ 内のファイル名（.yml なし、例: audit）。空欄: main。ロールの defaults と vars が適用されます"
 
 msgid ""
-"Zeigt nur die passenden Felder. Linux gilt für alle Distributionen (Debian, "
-"Ubuntu, RHEL, SUSE …). Gemischt zeigt alles"
+"Danach richten sich Playbooks, Anmeldung und Felder. Linux gilt für alle "
+"Distributionen. «Andere oder gemischt» zeigt alles"
 msgstr ""
-"該当する項目だけを表示します。Linux はすべてのディストリビューション（Debian、Ubuntu、RHEL、SUSE "
-"など）が対象です。「混在」はすべて表示します"
+"表示する Playbook、ログイン、項目を決めます。Linux はすべてのディストリビューションが対象です。「その他または混在」はすべて表示します"
 
 msgid "Optional, z. B. web-0* oder web:!web-03"
 msgstr "任意（例: web-0* または web:!web-03）"
@@ -2135,14 +2146,8 @@ msgstr "ansible_password を設定する種類の認証情報（例:「Windows (
 msgid "Allgemein"
 msgstr "全般"
 
-msgid "Playbook oder Rolle aus einem Repository"
-msgstr "リポジトリの playbook またはロール"
-
 msgid "Ziel und Anmeldung"
 msgstr "対象と認証"
-
-msgid "Hosts aus dem Inventory, Anmeldung per Credential"
-msgstr "インベントリのホスト、認証情報でログイン"
 
 msgid "Rechte und weitere Credentials"
 msgstr "権限とその他の認証情報"
@@ -2154,8 +2159,8 @@ msgid ""
 "Environment zuerst, die Variablen des Templates überschreiben gleichnamige"
 msgstr "Environment が先、テンプレートの変数が同名の変数を上書きします"
 
-msgid "Ausführung"
-msgstr "実行"
+msgid "Tags und Ausführung"
+msgstr "タグと実行"
 
 msgid "Beim Start abfragen"
 msgstr "起動時に入力"
@@ -2189,6 +2194,9 @@ msgstr "実行オプション"
 
 msgid "Survey"
 msgstr "サーベイ"
+
+msgid "Noch keine im Projekt"
+msgstr "このプロジェクトにはまだありません"
 
 msgid "Bitte zuerst den SSH-Key für die Hosts wählen"
 msgstr "先にホスト用の SSH 鍵を選択してください"
@@ -2281,8 +2289,8 @@ msgstr "ロールを実行"
 msgid "Netzwerkgeräte"
 msgstr "ネットワーク機器"
 
-msgid "Gemischt"
-msgstr "混在"
+msgid "Andere oder gemischt"
+msgstr "その他または混在"
 
 msgid "Playbook"
 msgstr "Playbook"
@@ -2552,6 +2560,9 @@ msgstr "「%(l)s」は必須です"
 msgid "Ziel"
 msgstr "宛先"
 
+msgid "Ausführung"
+msgstr "実行"
+
 msgid "Hosts oder Gruppen, z. B. web01 oder webserver:!web03"
 msgstr "ホストまたはグループ（例: web01、webserver:!web03）"
 
@@ -2566,6 +2577,31 @@ msgstr "テンプレートどおり"
 
 msgid "Fragen"
 msgstr "質問"
+
+msgid "Die Datei ist zu gross (höchstens 1 MB)"
+msgstr "ファイルが大きすぎます（最大 1 MB）"
+
+msgid "Die Datei enthält keine Job-Templates von Tachyon"
+msgstr "ファイルに Tachyon のジョブテンプレートがありません"
+
+#, python-format
+msgid "Höchstens %(n)s Job-Templates pro Datei"
+msgstr "1 ファイルにつき最大 %(n)s 件のジョブテンプレート"
+
+#, python-format
+msgid "Fehlt in diesem Projekt: %(what)s"
+msgstr "このプロジェクトにありません: %(what)s"
+
+msgid "Der Name kommt in der Datei mehrmals vor"
+msgstr "この名前はファイル内に複数あります"
+
+#, python-format
+msgid "%(n)s Job-Template geladen"
+msgid_plural "%(n)s Job-Templates geladen"
+msgstr[0] "ジョブテンプレート %(n)s 件を読み込みました"
+
+msgid "Nichts ausgewählt"
+msgstr "何も選択されていません"
 
 msgid " (Kopie)"
 msgstr "（コピー）"
@@ -2705,6 +2741,10 @@ msgid "ansible.cfg ist ungültig: %(e)s"
 msgstr "ansible.cfg が無効です：%(e)s"
 
 #, python-format
+msgid "Den Ordner %(p)s aus roles_path gibt es im Repository nicht"
+msgstr "roles_path のフォルダー %(p)s はリポジトリにありません"
+
+#, python-format
 msgid ""
 "Pfad %(p)s in ansible.cfg liegt ausserhalb des Repositorys und wird "
 "ignoriert"
@@ -2755,6 +2795,16 @@ msgstr "プレイブックが見つかりません（hosts: を含むプレイ�
 
 msgid "Alles gefunden: jede Rolle, die ein Playbook verwendet, ist erreichbar"
 msgstr "すべて見つかりました。プレイブックが使う各ロールに到達できます"
+
+#, python-format
+msgid ""
+"Doppelt: %(p)s nutzt %(m)s selbst wie die Rolle %(r)s. Besser ruft das "
+"Playbook die Rolle auf"
+msgstr "重複: %(p)s はロール %(r)s と同じ %(m)s を直接使用しています。Playbook からロールを呼び出す方が適切です"
+
+#, python-format
+msgid "Wird nie gelesen: im Inventory gibt es keine Gruppe «%(g)s»"
+msgstr "読み込まれません: インベントリにグループ「%(g)s」がありません"
 
 msgid ""
 "Nur bei SSH: die Zeile(n) aus known_hosts des Git-Servers, z. B. mit ssh-"
@@ -4442,9 +4492,6 @@ msgstr ""
 msgid "Betroffen"
 msgstr "影響あり"
 
-msgid "Veraltet"
-msgstr "古いバージョン"
-
 msgid "Paket"
 msgstr "パッケージ"
 
@@ -4928,16 +4975,22 @@ msgid "Ergebnis dieses Hosts im letzten Job"
 msgid_plural "Ergebnisse dieses Hosts in den letzten %(n)s Jobs"
 msgstr[0] "直近 %(n)s 件のジョブにおけるこのホストの結果"
 
+msgid "Updates"
+msgstr "更新"
+
+msgid "Letztes Update"
+msgstr "最終更新"
+
+#, python-format
+msgid "Job #%(n)s"
+msgstr "ジョブ #%(n)s"
+
 msgid "Facts"
 msgstr "Facts"
 
 #, python-format
 msgid "Stand %(t)s"
 msgstr "%(t)s 時点"
-
-#, python-format
-msgid "Job #%(n)s"
-msgstr "ジョブ #%(n)s"
 
 msgid "Alle Facts (JSON)"
 msgstr "すべての facts (JSON)"
@@ -4966,6 +5019,26 @@ msgstr "ホストはまだありません"
 msgid ""
 "Hosts erscheinen hier von selbst, sobald ein Job auf ihnen gelaufen ist"
 msgstr "ジョブが実行されると、そのホストがここに自動で表示されます"
+
+msgid ""
+"Tachyon liest den Stand aus deinen Update-Jobs: apt, dnf, yum, zypper, "
+"win_updates und Neustarts. Hosts ohne solchen Job sind unbekannt"
+msgstr "更新ジョブ（apt、dnf、yum、zypper、win_updates、再起動）から状態を読み取ります。該当ジョブのないホストは不明です"
+
+#, python-format
+msgid ""
+"Letztes Update und ausstehende Neustarts pro Host. Veraltet: seit mehr als "
+"%(n)s Tagen ohne Update"
+msgstr "ホストごとの最終更新と再起動待ち。古い: %(n)s 日以上更新なし"
+
+msgid "Nach Stand filtern"
+msgstr "状態で絞り込む"
+
+msgid "Stand"
+msgstr "状態"
+
+msgid "Neustart nötig"
+msgstr "再起動が必要"
 
 #, python-format
 msgid "%(n)s Quelle"
@@ -5474,6 +5547,10 @@ msgstr "タスクファイルをクリックすると、そのロールとファ
 msgid "Tags im Repository"
 msgstr "リポジトリ内のタグ"
 
+#, python-brace-format
+msgid "Tags in {p}"
+msgstr "{p} のタグ"
+
 msgid "Aus Repository wählen"
 msgstr "リポジトリから選択"
 
@@ -5484,6 +5561,24 @@ msgstr "Windows では動かない Linux モジュール（{m}）を使ってい
 #, python-brace-format
 msgid "Benutzt Windows-Module ({m}), die nur auf Windows laufen"
 msgstr "Windows でのみ動く Windows モジュール（{m}）を使っています"
+
+#, python-brace-format
+msgid "Gibt es in {p} nicht: {t}"
+msgstr "{p} にありません: {t}"
+
+msgid "Ein Host nach dem anderen"
+msgstr "1 台ずつ実行"
+
+msgid "Das legt das Playbook mit serial: 1 fest, Forks hätte keine Wirkung"
+msgstr "Playbook の serial: 1 で決まっているため、forks は効果がありません"
+
+#, python-brace-format
+msgid ""
+"In Gruppen: {n} (serial im Playbook). Forks gilt innerhalb einer Gruppe"
+msgstr "バッチ単位: {n}(Playbook の serial)。Forks は各バッチ内で有効です"
+
+msgid "Das Playbook begrenzt mit serial, wie viele Hosts gleichzeitig laufen"
+msgstr "Playbook の serial が同時に実行するホスト数を制限します"
 
 msgid "Nicht im Repository gefunden"
 msgstr "リポジトリに見つかりません"
@@ -5558,6 +5653,22 @@ msgstr "完了"
 msgid "Alle sichtbaren"
 msgstr "表示中をすべて"
 
+msgid "Dieses Playbook hat keine Tags"
+msgstr "この Playbook にタグはありません"
+
+msgid "alles, auch Tasks ohne Tag"
+msgstr "すべて(タグのないタスクも含む)"
+
+msgid "läuft nur, wenn gewählt"
+msgstr "選択したときだけ実行"
+
+msgid ""
+"Ein Teil der Dateien steht erst beim Job fest: weitere Tags sind möglich"
+msgstr "一部のファイルはジョブ実行時に決まるため、ほかのタグがある可能性があります"
+
+msgid "Alle Tags des Repositorys zeigen"
+msgstr "リポジトリの全タグを表示"
+
 #, python-format
 msgid "Job-Template «%(name)s» löschen?"
 msgstr "ジョブテンプレート「%(name)s」を削除しますか？"
@@ -5584,10 +5695,45 @@ msgstr "新しいキー"
 msgid "Callback einschalten"
 msgstr "コールバックをオンにする"
 
+msgid "Job-Templates laden"
+msgstr "ジョブテンプレートを読み込む"
+
+msgid "Noch ist nichts gespeichert. Übernommen wird nur, was angekreuzt ist"
+msgstr "まだ保存されていません。チェックした項目だけが読み込まれます"
+
+msgid "Playbook / Rolle"
+msgstr "Playbook / ロール"
+
+msgid "Hinweise"
+msgstr "備考"
+
+msgid "Nicht möglich"
+msgstr "読み込み不可"
+
+msgid "Überschreiben"
+msgstr "上書き"
+
+#, python-format
+msgid "Bleibt leer, fehlt hier: %(m)s"
+msgstr "空のまま、ここにありません: %(m)s"
+
 msgid ""
 "Ein Job-Template verbindet Playbook, Inventory und Credentials. Von hier "
 "startest du Jobs"
 msgstr "ジョブテンプレートは playbook、インベントリ、認証情報をまとめたものです。ここからジョブを開始します"
+
+msgid "Exportieren und laden"
+msgstr "エクスポートと読み込み"
+
+#, python-format
+msgid "Label «%(label)s» exportieren (JSON)"
+msgstr "ラベル「%(label)s」をエクスポート (JSON)"
+
+msgid "Alle exportieren (JSON)"
+msgstr "すべてエクスポート (JSON)"
+
+msgid "Aus Datei laden …"
+msgstr "ファイルから読み込む…"
 
 msgid "Neues Job-Template"
 msgstr "新しいジョブテンプレート"
@@ -5597,9 +5743,6 @@ msgstr "ジョブテンプレートを検索"
 
 msgid "Label"
 msgstr "ラベル"
-
-msgid "Playbook / Rolle"
-msgstr "Playbook / ロール"
 
 msgid "Mit Optionen starten"
 msgstr "オプションを指定して起動"
@@ -6189,6 +6332,18 @@ msgstr "最後の %(n)s 行を表示しています。"
 
 msgid "Ganzen Output herunterladen"
 msgstr "出力全体をダウンロード"
+
+#, python-brace-format
+msgid "läuft seit {t}"
+msgstr "実行中 {t}"
+
+#, python-brace-format
+msgid "wartet auf {h}"
+msgstr "{h} を待機中"
+
+#, python-brace-format
+msgid "und {n} weitere"
+msgstr "ほか {n} 台"
 
 msgid "Dieser Job hat keinen Output"
 msgstr "このジョブには出力がありません"

@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}{% translate "Updates" %}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="page-title"><a class="crumb" href="{% url 'projects:detail' project.slug %}">{{ project.name }}</a><span class="sep">›</span><h1>{% translate "Updates" %}</h1>{% info _("Tachyon liest den Stand aus deinen Update-Jobs: apt, dnf, yum, zypper, win_updates und Neustarts. Hosts ohne solchen Job sind unbekannt") %}</div>
+  <p class="lead">{% blocktranslate with n=days %}Letztes Update und ausstehende Neustarts pro Host. Veraltet: seit mehr als {{ n }} Tagen ohne Update{% endblocktranslate %}</p></div></div>
+{% if total %}
+<nav class="card parts patch-tiles" aria-label="{% translate "Nach Stand filtern" %}">{% for t in tiles %}<a href="?{% if state != t.key %}stand={{ t.key }}{% endif %}"{% if state == t.key %} aria-current="true"{% endif %} class="is-{{ t.key }}{% if not t.n %} is-zero{% endif %}"><span class="tile">{% icon t.icon %}</span><b>{{ t.n|num }}</b><span>{{ t.label }}</span></a>{% endfor %}</nav>
+<section class="card">
+  <form method="get" class="toolbar patch-search">{% if state %}<input type="hidden" name="stand" value="{{ state }}">{% endif %}{% if sorting.value %}<input type="hidden" name="sort" value="{{ sorting.value }}">{% endif %}<label class="search-box">{% icon "search" %}<input type="search" name="q" value="{{ q }}" placeholder="{% translate "Host suchen" %}" aria-label="{% translate "Host suchen" %}"></label></form>
+  {% if rows %}<table class="table">
+    <thead><tr>{% sort_th sorting "host" _("Host") %}{% sort_th sorting "stand" _("Stand") %}{% sort_th sorting "update" _("Letztes Update") %}{% sort_th sorting "anzahl" _("Installiert") "c" %}{% sort_th sorting "neustart" _("Neustart nötig") %}<th>{% translate "Job" %}</th></tr></thead>
+    <tbody>{% for r in rows %}<tr>
+      <td class="mono"><a href="{% url 'hosts:detail' project.slug %}?name={{ r.host|urlencode }}">{{ r.host }}</a></td>
+      <td>{% include "hosts/_patch_state.html" %}</td>
+      <td class="nowrap">{% if r.patched_at %}<span data-tip="{{ r.patched_at|date:"d.m.Y H:i" }}">{{ r.patched_at|ago }}</span>{% else %}<span class="muted">{% translate "noch nie" %}</span>{% endif %}</td>
+      <td class="c num">{% if r.count is not None %}{{ r.count }}{% else %}<span class="muted">–</span>{% endif %}</td>
+      <td>{% if r.reboot %}{% translate "Ja" %}{% elif r.reboot is None %}<span class="muted">{% translate "Unbekannt" %}</span>{% else %}<span class="muted">{% translate "Nein" %}</span>{% endif %}</td>
+      <td>{% if r.run %}<a href="{% url 'runs:detail' project.slug r.run %}">#{{ r.run }}</a>{% endif %}</td>
+    </tr>{% endfor %}</tbody>
+  </table>{% else %}<p class="empty">{% translate "Keine Hosts für diesen Filter" %}</p>{% endif %}
+</section>
+{% else %}<section class="card">{% include "ui/_empty.html" with icon="download" title=_("Noch keine Hosts") text=_("Hosts erscheinen hier von selbst, sobald ein Job auf ihnen gelaufen ist") only %}</section>{% endif %}
+{% endblock %}

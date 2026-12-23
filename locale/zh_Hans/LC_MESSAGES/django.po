@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 19:43+0100\n"
+"POT-Creation-Date: 2026-12-23 22:44+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: zh_Hans\n"
@@ -1647,6 +1647,18 @@ msgstr "内存"
 msgid "Python"
 msgstr "Python"
 
+msgid "Update fehlgeschlagen"
+msgstr "更新失败"
+
+msgid "Neustart ausstehend"
+msgstr "等待重启"
+
+msgid "Veraltet"
+msgstr "已过期"
+
+msgid "Aktuell"
+msgstr "最新"
+
 msgid "Zeitplan"
 msgstr "计划"
 
@@ -2094,9 +2106,9 @@ msgid ""
 msgstr "tasks/ 中的文件，不带 .yml，例如 audit。留空：main。角色的 defaults 和 vars 生效"
 
 msgid ""
-"Zeigt nur die passenden Felder. Linux gilt für alle Distributionen (Debian, "
-"Ubuntu, RHEL, SUSE …). Gemischt zeigt alles"
-msgstr "仅显示适用的字段。Linux 适用于所有发行版（Debian、Ubuntu、RHEL、SUSE 等）。“混合”显示全部"
+"Danach richten sich Playbooks, Anmeldung und Felder. Linux gilt für alle "
+"Distributionen. «Andere oder gemischt» zeigt alles"
+msgstr "决定显示哪些 Playbook、登录方式和字段。Linux 适用于所有发行版。“其他或混合”显示全部"
 
 msgid "Optional, z. B. web-0* oder web:!web-03"
 msgstr "可选，例如 web-0* 或 web:!web-03"
@@ -2132,14 +2144,8 @@ msgstr "设置 ansible_password 的类型的凭据，例如“Windows (WinRM)”
 msgid "Allgemein"
 msgstr "常规"
 
-msgid "Playbook oder Rolle aus einem Repository"
-msgstr "来自仓库的 playbook 或角色"
-
 msgid "Ziel und Anmeldung"
 msgstr "目标和认证"
-
-msgid "Hosts aus dem Inventory, Anmeldung per Credential"
-msgstr "主机来自清单，通过凭据登录"
 
 msgid "Rechte und weitere Credentials"
 msgstr "权限和其他凭据"
@@ -2151,8 +2157,8 @@ msgid ""
 "Environment zuerst, die Variablen des Templates überschreiben gleichnamige"
 msgstr "先应用 Environment，模板变量覆盖同名变量"
 
-msgid "Ausführung"
-msgstr "执行"
+msgid "Tags und Ausführung"
+msgstr "标签与执行"
 
 msgid "Beim Start abfragen"
 msgstr "启动时询问"
@@ -2186,6 +2192,9 @@ msgstr "执行选项"
 
 msgid "Survey"
 msgstr "问卷"
+
+msgid "Noch keine im Projekt"
+msgstr "项目中尚无"
 
 msgid "Bitte zuerst den SSH-Key für die Hosts wählen"
 msgstr "请先选择主机的 SSH 密钥"
@@ -2277,8 +2286,8 @@ msgstr "运行角色"
 msgid "Netzwerkgeräte"
 msgstr "网络设备"
 
-msgid "Gemischt"
-msgstr "混合"
+msgid "Andere oder gemischt"
+msgstr "其他或混合"
 
 msgid "Playbook"
 msgstr "Playbook"
@@ -2545,6 +2554,9 @@ msgstr "「%(l)s」为必填项"
 msgid "Ziel"
 msgstr "目标"
 
+msgid "Ausführung"
+msgstr "执行"
+
 msgid "Hosts oder Gruppen, z. B. web01 oder webserver:!web03"
 msgstr "主机或组，例如 web01 或 webserver:!web03"
 
@@ -2559,6 +2571,31 @@ msgstr "与模板相同"
 
 msgid "Fragen"
 msgstr "问题"
+
+msgid "Die Datei ist zu gross (höchstens 1 MB)"
+msgstr "文件过大（最大 1 MB）"
+
+msgid "Die Datei enthält keine Job-Templates von Tachyon"
+msgstr "文件不包含 Tachyon 作业模板"
+
+#, python-format
+msgid "Höchstens %(n)s Job-Templates pro Datei"
+msgstr "每个文件最多 %(n)s 个作业模板"
+
+#, python-format
+msgid "Fehlt in diesem Projekt: %(what)s"
+msgstr "此项目中缺少：%(what)s"
+
+msgid "Der Name kommt in der Datei mehrmals vor"
+msgstr "该名称在文件中多次出现"
+
+#, python-format
+msgid "%(n)s Job-Template geladen"
+msgid_plural "%(n)s Job-Templates geladen"
+msgstr[0] "已导入 %(n)s 个作业模板"
+
+msgid "Nichts ausgewählt"
+msgstr "未选择任何内容"
 
 msgid " (Kopie)"
 msgstr "（副本）"
@@ -2697,6 +2734,10 @@ msgid "ansible.cfg ist ungültig: %(e)s"
 msgstr "ansible.cfg 无效：%(e)s"
 
 #, python-format
+msgid "Den Ordner %(p)s aus roles_path gibt es im Repository nicht"
+msgstr "仓库中不存在 roles_path 中的文件夹 %(p)s"
+
+#, python-format
 msgid ""
 "Pfad %(p)s in ansible.cfg liegt ausserhalb des Repositorys und wird "
 "ignoriert"
@@ -2747,6 +2788,16 @@ msgstr "未找到 Playbook（包含带 hosts: 的 play 列表的 YAML 文件）"
 
 msgid "Alles gefunden: jede Rolle, die ein Playbook verwendet, ist erreichbar"
 msgstr "全部找到：Playbook 使用的每个角色都可访问"
+
+#, python-format
+msgid ""
+"Doppelt: %(p)s nutzt %(m)s selbst wie die Rolle %(r)s. Besser ruft das "
+"Playbook die Rolle auf"
+msgstr "重复：%(p)s 自行使用 %(m)s，与角色 %(r)s 相同。最好由 Playbook 调用该角色"
+
+#, python-format
+msgid "Wird nie gelesen: im Inventory gibt es keine Gruppe «%(g)s»"
+msgstr "永远不会被读取：清单中没有组“%(g)s”"
 
 msgid ""
 "Nur bei SSH: die Zeile(n) aus known_hosts des Git-Servers, z. B. mit ssh-"
@@ -4417,9 +4468,6 @@ msgstr ""
 msgid "Betroffen"
 msgstr "受影响"
 
-msgid "Veraltet"
-msgstr "已过时"
-
 msgid "Paket"
 msgstr "软件包"
 
@@ -4902,16 +4950,22 @@ msgid "Ergebnis dieses Hosts im letzten Job"
 msgid_plural "Ergebnisse dieses Hosts in den letzten %(n)s Jobs"
 msgstr[0] "此主机在最近 %(n)s 个作业中的结果"
 
+msgid "Updates"
+msgstr "更新"
+
+msgid "Letztes Update"
+msgstr "上次更新"
+
+#, python-format
+msgid "Job #%(n)s"
+msgstr "作业 #%(n)s"
+
 msgid "Facts"
 msgstr "Facts"
 
 #, python-format
 msgid "Stand %(t)s"
 msgstr "截至 %(t)s"
-
-#, python-format
-msgid "Job #%(n)s"
-msgstr "作业 #%(n)s"
 
 msgid "Alle Facts (JSON)"
 msgstr "全部 facts（JSON）"
@@ -4940,6 +4994,26 @@ msgstr "还没有主机"
 msgid ""
 "Hosts erscheinen hier von selbst, sobald ein Job auf ihnen gelaufen ist"
 msgstr "作业在主机上运行后，主机会自动显示在这里"
+
+msgid ""
+"Tachyon liest den Stand aus deinen Update-Jobs: apt, dnf, yum, zypper, "
+"win_updates und Neustarts. Hosts ohne solchen Job sind unbekannt"
+msgstr "Tachyon 从更新作业中读取状态：apt、dnf、yum、zypper、win_updates 和重启。没有此类作业的主机为未知"
+
+#, python-format
+msgid ""
+"Letztes Update und ausstehende Neustarts pro Host. Veraltet: seit mehr als "
+"%(n)s Tagen ohne Update"
+msgstr "每台主机的上次更新和待重启情况。已过期：超过 %(n)s 天未更新"
+
+msgid "Nach Stand filtern"
+msgstr "按状态筛选"
+
+msgid "Stand"
+msgstr "状态"
+
+msgid "Neustart nötig"
+msgstr "需要重启"
 
 #, python-format
 msgid "%(n)s Quelle"
@@ -5444,6 +5518,10 @@ msgstr "点击任务文件即可选用该角色和文件"
 msgid "Tags im Repository"
 msgstr "仓库中的标签"
 
+#, python-brace-format
+msgid "Tags in {p}"
+msgstr "{p} 中的标签"
+
 msgid "Aus Repository wählen"
 msgstr "从仓库中选择"
 
@@ -5454,6 +5532,24 @@ msgstr "使用了无法在 Windows 上运行的 Linux 模块（{m}）"
 #, python-brace-format
 msgid "Benutzt Windows-Module ({m}), die nur auf Windows laufen"
 msgstr "使用了只能在 Windows 上运行的 Windows 模块（{m}）"
+
+#, python-brace-format
+msgid "Gibt es in {p} nicht: {t}"
+msgstr "{p} 中不存在:{t}"
+
+msgid "Ein Host nach dem anderen"
+msgstr "逐台主机执行"
+
+msgid "Das legt das Playbook mit serial: 1 fest, Forks hätte keine Wirkung"
+msgstr "由 Playbook 中的 serial: 1 决定,forks 不起作用"
+
+#, python-brace-format
+msgid ""
+"In Gruppen: {n} (serial im Playbook). Forks gilt innerhalb einer Gruppe"
+msgstr "分批执行:{n}(Playbook 中的 serial)。Forks 在每批内生效"
+
+msgid "Das Playbook begrenzt mit serial, wie viele Hosts gleichzeitig laufen"
+msgstr "Playbook 用 serial 限制同时执行的主机数量"
 
 msgid "Nicht im Repository gefunden"
 msgstr "仓库中未找到"
@@ -5527,6 +5623,22 @@ msgstr "完成"
 msgid "Alle sichtbaren"
 msgstr "全部可见项"
 
+msgid "Dieses Playbook hat keine Tags"
+msgstr "此 Playbook 没有标签"
+
+msgid "alles, auch Tasks ohne Tag"
+msgstr "全部,包括没有标签的任务"
+
+msgid "läuft nur, wenn gewählt"
+msgstr "仅在选择时执行"
+
+msgid ""
+"Ein Teil der Dateien steht erst beim Job fest: weitere Tags sind möglich"
+msgstr "部分文件在作业运行时才确定,可能还有其他标签"
+
+msgid "Alle Tags des Repositorys zeigen"
+msgstr "显示仓库的所有标签"
+
 #, python-format
 msgid "Job-Template «%(name)s» löschen?"
 msgstr "删除作业模板「%(name)s」？"
@@ -5553,10 +5665,45 @@ msgstr "新密钥"
 msgid "Callback einschalten"
 msgstr "开启回调"
 
+msgid "Job-Templates laden"
+msgstr "导入作业模板"
+
+msgid "Noch ist nichts gespeichert. Übernommen wird nur, was angekreuzt ist"
+msgstr "尚未保存任何内容。仅导入勾选的项目"
+
+msgid "Playbook / Rolle"
+msgstr "Playbook / 角色"
+
+msgid "Hinweise"
+msgstr "说明"
+
+msgid "Nicht möglich"
+msgstr "无法导入"
+
+msgid "Überschreiben"
+msgstr "覆盖"
+
+#, python-format
+msgid "Bleibt leer, fehlt hier: %(m)s"
+msgstr "留空，此处缺少：%(m)s"
+
 msgid ""
 "Ein Job-Template verbindet Playbook, Inventory und Credentials. Von hier "
 "startest du Jobs"
 msgstr "作业模板将 playbook、清单和凭据组合在一起。你可以从这里启动作业"
+
+msgid "Exportieren und laden"
+msgstr "导出和导入"
+
+#, python-format
+msgid "Label «%(label)s» exportieren (JSON)"
+msgstr "导出标签“%(label)s”(JSON)"
+
+msgid "Alle exportieren (JSON)"
+msgstr "全部导出 (JSON)"
+
+msgid "Aus Datei laden …"
+msgstr "从文件导入…"
 
 msgid "Neues Job-Template"
 msgstr "新建作业模板"
@@ -5566,9 +5713,6 @@ msgstr "搜索作业模板"
 
 msgid "Label"
 msgstr "标签"
-
-msgid "Playbook / Rolle"
-msgstr "Playbook / 角色"
 
 msgid "Mit Optionen starten"
 msgstr "带选项启动"
@@ -6153,6 +6297,18 @@ msgstr "显示最后 %(n)s 行。"
 
 msgid "Ganzen Output herunterladen"
 msgstr "下载完整输出"
+
+#, python-brace-format
+msgid "läuft seit {t}"
+msgstr "已运行 {t}"
+
+#, python-brace-format
+msgid "wartet auf {h}"
+msgstr "等待 {h}"
+
+#, python-brace-format
+msgid "und {n} weitere"
+msgstr "及其他 {n} 台"
 
 msgid "Dieser Job hat keinen Output"
 msgstr "此作业没有输出"

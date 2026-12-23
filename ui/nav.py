@@ -62,7 +62,8 @@ def _project_sections(app, url, ctx, alert_page) -> list[tuple]:
         ),
     ]
     resources = [
-        _item("hosts:list", _("Hosts"), "monitor", app == "hosts", slug),
+        _item("hosts:list", _("Hosts"), "monitor", app == "hosts" and url != "patches", slug),
+        _item("hosts:patches", _("Updates"), "download", (app, url) == ("hosts", "patches"), slug),
         _item("inventories:list", _("Inventories"), "server", app == "inventories", slug),
         _item("repos:list", _("Repositories"), "git", app == "repos", slug),
         _item("credentials:list", _("Credentials"), "key", app == "credentials", slug),

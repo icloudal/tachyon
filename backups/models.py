@@ -89,8 +89,9 @@ class BackupTarget(models.Model):
 def kind_text(kind: str) -> tuple[str, str]:
     """Name und Erklärung einer Art: «SFTP (Linux-Server, NAS)» wird zu «SFTP» und «Linux-Server, NAS»"""
     more = {"aws": "Amazon Web Services", "r2": "Object Storage", "azure": "Microsoft Azure"}
-    name, _sep, rest = str(BackupTarget.Kind(kind).label).partition(" (")
-    return name, more.get(kind) or rest.rstrip(")")
+    # Chinesisch und Japanisch schreiben die Klammer ohne Leerzeichen und in voller Breite
+    name, _sep, rest = str(BackupTarget.Kind(kind).label).replace("（", " (").replace("）", ")").partition("(")
+    return name.strip(), more.get(kind) or rest.rstrip(")")
 
 
 class BackupStatus(models.Model):
