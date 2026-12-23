@@ -203,7 +203,7 @@ def _ldap(env: Mapping[str, str], mode: str) -> dict | None:
 
 
 def _backup_keep(env: Mapping[str, str]) -> int:
-    raw = env.get("TACHYON_BACKUP_KEEP", str(BACKUP_KEEP_MAX))
+    raw = env.get("TACHYON_BACKUP_KEEP", "").strip() or str(BACKUP_KEEP_MAX)
     try:
         keep = int(raw)
     except ValueError as exc:
@@ -318,18 +318,20 @@ def load(env: Mapping[str, str]) -> dict:
         "TACHYON_EXECUTOR": _executor(env.get("TACHYON_EXECUTOR", "kubernetes" if prod else "local"), prod),
         "TACHYON_RUN_NAMESPACE": env.get("TACHYON_RUN_NAMESPACE", "tachyon-runs"),
         "TACHYON_RUNNER_IMAGE": env.get("TACHYON_RUNNER_IMAGE", "tachyon-runner:latest"),
-        "TACHYON_RUN_CPU_LIMIT": env.get("TACHYON_RUN_CPU_LIMIT", "1"),
-        "TACHYON_RUN_MEMORY_LIMIT": env.get("TACHYON_RUN_MEMORY_LIMIT", "1Gi"),
+        "TACHYON_RUN_CPU_LIMIT": env.get("TACHYON_RUN_CPU_LIMIT", "").strip() or "1",
+        "TACHYON_RUN_MEMORY_LIMIT": env.get("TACHYON_RUN_MEMORY_LIMIT", "").strip() or "1Gi",
         "TACHYON_ENCRYPTION_KEYS": _keys(require_env(env, "TACHYON_ENCRYPTION_KEYS")),
         "TACHYON_BACKUP_DIR": _state_dir(env, "TACHYON_BACKUP_DIR", "backups", mode),
         "TACHYON_BACKUP_KEEP": _backup_keep(env),
-        # Backup über Celery Beat; in Kubernetes übernimmt das ein CronJob mit eigenem Volume (dort false)
+        # Tägliches Backup ein oder aus, auch in der Oberfläche einstellbar
         "TACHYON_BEAT_BACKUP": _flag(env, "TACHYON_BEAT_BACKUP", True),
+        # In Kubernetes erstellt es der CronJob: der Worker hat das Backup-Volume nicht und hält sich dann heraus
+        "TACHYON_BACKUP_CRONJOB": _flag(env, "TACHYON_BACKUP_CRONJOB", False),
         "TACHYON_BACKUP_TIME": _backup_time(env),
         # Für Links in Benachrichtigungen, z. B. https://tachyon.firma.ch (Standard: erster vertrauter Origin)
         "TACHYON_BASE_URL": (env.get("TACHYON_BASE_URL", "").strip() or (origins[0] if origins else "")).rstrip("/"),
         # Erlaubte Ziele für Webhook-Benachrichtigungen (Domain und Subdomains), schützt vor Anfragen ins interne Netz
-        "TACHYON_NOTIFY_ALLOWED_HOSTS": _csv(env.get("TACHYON_NOTIFY_ALLOWED_HOSTS", NOTIFY_HOSTS_DEFAULT)),
+        "TACHYON_NOTIFY_ALLOWED_HOSTS": _csv(env.get("TACHYON_NOTIFY_ALLOWED_HOSTS", "") or NOTIFY_HOSTS_DEFAULT),
         **_smtp(env, mode),
         "TACHYON_OIDC": _oidc(env, mode),
         "TACHYON_LDAP": _ldap(env, mode),

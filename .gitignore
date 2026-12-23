@@ -61,3 +61,7 @@ desktop.ini
 /docs/.nojekyll
 /site/
 .claude/settings.local.json
+
+# Logos of other companies are only for your own installation
+/static/brand/targets/*
+!/static/brand/targets/README.md

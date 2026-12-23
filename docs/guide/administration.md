@@ -15,7 +15,7 @@ This page covers the daily work in the browser. Installation, updates and high a
 
 ## Projects
 
-Owners rename a project under **Members** with the pencil. The short name stays, because it is part of addresses and API calls.
+Owners rename a project with the pencil on its **Overview** page. The short name stays, because it is part of addresses and API calls.
 **Delete project** is on the same page. It removes everything in the project, so make a backup first.
 
 ## Settings

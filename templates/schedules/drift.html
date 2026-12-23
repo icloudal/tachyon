@@ -6,7 +6,7 @@
   <p class="lead">{% translate "Hosts, deren Zustand vom Playbook abweicht" %}</p></div>
   {% if may_edit %}<a class="btn" href="{% url 'schedules:list' project.slug %}">{% icon "clock" %}{% translate "Zeitpläne" %}</a>{% endif %}
 </div>
-<details class="card explain" data-remember="drift" open>
+<details class="card explain" data-remember="drift" data-once open>
   <summary><h2>{% translate "Begriff «Drift»" %}</h2></summary>
   <div class="explain-body">
     <p>{% translate "Ein Playbook beschreibt, wie ein Host aussehen soll. Drift bedeutet: Der Host sieht inzwischen anders aus, zum Beispiel weil jemand von Hand etwas geändert hat oder weil es neue Updates gibt." %}</p>
@@ -30,7 +30,7 @@
         {% elif r.state == "error" %}<span class="pill pill-fail">{% translate "Prüfung fehlgeschlagen" %}</span>
         {% else %}<span class="muted">{% translate "Noch nie im Check-Mode geprüft" %}</span>{% endif %}</td>
       <td data-sort="{% if r.hosts %}{{ r.hosts|length }}{% endif %}">{% if r.hosts %}<span class="drift-hosts">{% for h in r.hosts %}<span class="mono">{{ h }}</span>{% endfor %}</span>{% endif %}</td>
-      <td data-sort="{{ r.run.created_at|date:"U" }}">{% if r.run %}<a href="{% url 'runs:detail' project.slug r.run.pk %}">#{{ r.run.pk }}</a> <span class="muted">{{ r.run.created_at|date:"d.m.Y H:i" }}</span>{% if r.run.schedule_id %} <span class="muted">· {% translate "Zeitplan" %}</span>{% endif %}{% endif %}</td>
+      <td class="nowrap" data-sort="{{ r.run.created_at|date:"U" }}">{% if r.run %}<a href="{% url 'runs:detail' project.slug r.run.pk %}">#{{ r.run.pk }}</a> <span class="muted" data-tip="{{ r.run.created_at|date:"d.m.Y H:i" }}">{{ r.run.created_at|ago }}</span>{% if r.run.schedule_id %} <span class="muted">· {% translate "Zeitplan" %}</span>{% endif %}{% endif %}</td>
       {% if may_run %}<td class="c"><div class="row-actions">{% with t=r.template %}{% include "playbooks/_run_buttons.html" %}{% endwith %}</div></td>{% endif %}
     </tr>{% endfor %}</tbody>
   </table>

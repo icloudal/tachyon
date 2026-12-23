@@ -290,15 +290,27 @@
 
   // Backup-Ziel: nur die Felder zeigen, die zur gewählten Art passen (data-kinds am Feld)
   function setupFieldKinds() {
-    var kind = document.getElementById("id_kind"), fields = document.querySelectorAll("[data-kinds]");
-    if (!kind || !fields.length) { return; }
+    var radios = document.querySelectorAll(".bk-kinds input[name=kind]"), fields = document.querySelectorAll("[data-kinds]");
+    if (!radios.length) { return; }
     function update() {
+      var kind = document.querySelector(".bk-kinds input[name=kind]:checked");
       fields.forEach(function (el) {
-        var row = el.closest("form > div");
-        if (row) { row.hidden = el.getAttribute("data-kinds").split(" ").indexOf(kind.value) < 0; }
+        var row = el.closest("form > div, .form-grid > div");
+        if (row) { row.hidden = !kind || el.getAttribute("data-kinds").split(" ").indexOf(kind.value) < 0; }
+      });
+      if (!kind) { return; }
+      // Name, Hilfe und Beispiel des Felds passend zur Art: «Passwort» bei SMB, «Secret Access Key» bei S3
+      document.querySelectorAll("[data-label-" + kind.value + "]").forEach(function (el) {
+        var label = document.querySelector('label[for="' + el.id + '"]'), row = label && label.parentNode, tip = row && row.querySelector(".info-tip");
+        var help = el.getAttribute("data-help-" + kind.value);
+        if (!label) { return; }
+        label.textContent = el.getAttribute("data-label-" + kind.value);
+        el.placeholder = el.getAttribute("data-example-" + kind.value) || "";
+        if (!tip && help) { tip = document.getElementById("bk-info").content.firstElementChild.cloneNode(true); row.appendChild(tip); }
+        if (tip) { tip.hidden = !help; tip.setAttribute("aria-label", help); tip.setAttribute("data-tip", help); }
       });
     }
-    kind.addEventListener("change", update);
+    radios.forEach(function (r) { r.addEventListener("change", update); });
     update();
   }
 
@@ -1116,10 +1128,43 @@
   // Erklärungen: zugeklappt bleibt zugeklappt (nur in diesem Browser)
   document.querySelectorAll("details[data-remember]").forEach(function (d) {
     var key = "tachyon-closed-" + d.getAttribute("data-remember");
-    try { if (window.localStorage.getItem(key) === "1") { d.open = false; } } catch (e) { /* privat */ }
+    try {
+      if (window.localStorage.getItem(key) === "1") { d.open = false; }
+      // Einmal gelesen genügt: beim nächsten Besuch ist die Erklärung zu
+      else if (d.hasAttribute("data-once")) { window.localStorage.setItem(key, "1"); }
+    } catch (e) { /* privat */ }
     d.addEventListener("toggle", function () {
       try { if (d.open) { window.localStorage.removeItem(key); } else { window.localStorage.setItem(key, "1"); } } catch (e) { /* privat oder voll */ }
     });
+  });
+
+  // Umgekehrt: zu, bis jemand öffnet. Danach bleibt es offen. Der Inhalt kann auch erst später nachgeladen werden
+  function keepOpen() {
+    document.querySelectorAll("details[data-keep-open]:not([data-kept])").forEach(function (d) {
+      var key = "tachyon-open-" + d.getAttribute("data-keep-open");
+      d.setAttribute("data-kept", "");
+      try { if (window.localStorage.getItem(key) === "1") { d.open = true; } } catch (e) { /* privat */ }
+      d.addEventListener("toggle", function () {
+        try { if (d.open) { window.localStorage.setItem(key, "1"); } else { window.localStorage.removeItem(key); } } catch (e) { /* privat oder voll */ }
+      });
+    });
+  }
+  keepOpen();
+  document.body.addEventListener("htmx:afterSettle", keepOpen);
+
+  // Suchfeld über einer Liste: blendet aus, was nicht passt
+  document.querySelectorAll("input[data-filter]").forEach(function (input) {
+    function run() {
+      var words = input.value.toLowerCase().split(/\s+/).filter(Boolean), shown = 0;
+      document.querySelectorAll(input.getAttribute("data-filter")).forEach(function (el) {
+        var text = el.textContent.toLowerCase(), hit = words.every(function (w) { return text.indexOf(w) >= 0; });
+        el.hidden = !hit; if (hit) { shown += 1; }
+      });
+      var none = document.querySelector("[data-filter-empty]");
+      if (none) { none.hidden = shown > 0; }
+    }
+    input.addEventListener("input", run);
+    if (input.value) { run(); }
   });
 
   // Navigation: Offen sind «Angeheftet» (oder «Start») und die Gruppe der aktuellen Seite, dazu höchstens eine weitere. So passt

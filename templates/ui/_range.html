@@ -1,7 +1,7 @@
 {% load ui i18n %}<div class="range" data-range>
   <nav class="seg" aria-label="{% translate "Zeitraum" %}">{% for key, label in presets.items %}<a href="?zeitraum={{ key }}"{% if key == rng.key %} class="on" aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}</nav>
   <details class="range-pick"{% if range_error %} open{% endif %}>
-    <summary class="btn btn-md{% if rng.is_custom %} on{% endif %}" aria-label="{% translate "Eigenen Zeitraum wählen" %}">{% icon "calendar" %}{% if rng.is_custom %}{{ rng.label }}{% else %}{% translate "Von – bis" %}{% endif %}</summary>
+    <summary class="btn btn-md{% if rng.is_custom %} on{% endif %}">{% icon "calendar" %}{% if rng.is_custom %}{{ rng.label }}{% else %}{% translate "Von – bis" %}{% endif %}</summary>
     <form method="get" class="range-form">
       <input type="hidden" name="zeitraum" value="eigen">
       <label>{% translate "Von" %}<input type="date" name="von" value="{% if range_input %}{{ range_input.von }}{% else %}{{ rng.von|date:'Y-m-d' }}{% endif %}" max="{{ today|date:'Y-m-d' }}" required></label>

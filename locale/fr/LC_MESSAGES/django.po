@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 17:45+0100\n"
+"POT-Creation-Date: 2026-12-23 19:43+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: fr\n"
@@ -179,29 +179,27 @@ msgstr "24 h"
 msgid "7 Tage"
 msgstr "7 jours"
 
-msgid "Geheimnis"
-msgstr "Secret"
+msgid "SAS-URL des Containers"
+msgstr "URL SAS du conteneur"
 
 msgid ""
-"S3 und R2: Secret Access Key. Azure: SAS-URL des Containers mit den Rechten "
-"Lesen, Erstellen, Schreiben, Löschen, Auflisten. SFTP: Passwort oder "
-"privater SSH-Schlüssel. SMB: Passwort. Wird verschlüsselt gespeichert und "
-"nie wieder angezeigt. Beim Bearbeiten leer lassen, um es zu behalten"
+"Im Azure-Portal beim Container unter «Shared access tokens» erstellen, mit "
+"den Rechten Lesen, Erstellen, Schreiben, Löschen und Auflisten"
 msgstr ""
-"S3 et R2 : Secret Access Key. Azure : URL SAS du conteneur avec les droits "
-"Lire, Créer, Écrire, Supprimer, Lister. SFTP : mot de passe ou clé SSH "
-"privée. SMB : mot de passe. Enregistré chiffré et plus jamais affiché. "
-"Laisser vide lors de la modification pour le conserver"
+"À créer dans le portail Azure, sur le conteneur, sous « Shared access tokens"
+" », avec les droits Read, Create, Write, Delete et List"
 
-msgid ""
-"R2: https://KONTO-ID.r2.cloudflarestorage.com. Sonst die Adresse deines "
-"S3-Speichers"
-msgstr ""
-"R2 : https://ID-COMPTE.r2.cloudflarestorage.com. Sinon l'adresse de votre "
-"stockage S3"
+msgid "Das Passwort des Windows- oder NAS-Benutzers"
+msgstr "Le mot de passe de l’utilisateur Windows ou NAS"
 
-msgid "AWS: z. B. eu-central-2 (Zürich). R2 und MinIO: leer lassen"
-msgstr "AWS : p. ex. eu-central-2 (Zurich). R2 et MinIO : laisser vide"
+msgid "Windows-Domäne: DOMÄNE\\benutzer"
+msgstr "Domaine Windows : DOMAINE\\utilisateur"
+
+msgid "Nur wenn der Anbieter eine verlangt"
+msgstr "Seulement si le fournisseur l’exige"
+
+msgid "Oder privater SSH-Schlüssel"
+msgstr "Ou clé SSH privée"
 
 msgid "Eigener Ordner für diese Installation. Leer: oberste Ebene"
 msgstr "Dossier propre à cette installation. Vide : niveau supérieur"
@@ -219,12 +217,6 @@ msgstr ""
 "Pendant ce nombre de mois, la dernière sauvegarde du mois est aussi "
 "conservée. 0 : aucune"
 
-msgid "Windows-Domäne: DOMÄNE\\benutzer"
-msgstr "Domaine Windows : DOMAINE\\utilisateur"
-
-msgid "Leer: 22 für SFTP, 445 für SMB"
-msgstr "Vide : 22 pour SFTP, 445 pour SMB"
-
 msgid ""
 "Leer: wird beim Speichern vom Server geholt. Vergleiche danach den "
 "Fingerprint"
@@ -234,6 +226,9 @@ msgstr ""
 msgid "Nur nötig, wenn der Speicher ein Zertifikat einer internen CA hat"
 msgstr ""
 "Nécessaire uniquement si le stockage utilise un certificat d'une CA interne"
+
+msgid "gespeichert, leer lassen = unverändert"
+msgstr "enregistré, laisser vide = inchangé"
 
 msgid "Ungültiger Ordner"
 msgstr "Dossier non valide"
@@ -252,9 +247,6 @@ msgstr "Clé d'hôte SSH non valide"
 
 msgid "Pflichtfeld"
 msgstr "Champ obligatoire"
-
-msgid "Bitte das Geheimnis eingeben"
-msgstr "Veuillez saisir le secret"
 
 msgid "S3-kompatibel (MinIO, Wasabi, Backblaze B2 …)"
 msgstr "Compatible S3 (MinIO, Wasabi, Backblaze B2 …)"
@@ -626,6 +618,9 @@ msgstr "%(n)s : champ inconnu %(f)s"
 msgid "%(n)s: nur Platzhalter der Form {{ feld }}"
 msgstr "%(n)s : uniquement des espaces réservés de la forme {{ champ }}"
 
+msgid "Geheimnis"
+msgstr "Secret"
+
 msgid ""
 "Wird verschlüsselt gespeichert und nie wieder angezeigt. Beim Bearbeiten "
 "leer lassen, um es zu behalten"
@@ -644,6 +639,9 @@ msgstr "Ce nom est déjà utilisé dans ce projet"
 
 msgid "Bei einem externen Tresor bleibt dieses Feld leer"
 msgstr "Avec un coffre externe, laissez ce champ vide"
+
+msgid "Bitte das Geheimnis eingeben"
+msgstr "Veuillez saisir le secret"
 
 msgid "Ungültiger Wert"
 msgstr "Valeur non valide"
@@ -2733,6 +2731,21 @@ msgstr "CPU par pod de job"
 msgid "Arbeitsspeicher pro Job-Pod"
 msgstr "Mémoire par pod de job"
 
+msgid "Job-Templates"
+msgstr "Modèles de job"
+
+msgid "Inventories"
+msgstr "Inventaires"
+
+msgid "Repositories"
+msgstr "Dépôts"
+
+msgid "Credentials"
+msgstr "Identifiants"
+
+msgid "Mitglieder"
+msgstr "Membres"
+
 msgid "Projekt nicht gefunden"
 msgstr "Projet introuvable"
 
@@ -2988,9 +3001,6 @@ msgstr "aucun"
 
 msgid "Collections im Repository"
 msgstr "Collections dans le dépôt"
-
-msgid "Inventories"
-msgstr "Inventaires"
 
 msgid "keine ansible.cfg im Hauptordner"
 msgstr "pas de ansible.cfg dans le dossier principal"
@@ -3529,9 +3539,6 @@ msgstr "Retirer"
 
 msgid "vom Server gesetzt"
 msgstr "défini sur le serveur"
-
-msgid "gespeichert, leer lassen = unverändert"
-msgstr "enregistré, laisser vide = inchangé"
 
 msgid "Standard"
 msgstr "Standard"
@@ -4303,8 +4310,14 @@ msgstr "Pas encore de jetons"
 msgid "Eine JSON-Zeile pro Eintrag, z. B. für ein SIEM"
 msgstr "Une ligne JSON par entrée, p. ex. pour un SIEM"
 
-msgid "Filtern"
-msgstr "Filtrer"
+msgid "Alle Benutzer"
+msgstr "Tous les utilisateurs"
+
+msgid "Alle Projekte"
+msgstr "Tous les projets"
+
+msgid "Aktion, z. B. run."
+msgstr "Action, p. ex. run."
 
 msgid "Zeitpunkt"
 msgstr "Date et heure"
@@ -4483,6 +4496,12 @@ msgstr "Restauration …"
 msgid "Backup-Ziel"
 msgstr "Cible de sauvegarde"
 
+msgid "Weitere Optionen"
+msgstr "Autres options"
+
+msgid "Ordner, Aufbewahrung, Port"
+msgstr "Dossier, conservation, port"
+
 msgid "Gespeicherter Host-Key"
 msgstr "Clé d'hôte enregistrée"
 
@@ -4563,6 +4582,13 @@ msgstr "Mes cartes"
 
 msgid "Karten filtern"
 msgstr "Filtrer les cartes"
+
+msgid "Filter zurücksetzen"
+msgstr "Réinitialiser le filtre"
+
+#, python-format
+msgid "%%s ausgeblendet"
+msgstr "%%s masquées"
 
 msgid "Neue Karte"
 msgstr "Nouvelle carte"
@@ -4729,9 +4755,6 @@ msgstr "Aucune vulnérabilité connue"
 msgid "Alles aktuell"
 msgstr "Tout est à jour"
 
-msgid "Credentials"
-msgstr "Identifiants"
-
 #, python-format
 msgid "Projekt %(name)s"
 msgstr "Projet %(name)s"
@@ -4867,6 +4890,9 @@ msgstr "Supprimer le tableau de bord « %(name)s » ?"
 msgid "Filtern …"
 msgstr "Filtrer …"
 
+msgid "Filtern"
+msgstr "Filtrer"
+
 msgid "Thema"
 msgstr "Thème"
 
@@ -4878,9 +4904,6 @@ msgstr "Affichage"
 
 msgid "Diagrammtyp"
 msgstr "Type de graphique"
-
-msgid "Alle Projekte"
-msgstr "Tous les projets"
 
 msgid "Wie Dashboard"
 msgstr "Comme le tableau de bord"
@@ -5182,9 +5205,6 @@ msgstr ""
 
 msgid "Neues Environment"
 msgstr "Nouvel environnement"
-
-msgid "Job-Templates"
-msgstr "Modèles de job"
 
 #, python-format
 msgid "Environment «%(name)s» löschen?"
@@ -5951,14 +5971,14 @@ msgstr ""
 msgid "Neues Job-Template"
 msgstr "Nouveau modèle de job"
 
+msgid "Job-Templates durchsuchen"
+msgstr "Rechercher des job templates"
+
 msgid "Label"
 msgstr "Label"
 
 msgid "Playbook / Rolle"
 msgstr "Playbook / rôle"
-
-msgid "alle"
-msgstr "tous"
 
 msgid "Mit Optionen starten"
 msgstr "Lancer avec options"
@@ -5969,6 +5989,9 @@ msgstr ""
 
 msgid "Kopie mit allen Einstellungen anlegen"
 msgstr "Créer une copie avec tous les réglages"
+
+msgid "Nichts gefunden"
+msgstr "Aucun résultat"
 
 msgid "Keine Job-Templates mit diesem Label"
 msgstr "Aucun job template avec ce label"
@@ -5986,11 +6009,58 @@ msgstr "Nouveau projet"
 msgid "Du wirst automatisch Owner des Projekts"
 msgstr "Vous devenez automatiquement owner du projet"
 
-msgid "Projekt bearbeiten"
-msgstr "Modifier le projet"
+msgid "Projekt löschen"
+msgstr "Supprimer le projet"
 
-msgid "Mitglieder"
-msgstr "Membres"
+#, python-format
+msgid ""
+"Projekt «%(name)s» endgültig löschen? Job-Templates, Inventories, "
+"Credentials, Zeitpläne und alle Jobs gehen verloren"
+msgstr ""
+"Supprimer définitivement le projet «%(name)s» ? Modèles, inventaires, "
+"identifiants, planifications et tous les jobs seront perdus"
+
+msgid ""
+"Löscht auch alle Job-Templates, Inventories, Credentials, Zeitpläne und Jobs"
+" dieses Projekts. Das lässt sich nur mit einem Backup rückgängig machen"
+msgstr ""
+"Supprime aussi tous les modèles, inventaires, identifiants, planifications "
+"et jobs de ce projet. Seule une sauvegarde permet de revenir en arrière"
+
+#, python-format
+msgid "Zur Bestätigung «%(slug)s» eingeben"
+msgstr "Saisissez «%(slug)s» pour confirmer"
+
+msgid "Jedes Projekt hat eigene Mitglieder, Rollen und Credentials"
+msgstr "Chaque projet a ses propres membres, rôles et identifiants"
+
+msgid "Projekte durchsuchen"
+msgstr "Rechercher des projets"
+
+msgid "Fehlgeschlagene Jobs der letzten 7 Tage"
+msgstr "Jobs échoués des 7 derniers jours"
+
+#, python-format
+msgid "%(n)s Fehler"
+msgid_plural "%(n)s Fehler"
+msgstr[0] "%(n)s échec"
+msgstr[1] "%(n)s échecs"
+
+#, python-format
+msgid "%(n)s Job-Template"
+msgid_plural "%(n)s Job-Templates"
+msgstr[0] "%(n)s job template"
+msgstr[1] "%(n)s job templates"
+
+msgid "Noch keine Projekte"
+msgstr "Pas encore de projets"
+
+msgid ""
+"Ein Projekt pro Team oder Kunde. Wer nicht Mitglied ist, sieht nichts davon"
+msgstr "Un projet par équipe ou client. Les non-membres n’en voient rien"
+
+msgid "Personen"
+msgstr "Personnes"
 
 #, python-format
 msgid "%(username)s aus dem Projekt entfernen?"
@@ -6033,37 +6103,21 @@ msgstr "en plus modifier les modèles de job, inventaires et identifiants"
 msgid "zusätzlich Mitglieder verwalten und das Projekt löschen"
 msgstr "en plus gérer les membres et supprimer le projet"
 
-msgid "Projekt löschen"
-msgstr "Supprimer le projet"
+msgid "Projekt bearbeiten"
+msgstr "Modifier le projet"
+
+msgid "Inhalt des Projekts"
+msgstr "Contenu du projet"
+
+msgid "Erste Schritte"
+msgstr "Premiers pas"
 
 #, python-format
-msgid ""
-"Projekt «%(name)s» endgültig löschen? Job-Templates, Inventories, "
-"Credentials, Zeitpläne und alle Jobs gehen verloren"
-msgstr ""
-"Supprimer définitivement le projet «%(name)s» ? Modèles, inventaires, "
-"identifiants, planifications et tous les jobs seront perdus"
+msgid "%(done)s von %(total)s erledigt"
+msgstr "%(done)s sur %(total)s faits"
 
-msgid ""
-"Löscht auch alle Job-Templates, Inventories, Credentials, Zeitpläne und Jobs"
-" dieses Projekts. Das lässt sich nur mit einem Backup rückgängig machen"
-msgstr ""
-"Supprime aussi tous les modèles, inventaires, identifiants, planifications "
-"et jobs de ce projet. Seule une sauvegarde permet de revenir en arrière"
-
-#, python-format
-msgid "Zur Bestätigung «%(slug)s» eingeben"
-msgstr "Saisissez «%(slug)s» pour confirmer"
-
-msgid "Jedes Projekt hat eigene Mitglieder, Rollen und Credentials"
-msgstr "Chaque projet a ses propres membres, rôles et identifiants"
-
-msgid "Noch keine Projekte"
-msgstr "Pas encore de projets"
-
-msgid ""
-"Ein Projekt pro Team oder Kunde. Wer nicht Mitglied ist, sieht nichts davon"
-msgstr "Un projet par équipe ou client. Les non-membres n’en voient rien"
+msgid "Sobald der erste Job gelaufen ist, erscheint hier die Auswertung"
+msgstr "L’aperçu apparaît ici dès que le premier job a été exécuté"
 
 msgid "Runner-Profil"
 msgstr "Profil de runner"
@@ -6095,6 +6149,9 @@ msgstr "Nœuds"
 
 msgid "Grenzen"
 msgstr "Limites"
+
+msgid "alle"
+msgstr "tous"
 
 #, python-format
 msgid "%(n)s Toleration"
@@ -6198,9 +6255,6 @@ msgstr "Accessible"
 
 msgid "Nicht geprüft"
 msgstr "Non vérifié"
-
-msgid "Repositories"
-msgstr "Dépôts"
 
 #, python-format
 msgid "%(n)s Datei"
@@ -6346,6 +6400,13 @@ msgstr "Diagnostic"
 msgid "Ergebnis pro Host"
 msgstr "Résultat par hôte"
 
+msgid "Verlauf dieses Hosts"
+msgstr "Historique de cet hôte"
+
+#, python-format
+msgid "Gezeigt werden %(n)s von %(total)s Hosts, Probleme zuerst"
+msgstr "%(n)s hôtes sur %(total)s affichés, problèmes d'abord"
+
 msgid ""
 "Die Zahlen sind Tasks: wie viele auf dem Host ohne Änderung liefen, etwas "
 "geändert haben oder fehlgeschlagen sind"
@@ -6355,13 +6416,6 @@ msgstr ""
 
 msgid "Alle Hosts"
 msgstr "Tous les hôtes"
-
-msgid "Verlauf dieses Hosts"
-msgstr "Historique de cet hôte"
-
-#, python-format
-msgid "Gezeigt werden %(n)s von %(total)s Hosts, Probleme zuerst"
-msgstr "%(n)s hôtes sur %(total)s affichés, problèmes d'abord"
 
 msgid "Befunde im Repository ansehen"
 msgstr "Voir les résultats dans le dépôt"
@@ -6900,6 +6954,9 @@ msgstr "Une variable sur le serveur est prioritaire et verrouille le champ"
 msgid "Neu anmelden"
 msgstr "Se reconnecter"
 
+msgid "Eingerichtet"
+msgstr "Configuré"
+
 msgid "Team"
 msgstr "Équipe"
 
@@ -7045,9 +7102,6 @@ msgstr "Tous les résultats"
 msgid "Nichts gefunden für «%(query)s»"
 msgstr "Rien trouvé pour « %(query)s »"
 
-msgid "Eigenen Zeitraum wählen"
-msgstr "Choisir une période"
-
 msgid "Von – bis"
 msgstr "Du – au"
 
@@ -7056,6 +7110,9 @@ msgstr "Au"
 
 msgid "Anwenden"
 msgstr "Appliquer"
+
+msgid "Fortschritt"
+msgstr "Progression"
 
 msgid "Hilfe"
 msgstr "Aide"
@@ -7257,22 +7314,12 @@ msgstr ""
 msgid "Als gelesen markieren"
 msgstr "Marquer comme lu"
 
-msgid "Erste Schritte"
-msgstr "Premiers pas"
-
 #, python-format
 msgid "im Projekt %(name)s"
 msgstr "dans le projet %(name)s"
 
-#, python-format
-msgid "%(done)s von %(total)s erledigt"
-msgstr "%(done)s sur %(total)s faits"
-
 msgid "Überblick"
 msgstr "Vue d’ensemble"
-
-msgid "Fortschritt"
-msgstr "Progression"
 
 msgid ""
 "Lege ein Projekt an, verbinde ein Git-Repository mit deinen Playbooks und "
@@ -7693,40 +7740,6 @@ msgstr "Épinglé"
 msgid "Höchstens %(n)s angeheftete Seiten"
 msgstr "Au plus %(n)s pages épinglées"
 
-msgid "Konto absichern"
-msgstr "Sécuriser le compte"
-
-msgid "Zweiten Faktor einrichten: Authenticator-App oder Security-Key"
-msgstr ""
-"Configurer un second facteur : application d'authentification ou clé de "
-"sécurité"
-
-msgid "Einrichten"
-msgstr "Configurer"
-
-msgid "Projekt anlegen"
-msgstr "Créer un projet"
-
-msgid ""
-"Ein Projekt bündelt Repositories, Inventories, Credentials und Jobs eines "
-"Teams"
-msgstr ""
-"Un projet regroupe dépôts, inventaires, identifiants et jobs d'une équipe"
-
-msgid ""
-"Bitte eine Person mit Admin-Rechten, dich zu einem Projekt hinzuzufügen"
-msgstr "Demande à un administrateur de t'ajouter à un projet"
-
-msgid "Ersten Job starten"
-msgstr "Lance ton premier job"
-
-msgid ""
-"Unter Job-Templates einen Job im Check-Mode starten: zeigt Änderungen, "
-"ändert nichts"
-msgstr ""
-"Dans les modèles de job, lance un job en check mode : montre les changements"
-" sans rien modifier"
-
 msgid "Repository verbinden"
 msgstr "Connecter un dépôt"
 
@@ -7759,6 +7772,9 @@ msgstr "Créer un modèle de job"
 msgid "Verbindet Playbook, Inventory und Credential zu einem startbaren Job"
 msgstr "Associe playbook, inventaire et identifiant en un job prêt à lancer"
 
+msgid "Ersten Job starten"
+msgstr "Lance ton premier job"
+
 msgid ""
 "Zuerst im Check-Mode: zeigt, was sich ändern würde, ohne etwas zu ändern"
 msgstr "D'abord en check mode : montre ce qui changerait sans rien modifier"
@@ -7768,6 +7784,37 @@ msgstr "Configurer une notification"
 
 msgid "Bei Fehlern eine Meldung per E-Mail, Teams, Slack oder Mattermost"
 msgstr "Un message par e-mail, Teams, Slack ou Mattermost en cas d'échec"
+
+msgid "Einrichten"
+msgstr "Configurer"
+
+msgid "Konto absichern"
+msgstr "Sécuriser le compte"
+
+msgid "Zweiten Faktor einrichten: Authenticator-App oder Security-Key"
+msgstr ""
+"Configurer un second facteur : application d'authentification ou clé de "
+"sécurité"
+
+msgid "Projekt anlegen"
+msgstr "Créer un projet"
+
+msgid ""
+"Ein Projekt bündelt Repositories, Inventories, Credentials und Jobs eines "
+"Teams"
+msgstr ""
+"Un projet regroupe dépôts, inventaires, identifiants et jobs d'une équipe"
+
+msgid ""
+"Bitte eine Person mit Admin-Rechten, dich zu einem Projekt hinzuzufügen"
+msgstr "Demande à un administrateur de t'ajouter à un projet"
+
+msgid ""
+"Unter Job-Templates einen Job im Check-Mode starten: zeigt Änderungen, "
+"ändert nichts"
+msgstr ""
+"Dans les modèles de job, lance un job en check mode : montre les changements"
+" sans rien modifier"
 
 msgid "gerade eben"
 msgstr "à l'instant"

@@ -1,5 +1,8 @@
 # Tachyon: settings for the installation on k3s (or another Kubernetes)
 
+# Everything that is empty here can be set in the browser under Administration › Settings. A value set here wins and locks
+# the field in the browser
+
 # Address at which the team reaches Tachyon
 host: tachyon.example.com
 
@@ -29,9 +32,10 @@ gitAllowedHosts: ""
 # TACHYON_SMTP_PASSWORD from existingSecret if smtp.passwordFromSecret is true
 smtp:
   host: ""
-  port: 587
-  # starttls, ssl or none (none only with host localhost)
-  security: starttls
+  # Empty = 587, or 465 with ssl
+  port: ""
+  # starttls (default), ssl or none (none only with host localhost)
+  security: ""
   from: ""
   user: ""
   passwordFromSecret: false
@@ -43,9 +47,10 @@ oidc:
   clientId: ""
   # Text of the button, e.g. "Microsoft Entra ID"
   name: ""
-  usernameClaim: preferred_username
-  # Create accounts at the first sign-in (otherwise only linked identities)
-  createUsers: false
+  # Empty = preferred_username
+  usernameClaim: ""
+  # true: create accounts at the first sign-in (otherwise only linked identities)
+  createUsers: ""
   # e.g. "example.com" (empty = all domains of the provider)
   allowedDomains: ""
 
@@ -54,8 +59,8 @@ oidc:
 ldap:
   # ldaps://dc1.example.com (port 636) or ldap://… with STARTTLS
   url: ""
-  # ad or generic (OpenLDAP, 389 DS, FreeIPA)
-  type: ad
+  # ad (default) or generic (OpenLDAP, 389 DS, FreeIPA)
+  type: ""
   bindDn: ""
   userBase: ""
   # empty = default for the type, placeholder {username}
@@ -72,15 +77,16 @@ secretStores:
 # Modules allowed for ad hoc commands, comma-separated (empty = default list of Tachyon)
 adhocModules: ""
 
-# Targets for notification webhooks (domain and subdomains)
-notifyAllowedHosts: "logic.azure.com,api.powerplatform.com,hooks.slack.com"
+# Targets for notification webhooks (domain and subdomains), comma-separated. Empty = Microsoft Teams and Slack
+notifyAllowedHosts: ""
 
 runs:
   namespace: tachyon-runs
   # Jobs at the same time; leave it at 1 on a server with 4 GB of memory
   maxParallel: 1
-  cpuLimit: "1"
-  memoryLimit: 1Gi
+  # Limits per job. Empty = 1 CPU and 1Gi of memory
+  cpuLimit: ""
+  memoryLimit: ""
   # Target ports of jobs: SSH, HTTPS (also Azure), WinRM, Proxmox API (8006, dynamic inventories)
   egressPorts: [22, 443, 5985, 5986, 8006]
   # Cache for requirements.yml (collections, roles): installed once, then checked and used again.
@@ -137,8 +143,8 @@ postgres:
     enabled: true
     # Checks every 15 minutes; the time of the backup is set in the browser (Administration › Backups)
     schedule: "*/15 * * * *"
-    # Number of backups (1 to 10), older ones are deleted
-    keep: 10
+    # Number of backups (1 to 10), older ones are deleted. Empty = set in the browser, default 10
+    keep: ""
     storage: 10Gi
     # ReadWriteMany is needed if web copies run on several nodes (e.g. storageClass longhorn)
     accessMode: ReadWriteOnce

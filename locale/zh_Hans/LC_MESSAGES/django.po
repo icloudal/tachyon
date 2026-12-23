@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 17:45+0100\n"
+"POT-Creation-Date: 2026-12-23 19:43+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: zh_Hans\n"
@@ -174,25 +174,27 @@ msgstr "24 小时"
 msgid "7 Tage"
 msgstr "7 天"
 
-msgid "Geheimnis"
-msgstr "机密"
+msgid "SAS-URL des Containers"
+msgstr "容器的 SAS URL"
 
 msgid ""
-"S3 und R2: Secret Access Key. Azure: SAS-URL des Containers mit den Rechten "
-"Lesen, Erstellen, Schreiben, Löschen, Auflisten. SFTP: Passwort oder "
-"privater SSH-Schlüssel. SMB: Passwort. Wird verschlüsselt gespeichert und "
-"nie wieder angezeigt. Beim Bearbeiten leer lassen, um es zu behalten"
+"Im Azure-Portal beim Container unter «Shared access tokens» erstellen, mit "
+"den Rechten Lesen, Erstellen, Schreiben, Löschen und Auflisten"
 msgstr ""
-"S3 和 R2：Secret Access Key。Azure：容器的 SAS URL，需要读取、创建、写入、删除、列出权限。SFTP：密码或 SSH "
-"私钥。SMB：密码。加密保存，之后不再显示。编辑时留空则保持不变"
+"在 Azure 门户的容器中，于“Shared access tokens”下创建，权限为 Read、Create、Write、Delete 和 "
+"List"
 
-msgid ""
-"R2: https://KONTO-ID.r2.cloudflarestorage.com. Sonst die Adresse deines "
-"S3-Speichers"
-msgstr "R2：https://ACCOUNT-ID.r2.cloudflarestorage.com。其他情况填写你的 S3 存储地址"
+msgid "Das Passwort des Windows- oder NAS-Benutzers"
+msgstr "Windows 或 NAS 用户的密码"
 
-msgid "AWS: z. B. eu-central-2 (Zürich). R2 und MinIO: leer lassen"
-msgstr "AWS：例如 eu-central-2（苏黎世）。R2 和 MinIO：留空"
+msgid "Windows-Domäne: DOMÄNE\\benutzer"
+msgstr "Windows 域：DOMAIN\\user"
+
+msgid "Nur wenn der Anbieter eine verlangt"
+msgstr "仅在提供商要求时填写"
+
+msgid "Oder privater SSH-Schlüssel"
+msgstr "或 SSH 私钥"
 
 msgid "Eigener Ordner für diese Installation. Leer: oberste Ebene"
 msgstr "为此安装使用单独的文件夹。留空：顶层"
@@ -206,12 +208,6 @@ msgid ""
 "So viele Monate bleibt zusätzlich das letzte Backup des Monats. 0: keine"
 msgstr "在这么多个月内，另外保留每月最后一个备份。0：不保留"
 
-msgid "Windows-Domäne: DOMÄNE\\benutzer"
-msgstr "Windows 域：DOMAIN\\user"
-
-msgid "Leer: 22 für SFTP, 445 für SMB"
-msgstr "留空：SFTP 为 22，SMB 为 445"
-
 msgid ""
 "Leer: wird beim Speichern vom Server geholt. Vergleiche danach den "
 "Fingerprint"
@@ -219,6 +215,9 @@ msgstr "留空：保存时从服务器获取。之后请核对指纹"
 
 msgid "Nur nötig, wenn der Speicher ein Zertifikat einer internen CA hat"
 msgstr "仅当存储使用内部 CA 的证书时需要"
+
+msgid "gespeichert, leer lassen = unverändert"
+msgstr "已保存，留空 = 不变"
 
 msgid "Ungültiger Ordner"
 msgstr "文件夹无效"
@@ -237,9 +236,6 @@ msgstr "不是有效的 SSH 主机密钥"
 
 msgid "Pflichtfeld"
 msgstr "必填字段"
-
-msgid "Bitte das Geheimnis eingeben"
-msgstr "请输入密文"
 
 msgid "S3-kompatibel (MinIO, Wasabi, Backblaze B2 …)"
 msgstr "S3 兼容（MinIO、Wasabi、Backblaze B2 …）"
@@ -604,6 +600,9 @@ msgstr "%(n)s：未知字段 %(f)s"
 msgid "%(n)s: nur Platzhalter der Form {{ feld }}"
 msgstr "%(n)s：只允许 {{ 字段 }} 形式的占位符"
 
+msgid "Geheimnis"
+msgstr "机密"
+
 msgid ""
 "Wird verschlüsselt gespeichert und nie wieder angezeigt. Beim Bearbeiten "
 "leer lassen, um es zu behalten"
@@ -620,6 +619,9 @@ msgstr "该名称在此项目中已被使用"
 
 msgid "Bei einem externen Tresor bleibt dieses Feld leer"
 msgstr "使用外部保管库时请留空此字段"
+
+msgid "Bitte das Geheimnis eingeben"
+msgstr "请输入密文"
 
 msgid "Ungültiger Wert"
 msgstr "无效的值"
@@ -2604,6 +2606,21 @@ msgstr "每个作业 Pod 的 CPU"
 msgid "Arbeitsspeicher pro Job-Pod"
 msgstr "每个作业 Pod 的内存"
 
+msgid "Job-Templates"
+msgstr "作业模板"
+
+msgid "Inventories"
+msgstr "清单"
+
+msgid "Repositories"
+msgstr "仓库"
+
+msgid "Credentials"
+msgstr "凭据"
+
+msgid "Mitglieder"
+msgstr "成员"
+
 msgid "Projekt nicht gefunden"
 msgstr "未找到项目"
 
@@ -2846,9 +2863,6 @@ msgstr "无"
 
 msgid "Collections im Repository"
 msgstr "仓库中的集合"
-
-msgid "Inventories"
-msgstr "清单"
 
 msgid "keine ansible.cfg im Hauptordner"
 msgstr "顶层文件夹中没有 ansible.cfg"
@@ -3356,9 +3370,6 @@ msgstr "移除"
 
 msgid "vom Server gesetzt"
 msgstr "已在服务器上设置"
-
-msgid "gespeichert, leer lassen = unverändert"
-msgstr "已保存，留空 = 不变"
 
 msgid "Standard"
 msgstr "标准"
@@ -4024,8 +4035,14 @@ msgstr "暂无令牌"
 msgid "Eine JSON-Zeile pro Eintrag, z. B. für ein SIEM"
 msgstr "每条记录一行 JSON，例如用于 SIEM"
 
-msgid "Filtern"
-msgstr "筛选"
+msgid "Alle Benutzer"
+msgstr "所有用户"
+
+msgid "Alle Projekte"
+msgstr "所有项目"
+
+msgid "Aktion, z. B. run."
+msgstr "操作，例如 run."
 
 msgid "Zeitpunkt"
 msgstr "时间"
@@ -4187,6 +4204,12 @@ msgstr "正在恢复 …"
 msgid "Backup-Ziel"
 msgstr "备份目标"
 
+msgid "Weitere Optionen"
+msgstr "更多选项"
+
+msgid "Ordner, Aufbewahrung, Port"
+msgstr "文件夹、保留、端口"
+
 msgid "Gespeicherter Host-Key"
 msgstr "已保存的主机密钥"
 
@@ -4263,6 +4286,13 @@ msgstr "我的卡片"
 
 msgid "Karten filtern"
 msgstr "筛选卡片"
+
+msgid "Filter zurücksetzen"
+msgstr "重置筛选"
+
+#, python-format
+msgid "%%s ausgeblendet"
+msgstr "已隐藏 %%s 张"
 
 msgid "Neue Karte"
 msgstr "新卡片"
@@ -4424,9 +4454,6 @@ msgstr "没有已知漏洞"
 msgid "Alles aktuell"
 msgstr "全部为最新"
 
-msgid "Credentials"
-msgstr "凭据"
-
 #, python-format
 msgid "Projekt %(name)s"
 msgstr "项目 %(name)s"
@@ -4549,6 +4576,9 @@ msgstr "删除仪表板“%(name)s”？"
 msgid "Filtern …"
 msgstr "筛选 …"
 
+msgid "Filtern"
+msgstr "筛选"
+
 msgid "Thema"
 msgstr "主题"
 
@@ -4560,9 +4590,6 @@ msgstr "显示方式"
 
 msgid "Diagrammtyp"
 msgstr "图表类型"
-
-msgid "Alle Projekte"
-msgstr "所有项目"
 
 msgid "Wie Dashboard"
 msgstr "与仪表板相同"
@@ -4847,9 +4874,6 @@ msgstr "共享的变量和环境变量，例如按阶段划分。机密应放在
 
 msgid "Neues Environment"
 msgstr "新建环境"
-
-msgid "Job-Templates"
-msgstr "作业模板"
 
 #, python-format
 msgid "Environment «%(name)s» löschen?"
@@ -5537,14 +5561,14 @@ msgstr "作业模板将 playbook、清单和凭据组合在一起。你可以从
 msgid "Neues Job-Template"
 msgstr "新建作业模板"
 
+msgid "Job-Templates durchsuchen"
+msgstr "搜索作业模板"
+
 msgid "Label"
 msgstr "标签"
 
 msgid "Playbook / Rolle"
 msgstr "Playbook / 角色"
-
-msgid "alle"
-msgstr "全部"
 
 msgid "Mit Optionen starten"
 msgstr "带选项启动"
@@ -5554,6 +5578,9 @@ msgstr "带选项启动：限制、变量、verbosity……仅用于此作业"
 
 msgid "Kopie mit allen Einstellungen anlegen"
 msgstr "创建包含所有设置的副本"
+
+msgid "Nichts gefunden"
+msgstr "未找到"
 
 msgid "Keine Job-Templates mit diesem Label"
 msgstr "没有带此标签的作业模板"
@@ -5569,11 +5596,52 @@ msgstr "新建项目"
 msgid "Du wirst automatisch Owner des Projekts"
 msgstr "你将自动成为该项目的 owner"
 
-msgid "Projekt bearbeiten"
-msgstr "编辑项目"
+msgid "Projekt löschen"
+msgstr "删除项目"
 
-msgid "Mitglieder"
-msgstr "成员"
+#, python-format
+msgid ""
+"Projekt «%(name)s» endgültig löschen? Job-Templates, Inventories, "
+"Credentials, Zeitpläne und alle Jobs gehen verloren"
+msgstr "永久删除项目“%(name)s”？作业模板、清单、凭据、计划和所有作业都将丢失"
+
+msgid ""
+"Löscht auch alle Job-Templates, Inventories, Credentials, Zeitpläne und Jobs"
+" dieses Projekts. Das lässt sich nur mit einem Backup rückgängig machen"
+msgstr "同时删除此项目的所有作业模板、清单、凭据、计划和作业。只能通过备份恢复"
+
+#, python-format
+msgid "Zur Bestätigung «%(slug)s» eingeben"
+msgstr "输入“%(slug)s”以确认"
+
+msgid "Jedes Projekt hat eigene Mitglieder, Rollen und Credentials"
+msgstr "每个项目都有自己的成员、角色和凭据"
+
+msgid "Projekte durchsuchen"
+msgstr "搜索项目"
+
+msgid "Fehlgeschlagene Jobs der letzten 7 Tage"
+msgstr "过去 7 天失败的作业"
+
+#, python-format
+msgid "%(n)s Fehler"
+msgid_plural "%(n)s Fehler"
+msgstr[0] "%(n)s 个失败"
+
+#, python-format
+msgid "%(n)s Job-Template"
+msgid_plural "%(n)s Job-Templates"
+msgstr[0] "%(n)s 个作业模板"
+
+msgid "Noch keine Projekte"
+msgstr "暂无项目"
+
+msgid ""
+"Ein Projekt pro Team oder Kunde. Wer nicht Mitglied ist, sieht nichts davon"
+msgstr "每个团队或客户一个项目。非成员看不到其中任何内容"
+
+msgid "Personen"
+msgstr "人员"
 
 #, python-format
 msgid "%(username)s aus dem Projekt entfernen?"
@@ -5612,33 +5680,21 @@ msgstr "另可编辑作业模板、清单和凭据"
 msgid "zusätzlich Mitglieder verwalten und das Projekt löschen"
 msgstr "另可管理成员并删除项目"
 
-msgid "Projekt löschen"
-msgstr "删除项目"
+msgid "Projekt bearbeiten"
+msgstr "编辑项目"
+
+msgid "Inhalt des Projekts"
+msgstr "项目内容"
+
+msgid "Erste Schritte"
+msgstr "开始使用"
 
 #, python-format
-msgid ""
-"Projekt «%(name)s» endgültig löschen? Job-Templates, Inventories, "
-"Credentials, Zeitpläne und alle Jobs gehen verloren"
-msgstr "永久删除项目“%(name)s”？作业模板、清单、凭据、计划和所有作业都将丢失"
+msgid "%(done)s von %(total)s erledigt"
+msgstr "已完成 %(done)s / %(total)s"
 
-msgid ""
-"Löscht auch alle Job-Templates, Inventories, Credentials, Zeitpläne und Jobs"
-" dieses Projekts. Das lässt sich nur mit einem Backup rückgängig machen"
-msgstr "同时删除此项目的所有作业模板、清单、凭据、计划和作业。只能通过备份恢复"
-
-#, python-format
-msgid "Zur Bestätigung «%(slug)s» eingeben"
-msgstr "输入“%(slug)s”以确认"
-
-msgid "Jedes Projekt hat eigene Mitglieder, Rollen und Credentials"
-msgstr "每个项目都有自己的成员、角色和凭据"
-
-msgid "Noch keine Projekte"
-msgstr "暂无项目"
-
-msgid ""
-"Ein Projekt pro Team oder Kunde. Wer nicht Mitglied ist, sieht nichts davon"
-msgstr "每个团队或客户一个项目。非成员看不到其中任何内容"
+msgid "Sobald der erste Job gelaufen ist, erscheint hier die Auswertung"
+msgstr "首个作业运行后，此处会显示概览"
 
 msgid "Runner-Profil"
 msgstr "Runner 配置文件"
@@ -5667,6 +5723,9 @@ msgstr "节点"
 
 msgid "Grenzen"
 msgstr "限制"
+
+msgid "alle"
+msgstr "全部"
 
 #, python-format
 msgid "%(n)s Toleration"
@@ -5757,9 +5816,6 @@ msgstr "可访问"
 
 msgid "Nicht geprüft"
 msgstr "未检查"
-
-msgid "Repositories"
-msgstr "仓库"
 
 #, python-format
 msgid "%(n)s Datei"
@@ -5888,6 +5944,13 @@ msgstr "诊断"
 msgid "Ergebnis pro Host"
 msgstr "各主机结果"
 
+msgid "Verlauf dieses Hosts"
+msgstr "此主机的历史记录"
+
+#, python-format
+msgid "Gezeigt werden %(n)s von %(total)s Hosts, Probleme zuerst"
+msgstr "显示 %(total)s 台主机中的 %(n)s 台，问题优先"
+
 msgid ""
 "Die Zahlen sind Tasks: wie viele auf dem Host ohne Änderung liefen, etwas "
 "geändert haben oder fehlgeschlagen sind"
@@ -5895,13 +5958,6 @@ msgstr "数字表示任务数：在主机上无更改、有更改或失败的任
 
 msgid "Alle Hosts"
 msgstr "所有主机"
-
-msgid "Verlauf dieses Hosts"
-msgstr "此主机的历史记录"
-
-#, python-format
-msgid "Gezeigt werden %(n)s von %(total)s Hosts, Probleme zuerst"
-msgstr "显示 %(total)s 台主机中的 %(n)s 台，问题优先"
 
 msgid "Befunde im Repository ansehen"
 msgstr "在仓库中查看问题"
@@ -6395,6 +6451,9 @@ msgstr "服务器上的变量优先，并锁定该字段"
 msgid "Neu anmelden"
 msgstr "重新登录"
 
+msgid "Eingerichtet"
+msgstr "已配置"
+
 msgid "Team"
 msgstr "团队"
 
@@ -6530,9 +6589,6 @@ msgstr "所有结果"
 msgid "Nichts gefunden für «%(query)s»"
 msgstr "未找到“%(query)s”的结果"
 
-msgid "Eigenen Zeitraum wählen"
-msgstr "选择自定义时间范围"
-
 msgid "Von – bis"
 msgstr "从 – 到"
 
@@ -6541,6 +6597,9 @@ msgstr "到"
 
 msgid "Anwenden"
 msgstr "应用"
+
+msgid "Fortschritt"
+msgstr "进度"
 
 msgid "Hilfe"
 msgstr "帮助"
@@ -6725,22 +6784,12 @@ msgstr "存在于已安装的组件中。查看详情和可用修复"
 msgid "Als gelesen markieren"
 msgstr "标记为已读"
 
-msgid "Erste Schritte"
-msgstr "开始使用"
-
 #, python-format
 msgid "im Projekt %(name)s"
 msgstr "项目 %(name)s"
 
-#, python-format
-msgid "%(done)s von %(total)s erledigt"
-msgstr "已完成 %(done)s / %(total)s"
-
 msgid "Überblick"
 msgstr "总览"
-
-msgid "Fortschritt"
-msgstr "进度"
 
 msgid ""
 "Lege ein Projekt an, verbinde ein Git-Repository mit deinen Playbooks und "
@@ -7115,35 +7164,6 @@ msgstr "已置顶"
 msgid "Höchstens %(n)s angeheftete Seiten"
 msgstr "最多置顶 %(n)s 个页面"
 
-msgid "Konto absichern"
-msgstr "保护账户"
-
-msgid "Zweiten Faktor einrichten: Authenticator-App oder Security-Key"
-msgstr "设置第二因素：身份验证器应用或安全密钥"
-
-msgid "Einrichten"
-msgstr "设置"
-
-msgid "Projekt anlegen"
-msgstr "创建项目"
-
-msgid ""
-"Ein Projekt bündelt Repositories, Inventories, Credentials und Jobs eines "
-"Teams"
-msgstr "项目汇集团队的仓库、清单、凭据和作业"
-
-msgid ""
-"Bitte eine Person mit Admin-Rechten, dich zu einem Projekt hinzuzufügen"
-msgstr "请管理员将你添加到项目"
-
-msgid "Ersten Job starten"
-msgstr "启动第一个作业"
-
-msgid ""
-"Unter Job-Templates einen Job im Check-Mode starten: zeigt Änderungen, "
-"ändert nichts"
-msgstr "在作业模板中以检查模式启动作业：显示更改但不做更改"
-
 msgid "Repository verbinden"
 msgstr "连接仓库"
 
@@ -7172,6 +7192,9 @@ msgstr "创建作业模板"
 msgid "Verbindet Playbook, Inventory und Credential zu einem startbaren Job"
 msgstr "将 playbook、清单和凭据组合成可启动的作业"
 
+msgid "Ersten Job starten"
+msgstr "启动第一个作业"
+
 msgid ""
 "Zuerst im Check-Mode: zeigt, was sich ändern würde, ohne etwas zu ändern"
 msgstr "先用检查模式：显示将会更改的内容而不做更改"
@@ -7181,6 +7204,32 @@ msgstr "设置通知"
 
 msgid "Bei Fehlern eine Meldung per E-Mail, Teams, Slack oder Mattermost"
 msgstr "失败时通过电子邮件、Teams、Slack 或 Mattermost 通知"
+
+msgid "Einrichten"
+msgstr "设置"
+
+msgid "Konto absichern"
+msgstr "保护账户"
+
+msgid "Zweiten Faktor einrichten: Authenticator-App oder Security-Key"
+msgstr "设置第二因素：身份验证器应用或安全密钥"
+
+msgid "Projekt anlegen"
+msgstr "创建项目"
+
+msgid ""
+"Ein Projekt bündelt Repositories, Inventories, Credentials und Jobs eines "
+"Teams"
+msgstr "项目汇集团队的仓库、清单、凭据和作业"
+
+msgid ""
+"Bitte eine Person mit Admin-Rechten, dich zu einem Projekt hinzuzufügen"
+msgstr "请管理员将你添加到项目"
+
+msgid ""
+"Unter Job-Templates einen Job im Check-Mode starten: zeigt Änderungen, "
+"ändert nichts"
+msgstr "在作业模板中以检查模式启动作业：显示更改但不做更改"
 
 msgid "gerade eben"
 msgstr "刚刚"

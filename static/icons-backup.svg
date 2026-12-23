@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Eigene Symbole für die Arten von Backup-Zielen (24 x 24), keine Logos der Anbieter -->
+  <symbol id="aws" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="2.8"/><path d="m4 6 2 12.5C6.2 20 8.8 21 12 21s5.800-1 6-2.500L20 6"/><path d="M5.100 13c1.500.8 4 1.300 6.900 1.300s5.400-.5 6.900-1.300"/></symbol>
+  <symbol id="r2" viewBox="0 0 24 24"><path d="M7 13.500a4 4 0 0 1-.3-8 5.500 5.500 0 0 1 10.500 1.200 3.500 3.500 0 0 1 .3 6.800z"/><path d="M5 17.500h14M8 21h8"/></symbol>
+  <symbol id="s3" viewBox="0 0 24 24"><ellipse cx="12" cy="5.500" rx="8" ry="2.800"/><path d="M4 5.500v13c0 1.500 3.600 2.800 8 2.800s8-1.300 8-2.800v-13"/><path d="M4 12c0 1.500 3.600 2.800 8 2.800s8-1.300 8-2.800"/></symbol>
+  <symbol id="azure" viewBox="0 0 24 24"><path d="m12 2.800 8 4.600v9.200l-8 4.600-8-4.600V7.400z"/><path d="m4 7.400 8 4.600 8-4.600M12 12v9.200"/></symbol>
+  <symbol id="sftp" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.500"/><path d="m7 9 3 3-3 3M12.500 15H17"/></symbol>
+  <symbol id="smb" viewBox="0 0 24 24"><path d="M3 4h6l2 2.200h10V15H3z"/><path d="M12 15v5.500M6.500 20.500h11"/><circle cx="12" cy="20.500" r="1.200"/></symbol>
+</svg>

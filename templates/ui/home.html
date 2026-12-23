@@ -47,14 +47,7 @@
       <form method="post" action="{% url 'onboarding_hide' %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-icon" aria-label="{% translate "Ausblenden" %}" data-tip="{% translate "Ausblenden" %}">{% icon "x" %}</button></form>
     </div>
   </div>
-  <progress class="onb-bar" max="{{ onboarding.total }}" value="{{ onboarding.done }}" aria-label="{% translate "Fortschritt" %}"></progress>
-  <ol class="onb-steps">{% for st in onboarding.steps %}
-    <li class="onb-step{% if st.done %} is-done{% elif st.key == onboarding.current %} is-current{% endif %}">
-      <span class="onb-num">{% if st.done %}{% icon "check" %}{% else %}{{ forloop.counter }}{% endif %}</span>
-      <div class="onb-text"><b>{{ st.title }}</b><small>{{ st.text }}</small></div>
-      {% if not st.done and st.url %}<a class="btn btn-small{% if st.key == onboarding.current %} btn-primary{% endif %}" href="{{ st.url }}">{{ st.action }}</a>{% endif %}
-    </li>{% endfor %}
-  </ol>
+  {% include "ui/_steps.html" with steps=onboarding only %}
 </section>
 {% endif %}
 {% if not project_count and not onboarding %}

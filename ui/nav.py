@@ -24,8 +24,8 @@ def _project_sections(app, url, ctx, alert_page) -> list[tuple]:
     }
     waiting_hint = ngettext("%(n)s offene Freigabe", "%(n)s offene Freigaben", waiting) % {"n": waiting}
     drift_hint = ngettext("%(n)s Job-Template mit Drift", "%(n)s Job-Templates mit Drift", drift) % {"n": drift}
-    members = app == "projects" and url in ("detail", "members", "member_remove")
     run = [
+        _item("projects:detail", _("Übersicht"), "folder", app == "projects" and url in ("detail", "edit"), slug),
         _item(
             "playbooks:list", _("Job-Templates"), "doc", app == "playbooks" or (app, url) == ("runs", "launch"), slug
         ),
@@ -70,7 +70,7 @@ def _project_sections(app, url, ctx, alert_page) -> list[tuple]:
     ]
     settings = [
         _item("board:board", "Kanban", "kanban", app == "board", slug),
-        _item("projects:detail", _("Mitglieder"), "users", members, slug),
+        _item("projects:members", _("Mitglieder"), "users", app == "projects" and url == "members", slug),
         _item("notifications:list", _("Benachrichtigungen"), "bell", app == "notifications" or alert_page, slug),
         _item("webhooks:list", _("Webhooks"), "plug", app == "webhooks", slug),
     ]

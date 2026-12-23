@@ -170,7 +170,7 @@ def _check(request, t: BackupTarget) -> None:
         BackupTarget.objects.filter(pk=t.pk).update(last_error=str(exc)[:500])
         messages.error(request, _("Verbindung zu «%(name)s» fehlgeschlagen: %(err)s") % {"name": t.name, "err": exc})
         return
-    BackupTarget.objects.filter(pk=t.pk).update(last_error="", last_note=note)
+    BackupTarget.objects.filter(pk=t.pk).update(last_error="", last_note=note, alerted_at=None)
     messages.success(request, _("Verbindung zu «%(name)s» funktioniert") % {"name": t.name})
     if note:
         messages.warning(request, note)

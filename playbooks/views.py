@@ -1,4 +1,5 @@
 from django.contrib.auth.decorators import login_required
+from django.db.models import OuterRef, Subquery
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -11,16 +12,21 @@ from playbooks.models import Template
 from projects.permissions import can, get_project_or_404
 from repos.git import GitError
 from repos.models import Repository
+from runs.models import Run
 
 
 @login_required
 def template_list(request, slug):
     project = get_project_or_404(request.user, slug, "view")
-    templates = list(project.templates.select_related("repository", "inventory"))
+    last = Run.objects.filter(template=OuterRef("pk")).order_by("-pk").values("pk")[:1]
+    templates = list(project.templates.select_related("repository", "inventory").annotate(last_run_id=Subquery(last)))
     labels = sorted({x for t in templates for x in t.label_list()})
     label = request.GET.get("label", "")
     if label:
         templates = [t for t in templates if label in t.label_list()]
+    runs = Run.objects.only("pk", "status", "mode", "created_at").in_bulk([t.last_run_id for t in templates])
+    for t in templates:
+        t.last_run = runs.get(t.last_run_id)
     return render(
         request,
         "playbooks/list.html",

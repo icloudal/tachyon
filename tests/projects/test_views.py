@@ -114,14 +114,14 @@ def test_member_form_is_select_of_active_users(client, project, make_user):
     gesperrt.is_active = False
     gesperrt.save()
     login(client, owner)
-    html = client.get(reverse("projects:detail", args=["web"])).content.decode()
+    html = client.get(reverse("projects:members", args=["web"])).content.decode()
     assert '<select name="username"' in html
     assert 'value="aktiv"' in html and 'value="gesperrt"' not in html
 
 
 def test_roles_use_ansible_terms(client, project):
     login(client, project.memberships.get().user)
-    html = client.get(reverse("projects:detail", args=["web"])).content.decode()
+    html = client.get(reverse("projects:members", args=["web"])).content.decode()
     assert "Owner" in html and "Maintainer" in html and "Operator" in html and "Viewer" in html
     assert ">Besitzer<" not in html and ">Gast<" not in html
 

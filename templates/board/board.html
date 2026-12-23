@@ -1,12 +1,13 @@
 {% extends "base.html" %}{% load static ui board i18n %}
 {% block title %}Kanban{% endblock %}
-{% block scripts %}<script src="{% static 'js/board.js' %}" defer blocking="render"></script>{% endblock %}
+{% block scripts %}<script src="{% static 'js/board.js' %}" defer></script>{% endblock %}
 {% block content %}
 <div class="page-head kb-head">
   <div class="page-title"><a class="crumb" href="{% url 'projects:detail' project.slug %}">{{ project.name }}</a><span class="sep">›</span><h1>Kanban</h1>{% info _("Karten mit der Maus in eine andere Spalte ziehen oder mit den Pfeilen verschieben. In jeder Spalte steht das Wichtigste oben") %}</div>
   <div class="page-actions" id="kb-tools">
     {% if people %}<div class="kb-people" role="group" aria-label="{% translate "Nach Person filtern" %}">{% for u in people %}<button type="button" class="kb-who hue-{{ u.pk|hue }}" data-who="{{ u.pk }}" aria-pressed="false" aria-label="{{ u }}" data-tip="{% if u == request.user %}{% translate "Meine Karten" %}{% else %}{{ u }}{% endif %}">{{ u|initials }}</button>{% endfor %}</div>{% endif %}
     <label class="kb-search">{% icon "search" %}<input type="search" id="kb-filter" autocomplete="off" placeholder="{% translate "Karten filtern" %}" aria-label="{% translate "Karten filtern" %}"></label>
+    <button type="button" class="btn btn-md" id="kb-reset" data-tip="{% translate "Filter zurücksetzen" %}" hidden>{% icon "x" %}<span data-text="{% translate "%s ausgeblendet" %}"></span></button>
     {% if may_edit %}<a class="btn btn-primary" href="{% url 'board:create' project.slug %}">{% icon "plus" %}{% translate "Neue Karte" %}</a>{% endif %}
   </div>
 </div>

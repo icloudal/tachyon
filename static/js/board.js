@@ -46,6 +46,10 @@
       var text = c.textContent.toLowerCase();
       c.hidden = who.length > 0 && who.indexOf(c.getAttribute("data-who")) < 0 || !words.every(function (w) { return text.indexOf(w) >= 0; });
     });
+    // Nie still ausblenden: ein Klick auf ein Label oder eine Person filtert, sonst sieht das Board plötzlich leer aus
+    var gone = board.querySelectorAll(".kb-card[hidden]").length, reset = document.getElementById("kb-reset"), text = reset.querySelector("span");
+    reset.hidden = gone === 0;
+    text.textContent = text.getAttribute("data-text").replace("%s", String(gone));
     try { window.sessionStorage.setItem(KEY, JSON.stringify([field.value, who])); } catch (e) { /* ohne Speicher */ }
     refresh();
   }
@@ -60,6 +64,11 @@
   document.addEventListener("click", function (e) {
     var person = e.target.closest(".kb-people button"), label = e.target.closest("[data-label]"), open = document.querySelector(".kb-limit[open]");
     if (person) { person.setAttribute("aria-pressed", String(person.getAttribute("aria-pressed") !== "true")); filter(); }
+    if (e.target.closest("#kb-reset")) {
+      field.value = "";
+      each.call(document.querySelectorAll(".kb-people button"), function (b) { b.setAttribute("aria-pressed", "false"); });
+      filter();
+    }
     if (label) { var text = label.getAttribute("data-label"); field.value = field.value === text ? "" : text; filter(); }
     if (open && !open.contains(e.target)) { open.open = false; }
   });

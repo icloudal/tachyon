@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 17:45+0100\n"
+"POT-Creation-Date: 2026-12-23 19:43+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: en\n"
@@ -175,29 +175,27 @@ msgstr "24 h"
 msgid "7 Tage"
 msgstr "7 days"
 
-msgid "Geheimnis"
-msgstr "Secret"
+msgid "SAS-URL des Containers"
+msgstr "SAS URL of the container"
 
 msgid ""
-"S3 und R2: Secret Access Key. Azure: SAS-URL des Containers mit den Rechten "
-"Lesen, Erstellen, Schreiben, Löschen, Auflisten. SFTP: Passwort oder "
-"privater SSH-Schlüssel. SMB: Passwort. Wird verschlüsselt gespeichert und "
-"nie wieder angezeigt. Beim Bearbeiten leer lassen, um es zu behalten"
+"Im Azure-Portal beim Container unter «Shared access tokens» erstellen, mit "
+"den Rechten Lesen, Erstellen, Schreiben, Löschen und Auflisten"
 msgstr ""
-"S3 and R2: Secret Access Key. Azure: SAS URL of the container with the "
-"permissions Read, Create, Write, Delete, List. SFTP: password or private SSH"
-" key. SMB: password. Stored encrypted and never shown again. Leave empty "
-"when editing to keep it"
+"Create it in the Azure portal at the container under “Shared access tokens”,"
+" with the permissions Read, Create, Write, Delete and List"
 
-msgid ""
-"R2: https://KONTO-ID.r2.cloudflarestorage.com. Sonst die Adresse deines "
-"S3-Speichers"
-msgstr ""
-"R2: https://ACCOUNT-ID.r2.cloudflarestorage.com. Otherwise the address of "
-"your S3 storage"
+msgid "Das Passwort des Windows- oder NAS-Benutzers"
+msgstr "The password of the Windows or NAS user"
 
-msgid "AWS: z. B. eu-central-2 (Zürich). R2 und MinIO: leer lassen"
-msgstr "AWS: e.g. eu-central-2 (Zurich). R2 and MinIO: leave empty"
+msgid "Windows-Domäne: DOMÄNE\\benutzer"
+msgstr "Windows domain: DOMAIN\\user"
+
+msgid "Nur wenn der Anbieter eine verlangt"
+msgstr "Only if the provider requires one"
+
+msgid "Oder privater SSH-Schlüssel"
+msgstr "Or private SSH key"
 
 msgid "Eigener Ordner für diese Installation. Leer: oberste Ebene"
 msgstr "A folder of its own for this installation. Empty: top level"
@@ -214,12 +212,6 @@ msgid ""
 msgstr ""
 "For this many months, the last backup of the month is kept as well. 0: none"
 
-msgid "Windows-Domäne: DOMÄNE\\benutzer"
-msgstr "Windows domain: DOMAIN\\user"
-
-msgid "Leer: 22 für SFTP, 445 für SMB"
-msgstr "Empty: 22 for SFTP, 445 for SMB"
-
 msgid ""
 "Leer: wird beim Speichern vom Server geholt. Vergleiche danach den "
 "Fingerprint"
@@ -228,6 +220,9 @@ msgstr ""
 
 msgid "Nur nötig, wenn der Speicher ein Zertifikat einer internen CA hat"
 msgstr "Only needed if the storage uses a certificate of an internal CA"
+
+msgid "gespeichert, leer lassen = unverändert"
+msgstr "saved, leave empty to keep"
 
 msgid "Ungültiger Ordner"
 msgstr "Invalid folder"
@@ -246,9 +241,6 @@ msgstr "Not a valid SSH host key"
 
 msgid "Pflichtfeld"
 msgstr "Required field"
-
-msgid "Bitte das Geheimnis eingeben"
-msgstr "Please enter the secret"
 
 msgid "S3-kompatibel (MinIO, Wasabi, Backblaze B2 …)"
 msgstr "S3-compatible (MinIO, Wasabi, Backblaze B2 …)"
@@ -616,6 +608,9 @@ msgstr "%(n)s: unknown field %(f)s"
 msgid "%(n)s: nur Platzhalter der Form {{ feld }}"
 msgstr "%(n)s: only placeholders of the form {{ field }}"
 
+msgid "Geheimnis"
+msgstr "Secret"
+
 msgid ""
 "Wird verschlüsselt gespeichert und nie wieder angezeigt. Beim Bearbeiten "
 "leer lassen, um es zu behalten"
@@ -633,6 +628,9 @@ msgstr "Name is already used in this project"
 
 msgid "Bei einem externen Tresor bleibt dieses Feld leer"
 msgstr "Leave this field empty when using an external vault"
+
+msgid "Bitte das Geheimnis eingeben"
+msgstr "Please enter the secret"
 
 msgid "Ungültiger Wert"
 msgstr "Invalid value"
@@ -2683,6 +2681,21 @@ msgstr "CPU per job pod"
 msgid "Arbeitsspeicher pro Job-Pod"
 msgstr "Memory per job pod"
 
+msgid "Job-Templates"
+msgstr "Job templates"
+
+msgid "Inventories"
+msgstr "Inventories"
+
+msgid "Repositories"
+msgstr "Repositories"
+
+msgid "Credentials"
+msgstr "Credentials"
+
+msgid "Mitglieder"
+msgstr "Members"
+
 msgid "Projekt nicht gefunden"
 msgstr "Project not found"
 
@@ -2932,9 +2945,6 @@ msgstr "none"
 
 msgid "Collections im Repository"
 msgstr "Collections in the repository"
-
-msgid "Inventories"
-msgstr "Inventories"
 
 msgid "keine ansible.cfg im Hauptordner"
 msgstr "no ansible.cfg in the top folder"
@@ -3464,9 +3474,6 @@ msgstr "Remove"
 
 msgid "vom Server gesetzt"
 msgstr "set on the server"
-
-msgid "gespeichert, leer lassen = unverändert"
-msgstr "saved, leave empty to keep"
 
 msgid "Standard"
 msgstr "Standard"
@@ -4222,8 +4229,14 @@ msgstr "No tokens yet"
 msgid "Eine JSON-Zeile pro Eintrag, z. B. für ein SIEM"
 msgstr "One JSON line per entry, e.g. for a SIEM"
 
-msgid "Filtern"
-msgstr "Filter"
+msgid "Alle Benutzer"
+msgstr "All users"
+
+msgid "Alle Projekte"
+msgstr "All projects"
+
+msgid "Aktion, z. B. run."
+msgstr "Action, e.g. run."
 
 msgid "Zeitpunkt"
 msgstr "Time"
@@ -4392,6 +4405,12 @@ msgstr "Restoring …"
 msgid "Backup-Ziel"
 msgstr "Backup target"
 
+msgid "Weitere Optionen"
+msgstr "More options"
+
+msgid "Ordner, Aufbewahrung, Port"
+msgstr "Folder, retention, port"
+
 msgid "Gespeicherter Host-Key"
 msgstr "Stored host key"
 
@@ -4472,6 +4491,13 @@ msgstr "My cards"
 
 msgid "Karten filtern"
 msgstr "Filter cards"
+
+msgid "Filter zurücksetzen"
+msgstr "Reset filter"
+
+#, python-format
+msgid "%%s ausgeblendet"
+msgstr "%%s hidden"
 
 msgid "Neue Karte"
 msgstr "New card"
@@ -4638,9 +4664,6 @@ msgstr "No known vulnerabilities"
 msgid "Alles aktuell"
 msgstr "Everything up to date"
 
-msgid "Credentials"
-msgstr "Credentials"
-
 #, python-format
 msgid "Projekt %(name)s"
 msgstr "Project %(name)s"
@@ -4774,6 +4797,9 @@ msgstr "Delete dashboard “%(name)s”?"
 msgid "Filtern …"
 msgstr "Filter …"
 
+msgid "Filtern"
+msgstr "Filter"
+
 msgid "Thema"
 msgstr "Topic"
 
@@ -4785,9 +4811,6 @@ msgstr "Display"
 
 msgid "Diagrammtyp"
 msgstr "Chart type"
-
-msgid "Alle Projekte"
-msgstr "All projects"
 
 msgid "Wie Dashboard"
 msgstr "Same as dashboard"
@@ -5084,9 +5107,6 @@ msgstr ""
 
 msgid "Neues Environment"
 msgstr "New environment"
-
-msgid "Job-Templates"
-msgstr "Job templates"
 
 #, python-format
 msgid "Environment «%(name)s» löschen?"
@@ -5839,14 +5859,14 @@ msgstr ""
 msgid "Neues Job-Template"
 msgstr "New job template"
 
+msgid "Job-Templates durchsuchen"
+msgstr "Search job templates"
+
 msgid "Label"
 msgstr "Label"
 
 msgid "Playbook / Rolle"
 msgstr "Playbook / role"
-
-msgid "alle"
-msgstr "all"
 
 msgid "Mit Optionen starten"
 msgstr "Launch with options"
@@ -5856,6 +5876,9 @@ msgstr "Launch with options: limit, variables, verbosity … for this job only"
 
 msgid "Kopie mit allen Einstellungen anlegen"
 msgstr "Create a copy with all settings"
+
+msgid "Nichts gefunden"
+msgstr "Nothing found"
 
 msgid "Keine Job-Templates mit diesem Label"
 msgstr "No job templates with this label"
@@ -5873,11 +5896,60 @@ msgstr "New project"
 msgid "Du wirst automatisch Owner des Projekts"
 msgstr "You automatically become owner of the project"
 
-msgid "Projekt bearbeiten"
-msgstr "Edit project"
+msgid "Projekt löschen"
+msgstr "Delete project"
 
-msgid "Mitglieder"
-msgstr "Members"
+#, python-format
+msgid ""
+"Projekt «%(name)s» endgültig löschen? Job-Templates, Inventories, "
+"Credentials, Zeitpläne und alle Jobs gehen verloren"
+msgstr ""
+"Delete project “%(name)s” permanently? Job templates, inventories, "
+"credentials, schedules and all jobs will be lost"
+
+msgid ""
+"Löscht auch alle Job-Templates, Inventories, Credentials, Zeitpläne und Jobs"
+" dieses Projekts. Das lässt sich nur mit einem Backup rückgängig machen"
+msgstr ""
+"Also deletes all job templates, inventories, credentials, schedules and jobs"
+" of this project. Only a backup can undo this"
+
+#, python-format
+msgid "Zur Bestätigung «%(slug)s» eingeben"
+msgstr "Enter “%(slug)s” to confirm"
+
+msgid "Jedes Projekt hat eigene Mitglieder, Rollen und Credentials"
+msgstr "Each project has its own members, roles and credentials"
+
+msgid "Projekte durchsuchen"
+msgstr "Search projects"
+
+msgid "Fehlgeschlagene Jobs der letzten 7 Tage"
+msgstr "Failed jobs in the last 7 days"
+
+#, python-format
+msgid "%(n)s Fehler"
+msgid_plural "%(n)s Fehler"
+msgstr[0] "%(n)s failure"
+msgstr[1] "%(n)s failures"
+
+#, python-format
+msgid "%(n)s Job-Template"
+msgid_plural "%(n)s Job-Templates"
+msgstr[0] "%(n)s job template"
+msgstr[1] "%(n)s job templates"
+
+msgid "Noch keine Projekte"
+msgstr "No projects yet"
+
+msgid ""
+"Ein Projekt pro Team oder Kunde. Wer nicht Mitglied ist, sieht nichts davon"
+msgstr ""
+"One project per team or customer. Anyone who is not a member sees nothing of"
+" it"
+
+msgid "Personen"
+msgstr "People"
 
 #, python-format
 msgid "%(username)s aus dem Projekt entfernen?"
@@ -5917,39 +5989,21 @@ msgstr "also edit job templates, inventories and credentials"
 msgid "zusätzlich Mitglieder verwalten und das Projekt löschen"
 msgstr "also manage members and delete the project"
 
-msgid "Projekt löschen"
-msgstr "Delete project"
+msgid "Projekt bearbeiten"
+msgstr "Edit project"
+
+msgid "Inhalt des Projekts"
+msgstr "Contents of the project"
+
+msgid "Erste Schritte"
+msgstr "Getting started"
 
 #, python-format
-msgid ""
-"Projekt «%(name)s» endgültig löschen? Job-Templates, Inventories, "
-"Credentials, Zeitpläne und alle Jobs gehen verloren"
-msgstr ""
-"Delete project “%(name)s” permanently? Job templates, inventories, "
-"credentials, schedules and all jobs will be lost"
+msgid "%(done)s von %(total)s erledigt"
+msgstr "%(done)s of %(total)s done"
 
-msgid ""
-"Löscht auch alle Job-Templates, Inventories, Credentials, Zeitpläne und Jobs"
-" dieses Projekts. Das lässt sich nur mit einem Backup rückgängig machen"
-msgstr ""
-"Also deletes all job templates, inventories, credentials, schedules and jobs"
-" of this project. Only a backup can undo this"
-
-#, python-format
-msgid "Zur Bestätigung «%(slug)s» eingeben"
-msgstr "Enter “%(slug)s” to confirm"
-
-msgid "Jedes Projekt hat eigene Mitglieder, Rollen und Credentials"
-msgstr "Each project has its own members, roles and credentials"
-
-msgid "Noch keine Projekte"
-msgstr "No projects yet"
-
-msgid ""
-"Ein Projekt pro Team oder Kunde. Wer nicht Mitglied ist, sieht nichts davon"
-msgstr ""
-"One project per team or customer. Anyone who is not a member sees nothing of"
-" it"
+msgid "Sobald der erste Job gelaufen ist, erscheint hier die Auswertung"
+msgstr "The overview appears here as soon as the first job has run"
 
 msgid "Runner-Profil"
 msgstr "Runner profile"
@@ -5981,6 +6035,9 @@ msgstr "Nodes"
 
 msgid "Grenzen"
 msgstr "Limits"
+
+msgid "alle"
+msgstr "all"
 
 #, python-format
 msgid "%(n)s Toleration"
@@ -6083,9 +6140,6 @@ msgstr "Reachable"
 
 msgid "Nicht geprüft"
 msgstr "Not checked"
-
-msgid "Repositories"
-msgstr "Repositories"
 
 #, python-format
 msgid "%(n)s Datei"
@@ -6231,6 +6285,13 @@ msgstr "Diagnosis"
 msgid "Ergebnis pro Host"
 msgstr "Result per host"
 
+msgid "Verlauf dieses Hosts"
+msgstr "History of this host"
+
+#, python-format
+msgid "Gezeigt werden %(n)s von %(total)s Hosts, Probleme zuerst"
+msgstr "Showing %(n)s of %(total)s hosts, problems first"
+
 msgid ""
 "Die Zahlen sind Tasks: wie viele auf dem Host ohne Änderung liefen, etwas "
 "geändert haben oder fehlgeschlagen sind"
@@ -6240,13 +6301,6 @@ msgstr ""
 
 msgid "Alle Hosts"
 msgstr "All hosts"
-
-msgid "Verlauf dieses Hosts"
-msgstr "History of this host"
-
-#, python-format
-msgid "Gezeigt werden %(n)s von %(total)s Hosts, Probleme zuerst"
-msgstr "Showing %(n)s of %(total)s hosts, problems first"
 
 msgid "Befunde im Repository ansehen"
 msgstr "View findings in the repository"
@@ -6781,6 +6835,9 @@ msgstr "A variable on the server takes precedence and locks the field"
 msgid "Neu anmelden"
 msgstr "Sign in again"
 
+msgid "Eingerichtet"
+msgstr "Configured"
+
 msgid "Team"
 msgstr "Team"
 
@@ -6922,9 +6979,6 @@ msgstr "All results"
 msgid "Nichts gefunden für «%(query)s»"
 msgstr "Nothing found for “%(query)s”"
 
-msgid "Eigenen Zeitraum wählen"
-msgstr "Choose a custom period"
-
 msgid "Von – bis"
 msgstr "From – to"
 
@@ -6933,6 +6987,9 @@ msgstr "To"
 
 msgid "Anwenden"
 msgstr "Apply"
+
+msgid "Fortschritt"
+msgstr "Progress"
 
 msgid "Hilfe"
 msgstr "Help"
@@ -7130,22 +7187,12 @@ msgstr "in installed components. View details and available fixes"
 msgid "Als gelesen markieren"
 msgstr "Mark as read"
 
-msgid "Erste Schritte"
-msgstr "Getting started"
-
 #, python-format
 msgid "im Projekt %(name)s"
 msgstr "in project %(name)s"
 
-#, python-format
-msgid "%(done)s von %(total)s erledigt"
-msgstr "%(done)s of %(total)s done"
-
 msgid "Überblick"
 msgstr "Overview of the parts"
-
-msgid "Fortschritt"
-msgstr "Progress"
 
 msgid ""
 "Lege ein Projekt an, verbinde ein Git-Repository mit deinen Playbooks und "
@@ -7553,38 +7600,6 @@ msgstr "Pinned"
 msgid "Höchstens %(n)s angeheftete Seiten"
 msgstr "At most %(n)s pinned pages"
 
-msgid "Konto absichern"
-msgstr "Secure your account"
-
-msgid "Zweiten Faktor einrichten: Authenticator-App oder Security-Key"
-msgstr "Set up a second factor: authenticator app or security key"
-
-msgid "Einrichten"
-msgstr "Set up"
-
-msgid "Projekt anlegen"
-msgstr "Create a project"
-
-msgid ""
-"Ein Projekt bündelt Repositories, Inventories, Credentials und Jobs eines "
-"Teams"
-msgstr ""
-"A project groups a team's repositories, inventories, credentials and jobs"
-
-msgid ""
-"Bitte eine Person mit Admin-Rechten, dich zu einem Projekt hinzuzufügen"
-msgstr "Ask an administrator to add you to a project"
-
-msgid "Ersten Job starten"
-msgstr "Start your first job"
-
-msgid ""
-"Unter Job-Templates einen Job im Check-Mode starten: zeigt Änderungen, "
-"ändert nichts"
-msgstr ""
-"Start a job in check mode under job templates: shows changes, changes "
-"nothing"
-
 msgid "Repository verbinden"
 msgstr "Connect a repository"
 
@@ -7616,6 +7631,9 @@ msgstr "Create a job template"
 msgid "Verbindet Playbook, Inventory und Credential zu einem startbaren Job"
 msgstr "Combines playbook, inventory and credential into a job you can launch"
 
+msgid "Ersten Job starten"
+msgstr "Start your first job"
+
 msgid ""
 "Zuerst im Check-Mode: zeigt, was sich ändern würde, ohne etwas zu ändern"
 msgstr "Check mode first: shows what would change without changing anything"
@@ -7625,6 +7643,35 @@ msgstr "Set up a notification"
 
 msgid "Bei Fehlern eine Meldung per E-Mail, Teams, Slack oder Mattermost"
 msgstr "A message by e-mail, Teams, Slack or Mattermost on failures"
+
+msgid "Einrichten"
+msgstr "Set up"
+
+msgid "Konto absichern"
+msgstr "Secure your account"
+
+msgid "Zweiten Faktor einrichten: Authenticator-App oder Security-Key"
+msgstr "Set up a second factor: authenticator app or security key"
+
+msgid "Projekt anlegen"
+msgstr "Create a project"
+
+msgid ""
+"Ein Projekt bündelt Repositories, Inventories, Credentials und Jobs eines "
+"Teams"
+msgstr ""
+"A project groups a team's repositories, inventories, credentials and jobs"
+
+msgid ""
+"Bitte eine Person mit Admin-Rechten, dich zu einem Projekt hinzuzufügen"
+msgstr "Ask an administrator to add you to a project"
+
+msgid ""
+"Unter Job-Templates einen Job im Check-Mode starten: zeigt Änderungen, "
+"ändert nichts"
+msgstr ""
+"Start a job in check mode under job templates: shows changes, changes "
+"nothing"
 
 msgid "gerade eben"
 msgstr "just now"

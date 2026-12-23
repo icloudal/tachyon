@@ -83,7 +83,7 @@ def test_admin_ui(client, setup):
     assert can(ana, q, "run") and not can(ana, q, "edit")
     client.post(reverse("teams:grant_set", args=[team.pk]), {"project": q.pk, "role": "guest"})
     assert not can(ana, q, "run")
-    html = client.get(reverse("projects:detail", args=["db"])).content.decode()
+    html = client.get(reverse("projects:members", args=["db"])).content.decode()
     assert "DBA" in html and "ana" in html
     g = TeamGrant.objects.get(team=team)
     client.post(reverse("teams:grant_remove", args=[team.pk, g.pk]))

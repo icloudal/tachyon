@@ -7,6 +7,11 @@
   <img src="../assets/board-patch-day.png" alt="Dashboard for a patch day" width="49%">
 </p>
 
+## Overview of a project
+
+Every project has its own start page under **Run › Overview**: its size, jobs, failures, drift, approvals, next schedules and open
+cards. A new project shows the steps up to the first job there instead.
+
 ## Create one
 
 Click **+** next to the tabs. Choose a template, for example **Errors** or **Wall screen**, start with an empty one or load a

@@ -18,8 +18,11 @@ data:
   TACHYON_RUNNER_CACHE_CLAIM: tachyon-runner-cache
   {{- end }}
   TACHYON_GIT_ALLOWED_HOSTS: {{ .Values.gitAllowedHosts | quote }}
-  # Backups are made by the CronJob tachyon-backup, not by Celery beat
+  # Backups are made by the CronJob tachyon-backup. Celery beat leaves them alone, the worker does not have the volume
+  TACHYON_BACKUP_CRONJOB: "true"
+  {{- if not .Values.postgres.backup.enabled }}
   TACHYON_BEAT_BACKUP: "false"
+  {{- end }}
   TACHYON_BACKUP_KEEP: {{ .Values.postgres.backup.keep | quote }}
   TACHYON_BASE_URL: {{ printf "https://%s" .Values.host | quote }}
   TACHYON_NOTIFY_ALLOWED_HOSTS: {{ .Values.notifyAllowedHosts | quote }}
@@ -53,7 +56,7 @@ data:
   {{- with .Values.adhocModules }}
   TACHYON_ADHOC_MODULES: {{ . | quote }}
   {{- end }}
-  DB_HOST: {{ if .Values.postgres.external.enabled }}{{ required "postgres.external.host fehlt" .Values.postgres.external.host | quote }}{{ else }}tachyon-postgres{{ end }}
+  DB_HOST: {{ if .Values.postgres.external.enabled }}{{ required "postgres.external.host is missing" .Values.postgres.external.host | quote }}{{ else }}tachyon-postgres{{ end }}
   DB_PORT: {{ .Values.postgres.external.port | default 5432 | quote }}
   DB_SSLMODE: {{ if .Values.postgres.external.enabled }}{{ .Values.postgres.external.sslmode | quote }}{{ else }}"prefer"{{ end }}
   DB_NAME: tachyon

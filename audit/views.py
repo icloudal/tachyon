@@ -58,6 +58,18 @@ def _filtered(request, project=None):
     return qs, f
 
 
+def _choices(project=None) -> dict:
+    """Auswahl für die Filter: nur Personen, die im sichtbaren Teil des Protokolls vorkommen"""
+    qs = AuditEvent.objects.order_by()
+    if project is not None:
+        qs = qs.filter(project_id=project.pk)
+    return {
+        "people": sorted(set(qs.exclude(actor_name="").values_list("actor_name", flat=True).distinct()), key=str.lower),
+        "actions": sorted(qs.values_list("action", flat=True).distinct()),
+        "all_projects": [] if project is not None else Project.objects.order_by("name").values_list("slug", "name"),
+    }
+
+
 def _cell(value) -> str:
     """Keine Formeln in Excel: Zellen, die mit = + - @ beginnen, bekommen ein Apostroph davor"""
     text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, sort_keys=True)
@@ -127,6 +139,7 @@ def _view(request, project=None):
             "query": query,
             "sorting": order.shown(events),
             "page_size": PAGE,
+            **_choices(project),
             "title": _("Prüfprotokoll"),
             "periods": [
                 ("", _("Alle")),

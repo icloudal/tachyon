@@ -60,6 +60,10 @@ class BackupTarget(models.Model):
         return f"backuptarget:{self.uid}".encode()
 
     @property
+    def kind_name(self) -> str:
+        return kind_text(self.kind)[0]
+
+    @property
     def has_secret(self) -> bool:
         return bool(self.key_id)
 
@@ -80,6 +84,13 @@ class BackupTarget(models.Model):
         if self.kind == self.Kind.SFTP:
             return f"{self.host}:{self.folder}"
         return "/".join(p for p in (self.endpoint, folder) if p)
+
+
+def kind_text(kind: str) -> tuple[str, str]:
+    """Name und Erklärung einer Art: «SFTP (Linux-Server, NAS)» wird zu «SFTP» und «Linux-Server, NAS»"""
+    more = {"aws": "Amazon Web Services", "r2": "Object Storage", "azure": "Microsoft Azure"}
+    name, _sep, rest = str(BackupTarget.Kind(kind).label).partition(" (")
+    return name, more.get(kind) or rest.rstrip(")")
 
 
 class BackupStatus(models.Model):

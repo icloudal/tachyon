@@ -376,6 +376,13 @@ def backups_on(client) -> dict[str, int]:
     return dict(sorted(((n, s) for n, s in client.list().items() if NAME_RE.fullmatch(n)), reverse=True))
 
 
+def remove_leftovers(client, newest: str) -> None:
+    """Halbe Dateien von abgebrochenen Übertragungen (SFTP, SMB), aber nie eine, die gerade erst entsteht"""
+    for name in client.list():
+        if name.endswith(".part") and NAME_RE.fullmatch(name[:-5]) and name[:-5] < newest:
+            client.delete(name)
+
+
 def check(t: BackupTarget) -> str:
     """Schreibt, liest und löscht eine kleine Datei. Rückgabe: Hinweis, wenn nur das Löschen nicht erlaubt ist"""
     with connect(t) as client, tempfile.TemporaryDirectory() as tmp:

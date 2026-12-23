@@ -53,6 +53,7 @@ def copy(t: BackupTarget, info: service.BackupInfo) -> bool:
             try:
                 for name in expired(list(remote.backups_on(client)), t.keep, t.keep_months):
                     client.delete(name)
+                remote.remove_leftovers(client, info.name)
             except Exception as exc:  # noqa: BLE001 (die Kopie selbst ist da)
                 log.warning("Backup target %s: old backups not deleted: %s", t.name, exc)
                 note = _("Löschen ist am Ziel nicht erlaubt, alte Backups bleiben dort liegen")

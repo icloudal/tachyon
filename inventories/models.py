@@ -70,3 +70,7 @@ class Inventory(models.Model):
 
     def __str__(self) -> str:
         return self.name
+
+    @property
+    def icon(self) -> str:
+        return {"repo": "git", "plugin": "server", "combined": "list"}.get(self.kind, "doc")

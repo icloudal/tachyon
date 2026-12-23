@@ -8,7 +8,7 @@ _SECRET = re.compile(r"secret|password|passwd|token|key", re.IGNORECASE)
 
 def mask(value):
     if isinstance(value, dict):
-        return {k: ("***" if _SECRET.search(str(k)) else mask(v)) for k, v in value.items()}
+        return {k: ("***" if _SECRET.search(str(k)) and not isinstance(v, bool) else mask(v)) for k, v in value.items()}
     if isinstance(value, list):
         return [mask(v) for v in value]
     return value

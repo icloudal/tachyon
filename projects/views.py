@@ -22,11 +22,10 @@ def _may_create(user) -> bool:
 
 @login_required
 def project_list(request):
-    return render(
-        request,
-        "projects/list.html",
-        {"projects": visible_projects(request.user), "may_create": _may_create(request.user)},
-    )
+    from projects import overview
+
+    cards = overview.cards(visible_projects(request.user))
+    return render(request, "projects/list.html", {"cards": cards, "may_create": _may_create(request.user)})
 
 
 @login_required
@@ -105,8 +104,9 @@ def _detail_context(request, project, member_form=None, error=None):
 
 @login_required
 def project_detail(request, slug):
-    project = get_project_or_404(request.user, slug, "view")
-    return render(request, "projects/detail.html", _detail_context(request, project))
+    from projects import overview
+
+    return overview.page(request, get_project_or_404(request.user, slug, "view"))
 
 
 def _owner_count(project) -> int:
@@ -114,17 +114,21 @@ def _owner_count(project) -> int:
 
 
 @login_required
-@require_POST
-def member_set(request, slug):
+@require_http_methods(["GET", "POST"])
+def members(request, slug):
+    """Mitglieder und Rollen ansehen; ein POST setzt die Rolle einer Person"""
+    if request.method == "GET":
+        project = get_project_or_404(request.user, slug, "view")
+        return render(request, "projects/members.html", _detail_context(request, project))
     project = get_project_or_404(request.user, slug, "manage_members")
     form = MemberForm(request.POST)
     if not form.is_valid():
-        return render(request, "projects/detail.html", _detail_context(request, project, member_form=form))
+        return render(request, "projects/members.html", _detail_context(request, project, member_form=form))
     with transaction.atomic():
         existing = Membership.objects.select_for_update().filter(project=project, user=form.user).first()
         new_role = form.cleaned_data["role"]
         if existing and existing.role == Role.OWNER and new_role != Role.OWNER and _owner_count(project) <= 1:
-            return render(request, "projects/detail.html", _detail_context(request, project, error=LAST_OWNER))
+            return render(request, "projects/members.html", _detail_context(request, project, error=LAST_OWNER))
         Membership.objects.update_or_create(project=project, user=form.user, defaults={"role": new_role})
         record(
             "project.member.set",
@@ -134,7 +138,7 @@ def member_set(request, slug):
             data={"role": new_role},
             request=request,
         )
-    return redirect("projects:detail", slug=slug)
+    return redirect("projects:members", slug=slug)
 
 
 @login_required
@@ -144,10 +148,10 @@ def member_remove(request, slug, username):
     user = get_user_model().objects.filter(username=username).first()
     m = Membership.objects.filter(project=project, user=user).first() if user else None
     if m is None:
-        return redirect("projects:detail", slug=slug)
+        return redirect("projects:members", slug=slug)
     with transaction.atomic():
         if m.role == Role.OWNER and _owner_count(project) <= 1:
-            return render(request, "projects/detail.html", _detail_context(request, project, error=LAST_OWNER))
+            return render(request, "projects/members.html", _detail_context(request, project, error=LAST_OWNER))
         m.delete()
         record("project.member.remove", actor=request.user, project=project, target=username, request=request)
-    return redirect("projects:detail", slug=slug)
+    return redirect("projects:members", slug=slug)

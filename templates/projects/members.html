@@ -1,14 +1,13 @@
 {% extends "base.html" %}{% load ui i18n %}
-{% block title %}{{ project.name }}{% endblock %}
+{% block title %}{% translate "Mitglieder" %}{% endblock %}
 {% block content %}
-<div class="page-head"><div><div class="page-title"><a class="crumb" href="{% url 'projects:list' %}">{% translate "Projekte" %}</a><span class="sep">›</span><h1>{{ project.name }}</h1></div>{% if project.description %}<p class="lead">{{ project.description }}</p>{% endif %}</div>
-{% if may_manage %}<div class="row-actions"><a class="btn btn-md" href="{% url 'audit:project' project.slug %}">{% icon "doc" %}{% translate "Prüfprotokoll" %}</a><a class="btn btn-md btn-act" href="{% url 'projects:edit' project.slug %}" aria-label="{% translate "Projekt bearbeiten" %}" data-tip="{% translate "Projekt bearbeiten" %}">{% icon "edit" %}</a></div>{% endif %}</div>
+<div class="page-title"><a class="crumb" href="{% url 'projects:detail' project.slug %}">{{ project.name }}</a><span class="sep">›</span><h1>{% translate "Mitglieder" %}</h1></div>
 {% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
 <section class="card">
-  <div class="card-head"><h2>{% translate "Mitglieder" %}</h2><span class="muted">{{ memberships|length }}</span></div>
+  <div class="card-head"><h2>{% translate "Personen" %}</h2><span class="muted">{{ memberships|length }}</span></div>
   <table class="table">
     <thead><tr><th>{% translate "Benutzer" %}</th><th>{% translate "Rolle" %}</th>{% if may_manage %}<th class="c">{% translate "Aktion" %}</th>{% endif %}</tr></thead>
-    <tbody>{% for m in memberships %}<tr><td>{{ m.user.username }}</td><td><span class="pill pill-{{ m.role }}">{{ m.get_role_display }}</span></td>
+    <tbody>{% for m in memberships %}<tr><td data-sort="{{ m.user.username }}">{% person m.user.username %}</td><td><span class="pill pill-{{ m.role }}">{{ m.get_role_display }}</span></td>
       {% if may_manage %}<td class="c"><form method="post" action="{% url 'projects:member_remove' project.slug m.user.username %}" data-confirm="{% blocktranslate with username=m.user.username %}{{ username }} aus dem Projekt entfernen?{% endblocktranslate %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Entfernen" %}" data-tip="{% translate "Entfernen" %}">{% icon "trash" %}</button></form></td>{% endif %}
     </tr>{% endfor %}</tbody>
   </table>

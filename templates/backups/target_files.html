@@ -1,7 +1,7 @@
-{% extends "base.html" %}{% load ui i18n %}
+{% extends "base.html" %}{% load backups ui i18n %}
 {% block title %}{{ t.name }}{% endblock %}
 {% block content %}
-<div class="page-title"><a class="crumb" href="{% url 'backups:list' %}">{% translate "Backups" %}</a><span class="sep">›</span><h1>{{ t.name }}</h1></div>
+<div class="page-title"><a class="crumb" href="{% url 'backups:list' %}">{% translate "Backups" %}</a><span class="sep">›</span><h1>{{ t.name }}</h1>{% target_icon t.kind %}</div>
 {% if error %}<p class="result result-fail">{{ error }}</p>{% endif %}
 <section class="card">
   <div class="card-head"><h2>{% translate "Backups am Ziel" %}{% info _("Ein geholtes Backup liegt danach unter «Gespeicherte Backups» und lässt sich dort wiederherstellen. Nötig ist derselbe TACHYON_ENCRYPTION_KEYS") %}</h2><span class="muted mono">{{ t.place }}</span></div>

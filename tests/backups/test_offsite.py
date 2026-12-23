@@ -104,11 +104,12 @@ def test_expired_keeps_last_and_monthly():
 
 
 def test_copy_verifies_prunes_and_ignores_foreign_files(fake):
-    fake.files = {"tachyon-20200101-000000.tbk": b"alt", "wichtig.xlsx": b"nicht anfassen"}
+    fake.files = {"tachyon-20200101-000000.tbk": b"alt", "wichtig.xlsx": b"nicht anfassen", "x.part": b"fremd"}
+    fake.files["tachyon-20200101-000000.tbk.part"] = b"abgebrochen"
     t = target(keep=1, keep_months=0)
     info = service.create("manuell")
     assert offsite.copy(t, info)
-    assert set(fake.files) == {info.name, "wichtig.xlsx"} and fake.files[info.name] == info.path.read_bytes()
+    assert set(fake.files) == {info.name, "wichtig.xlsx", "x.part"} and fake.files[info.name] == info.path.read_bytes()
     t.refresh_from_db()
     assert t.last_backup == info.name and t.last_ok_at and not t.last_error and not t.last_note
     assert AuditEvent.objects.filter(action="backup.copied", target="NAS").exists()
@@ -150,6 +151,73 @@ def test_tick_creates_copies_and_catches_up(fake, monkeypatch):
     BackupTarget.objects.update(last_try_at=None)
     offsite.tick()
     assert not fake.files
+
+
+def test_cronjob_makes_the_backup_and_the_worker_does_not(settings, monkeypatch):
+    """Wie im Helm-Chart (configmap.yaml): Werte von dort, dann der Befehl des CronJobs"""
+    import re
+    from pathlib import Path
+
+    from django.core.management import call_command
+
+    from backups.tasks import scheduled_backup
+    from tachyon.config import _flag
+
+    chart = Path(__file__).resolve().parents[2] / "deploy/helm/tachyon/templates"
+    text = re.sub(r"{{- if not .*?{{- end }}", "", (chart / "configmap.yaml").read_text(), flags=re.S)
+    env = dict(re.findall(r"^  (TACHYON_BACKUP_CRONJOB|TACHYON_BEAT_BACKUP): \"(\w+)\"", text, re.M))
+    settings.TACHYON_BACKUP_CRONJOB = _flag(env, "TACHYON_BACKUP_CRONJOB", False)
+    settings.TACHYON_BEAT_BACKUP = _flag(env, "TACHYON_BEAT_BACKUP", True)
+    settings.TACHYON_BACKUP_TIME = "00:00"
+    assert '"tachyon_backup", "--if-due"' in (chart / "postgres.yaml").read_text()
+    assert scheduled_backup() == "" and not service.list_backups()
+    call_command("tachyon_backup", "--if-due")
+    assert len(service.list_backups()) == 1
+    call_command("tachyon_backup", "--if-due")
+    assert len(service.list_backups()) == 1
+
+
+def test_chart_does_not_lock_settings_of_the_browser():
+    """Ein Wert auf dem Server sperrt das Feld in der Oberfläche. Das Chart darf das nicht von sich aus tun"""
+    import re
+    from pathlib import Path
+
+    import yaml
+
+    from systemconfig.registry import ITEMS
+    from tachyon.config import load
+    from tests.test_settings import PROD
+
+    chart = Path(__file__).resolve().parents[2] / "deploy/helm/tachyon"
+    values = yaml.safe_load((chart / "values.yaml").read_text())
+    keys = re.findall(
+        r"^  (TACHYON_\w+): {{ \.Values\.([\w.]+)", (chart / "templates/configmap.yaml").read_text(), re.M
+    )
+    settable = {key: path for key, path in keys if key in ITEMS}
+    assert len(settable) > 15
+    for key, path in settable.items():
+        value = values
+        for part in path.split("."):
+            value = value[part]
+        assert value == "", f"{key} ({path}) sperrt die Oberfläche"
+    # Leere Werte heissen überall «Standard»
+    assert load({**PROD, **dict.fromkeys(settable, "")})["TACHYON_RUN_CPU_LIMIT"] == "1"
+
+
+def test_icon_or_own_logo(settings, tmp_path):
+    from backups.templatetags.backups import target_icon
+
+    assert target_icon("aws")["logo"] == ""
+    (tmp_path / "brand/targets").mkdir(parents=True)
+    (tmp_path / "brand/targets/aws.png").write_bytes(b"x")
+    settings.STATICFILES_DIRS = [tmp_path]
+    from django.contrib.staticfiles import finders
+
+    finders.get_finder.cache_clear()
+    try:
+        assert target_icon("aws")["logo"] == "brand/targets/aws.png" and target_icon("r2")["logo"] == ""
+    finally:
+        finders.get_finder.cache_clear()
 
 
 def test_disabled_target_is_left_alone(fake):
@@ -452,7 +520,7 @@ def test_create_edit_and_secret_never_shown(client, admin, fake):
     # Ohne neues Geheimnis: Ordner ändern geht, Server ändern nicht
     client.post(reverse("backups:target_edit", args=[t.pk]), {**SMB, "folder": "neu"})
     t.refresh_from_db()
-    assert t.folder == "neu" and t.reveal_secret() == " Passwort mit Rand "
+    assert t.folder == "neu" and t.last_backup == "" and t.reveal_secret() == " Passwort mit Rand "
     r = client.post(reverse("backups:target_edit", args=[t.pk]), {**SMB, "host": "boese.example.com"})
     t.refresh_from_db()
     assert r.status_code == 200 and t.host == "nas.example.com"

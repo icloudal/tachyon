@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 17:45+0100\n"
+"POT-Creation-Date: 2026-12-23 19:43+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: ja\n"
@@ -174,25 +174,27 @@ msgstr "24 時間"
 msgid "7 Tage"
 msgstr "7 日"
 
-msgid "Geheimnis"
-msgstr "シークレット"
+msgid "SAS-URL des Containers"
+msgstr "コンテナーの SAS URL"
 
 msgid ""
-"S3 und R2: Secret Access Key. Azure: SAS-URL des Containers mit den Rechten "
-"Lesen, Erstellen, Schreiben, Löschen, Auflisten. SFTP: Passwort oder "
-"privater SSH-Schlüssel. SMB: Passwort. Wird verschlüsselt gespeichert und "
-"nie wieder angezeigt. Beim Bearbeiten leer lassen, um es zu behalten"
+"Im Azure-Portal beim Container unter «Shared access tokens» erstellen, mit "
+"den Rechten Lesen, Erstellen, Schreiben, Löschen und Auflisten"
 msgstr ""
-"S3 と R2: Secret Access Key。Azure: 読み取り、作成、書き込み、削除、一覧の権限を持つコンテナーの SAS "
-"URL。SFTP: パスワードまたは SSH 秘密鍵。SMB: パスワード。暗号化して保存され、再表示されません。編集時に空のままにすると維持されます"
+"Azure ポータルのコンテナーの「Shared access tokens」で、Read、Create、Write、Delete、List "
+"の権限を付けて作成します"
 
-msgid ""
-"R2: https://KONTO-ID.r2.cloudflarestorage.com. Sonst die Adresse deines "
-"S3-Speichers"
-msgstr "R2: https://ACCOUNT-ID.r2.cloudflarestorage.com。それ以外は S3 ストレージのアドレス"
+msgid "Das Passwort des Windows- oder NAS-Benutzers"
+msgstr "Windows または NAS ユーザーのパスワード"
 
-msgid "AWS: z. B. eu-central-2 (Zürich). R2 und MinIO: leer lassen"
-msgstr "AWS: 例 eu-central-2（チューリッヒ）。R2 と MinIO: 空のまま"
+msgid "Windows-Domäne: DOMÄNE\\benutzer"
+msgstr "Windows ドメイン: DOMAIN\\user"
+
+msgid "Nur wenn der Anbieter eine verlangt"
+msgstr "プロバイダーが必要とする場合のみ"
+
+msgid "Oder privater SSH-Schlüssel"
+msgstr "または SSH 秘密鍵"
 
 msgid "Eigener Ordner für diese Installation. Leer: oberste Ebene"
 msgstr "このインストール専用のフォルダー。空: 最上位"
@@ -206,12 +208,6 @@ msgid ""
 "So viele Monate bleibt zusätzlich das letzte Backup des Monats. 0: keine"
 msgstr "この月数分、各月の最後のバックアップも残します。0: なし"
 
-msgid "Windows-Domäne: DOMÄNE\\benutzer"
-msgstr "Windows ドメイン: DOMAIN\\user"
-
-msgid "Leer: 22 für SFTP, 445 für SMB"
-msgstr "空: SFTP は 22、SMB は 445"
-
 msgid ""
 "Leer: wird beim Speichern vom Server geholt. Vergleiche danach den "
 "Fingerprint"
@@ -219,6 +215,9 @@ msgstr "空: 保存時にサーバーから取得します。その後フィン�
 
 msgid "Nur nötig, wenn der Speicher ein Zertifikat einer internen CA hat"
 msgstr "ストレージが社内 CA の証明書を使う場合のみ必要"
+
+msgid "gespeichert, leer lassen = unverändert"
+msgstr "保存済み、空欄 = 変更なし"
 
 msgid "Ungültiger Ordner"
 msgstr "無効なフォルダー"
@@ -237,9 +236,6 @@ msgstr "有効な SSH ホスト鍵ではありません"
 
 msgid "Pflichtfeld"
 msgstr "必須項目"
-
-msgid "Bitte das Geheimnis eingeben"
-msgstr "シークレットを入力してください"
 
 msgid "S3-kompatibel (MinIO, Wasabi, Backblaze B2 …)"
 msgstr "S3 互換（MinIO、Wasabi、Backblaze B2 …）"
@@ -604,6 +600,9 @@ msgstr "%(n)s: 不明なフィールド %(f)s"
 msgid "%(n)s: nur Platzhalter der Form {{ feld }}"
 msgstr "%(n)s: {{ フィールド }} 形式のプレースホルダーのみ"
 
+msgid "Geheimnis"
+msgstr "シークレット"
+
 msgid ""
 "Wird verschlüsselt gespeichert und nie wieder angezeigt. Beim Bearbeiten "
 "leer lassen, um es zu behalten"
@@ -620,6 +619,9 @@ msgstr "この名前はこのプロジェクトで既に使われています"
 
 msgid "Bei einem externen Tresor bleibt dieses Feld leer"
 msgstr "外部保管庫を使う場合はこの欄を空にしてください"
+
+msgid "Bitte das Geheimnis eingeben"
+msgstr "シークレットを入力してください"
 
 msgid "Ungültiger Wert"
 msgstr "無効な値"
@@ -2611,6 +2613,21 @@ msgstr "ジョブ Pod あたりの CPU"
 msgid "Arbeitsspeicher pro Job-Pod"
 msgstr "ジョブ Pod あたりのメモリ"
 
+msgid "Job-Templates"
+msgstr "ジョブテンプレート"
+
+msgid "Inventories"
+msgstr "インベントリ"
+
+msgid "Repositories"
+msgstr "リポジトリ"
+
+msgid "Credentials"
+msgstr "認証情報"
+
+msgid "Mitglieder"
+msgstr "メンバー"
+
 msgid "Projekt nicht gefunden"
 msgstr "プロジェクトが見つかりません"
 
@@ -2856,9 +2873,6 @@ msgstr "なし"
 
 msgid "Collections im Repository"
 msgstr "リポジトリ内のコレクション"
-
-msgid "Inventories"
-msgstr "インベントリ"
 
 msgid "keine ansible.cfg im Hauptordner"
 msgstr "最上位フォルダーに ansible.cfg なし"
@@ -3368,9 +3382,6 @@ msgstr "削除"
 
 msgid "vom Server gesetzt"
 msgstr "サーバーで設定済み"
-
-msgid "gespeichert, leer lassen = unverändert"
-msgstr "保存済み、空欄 = 変更なし"
 
 msgid "Standard"
 msgstr "標準"
@@ -4043,8 +4054,14 @@ msgstr "トークンはまだありません"
 msgid "Eine JSON-Zeile pro Eintrag, z. B. für ein SIEM"
 msgstr "1 エントリにつき 1 行の JSON（SIEM 向けなど）"
 
-msgid "Filtern"
-msgstr "絞り込み"
+msgid "Alle Benutzer"
+msgstr "すべてのユーザー"
+
+msgid "Alle Projekte"
+msgstr "すべてのプロジェクト"
+
+msgid "Aktion, z. B. run."
+msgstr "操作（例: run.）"
 
 msgid "Zeitpunkt"
 msgstr "日時"
@@ -4209,6 +4226,12 @@ msgstr "復元中 …"
 msgid "Backup-Ziel"
 msgstr "バックアップ保存先"
 
+msgid "Weitere Optionen"
+msgstr "その他のオプション"
+
+msgid "Ordner, Aufbewahrung, Port"
+msgstr "フォルダー、保持、ポート"
+
 msgid "Gespeicherter Host-Key"
 msgstr "保存済みホスト鍵"
 
@@ -4286,6 +4309,13 @@ msgstr "自分のカード"
 
 msgid "Karten filtern"
 msgstr "カードを絞り込む"
+
+msgid "Filter zurücksetzen"
+msgstr "フィルターをリセット"
+
+#, python-format
+msgid "%%s ausgeblendet"
+msgstr "%%s 件を非表示"
 
 msgid "Neue Karte"
 msgstr "新しいカード"
@@ -4449,9 +4479,6 @@ msgstr "既知の脆弱性はありません"
 msgid "Alles aktuell"
 msgstr "すべて最新です"
 
-msgid "Credentials"
-msgstr "認証情報"
-
 #, python-format
 msgid "Projekt %(name)s"
 msgstr "プロジェクト %(name)s"
@@ -4575,6 +4602,9 @@ msgstr "ダッシュボード「%(name)s」を削除しますか？"
 msgid "Filtern …"
 msgstr "絞り込み …"
 
+msgid "Filtern"
+msgstr "絞り込み"
+
 msgid "Thema"
 msgstr "テーマ"
 
@@ -4586,9 +4616,6 @@ msgstr "表示方法"
 
 msgid "Diagrammtyp"
 msgstr "グラフの種類"
-
-msgid "Alle Projekte"
-msgstr "すべてのプロジェクト"
 
 msgid "Wie Dashboard"
 msgstr "ダッシュボードと同じ"
@@ -4873,9 +4900,6 @@ msgstr "共有の変数と環境変数（ステージごとなど）。シーク
 
 msgid "Neues Environment"
 msgstr "新しい環境"
-
-msgid "Job-Templates"
-msgstr "ジョブテンプレート"
 
 #, python-format
 msgid "Environment «%(name)s» löschen?"
@@ -5568,14 +5592,14 @@ msgstr "ジョブテンプレートは playbook、インベントリ、認証情
 msgid "Neues Job-Template"
 msgstr "新しいジョブテンプレート"
 
+msgid "Job-Templates durchsuchen"
+msgstr "ジョブテンプレートを検索"
+
 msgid "Label"
 msgstr "ラベル"
 
 msgid "Playbook / Rolle"
 msgstr "Playbook / ロール"
-
-msgid "alle"
-msgstr "すべて"
 
 msgid "Mit Optionen starten"
 msgstr "オプションを指定して起動"
@@ -5585,6 +5609,9 @@ msgstr "オプションを指定して起動: limit、変数、verbosity など�
 
 msgid "Kopie mit allen Einstellungen anlegen"
 msgstr "すべての設定を含むコピーを作成"
+
+msgid "Nichts gefunden"
+msgstr "見つかりません"
 
 msgid "Keine Job-Templates mit diesem Label"
 msgstr "このラベルのジョブテンプレートはありません"
@@ -5600,10 +5627,52 @@ msgstr "新しいプロジェクト"
 msgid "Du wirst automatisch Owner des Projekts"
 msgstr "あなたは自動的にこのプロジェクトの owner になります"
 
-msgid "Projekt bearbeiten"
-msgstr "プロジェクトを編集"
+msgid "Projekt löschen"
+msgstr "プロジェクトを削除"
 
-msgid "Mitglieder"
+#, python-format
+msgid ""
+"Projekt «%(name)s» endgültig löschen? Job-Templates, Inventories, "
+"Credentials, Zeitpläne und alle Jobs gehen verloren"
+msgstr "プロジェクト「%(name)s」を完全に削除しますか？ジョブテンプレート、インベントリ、認証情報、スケジュール、すべてのジョブが失われます"
+
+msgid ""
+"Löscht auch alle Job-Templates, Inventories, Credentials, Zeitpläne und Jobs"
+" dieses Projekts. Das lässt sich nur mit einem Backup rückgängig machen"
+msgstr ""
+"このプロジェクトのすべてのジョブテンプレート、インベントリ、認証情報、スケジュール、ジョブも削除されます。元に戻すにはバックアップが必要です"
+
+#, python-format
+msgid "Zur Bestätigung «%(slug)s» eingeben"
+msgstr "確認のため「%(slug)s」と入力してください"
+
+msgid "Jedes Projekt hat eigene Mitglieder, Rollen und Credentials"
+msgstr "各プロジェクトには独自のメンバー、ロール、認証情報があります"
+
+msgid "Projekte durchsuchen"
+msgstr "プロジェクトを検索"
+
+msgid "Fehlgeschlagene Jobs der letzten 7 Tage"
+msgstr "過去 7 日間に失敗したジョブ"
+
+#, python-format
+msgid "%(n)s Fehler"
+msgid_plural "%(n)s Fehler"
+msgstr[0] "失敗 %(n)s 件"
+
+#, python-format
+msgid "%(n)s Job-Template"
+msgid_plural "%(n)s Job-Templates"
+msgstr[0] "ジョブテンプレート %(n)s 件"
+
+msgid "Noch keine Projekte"
+msgstr "プロジェクトはまだありません"
+
+msgid ""
+"Ein Projekt pro Team oder Kunde. Wer nicht Mitglied ist, sieht nichts davon"
+msgstr "チームまたは顧客ごとに 1 プロジェクト。メンバー以外には何も見えません"
+
+msgid "Personen"
 msgstr "メンバー"
 
 #, python-format
@@ -5643,34 +5712,21 @@ msgstr "さらにジョブテンプレート、インベントリ、認証情報
 msgid "zusätzlich Mitglieder verwalten und das Projekt löschen"
 msgstr "さらにメンバーを管理し、プロジェクトを削除"
 
-msgid "Projekt löschen"
-msgstr "プロジェクトを削除"
+msgid "Projekt bearbeiten"
+msgstr "プロジェクトを編集"
+
+msgid "Inhalt des Projekts"
+msgstr "プロジェクトの内容"
+
+msgid "Erste Schritte"
+msgstr "はじめに"
 
 #, python-format
-msgid ""
-"Projekt «%(name)s» endgültig löschen? Job-Templates, Inventories, "
-"Credentials, Zeitpläne und alle Jobs gehen verloren"
-msgstr "プロジェクト「%(name)s」を完全に削除しますか？ジョブテンプレート、インベントリ、認証情報、スケジュール、すべてのジョブが失われます"
+msgid "%(done)s von %(total)s erledigt"
+msgstr "%(total)s 件中 %(done)s 件完了"
 
-msgid ""
-"Löscht auch alle Job-Templates, Inventories, Credentials, Zeitpläne und Jobs"
-" dieses Projekts. Das lässt sich nur mit einem Backup rückgängig machen"
-msgstr ""
-"このプロジェクトのすべてのジョブテンプレート、インベントリ、認証情報、スケジュール、ジョブも削除されます。元に戻すにはバックアップが必要です"
-
-#, python-format
-msgid "Zur Bestätigung «%(slug)s» eingeben"
-msgstr "確認のため「%(slug)s」と入力してください"
-
-msgid "Jedes Projekt hat eigene Mitglieder, Rollen und Credentials"
-msgstr "各プロジェクトには独自のメンバー、ロール、認証情報があります"
-
-msgid "Noch keine Projekte"
-msgstr "プロジェクトはまだありません"
-
-msgid ""
-"Ein Projekt pro Team oder Kunde. Wer nicht Mitglied ist, sieht nichts davon"
-msgstr "チームまたは顧客ごとに 1 プロジェクト。メンバー以外には何も見えません"
+msgid "Sobald der erste Job gelaufen ist, erscheint hier die Auswertung"
+msgstr "最初のジョブが実行されると、ここに概要が表示されます"
 
 msgid "Runner-Profil"
 msgstr "ランナープロファイル"
@@ -5700,6 +5756,9 @@ msgstr "ノード"
 
 msgid "Grenzen"
 msgstr "制限"
+
+msgid "alle"
+msgstr "すべて"
 
 #, python-format
 msgid "%(n)s Toleration"
@@ -5793,9 +5852,6 @@ msgstr "到達可能"
 
 msgid "Nicht geprüft"
 msgstr "未確認"
-
-msgid "Repositories"
-msgstr "リポジトリ"
 
 #, python-format
 msgid "%(n)s Datei"
@@ -5924,6 +5980,13 @@ msgstr "診断"
 msgid "Ergebnis pro Host"
 msgstr "ホストごとの結果"
 
+msgid "Verlauf dieses Hosts"
+msgstr "このホストの履歴"
+
+#, python-format
+msgid "Gezeigt werden %(n)s von %(total)s Hosts, Probleme zuerst"
+msgstr "%(total)s 台中 %(n)s 台のホストを表示、問題のあるものが先頭"
+
 msgid ""
 "Die Zahlen sind Tasks: wie viele auf dem Host ohne Änderung liefen, etwas "
 "geändert haben oder fehlgeschlagen sind"
@@ -5931,13 +5994,6 @@ msgstr "数字はタスク数です：ホスト上で変更なし・変更あり
 
 msgid "Alle Hosts"
 msgstr "すべてのホスト"
-
-msgid "Verlauf dieses Hosts"
-msgstr "このホストの履歴"
-
-#, python-format
-msgid "Gezeigt werden %(n)s von %(total)s Hosts, Probleme zuerst"
-msgstr "%(total)s 台中 %(n)s 台のホストを表示、問題のあるものが先頭"
 
 msgid "Befunde im Repository ansehen"
 msgstr "リポジトリで指摘を見る"
@@ -6439,6 +6495,9 @@ msgstr "サーバーの変数が優先され、項目はロックされます"
 msgid "Neu anmelden"
 msgstr "サインインし直す"
 
+msgid "Eingerichtet"
+msgstr "設定済み"
+
 msgid "Team"
 msgstr "チーム"
 
@@ -6576,9 +6635,6 @@ msgstr "すべての結果"
 msgid "Nichts gefunden für «%(query)s»"
 msgstr "「%(query)s」に一致するものはありません"
 
-msgid "Eigenen Zeitraum wählen"
-msgstr "期間を指定"
-
 msgid "Von – bis"
 msgstr "開始 – 終了"
 
@@ -6587,6 +6643,9 @@ msgstr "終了"
 
 msgid "Anwenden"
 msgstr "適用"
+
+msgid "Fortschritt"
+msgstr "進捗"
 
 msgid "Hilfe"
 msgstr "ヘルプ"
@@ -6771,22 +6830,12 @@ msgstr "（インストール済みコンポーネント）。詳細と利用可
 msgid "Als gelesen markieren"
 msgstr "既読にする"
 
-msgid "Erste Schritte"
-msgstr "はじめに"
-
 #, python-format
 msgid "im Projekt %(name)s"
 msgstr "プロジェクト %(name)s"
 
-#, python-format
-msgid "%(done)s von %(total)s erledigt"
-msgstr "%(total)s 件中 %(done)s 件完了"
-
 msgid "Überblick"
 msgstr "全体像"
-
-msgid "Fortschritt"
-msgstr "進捗"
 
 msgid ""
 "Lege ein Projekt an, verbinde ein Git-Repository mit deinen Playbooks und "
@@ -7162,35 +7211,6 @@ msgstr "固定済み"
 msgid "Höchstens %(n)s angeheftete Seiten"
 msgstr "固定できるページは最大 %(n)s 件です"
 
-msgid "Konto absichern"
-msgstr "アカウントを保護"
-
-msgid "Zweiten Faktor einrichten: Authenticator-App oder Security-Key"
-msgstr "2 要素目を設定：認証アプリまたはセキュリティキー"
-
-msgid "Einrichten"
-msgstr "設定"
-
-msgid "Projekt anlegen"
-msgstr "プロジェクトを作成"
-
-msgid ""
-"Ein Projekt bündelt Repositories, Inventories, Credentials und Jobs eines "
-"Teams"
-msgstr "プロジェクトはチームのリポジトリ、インベントリ、認証情報、ジョブをまとめます"
-
-msgid ""
-"Bitte eine Person mit Admin-Rechten, dich zu einem Projekt hinzuzufügen"
-msgstr "管理者にプロジェクトへの追加を依頼してください"
-
-msgid "Ersten Job starten"
-msgstr "最初のジョブを起動"
-
-msgid ""
-"Unter Job-Templates einen Job im Check-Mode starten: zeigt Änderungen, "
-"ändert nichts"
-msgstr "ジョブテンプレートからチェックモードで起動：変更点を表示し、何も変更しません"
-
 msgid "Repository verbinden"
 msgstr "リポジトリを接続"
 
@@ -7219,6 +7239,9 @@ msgstr "ジョブテンプレートを作成"
 msgid "Verbindet Playbook, Inventory und Credential zu einem startbaren Job"
 msgstr "playbook、インベントリ、認証情報を起動可能なジョブにまとめます"
 
+msgid "Ersten Job starten"
+msgstr "最初のジョブを起動"
+
 msgid ""
 "Zuerst im Check-Mode: zeigt, was sich ändern würde, ohne etwas zu ändern"
 msgstr "まずチェックモードで：何も変更せずに変更点を表示します"
@@ -7228,6 +7251,32 @@ msgstr "通知を設定"
 
 msgid "Bei Fehlern eine Meldung per E-Mail, Teams, Slack oder Mattermost"
 msgstr "失敗時にメール、Teams、Slack、Mattermost で通知"
+
+msgid "Einrichten"
+msgstr "設定"
+
+msgid "Konto absichern"
+msgstr "アカウントを保護"
+
+msgid "Zweiten Faktor einrichten: Authenticator-App oder Security-Key"
+msgstr "2 要素目を設定：認証アプリまたはセキュリティキー"
+
+msgid "Projekt anlegen"
+msgstr "プロジェクトを作成"
+
+msgid ""
+"Ein Projekt bündelt Repositories, Inventories, Credentials und Jobs eines "
+"Teams"
+msgstr "プロジェクトはチームのリポジトリ、インベントリ、認証情報、ジョブをまとめます"
+
+msgid ""
+"Bitte eine Person mit Admin-Rechten, dich zu einem Projekt hinzuzufügen"
+msgstr "管理者にプロジェクトへの追加を依頼してください"
+
+msgid ""
+"Unter Job-Templates einen Job im Check-Mode starten: zeigt Änderungen, "
+"ändert nichts"
+msgstr "ジョブテンプレートからチェックモードで起動：変更点を表示し、何も変更しません"
 
 msgid "gerade eben"
 msgstr "たった今"

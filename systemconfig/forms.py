@@ -5,6 +5,15 @@ from django.utils.translation import gettext_lazy as _
 from .registry import GROUPS, ITEMS, TIPS
 from .runtime import compute, db_values, server_values
 
+ICONS = {
+    "smtp": "send", "oidc": "key", "ldap": "users", "jobs": "play", "backups": "archive", "monitoring": "monitor",
+    "targets": "shield",
+}  # fmt: skip
+# Ohne diesen Wert ist die ganze Gruppe ausgeschaltet. Bei den übrigen gelten sonst Standardwerte
+SWITCH = {
+    "smtp": "TACHYON_SMTP_HOST", "oidc": "TACHYON_OIDC_ISSUER", "ldap": "TACHYON_LDAP_URL",
+    "monitoring": "TACHYON_METRICS_TOKEN",
+}  # fmt: skip
 PEM_BEGIN = "-----BEGIN CERTIFICATE-----"
 
 
@@ -66,6 +75,18 @@ class GroupForm(forms.Form):
         return forms.CharField(
             max_length=500, initial=current, widget=forms.TextInput(attrs={"spellcheck": "false", **attrs}), **common
         )
+
+    @property
+    def icon(self) -> str:
+        return ICONS.get(self.group, "sliders")
+
+    @property
+    def state(self) -> str:
+        """on: eingerichtet, off: ausgeschaltet, default: es gelten die Standardwerte"""
+        have = {k for source in (self.stored, self.locked) for k, v in source.items() if v}
+        if self.group in SWITCH:
+            return "on" if SWITCH[self.group] in have else "off"
+        return "on" if have & {i.key for i in self.items} else "default"
 
     def is_locked(self, key):
         return key in self.locked

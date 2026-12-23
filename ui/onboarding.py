@@ -43,50 +43,10 @@ def _project_for(user):
     return (projects[0], False) if projects else (None, False)
 
 
-def steps(user) -> list[Step]:
-    from mfa.models import SecurityKey, TotpDevice
-
-    project, may_edit = _project_for(user)
-    may_create = user.is_active and (user.is_staff or user.is_superuser)
-    mfa = (
-        TotpDevice.objects.filter(user=user, confirmed_at__isnull=False).exists()
-        or SecurityKey.objects.filter(user=user).exists()
-    )
-    out = [
-        Step(
-            "mfa",
-            _("Konto absichern"),
-            _("Zweiten Faktor einrichten: Authenticator-App oder Security-Key"),
-            mfa,
-            reverse("mfa:setup"),
-            _("Einrichten"),
-        ),
-        Step(
-            "project",
-            _("Projekt anlegen"),
-            _("Ein Projekt bündelt Repositories, Inventories, Credentials und Jobs eines Teams")
-            if may_create
-            else _("Bitte eine Person mit Admin-Rechten, dich zu einem Projekt hinzuzufügen"),
-            project is not None,
-            reverse("projects:create") if may_create else "",
-            _("Projekt anlegen") if may_create else "",
-        ),
-    ]
-    if project is None or not may_edit:
-        if project is not None:
-            out.append(
-                Step(
-                    "run",
-                    _("Ersten Job starten"),
-                    _("Unter Job-Templates einen Job im Check-Mode starten: zeigt Änderungen, ändert nichts"),
-                    project.runs.exists(),
-                    reverse("playbooks:list", args=[project.slug]),
-                    _("Zu den Job-Templates"),
-                )
-            )
-        return out
+def _setup(project) -> list[Step]:
+    """Was ein Projekt braucht, bis der erste Job läuft"""
     s = project.slug
-    out += [
+    return [
         Step(
             "repo",
             _("Repository verbinden"),
@@ -136,21 +96,68 @@ def steps(user) -> list[Step]:
             _("Einrichten"),
         ),
     ]
-    return out
+
+
+def steps(user) -> list[Step]:
+    from mfa.models import SecurityKey, TotpDevice
+
+    project, may_edit = _project_for(user)
+    may_create = user.is_active and (user.is_staff or user.is_superuser)
+    mfa = (
+        TotpDevice.objects.filter(user=user, confirmed_at__isnull=False).exists()
+        or SecurityKey.objects.filter(user=user).exists()
+    )
+    out = [
+        Step(
+            "mfa",
+            _("Konto absichern"),
+            _("Zweiten Faktor einrichten: Authenticator-App oder Security-Key"),
+            mfa,
+            reverse("mfa:setup"),
+            _("Einrichten"),
+        ),
+        Step(
+            "project",
+            _("Projekt anlegen"),
+            _("Ein Projekt bündelt Repositories, Inventories, Credentials und Jobs eines Teams")
+            if may_create
+            else _("Bitte eine Person mit Admin-Rechten, dich zu einem Projekt hinzuzufügen"),
+            project is not None,
+            reverse("projects:create") if may_create else "",
+            _("Projekt anlegen") if may_create else "",
+        ),
+    ]
+    if project is None or not may_edit:
+        if project is not None:
+            out.append(
+                Step(
+                    "run",
+                    _("Ersten Job starten"),
+                    _("Unter Job-Templates einen Job im Check-Mode starten: zeigt Änderungen, ändert nichts"),
+                    project.runs.exists(),
+                    reverse("playbooks:list", args=[project.slug]),
+                    _("Zu den Job-Templates"),
+                )
+            )
+        return out
+    return out + _setup(project)
+
+
+def _progress(items) -> dict | None:
+    done = sum(1 for i in items if i.done)
+    if done == len(items):
+        return None
+    current = next(i for i in items if not i.done)
+    return {"steps": items, "done": done, "total": len(items), "current": current.key}
+
+
+def for_project(project) -> dict | None:
+    """Die Schritte dieses Projekts, ohne Konto und ohne Benachrichtigung"""
+    return _progress([s for s in _setup(project) if s.key != "notify"])
 
 
 def context(user) -> dict | None:
     """None, wenn ausgeblendet oder alles erledigt"""
     if getattr(user, "onboarding_hidden", False):
         return None
-    items = steps(user)
-    done = sum(1 for i in items if i.done)
-    if done == len(items):
-        return None
-    current = next(i for i in items if not i.done)
-    return {
-        "steps": items,
-        "done": done,
-        "total": len(items),
-        "current": current.key,
-    }
+    return _progress(steps(user))

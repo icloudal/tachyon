@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load ui i18n static board %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block scripts %}<script src="{% static 'js/dashboard.js' %}" defer blocking="render"></script>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="proj-title"><span class="tile tile-lg hue-{{ project.slug|hue }}" aria-hidden="true">{{ project.name|initials }}</span>
+    <div><div class="page-title"><a class="crumb" href="{% url 'projects:list' %}">{% translate "Projekte" %}</a><span class="sep">›</span><h1>{{ project.name }}</h1></div>{% if project.description %}<p class="lead">{{ project.description }}</p>{% endif %}</div></div>
+  <div class="head-actions">
+    {% if has_jobs %}{% include "ui/_range.html" %}{% endif %}
+    {% if may_manage %}<a class="btn btn-md btn-act" href="{% url 'audit:project' project.slug %}" aria-label="{% translate "Prüfprotokoll" %}" data-tip="{% translate "Prüfprotokoll" %}">{% icon "doc" %}</a><a class="btn btn-md btn-act" href="{% url 'projects:edit' project.slug %}" aria-label="{% translate "Projekt bearbeiten" %}" data-tip="{% translate "Projekt bearbeiten" %}">{% icon "edit" %}</a>{% endif %}
+  </div>
+</div>
+<nav class="card parts" aria-label="{% translate "Inhalt des Projekts" %}">{% for p in parts %}<a href="{{ p.url }}"><span class="tile">{% icon p.icon %}</span><b>{{ p.n|num }}</b><span>{{ p.label }}</span></a>{% endfor %}</nav>
+{% if steps %}<section class="card onboarding">
+  <div class="card-head"><h2>{% translate "Erste Schritte" %}</h2><span class="muted">{% blocktranslate with done=steps.done total=steps.total %}{{ done }} von {{ total }} erledigt{% endblocktranslate %}</span></div>
+  {% include "ui/_steps.html" with steps=steps only %}
+</section>{% elif not has_jobs %}<section class="card">{% include "ui/_empty.html" with icon="play" title=_("Noch keine Jobs") text=_("Sobald der erste Job gelaufen ist, erscheint hier die Auswertung") only %}</section>{% endif %}
+{% if has_jobs %}<div id="dash-grid" class="dash-grid col-{{ color }}" data-refresh="60" hx-get="{{ request.get_full_path }}" hx-trigger="dash-refresh" hx-select="#dash-grid" hx-swap="outerHTML">{% for w in widgets %}{% include "dashboards/_widget.html" with hide_project=True %}{% endfor %}</div>{% endif %}
+{% endblock %}

@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% load ui i18n %}
+{% extends "base.html" %}{% load backups ui i18n %}
 {% block title %}{% translate "Backups" %}{% endblock %}
 {% block content %}
 <div class="page-head">
@@ -18,7 +18,7 @@
     <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Art" %}</th><th>{% translate "Ort" %}</th><th>{% translate "Letzte Kopie" %}</th><th class="c">{% translate "Aktion" %}</th></tr></thead>
     <tbody>{% for t in targets %}<tr>
       <td><a class="row-link" href="{% url 'backups:target_edit' t.pk %}"><b>{{ t.name }}</b></a></td>
-      <td>{% if t.kind == "s3" %}S3{% elif t.kind == "sftp" %}SFTP{% elif t.kind == "smb" %}SMB{% else %}{{ t.get_kind_display }}{% endif %}</td>
+      <td data-sort="{{ t.kind_name }}"><span class="bk-type">{% target_icon t.kind %}{{ t.kind_name }}</span></td>
       <td class="mono desc">{{ t.place }}</td>
       <td data-sort="{{ t.last_ok_at|date:"U" }}">{% if not t.enabled %}<span class="pill">{% translate "Ausgeschaltet" %}</span>{% elif t.last_error %}<span class="pill pill-fail" data-tip="{{ t.last_error }}" tabindex="0">{% translate "Fehlgeschlagen" %}</span>{% elif t.last_note %}<span class="pill pill-wait" data-tip="{{ t.last_note }}" tabindex="0">{% translate "Hinweis" %}</span>{% elif t.last_ok_at %}<span class="pill pill-ok">{% translate "OK" %}</span>{% endif %} <span class="muted nowrap">{% if t.last_ok_at %}{{ t.last_ok_at|date:"d.m.Y H:i" }}{% else %}{% translate "Noch keine" %}{% endif %}</span></td>
       <td class="c"><div class="row-actions">

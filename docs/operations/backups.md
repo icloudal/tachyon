@@ -1,5 +1,7 @@
 # Backups, retention and logs
 
+<p><img src="../assets/backups.png" alt="Backup targets with type, location and last copy, below them the backups on the server" width="100%"></p>
+
 ## At a glance
 
 | What | Where | How long | Set under |
@@ -13,7 +15,8 @@
 
 ## What is in a backup
 
-One backup is the **complete database** (`pg_dump`), compressed and encrypted with AES-256-GCM.
+One backup is the **complete database** (`pg_dump`), compressed and encrypted with AES-256-GCM. The file ends in `.tbk`, short
+for Tachyon backup. Only Tachyon can open it, with the right key.
 
 | In the backup | Not in the backup |
 |---|---|
@@ -49,7 +52,10 @@ A backup on the same server does not survive the loss of this server. Add at lea
 | **S3-compatible** | Address of MinIO, Wasabi, Backblaze B2 or another storage, bucket and keys. For an internal CA, add its certificate |
 | **Azure Blob Storage** | SAS URL of the container with the permissions Read, Create, Write, Delete and List. Note its expiry date |
 | **SFTP** | Server, user, and a password or private SSH key without passphrase. For Linux servers, NAS devices and most backup servers |
-| **SMB** | Server, share, user (`DOMAIN\user`) and password. For Windows shares and NAS devices |
+| **SMB** | Server, share (`backups`, not `\\server\backups`), user (`DOMAIN\user`) and password. For Windows shares and NAS devices |
+
+The form shows only the fields of the chosen type. Folder, port, retention and host key have defaults and are under **More
+options**.
 
 - Use an account of its own that can only reach this one bucket or folder.
 - Use a folder of its own for every Tachyon installation. Tachyon only ever deletes files named like its backups, but two
@@ -59,6 +65,9 @@ A backup on the same server does not survive the loss of this server. Add at lea
 - The files are encrypted before they leave the server. The operator of the storage cannot read them.
 - Proxmox Backup Server does not accept single files. Use SFTP to its host or another target, and back up the server itself as
   a virtual machine there.
+
+Tachyon shows its own symbols for the types. How to show the logos of the providers in your installation is described in
+[`static/brand/targets`](../../static/brand/targets/README.md).
 
 ## Retention at a target
 

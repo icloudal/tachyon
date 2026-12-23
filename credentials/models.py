@@ -184,6 +184,12 @@ class Credential(models.Model):
     def __str__(self) -> str:
         return self.name
 
+    @property
+    def icon(self) -> str:
+        icons = {Kind.PASSWORD: "lock", Kind.VAULT_PASSWORD: "lock", Kind.TOKEN: "git", Kind.PROXMOX: "server"}
+        icons |= {Kind.AZURE: "server", Kind.GALAXY: "download", Kind.CUSTOM: "sliders"}
+        return icons.get(self.kind, "key")
+
     def _aad(self) -> bytes:
         return f"credential:{self.uid}:{self.project_id}".encode()
 

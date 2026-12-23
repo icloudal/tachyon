@@ -59,6 +59,7 @@ PAGES = [
     P + "/pruefprotokoll/",
     "/projekte/",
     "/projekte/neu",
+    P + "/mitglieder",
     "/suche?q=web",
     "/konto/sicherheit/",
     "/konto/api-tokens/",

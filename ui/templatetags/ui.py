@@ -260,6 +260,15 @@ def status_rank(status: str) -> str:
 SEVERITIES = ("critical", "high", "medium", "low", "unknown")
 
 
+@register.simple_tag
+def person(name, only: str = "") -> str:
+    """Kürzel in der festen Farbe der Person, dahinter der Name (mit only nur das Kürzel)"""
+    from board.templatetags.board import hue, initials
+
+    tile = format_html('<span class="kb-who hue-{}" aria-hidden="true">{}</span>', hue(name), initials(name))
+    return tile if only else format_html('<span class="person">{}{}</span>', tile, name)
+
+
 @register.filter
 def severity_rank(level: str) -> str:
     """Wert für data-sort: kritisch zuerst, ohne Befund ans Ende"""

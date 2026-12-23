@@ -1,3 +1,5 @@
+from collections import Counter
+
 from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
@@ -159,7 +161,9 @@ class Run(models.Model):
         """Ergebnisse für die Job-Seite: Probleme zuerst, höchstens 500 Zeilen (grosse Inventories)"""
         order = {"unreachable": 0, "failed": 0, "changed": 1}
         rows = sorted(self.host_results.all(), key=lambda r: (order.get(r.state, 2), r.host))
-        return {"rows": rows[: self.HOST_ROWS], "total": len(rows)}
+        found = Counter(r.state for r in rows)
+        states = [(s, found[s]) for s in ("unreachable", "failed", "changed", "ok") if found[s]]
+        return {"rows": rows[: self.HOST_ROWS], "total": len(rows), "states": states}
 
     def host_states(self) -> list[tuple[str, str]]:
         """(Host, Zustand) mit Zustand unreachable > failed > changed > ok"""
