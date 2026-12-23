@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/hero-dashboard.png" alt="Dashboard with jobs, failures, duration, success rate and status history" width="100%">
+  <img src="docs/assets/tachyon.gif" alt="Tachyon in action: dashboards, editing widgets, live output of a job, cause of a failure, workflow, calendar and Kanban board" width="100%">
 </p>
 
 > [!NOTE]

@@ -1481,13 +1481,15 @@
   }
 
   // Im Dashboard ist die Höhe fest: statt Karten fallen Spalten weg, zuerst die unwichtigen (opt), dann die
-  // mittleren von rechts. Name und letzte Spalte bleiben
+  // mittleren von rechts. Name, Symbol davor und letzte Spalte bleiben
   function dropColumns(table, head, wide) {
     function show(i, on) {
       Array.prototype.forEach.call(table.rows, function (r) { if (r.cells.length === head.cells.length) { r.cells[i].classList.toggle("col-cut", !on); } });
     }
-    var opt = [], rest = [];
-    for (var i = head.cells.length - 1; i > 0; i--) {
+    var opt = [], rest = [], name = 0;
+    // Der Name ist die erste Spalte mit Text, davor kann ein Symbol stehen (Status, Modus)
+    while (name < head.cells.length - 1 && /(^| )c( |$)/.test(head.cells[name].className)) { name++; }
+    for (var i = head.cells.length - 1; i > name; i--) {
       show(i, true);
       (/\bopt/.test(head.cells[i].className) ? opt : rest).push(i);
     }

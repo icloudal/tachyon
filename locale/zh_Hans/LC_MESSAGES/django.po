@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 14:14+0100\n"
+"POT-Creation-Date: 2026-12-23 15:13+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: zh_Hans\n"
@@ -4299,6 +4299,16 @@ msgstr "放大旁边或下方有空位的组件"
 
 msgid "Lücken füllen"
 msgstr "填补空隙"
+
+msgid "Übersicht zurücksetzen"
+msgstr "重置概览"
+
+msgid ""
+"Eigene Anpassungen verwerfen und die mitgelieferte Übersicht wieder zeigen?"
+msgstr "放弃您的更改并重新显示原始概览？"
+
+msgid "Zurücksetzen"
+msgstr "重置"
 
 msgid "Dashboard löschen"
 msgstr "删除仪表板"
