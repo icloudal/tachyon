@@ -30,7 +30,7 @@
     if (legend) {
       legend.classList.remove("is-off");
       var li = legend.querySelectorAll("li"), many = li.length && li[li.length - 1].offsetTop - li[0].offsetTop > 4;
-      legend.classList.toggle("is-off", !!many && !body.querySelector(".lg-right") && legend.offsetHeight > body.clientHeight * 0.17);
+      legend.classList.toggle("is-off", !!many && !body.closest(".lg-right") && legend.offsetHeight > body.clientHeight * (body.clientHeight < 200 ? 0.17 : 0.3));
     }
     body.querySelectorAll(".trend-axis").forEach(function (axis) {
       var all = Array.prototype.slice.call(axis.children), left = Infinity;
@@ -710,6 +710,9 @@
           if (replace) { replace.replaceWith(el); } else {
             var empty = grid.querySelector(".dash-empty");
             if (empty) { empty.remove(); }
+            // Schon vor dem ersten Zeigen an den Zielplatz, sonst scrollt die Seite zum Ende, wo es sonst landen würde
+            var to = place || (after && { x: num(after, "data-x"), y: num(after, "data-y") + num(after, "data-h") });
+            if (to) { el.style.gridArea = (to.y + 1) + " / " + (to.x + 1) + " / span " + num(el, "data-h") + " / span " + num(el, "data-w"); }
             grid.appendChild(el);
           }
           // Kopie: direkt unter das Original
