@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/tachyon.gif" alt="Tachyon in action: dashboards, editing widgets, live output of a job, cause of a failure, workflow, calendar and Kanban board" width="100%">
+  <img src="docs/assets/hero-dashboard.png" alt="Dashboard with jobs, success rate, failures, projects, busiest hours, status history and duration" width="100%">
 </p>
 
 > [!NOTE]
@@ -35,6 +35,20 @@
 - **Traceable.** Every job records the commit it ran. Every action is in an audit log that cannot be changed.
 - **Secure.** A second factor is mandatory. Credentials are encrypted and masked in the output.
 - **Easy to start.** Every field has a short help text, and every job can first run in check mode, which changes nothing.
+
+## See it in action
+
+**Dashboards.** One overview for every day, and one for each team.
+
+<img src="docs/assets/tachyon.gif" alt="Scrolling through the overview, then the dashboards for security, Windows and failures" width="100%">
+
+**Your own layout.** Drag a widget, click a gap and choose what to show there.
+
+<img src="docs/assets/edit-dashboard.gif" alt="Moving a widget and adding a chart in the gap" width="100%">
+
+**Live output.** Follow a job line by line, then see the result per host.
+
+<img src="docs/assets/live-job.gif" alt="A job installs patches on six hosts, the output appears live" width="100%">
 
 ## What it does
 

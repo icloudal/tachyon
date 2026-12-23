@@ -2628,3 +2628,7 @@ body.dash-dragging .dash-grid, body.dash-sizing .dash-grid { background: radial-
   .dash-body .dash-table:not(:has(tbody tr:nth-child(3))), .is-cards .dash-table { height: auto; }
 }
 @media (min-width: 761px) { @container (max-width: 380px) { .dash-body .donut-legend small { display: none; } .dash-body .donut-box .donut-legend li { grid-template-columns: 10px minmax(0, 1fr) auto; } } }
+@media (min-width: 761px) {
+  .dash-body .dash-table .fix-hint { overflow: hidden; text-overflow: ellipsis; }
+  @container (max-width: 480px) { .dash-body .dash-table td { max-width: 52cqw; } }
+}

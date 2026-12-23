@@ -1481,7 +1481,7 @@
   }
 
   // Im Dashboard ist die Höhe fest: statt Karten fallen Spalten weg, zuerst die unwichtigen (opt), dann die
-  // mittleren von rechts. Name, Symbol davor und letzte Spalte bleiben
+  // mittleren von rechts, zuletzt die letzte. Der Name und ein Symbol davor bleiben
   function dropColumns(table, head, wide) {
     function show(i, on) {
       Array.prototype.forEach.call(table.rows, function (r) { if (r.cells.length === head.cells.length) { r.cells[i].classList.toggle("col-cut", !on); } });
@@ -1493,7 +1493,7 @@
       show(i, true);
       (/\bopt/.test(head.cells[i].className) ? opt : rest).push(i);
     }
-    var order = opt.concat(rest.slice(1));
+    var order = opt.concat(rest.slice(1), rest.slice(0, 1));
     while (order.length && wide()) { show(order.shift(), false); }
   }
 
