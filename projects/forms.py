@@ -13,6 +13,8 @@ class ProjectForm(forms.ModelForm):
     class Meta:
         model = Project
         fields = ["name", "slug", "description"]
+        help_texts = {"slug": _("Steht in Adressen und API-Aufrufen. Lässt sich später nicht ändern")}
+        widgets = {"slug": forms.TextInput(attrs={"data-slug-from": "name"})}
 
 
 class ProjectEditForm(ProjectForm):
@@ -20,6 +22,8 @@ class ProjectEditForm(ProjectForm):
 
     class Meta(ProjectForm.Meta):
         fields = ["name", "description"]
+        help_texts = {}
+        widgets = {}
 
 
 class MemberForm(forms.Form):

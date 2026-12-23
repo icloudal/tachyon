@@ -15,7 +15,7 @@ ENVS = ("dev", "test", "prod")
 def require_env(env: Mapping[str, str], name: str) -> str:
     value = env.get(name, "").strip()
     if not value:
-        raise ImproperlyConfigured(f"Umgebungsvariable {name} fehlt")
+        raise ImproperlyConfigured(f"Environment variable {name} is missing")
     return value
 
 
@@ -32,9 +32,9 @@ def _keys(raw: str) -> str:
 
 def _executor(name: str, prod: bool) -> str:
     if name not in ("local", "kubernetes"):
-        raise ImproperlyConfigured("TACHYON_EXECUTOR muss local oder kubernetes sein")
+        raise ImproperlyConfigured("TACHYON_EXECUTOR must be local or kubernetes")
     if prod and name != "kubernetes":
-        raise ImproperlyConfigured("In Produktion laufen Läufe nur isoliert: TACHYON_EXECUTOR=kubernetes")
+        raise ImproperlyConfigured("In production, jobs only run isolated: TACHYON_EXECUTOR=kubernetes")
     return name
 
 
@@ -43,10 +43,10 @@ def _mfa_required(env: Mapping[str, str], mode: str) -> bool:
     if not raw:
         return mode != "test"
     if raw not in ("true", "false"):
-        raise ImproperlyConfigured("TACHYON_MFA_REQUIRED muss true oder false sein")
+        raise ImproperlyConfigured("TACHYON_MFA_REQUIRED must be true or false")
     if mode == "prod" and raw == "false":
         raise ImproperlyConfigured(
-            "In Produktion ist der zweite Faktor Pflicht, TACHYON_MFA_REQUIRED=false ist nicht erlaubt"
+            "In production the second factor is mandatory, TACHYON_MFA_REQUIRED=false is not allowed"
         )
     return raw == "true"
 
@@ -56,22 +56,22 @@ def _webauthn(env: Mapping[str, str], mode: str, csrf_origins: list[str]) -> tup
     defaults = {"dev": ["http://localhost:8000"], "test": ["http://testserver"]}
     origins = _csv(env.get("TACHYON_WEBAUTHN_ORIGINS", "")) or csrf_origins or defaults.get(mode, [])
     if not origins:
-        raise ImproperlyConfigured("TACHYON_WEBAUTHN_ORIGINS oder TACHYON_CSRF_TRUSTED_ORIGINS fehlt")
+        raise ImproperlyConfigured("TACHYON_WEBAUTHN_ORIGINS or TACHYON_CSRF_TRUSTED_ORIGINS is missing")
     hosts = []
     for origin in origins:
         parsed = urlsplit(origin)
         host = (parsed.hostname or "").lower()
         local = host in ("localhost", "testserver") and mode != "prod"
         if parsed.scheme != "https" and not local:
-            raise ImproperlyConfigured(f"Security-Keys brauchen https: {origin} in TACHYON_WEBAUTHN_ORIGINS")
+            raise ImproperlyConfigured(f"Security keys need https: {origin} in TACHYON_WEBAUTHN_ORIGINS")
         if not host or parsed.path not in ("", "/") or parsed.query or parsed.fragment:
-            raise ImproperlyConfigured(f"Ungültiger Origin für Security-Keys: {origin}")
+            raise ImproperlyConfigured(f"Invalid origin for security keys: {origin}")
         hosts.append(host)
     rp_id = env.get("TACHYON_WEBAUTHN_RP_ID", "").strip().lower() or hosts[0]
     for host in hosts:
         if host != rp_id and not host.endswith("." + rp_id):
             raise ImproperlyConfigured(
-                f"TACHYON_WEBAUTHN_RP_ID={rp_id} passt nicht zu {host}: es muss der Host oder eine Ober-Domain sein"
+                f"TACHYON_WEBAUTHN_RP_ID={rp_id} does not match {host}: it must be the host or a parent domain"
             )
     return rp_id, [o.rstrip("/") for o in origins]
 
@@ -84,7 +84,7 @@ def _flag(env: Mapping[str, str], name: str, default: bool) -> bool:
     if not raw:
         return default
     if raw not in ("true", "false"):
-        raise ImproperlyConfigured(f"{name} muss true oder false sein")
+        raise ImproperlyConfigured(f"{name} must be true or false")
     return raw == "true"
 
 
@@ -100,13 +100,13 @@ def _smtp(env: Mapping[str, str], mode: str) -> dict:
     """E-Mail-Versand für Benachrichtigungen. Ohne TACHYON_SMTP_HOST sind E-Mail-Kanäle deaktiviert"""
     security = env.get("TACHYON_SMTP_SECURITY", "starttls").strip().lower() or "starttls"
     if security not in SMTP_SECURITY:
-        raise ImproperlyConfigured(f"TACHYON_SMTP_SECURITY muss einer von {', '.join(SMTP_SECURITY)} sein")
+        raise ImproperlyConfigured(f"TACHYON_SMTP_SECURITY must be one of {', '.join(SMTP_SECURITY)}")
     raw_port = env.get("TACHYON_SMTP_PORT", "").strip() or ("465" if security == "ssl" else "587")
     if not raw_port.isdigit() or not 0 < int(raw_port) < 65536:
-        raise ImproperlyConfigured("TACHYON_SMTP_PORT muss eine Portnummer sein")
+        raise ImproperlyConfigured("TACHYON_SMTP_PORT must be a port number")
     host = env.get("TACHYON_SMTP_HOST", "").strip()
     if host and security == "none" and mode == "prod" and host not in ("localhost", "127.0.0.1"):
-        raise ImproperlyConfigured("SMTP ohne Verschlüsselung ist in Produktion nur über localhost erlaubt")
+        raise ImproperlyConfigured("In production, SMTP without encryption is only allowed with localhost")
     return {
         "EMAIL_HOST": host,
         "EMAIL_PORT": int(raw_port),
@@ -126,12 +126,12 @@ def _oidc(env: Mapping[str, str], mode: str) -> dict | None:
         return None
     parsed = urlsplit(issuer)
     if parsed.scheme != "https" and not (mode != "prod" and parsed.hostname in ("localhost", "127.0.0.1")):
-        raise ImproperlyConfigured("TACHYON_OIDC_ISSUER muss https verwenden")
+        raise ImproperlyConfigured("TACHYON_OIDC_ISSUER must use https")
     client_id = require_env(env, "TACHYON_OIDC_CLIENT_ID")
     secret = require_env(env, "TACHYON_OIDC_CLIENT_SECRET")
     scopes = env.get("TACHYON_OIDC_SCOPES", "openid email profile").split()
     if "openid" not in scopes:
-        raise ImproperlyConfigured("TACHYON_OIDC_SCOPES muss openid enthalten")
+        raise ImproperlyConfigured("TACHYON_OIDC_SCOPES must contain openid")
     return {
         "issuer": issuer,
         "metadata_url": env.get("TACHYON_OIDC_METADATA_URL", "").strip()
@@ -173,19 +173,19 @@ def _ldap(env: Mapping[str, str], mode: str) -> dict | None:
         return None
     parsed = urlsplit(url)
     if parsed.scheme not in ("ldap", "ldaps") or not parsed.hostname:
-        raise ImproperlyConfigured("TACHYON_LDAP_URL muss mit ldaps:// oder ldap:// beginnen")
+        raise ImproperlyConfigured("TACHYON_LDAP_URL must start with ldaps:// or ldap://")
     starttls = _flag(env, "TACHYON_LDAP_STARTTLS", parsed.scheme == "ldap")
     if parsed.scheme == "ldap" and not starttls and mode == "prod":
         raise ImproperlyConfigured(
-            "LDAP ohne TLS ist in Produktion nicht erlaubt: ldaps:// oder TACHYON_LDAP_STARTTLS=true"
+            "In production, LDAP without TLS is not allowed: use ldaps:// or TACHYON_LDAP_STARTTLS=true"
         )
     kind = env.get("TACHYON_LDAP_TYPE", "ad").strip().lower() or "ad"
     if kind not in LDAP_TYPES:
-        raise ImproperlyConfigured("TACHYON_LDAP_TYPE muss ad oder generic sein")
+        raise ImproperlyConfigured("TACHYON_LDAP_TYPE must be ad or generic")
     defaults = LDAP_TYPES[kind]
     user_filter = env.get("TACHYON_LDAP_USER_FILTER", "").strip() or defaults["filter"]
     if "{username}" not in user_filter:
-        raise ImproperlyConfigured("TACHYON_LDAP_USER_FILTER braucht den Platzhalter {username}")
+        raise ImproperlyConfigured("TACHYON_LDAP_USER_FILTER needs the placeholder {username}")
     return {
         "url": url,
         "starttls": starttls,
@@ -207,16 +207,16 @@ def _backup_keep(env: Mapping[str, str]) -> int:
     try:
         keep = int(raw)
     except ValueError as exc:
-        raise ImproperlyConfigured("TACHYON_BACKUP_KEEP muss eine Zahl sein") from exc
+        raise ImproperlyConfigured("TACHYON_BACKUP_KEEP must be a number") from exc
     if not 1 <= keep <= BACKUP_KEEP_MAX:
-        raise ImproperlyConfigured(f"TACHYON_BACKUP_KEEP muss zwischen 1 und {BACKUP_KEEP_MAX} liegen")
+        raise ImproperlyConfigured(f"TACHYON_BACKUP_KEEP must be between 1 and {BACKUP_KEEP_MAX}")
     return keep
 
 
 def _metrics_token(env: Mapping[str, str]) -> str:
     token = (env.get("TACHYON_METRICS_TOKEN") or "").strip()
     if token and (len(token) < 32 or any(c.isspace() for c in token)):
-        raise ImproperlyConfigured("TACHYON_METRICS_TOKEN muss mindestens 32 Zeichen lang sein, ohne Leerzeichen")
+        raise ImproperlyConfigured("TACHYON_METRICS_TOKEN must have at least 32 characters and no spaces")
     return token
 
 
@@ -230,7 +230,7 @@ def _backup_time(env: Mapping[str, str]) -> str:
     raw = (env.get("TACHYON_BACKUP_TIME") or "02:17").strip()
     m = re.fullmatch(r"([01]?\d|2[0-3]):([0-5]\d)", raw)
     if not m:
-        raise ImproperlyConfigured("TACHYON_BACKUP_TIME im Format HH:MM, z. B. 02:17")
+        raise ImproperlyConfigured("TACHYON_BACKUP_TIME must have the format HH:MM, e.g. 02:17")
     return f"{int(m.group(1)):02d}:{m.group(2)}"
 
 
@@ -243,9 +243,9 @@ def _keep_days(env: Mapping[str, str], name: str) -> int:
     try:
         days = int(raw)
     except ValueError as exc:
-        raise ImproperlyConfigured(f"{name} muss eine Zahl sein") from exc
+        raise ImproperlyConfigured(f"{name} must be a number") from exc
     if not 0 <= days <= KEEP_DAYS_MAX:
-        raise ImproperlyConfigured(f"{name} muss zwischen 0 und {KEEP_DAYS_MAX} liegen")
+        raise ImproperlyConfigured(f"{name} must be between 0 and {KEEP_DAYS_MAX}")
     return days
 
 
@@ -255,9 +255,9 @@ def _cache_hours(env: Mapping[str, str]) -> int:
     try:
         hours = int(raw)
     except ValueError as exc:
-        raise ImproperlyConfigured("TACHYON_REQUIREMENTS_CACHE_HOURS muss eine Zahl sein") from exc
+        raise ImproperlyConfigured("TACHYON_REQUIREMENTS_CACHE_HOURS must be a number") from exc
     if not 0 <= hours <= CACHE_HOURS_MAX:
-        raise ImproperlyConfigured(f"TACHYON_REQUIREMENTS_CACHE_HOURS muss zwischen 0 und {CACHE_HOURS_MAX} liegen")
+        raise ImproperlyConfigured(f"TACHYON_REQUIREMENTS_CACHE_HOURS must be between 0 and {CACHE_HOURS_MAX}")
     return hours
 
 
@@ -281,19 +281,19 @@ def _db_pool(env: Mapping[str, str]) -> dict:
     """
     raw = env.get("TACHYON_DB_POOL", "0").strip() or "0"
     if not raw.isdigit() or int(raw) > 100:
-        raise ImproperlyConfigured("TACHYON_DB_POOL muss eine Zahl von 0 (aus) bis 100 sein")
+        raise ImproperlyConfigured("TACHYON_DB_POOL must be a number from 0 (off) to 100")
     return {"pool": {"min_size": 1, "max_size": int(raw), "timeout": 20}} if int(raw) else {}
 
 
 def load(env: Mapping[str, str]) -> dict:
     mode = env.get("TACHYON_ENV", "prod").strip() or "prod"
     if mode not in ENVS:
-        raise ImproperlyConfigured(f"TACHYON_ENV muss einer von {', '.join(ENVS)} sein")
+        raise ImproperlyConfigured(f"TACHYON_ENV must be one of {', '.join(ENVS)}")
     prod = mode == "prod"
 
     secret = require_env(env, "DJANGO_SECRET_KEY")
     if len(secret) < 50:
-        raise ImproperlyConfigured("DJANGO_SECRET_KEY muss mindestens 50 Zeichen lang sein")
+        raise ImproperlyConfigured("DJANGO_SECRET_KEY must have at least 50 characters")
 
     if prod:
         hosts = _csv(require_env(env, "TACHYON_ALLOWED_HOSTS"))

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 15:13+0100\n"
+"POT-Creation-Date: 2026-12-23 17:45+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: ja\n"
@@ -174,6 +174,173 @@ msgstr "24 時間"
 msgid "7 Tage"
 msgstr "7 日"
 
+msgid "Geheimnis"
+msgstr "シークレット"
+
+msgid ""
+"S3 und R2: Secret Access Key. Azure: SAS-URL des Containers mit den Rechten "
+"Lesen, Erstellen, Schreiben, Löschen, Auflisten. SFTP: Passwort oder "
+"privater SSH-Schlüssel. SMB: Passwort. Wird verschlüsselt gespeichert und "
+"nie wieder angezeigt. Beim Bearbeiten leer lassen, um es zu behalten"
+msgstr ""
+"S3 と R2: Secret Access Key。Azure: 読み取り、作成、書き込み、削除、一覧の権限を持つコンテナーの SAS "
+"URL。SFTP: パスワードまたは SSH 秘密鍵。SMB: パスワード。暗号化して保存され、再表示されません。編集時に空のままにすると維持されます"
+
+msgid ""
+"R2: https://KONTO-ID.r2.cloudflarestorage.com. Sonst die Adresse deines "
+"S3-Speichers"
+msgstr "R2: https://ACCOUNT-ID.r2.cloudflarestorage.com。それ以外は S3 ストレージのアドレス"
+
+msgid "AWS: z. B. eu-central-2 (Zürich). R2 und MinIO: leer lassen"
+msgstr "AWS: 例 eu-central-2（チューリッヒ）。R2 と MinIO: 空のまま"
+
+msgid "Eigener Ordner für diese Installation. Leer: oberste Ebene"
+msgstr "このインストール専用のフォルダー。空: 最上位"
+
+msgid ""
+"Ältere werden am Ziel gelöscht. 0: nie löschen, etwa bei unveränderlichem "
+"Speicher"
+msgstr "保存先の古いものは削除されます。0: 削除しない（変更不可ストレージなど）"
+
+msgid ""
+"So viele Monate bleibt zusätzlich das letzte Backup des Monats. 0: keine"
+msgstr "この月数分、各月の最後のバックアップも残します。0: なし"
+
+msgid "Windows-Domäne: DOMÄNE\\benutzer"
+msgstr "Windows ドメイン: DOMAIN\\user"
+
+msgid "Leer: 22 für SFTP, 445 für SMB"
+msgstr "空: SFTP は 22、SMB は 445"
+
+msgid ""
+"Leer: wird beim Speichern vom Server geholt. Vergleiche danach den "
+"Fingerprint"
+msgstr "空: 保存時にサーバーから取得します。その後フィンガープリントを照合してください"
+
+msgid "Nur nötig, wenn der Speicher ein Zertifikat einer internen CA hat"
+msgstr "ストレージが社内 CA の証明書を使う場合のみ必要"
+
+msgid "Ungültiger Ordner"
+msgstr "無効なフォルダー"
+
+msgid "Die Adresse muss mit https:// beginnen"
+msgstr "アドレスは https:// で始まる必要があります"
+
+msgid "Nur Server und Port, z. B. https://s3.example.com:9000"
+msgstr "サーバーとポートのみ、例 https://s3.example.com:9000"
+
+msgid "Nur Name oder IP-Adresse des Servers"
+msgstr "サーバーの名前または IP アドレスのみ"
+
+msgid "Kein gültiger SSH-Host-Key"
+msgstr "有効な SSH ホスト鍵ではありません"
+
+msgid "Pflichtfeld"
+msgstr "必須項目"
+
+msgid "Bitte das Geheimnis eingeben"
+msgstr "シークレットを入力してください"
+
+msgid "S3-kompatibel (MinIO, Wasabi, Backblaze B2 …)"
+msgstr "S3 互換（MinIO、Wasabi、Backblaze B2 …）"
+
+msgid "SFTP (Linux-Server, NAS, Storage Box)"
+msgstr "SFTP（Linux サーバー、NAS、Storage Box）"
+
+msgid "SMB (Windows-Freigabe, NAS)"
+msgstr "SMB（Windows 共有、NAS）"
+
+msgid "Art"
+msgstr "種類"
+
+msgid "Endpunkt"
+msgstr "エンドポイント"
+
+msgid "Region"
+msgstr "リージョン"
+
+msgid "Bucket"
+msgstr "バケット"
+
+msgid "Access Key ID"
+msgstr "Access Key ID"
+
+msgid "Server"
+msgstr "サーバー"
+
+msgid "Port"
+msgstr "ポート"
+
+msgctxt "SMB"
+msgid "Freigabe"
+msgstr "共有"
+
+msgid "Benutzer"
+msgstr "ユーザー"
+
+msgid "Ordner"
+msgstr "フォルダー"
+
+msgid "SSH-Host-Key"
+msgstr "SSH ホスト鍵"
+
+msgid "CA-Zertifikat (PEM)"
+msgstr "CA 証明書（PEM）"
+
+msgid "Anzahl aufbewahrter Backups"
+msgstr "保持するバックアップ数"
+
+msgid "Zusätzlich monatliche Backups"
+msgstr "追加の月次バックアップ"
+
+msgid "Die Datei kam unvollständig an"
+msgstr "ファイルが不完全な状態で届きました"
+
+msgid "Löschen ist am Ziel nicht erlaubt, alte Backups bleiben dort liegen"
+msgstr "保存先で削除が許可されていないため、古いバックアップは残ります"
+
+#, python-format
+msgid "Backup nicht auf «%(name)s» kopiert"
+msgstr "バックアップを「%(name)s」にコピーできませんでした"
+
+msgid "Automatisches Backup fehlgeschlagen"
+msgstr "自動バックアップに失敗しました"
+
+msgid "Ungültiger Backup-Name"
+msgstr "バックアップ名が無効です"
+
+msgid "SAS-URL wie https://KONTO.blob.core.windows.net/CONTAINER?sv=…"
+msgstr "SAS URL の形式: https://ACCOUNT.blob.core.windows.net/CONTAINER?sv=…"
+
+msgid "Schlüssel mit Passphrase werden nicht unterstützt"
+msgstr "パスフレーズ付きの鍵には対応していません"
+
+msgid "Privater SSH-Schlüssel nicht lesbar"
+msgstr "SSH 秘密鍵を読み取れません"
+
+msgid "Kein SSH-Host-Key hinterlegt"
+msgstr "SSH ホスト鍵が保存されていません"
+
+msgid "Der SSH-Host-Key des Servers hat sich geändert, Verbindung abgebrochen"
+msgstr "サーバーの SSH ホスト鍵が変わったため、接続を中止しました"
+
+#, python-format
+msgid "Server nicht erreichbar: %(err)s"
+msgstr "サーバーに接続できません: %(err)s"
+
+msgid "Anmeldung abgelehnt: Benutzer, Passwort oder Schlüssel stimmt nicht"
+msgstr "ログイン拒否: ユーザー、パスワードまたは鍵が正しくありません"
+
+msgid "Manuell"
+msgstr "手動"
+
+msgid "Automatisch"
+msgstr "自動"
+
+#, python-format
+msgid "Vor Wiederherstellung von %(name)s"
+msgstr "%(name)s の復元前"
+
 msgid "Kein Backup-Ordner konfiguriert (TACHYON_BACKUP_DIR)"
 msgstr "バックアップフォルダーが設定されていません（TACHYON_BACKUP_DIR）"
 
@@ -200,9 +367,6 @@ msgstr "Tachyon のバックアップファイルではありません"
 msgid "Backup-Kopf ungültig"
 msgstr "バックアップのヘッダーが無効です"
 
-msgid "Ungültiger Backup-Name"
-msgstr "バックアップ名が無効です"
-
 msgid "Backup nicht gefunden"
 msgstr "バックアップが見つかりません"
 
@@ -212,6 +376,14 @@ msgstr "バックアップが破損しているか、別のキーで作成され
 #, python-format
 msgid "Backup %(name)s erstellt"
 msgstr "バックアップ %(name)s を作成しました"
+
+#, python-format
+msgid "Auf «%(name)s» kopiert"
+msgstr "「%(name)s」にコピーしました"
+
+#, python-format
+msgid "Nicht auf «%(name)s» kopiert: %(err)s"
+msgstr "「%(name)s」にコピーできませんでした: %(err)s"
 
 #, python-format
 msgid "Backup %(name)s gelöscht"
@@ -227,6 +399,25 @@ msgstr "確認のため「%(word)s」と入力してください"
 #, python-format
 msgid "Backup %(name)s wiederhergestellt. Bitte neu anmelden"
 msgstr "バックアップ %(name)s を復元しました。もう一度サインインしてください"
+
+#, python-format
+msgid "Verbindung zu «%(name)s» fehlgeschlagen: %(err)s"
+msgstr "「%(name)s」への接続に失敗しました: %(err)s"
+
+#, python-format
+msgid "Verbindung zu «%(name)s» funktioniert"
+msgstr "「%(name)s」への接続は正常です"
+
+#, python-format
+msgid "SSH-Host-Key gespeichert, bitte mit dem Server vergleichen: %(fp)s"
+msgstr "SSH ホスト鍵を保存しました。サーバーと照合してください: %(fp)s"
+
+msgid "Noch keine Backups"
+msgstr "バックアップはまだありません"
+
+#, python-format
+msgid "Backup %(name)s geholt"
+msgstr "バックアップ %(name)s を取得しました"
 
 msgid "z.B. sicherheit, windows"
 msgstr "例: security, windows"
@@ -413,9 +604,6 @@ msgstr "%(n)s: 不明なフィールド %(f)s"
 msgid "%(n)s: nur Platzhalter der Form {{ feld }}"
 msgstr "%(n)s: {{ フィールド }} 形式のプレースホルダーのみ"
 
-msgid "Geheimnis"
-msgstr "シークレット"
-
 msgid ""
 "Wird verschlüsselt gespeichert und nie wieder angezeigt. Beim Bearbeiten "
 "leer lassen, um es zu behalten"
@@ -432,9 +620,6 @@ msgstr "この名前はこのプロジェクトで既に使われています"
 
 msgid "Bei einem externen Tresor bleibt dieses Feld leer"
 msgstr "外部保管庫を使う場合はこの欄を空にしてください"
-
-msgid "Bitte das Geheimnis eingeben"
-msgstr "シークレットを入力してください"
 
 msgid "Ungültiger Wert"
 msgstr "無効な値"
@@ -454,9 +639,6 @@ msgstr "この型を使う認証情報がある間は、フィールドの秘密
 
 msgid "Beim Bearbeiten leer lassen, um den Wert zu behalten"
 msgstr "編集時に空欄のままにすると値を保持します"
-
-msgid "Pflichtfeld"
-msgstr "必須項目"
 
 msgid "Kein gültiger privater SSH-Key"
 msgstr "有効な SSH 秘密鍵ではありません"
@@ -542,9 +724,6 @@ msgstr "フィールド (YAML)"
 
 msgid "Injektoren (YAML)"
 msgstr "インジェクター (YAML)"
-
-msgid "Art"
-msgstr "種類"
 
 msgid "SSH-Benutzer"
 msgstr "SSH ユーザー"
@@ -920,10 +1099,7 @@ msgid "Wochentag"
 msgstr "曜日"
 
 msgid "Stunde"
-msgstr "時刻"
-
-msgid "Automatisch"
-msgstr "自動"
+msgstr "時"
 
 msgid "Nur mit Fehlern"
 msgstr "エラーのみ"
@@ -1842,6 +2018,9 @@ msgstr "承認が必要"
 msgid "Alarm ausgelöst"
 msgstr "アラート"
 
+msgid "Backup fehlgeschlagen"
+msgstr "バックアップ失敗"
+
 #, python-format
 msgid "Job #%(n)s %(name)s fehlgeschlagen"
 msgstr "ジョブ #%(n)s %(name)s 失敗"
@@ -2393,11 +2572,11 @@ msgstr "（コピー）"
 msgid " (Kopie %(n)s)"
 msgstr "（コピー %(n)s）"
 
+msgid "Steht in Adressen und API-Aufrufen. Lässt sich später nicht ändern"
+msgstr "アドレスと API 呼び出しに使われます。後から変更できません"
+
 msgid "Benutzer wählen"
 msgstr "ユーザーを選択"
-
-msgid "Benutzer"
-msgstr "ユーザー"
 
 msgid "Benutzer nicht gefunden"
 msgstr "ユーザーが見つかりません"
@@ -3100,9 +3279,6 @@ msgstr "Role ID を入力してください"
 msgid "Für Azure Key Vault nötig"
 msgstr "Azure Key Vault に必要です"
 
-msgid "Die Adresse muss mit https:// beginnen"
-msgstr "アドレスは https:// で始まる必要があります"
-
 msgid "Ungültige Adresse"
 msgstr "無効なアドレスです"
 
@@ -3219,12 +3395,6 @@ msgid ""
 "ausgeschaltet."
 msgstr "メール通知用。サーバーがない場合、メールチャネルは無効です。"
 
-msgid "Server"
-msgstr "サーバー"
-
-msgid "Port"
-msgstr "ポート"
-
 msgid "Leer: 587, bei SSL 465"
 msgstr "空欄：587、SSL の場合 465"
 
@@ -3289,9 +3459,6 @@ msgstr "URL"
 
 msgid "StartTLS (bei ldap://)"
 msgstr "StartTLS（ldap:// の場合）"
-
-msgid "CA-Zertifikat (PEM)"
-msgstr "CA 証明書（PEM）"
 
 msgid "Nur nötig, wenn die interne CA nicht im System bekannt ist"
 msgstr "内部 CA がシステムで認識されていない場合のみ必要"
@@ -3366,9 +3533,6 @@ msgstr "バックアップの時刻"
 
 msgid "Zeitzone von Tachyon. Das Backup startet spätestens 15 Minuten danach"
 msgstr "Tachyon のタイムゾーン。バックアップは最大 15 分後に開始します"
-
-msgid "Anzahl aufbewahrter Backups"
-msgstr "保持するバックアップ数"
 
 msgid "1 bis 10; ältere werden gelöscht"
 msgstr "1〜10。古いものは削除されます"
@@ -3922,6 +4086,60 @@ msgstr "オフ"
 msgid "Ändern ist nur bis %(m)s Minuten nach der Anmeldung möglich."
 msgstr "変更はサインイン後 %(m)s 分以内のみ可能です。"
 
+msgid "Backup-Ziele"
+msgstr "バックアップ保存先"
+
+msgid ""
+"Jedes Backup wird zusätzlich an diese Orte kopiert, verschlüsselt wie auf "
+"dem Server. Ist ein Ziel nicht erreichbar, versucht Tachyon es alle 15 "
+"Minuten wieder. Meldungen: im Projekt unter Benachrichtigungen das Ereignis "
+"«Backup fehlgeschlagen» wählen"
+msgstr ""
+"各バックアップはここにもコピーされ、サーバー上と同じく暗号化されています。保存先に接続できない場合は 15 分ごとに再試行します。通知: "
+"プロジェクトの「通知」でイベント「バックアップ失敗」を選択してください"
+
+msgid "Neues Ziel"
+msgstr "新しい保存先"
+
+msgid "Ort"
+msgstr "場所"
+
+msgid "Letzte Kopie"
+msgstr "前回のコピー"
+
+msgid "Hinweis"
+msgstr "注意"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Noch keine"
+msgstr "まだありません"
+
+msgid "Verbindung testen"
+msgstr "接続をテスト"
+
+msgid "Neustes Backup jetzt kopieren"
+msgstr "最新のバックアップを今すぐコピー"
+
+msgid "Backups am Ziel"
+msgstr "保存先のバックアップ"
+
+msgid "Backups am Ziel ansehen und zurückholen"
+msgstr "保存先のバックアップを表示・取得"
+
+#, python-format
+msgid "Ziel «%(name)s» entfernen? Die Backups dort bleiben erhalten"
+msgstr "保存先「%(name)s」を削除しますか？そこのバックアップは残ります"
+
+msgid "Löschen"
+msgstr "削除"
+
+msgid ""
+"Alle Backups liegen nur auf diesem Server. Mit einem Ziel wie S3, SFTP oder "
+"SMB überstehen sie auch seinen Ausfall"
+msgstr "すべてのバックアップはこのサーバー上にしかありません。S3、SFTP、SMB などの保存先があれば、サーバーが失われても残ります"
+
 msgid "Gespeicherte Backups"
 msgstr "保存済みのバックアップ"
 
@@ -3966,15 +4184,6 @@ msgstr "復元"
 msgid "Backup %(name)s endgültig löschen?"
 msgstr "バックアップ %(name)s を完全に削除しますか？"
 
-msgid "Löschen"
-msgstr "削除"
-
-msgid "Noch keine Backups"
-msgstr "バックアップはまだありません"
-
-msgid "Ordner"
-msgstr "フォルダー"
-
 msgid "Backup wiederherstellen"
 msgstr "バックアップを復元"
 
@@ -3996,6 +4205,27 @@ msgstr "確認のため <span class=\"mono\">%(confirm_word)s</span> と入力�
 
 msgid "Wird wiederhergestellt …"
 msgstr "復元中 …"
+
+msgid "Backup-Ziel"
+msgstr "バックアップ保存先"
+
+msgid "Gespeicherter Host-Key"
+msgstr "保存済みホスト鍵"
+
+msgid "Speichern und Verbindung testen"
+msgstr "保存して接続をテスト"
+
+msgid ""
+"Ein geholtes Backup liegt danach unter «Gespeicherte Backups» und lässt sich"
+" dort wiederherstellen. Nötig ist derselbe TACHYON_ENCRYPTION_KEYS"
+msgstr ""
+"取得したバックアップは「保存済みのバックアップ」に表示され、そこで復元できます。同じ TACHYON_ENCRYPTION_KEYS が必要です"
+
+msgid "Auf dem Server"
+msgstr "サーバー上"
+
+msgid "Zurückholen"
+msgstr "取得"
 
 msgid "Navigation minimieren oder erweitern (Strg+B)"
 msgstr "ナビゲーションを折りたたむ／展開する（Ctrl+B）"
@@ -4440,9 +4670,6 @@ msgid ""
 "Job-Templates, deren letzter abgeschlossener Job im Zeitraum fehlgeschlagen "
 "ist, neueste zuerst"
 msgstr "期間内の最後に完了したジョブが失敗したジョブテンプレート（新しい順）"
-
-msgid "Daten als CSV herunterladen"
-msgstr "データを CSV でダウンロード"
 
 msgid "Widget einstellen"
 msgstr "ウィジェットの設定"
@@ -5623,9 +5850,6 @@ msgstr "新しいリポジトリ"
 msgid "Inhalt und Struktur"
 msgstr "内容と構成"
 
-msgid "Verbindung testen"
-msgstr "接続をテスト"
-
 #, python-format
 msgid "Repository «%(name)s» löschen?"
 msgstr "リポジトリ「%(name)s」を削除しますか？"
@@ -6192,9 +6416,6 @@ msgstr ""
 msgid "Neuer Secret-Store"
 msgstr "新しいシークレットストア"
 
-msgid "OK"
-msgstr "OK"
-
 msgid "Anmeldung prüfen"
 msgstr "認証をテスト"
 
@@ -6308,6 +6529,33 @@ msgstr "ブラウザーで通知がブロックされています。サイトの
 
 msgid "Hosts der Gruppe anzeigen"
 msgstr "グループのホストを表示"
+
+msgid "Kalender öffnen"
+msgstr "カレンダーを開く"
+
+msgid "Uhrzeit wählen"
+msgstr "時刻を選択"
+
+msgid "Voriger Monat"
+msgstr "前の月"
+
+msgid "Nächster Monat"
+msgstr "次の月"
+
+msgid "TT.MM.JJJJ"
+msgstr "DD.MM.YYYY"
+
+msgid "Bitte ein gültiges Datum eingeben"
+msgstr "有効な日付を入力してください"
+
+msgid "Bitte eine gültige Uhrzeit eingeben"
+msgstr "有効な時刻を入力してください"
+
+msgid "Leeren"
+msgstr "クリア"
+
+msgid "Minute"
+msgstr "分"
 
 msgid "Wechseln"
 msgstr "切り替え"
@@ -6482,8 +6730,11 @@ msgstr "スライドショー: ダッシュボードを順番に表示"
 msgid "Vollbild für einen Wandbildschirm (Esc beendet)"
 msgstr "壁面ディスプレイ用の全画面（Esc で終了）"
 
-msgid "Dashboard als Datei herunterladen (JSON)"
-msgstr "ダッシュボードをファイルでダウンロード（JSON）"
+msgid "Daten aller Diagramme (CSV)"
+msgstr "すべてのグラフのデータ (CSV)"
+
+msgid "Aufbau zum Weitergeben (JSON)"
+msgstr "共有用のレイアウト (JSON)"
 
 msgid "Anpassen"
 msgstr "カスタマイズ"
@@ -6898,6 +7149,11 @@ msgstr "リソース"
 msgid "%(n)s Schwachstelle"
 msgid_plural "%(n)s Schwachstellen"
 msgstr[0] "脆弱性 %(n)s 件"
+
+#, python-format
+msgid "%(n)s Problem mit Backups"
+msgid_plural "%(n)s Probleme mit Backups"
+msgstr[0] "バックアップの問題 %(n)s 件"
 
 msgid "Angeheftet"
 msgstr "固定済み"

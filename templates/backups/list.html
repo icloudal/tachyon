@@ -6,18 +6,38 @@
   <form method="post" action="{% url 'backups:create' %}">{% csrf_token %}<button type="submit" class="btn btn-primary btn-md" data-busy="{% translate "Backup läuft …" %}">{% icon "archive" %}{% translate "Backup erstellen" %}</button></form>
 </div>
 {% if error %}<p class="result result-fail">{{ error }}</p>{% endif %}
+{% if failed %}<p class="result result-fail">{% translate "Automatisches Backup fehlgeschlagen" %}: {{ failed }}</p>{% endif %}
 <details class="card settings-group backup-plan"{% if form.errors %} open{% endif %}>
   <summary><span><b>{% translate "Automatisches Backup" %}</b><small class="muted">{% if auto %}{% blocktranslate %}Täglich um {{ time }}, höchstens {{ keep }} Backups{% endblocktranslate %}{% else %}{% translate "Ausgeschaltet" %}{% endif %}</small></span>{% icon "chevron-down" %}</summary>
   {% if not recent %}<p class="alert-note">{% blocktranslate with m=minutes %}Ändern ist nur bis {{ m }} Minuten nach der Anmeldung möglich.{% endblocktranslate %}</p>{% endif %}
   {% include "systemconfig/_group_form.html" %}
 </details>
 <section class="card">
+  <div class="card-head"><h2>{% translate "Backup-Ziele" %}{% info _("Jedes Backup wird zusätzlich an diese Orte kopiert, verschlüsselt wie auf dem Server. Ist ein Ziel nicht erreichbar, versucht Tachyon es alle 15 Minuten wieder. Meldungen: im Projekt unter Benachrichtigungen das Ereignis «Backup fehlgeschlagen» wählen") %}</h2><a class="btn btn-md" href="{% url 'backups:target_create' %}">{% icon "plus" %}{% translate "Neues Ziel" %}</a></div>
+  {% if targets %}<table class="table">
+    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Art" %}</th><th>{% translate "Ort" %}</th><th>{% translate "Letzte Kopie" %}</th><th class="c">{% translate "Aktion" %}</th></tr></thead>
+    <tbody>{% for t in targets %}<tr>
+      <td><a class="row-link" href="{% url 'backups:target_edit' t.pk %}"><b>{{ t.name }}</b></a></td>
+      <td>{% if t.kind == "s3" %}S3{% elif t.kind == "sftp" %}SFTP{% elif t.kind == "smb" %}SMB{% else %}{{ t.get_kind_display }}{% endif %}</td>
+      <td class="mono desc">{{ t.place }}</td>
+      <td data-sort="{{ t.last_ok_at|date:"U" }}">{% if not t.enabled %}<span class="pill">{% translate "Ausgeschaltet" %}</span>{% elif t.last_error %}<span class="pill pill-fail" data-tip="{{ t.last_error }}" tabindex="0">{% translate "Fehlgeschlagen" %}</span>{% elif t.last_note %}<span class="pill pill-wait" data-tip="{{ t.last_note }}" tabindex="0">{% translate "Hinweis" %}</span>{% elif t.last_ok_at %}<span class="pill pill-ok">{% translate "OK" %}</span>{% endif %} <span class="muted nowrap">{% if t.last_ok_at %}{{ t.last_ok_at|date:"d.m.Y H:i" }}{% else %}{% translate "Noch keine" %}{% endif %}</span></td>
+      <td class="c"><div class="row-actions">
+        <form method="post" action="{% url 'backups:target_check' t.pk %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-icon" aria-label="{% translate "Verbindung testen" %}" data-tip="{% translate "Verbindung testen" %}">{% icon "plug" %}</button></form>
+        <form method="post" action="{% url 'backups:target_copy' t.pk %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-icon" aria-label="{% translate "Neustes Backup jetzt kopieren" %}" data-tip="{% translate "Neustes Backup jetzt kopieren" %}">{% icon "send" %}</button></form>
+        <a class="btn btn-small btn-icon" href="{% url 'backups:target_files' t.pk %}" aria-label="{% translate "Backups am Ziel" %}" data-tip="{% translate "Backups am Ziel ansehen und zurückholen" %}">{% icon "folder" %}</a>
+        <a class="btn btn-small btn-icon" href="{% url 'backups:target_edit' t.pk %}" aria-label="{% translate "Bearbeiten" %}" data-tip="{% translate "Bearbeiten" %}">{% icon "edit" %}</a>
+        <form method="post" action="{% url 'backups:target_delete' t.pk %}" data-confirm="{% blocktranslate with name=t.name %}Ziel «{{ name }}» entfernen? Die Backups dort bleiben erhalten{% endblocktranslate %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Löschen" %}" data-tip="{% translate "Löschen" %}">{% icon "trash" %}</button></form>
+      </div></td>
+    </tr>{% endfor %}</tbody>
+  </table>{% else %}<p class="note">{% translate "Alle Backups liegen nur auf diesem Server. Mit einem Ziel wie S3, SFTP oder SMB überstehen sie auch seinen Ausfall" %}</p>{% endif %}
+</section>
+<section class="card">
   <div class="card-head"><h2>{% translate "Gespeicherte Backups" %}{% info _("Vollständige Datenbank (pg_dump), verschlüsselt mit AES-256-GCM. Wiederherstellen nur mit demselben TACHYON_ENCRYPTION_KEYS. Die ältesten werden gelöscht") %}</h2><span class="muted">{% blocktranslate with n=backups|length %}{{ n }} von max. {{ keep }}{% endblocktranslate %}</span></div>
   {% if backups %}<table class="table">
     <thead><tr><th>{% translate "Backup" %}</th><th>{% translate "Anlass" %}</th><th data-sort-as="text">{% translate "Version" %}</th><th class="right">{% translate "Größe" %}</th><th class="c">{% translate "Aktion" %}</th></tr></thead>
     <tbody>{% for b in backups %}<tr>
       <td data-sort="{{ b.name }}"><span class="mono">{{ b.name }}</span><span class="row-meta">{{ b.created_at|date:"d.m.Y H:i" }}{% if b.created_by %}, {% blocktranslate with u=b.created_by %}von {{ u }}{% endblocktranslate %}{% endif %}</span></td>
-      <td>{{ b.reason }}</td>
+      <td>{{ b.reason_label }}</td>
       <td class="mono">{{ b.version }}</td>
       <td class="right num nowrap" data-sort="{{ b.size }}">{{ b.size|filesizeformat }}</td>
       <td class="c nowrap"><div class="row-actions">

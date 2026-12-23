@@ -1,6 +1,6 @@
-# Unabhängige Sicherheitsprüfungen, jeden Montag und bei jedem Push auf main. Ergebnisse: Security > Code scanning
-#   scorecard  bewertet das Repository von aussen (OpenSSF), das Resultat ist öffentlich
-#   images     sucht bekannte Lücken in den beiden Container-Images
+# Independent security checks, every Monday and on every push to main. Results: Security > Code scanning
+#   scorecard  rates the repository from outside (OpenSSF), the result is public
+#   images     looks for known vulnerabilities in the two container images
 name: Security
 
 on:

@@ -27,6 +27,18 @@
     var btn = document.getElementById("nav-toggle");
     if (btn) { btn.setAttribute("aria-expanded", collapsed ? "false" : "true"); }
   }
+  // Neues Projekt: der Kurzname folgt dem Namen, bis man ihn selbst ändert
+  function setupSlug() {
+    document.querySelectorAll("[data-slug-from]").forEach(function (slug) {
+      var name = slug.form.elements[slug.getAttribute("data-slug-from")], own = slug.value !== "";
+      slug.addEventListener("input", function () { own = slug.value !== ""; });
+      name.addEventListener("input", function () {
+        if (own) { return; }
+        slug.value = name.value.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+          .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").slice(0, 60).replace(/^-+|-+$/g, "");
+      });
+    });
+  }
   // Handy: Navigation als Menü über dem Inhalt. Schliesst mit ×, Esc, Tippen daneben oder Wischen nach links
   var phone = window.matchMedia("(max-width: 860px)");
   function drawer(open) {
@@ -270,6 +282,20 @@
           var row = el && (el.id === "role-loader" ? el : (el.closest("form > div") || el.parentElement));
           if (row) { row.hidden = kind.value !== k; }
         });
+      });
+    }
+    kind.addEventListener("change", update);
+    update();
+  }
+
+  // Backup-Ziel: nur die Felder zeigen, die zur gewählten Art passen (data-kinds am Feld)
+  function setupFieldKinds() {
+    var kind = document.getElementById("id_kind"), fields = document.querySelectorAll("[data-kinds]");
+    if (!kind || !fields.length) { return; }
+    function update() {
+      fields.forEach(function (el) {
+        var row = el.closest("form > div");
+        if (row) { row.hidden = el.getAttribute("data-kinds").split(" ").indexOf(kind.value) < 0; }
       });
     }
     kind.addEventListener("change", update);
@@ -1910,6 +1936,8 @@
     document.body.addEventListener("htmx:afterSettle", function (e) { tidyTables(e.target && e.target.closest ? (e.target.closest("table") || e.target).parentNode : null); });
     try { window.localStorage.removeItem("tachyon.nav.collapsed"); } catch (e) { /* alter Speicherort */ }
     setupDrawer();
+    setupSlug();
+    setupFieldKinds();
     var btn = document.getElementById("nav-toggle");
     if (btn) { btn.addEventListener("click", toggleNav); }
     document.addEventListener("keydown", function (e) {

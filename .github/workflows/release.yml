@@ -1,5 +1,5 @@
-# Bei einem Tag v* (z. B. v0.2.0): Prüfungen, die Images tachyon und tachyon-runner nach ghcr.io, dann das
-# GitHub-Release mit dem Text aus dem CHANGELOG. Ablauf: docs/operations/releasing.md
+# For a tag v* (e.g. v0.2.0): checks, the images tachyon and tachyon-runner to ghcr.io, then the GitHub release
+# with the text from the CHANGELOG. Procedure: docs/operations/releasing.md
 name: Release
 
 on:

@@ -62,6 +62,7 @@
 | **Schedules** | Week calendar, maintenance windows, and drift detection for servers that no longer match the playbook |
 | **Dashboards** | More than 50 widgets, shared with a project or team, with alerts and a view for wall displays |
 | **Kanban board** | Tasks and improvements per project. A failed job becomes a card with one click |
+| **Backups** | Encrypted, every night, with copies to S3, Cloudflare R2, Azure, SFTP or SMB |
 | **Teams and roles** | Viewer, Operator, Maintainer and Owner per project, also from groups in Entra ID, Keycloak or LDAP |
 | **Integrations** | REST API, webhooks from GitLab and Azure DevOps, messages to Teams, Slack, Mattermost and e-mail, secrets from Vault, OpenBao or Azure Key Vault |
 
@@ -106,8 +107,10 @@ Next: [your first job](docs/guide/first-job.md).
 Tachyon runs on **k3s** and is installed with a Helm chart. One server with 4 CPU cores and 8 GB of memory is enough for a
 team.
 
-- [Installation on Debian 13](docs/operations/installation-k3s-debian13.md) ([German](docs/betrieb/installation-k3s-debian13.md))
+- [Installation on Debian 13](docs/operations/installation-k3s-debian13.md)
+- [Learning lab in WSL](docs/operations/k3s-lab-wsl.md): the same setup on your own computer
 - [Configuration](docs/operations/configuration.md): single sign-on, e-mail, webhooks, secret stores, monitoring
+- [Backups, retention and logs](docs/operations/backups.md): what is saved, for how long, and how to restore
 - [Architecture](docs/architecture.md): components, the path of a job, data model
 
 ## Contributing

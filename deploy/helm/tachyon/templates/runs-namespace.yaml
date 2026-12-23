@@ -1,4 +1,4 @@
-# Eigener Namespace für Läufe; Pod Security «restricted» wird von Kubernetes erzwungen
+# Separate namespace for jobs; Kubernetes enforces the pod security level "restricted"
 apiVersion: v1
 kind: Namespace
 metadata:

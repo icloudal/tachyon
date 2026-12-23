@@ -11,7 +11,8 @@ Every project has a board for improvements and tasks: **Project › Kanban**.
 
 - **New card:** type a title in **Add card** at the top of a column and press Enter. Click a card for the details.
 - **On a card:** description, checklist, labels, person, due date, priority, job template and comments. The board shows the
-  progress of the checklist and turns the date red once it has passed.
+  progress of the checklist.
+- **Due date:** choose it in the calendar, or type it, for example 24.12.2026. Overdue cards are easy to spot on the board.
 - **Move:** drag the card, or use the arrows on it. On a phone, press and hold the card, then drag. The arrows also work with
   the keyboard.
 - **On a dashboard:** the widget **Kanban: open cards** lists open cards of all your projects, overdue ones first.

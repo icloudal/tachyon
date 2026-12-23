@@ -1,5 +1,5 @@
 {{- if .Values.runs.requirementsCache.enabled }}
-# Cache für requirements.yml im Job-Namespace. Job-Pods prüfen jeden Eintrag gegen die Prüfsumme in Tachyon
+# Cache for requirements.yml in the job namespace. Job pods check every entry against the checksum in Tachyon
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:

@@ -1,4 +1,4 @@
-# Zeitpläne (Celery Beat): immer genau eine Kopie, sonst starten Jobs doppelt
+# Schedules (Celery beat): always exactly one copy, otherwise jobs start twice
 apiVersion: apps/v1
 kind: Deployment
 metadata:

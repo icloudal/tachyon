@@ -15,7 +15,8 @@ No playbook yet? Put this in your repository as `playbooks/ping.yml`. It only te
 
 ## 1. Create a project
 
-**Start › Projects › New project**. Only administrators can do this. Add your colleagues under **Members**:
+**Start › Projects › New project**. Only administrators can do this. The short name follows the name; it is part of the
+address and cannot be changed later. Add your colleagues under **Members**:
 
 | Role | May |
 |---|---|
@@ -52,7 +53,7 @@ web-02 ansible_host=192.0.2.12
 ```
 
 Then open the inventory and click **Scan host keys**. Tachyon shows the SSH keys of the servers. Compare them, then
-accept. Without this step Ansible refuses the connection, because it could be the wrong server.
+click **Trust selected**. Without this step Ansible refuses the connection, because it could be the wrong server.
 
 ## 5. Create the job template
 

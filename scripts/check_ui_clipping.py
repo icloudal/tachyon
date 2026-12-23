@@ -66,6 +66,7 @@ PAGES = [
     "/verwaltung/benutzer/neu",
     "/verwaltung/teams/",
     "/verwaltung/backups/",
+    "/verwaltung/backups/ziele/neu",
     "/verwaltung/komponenten/",
     "/verwaltung/secret-stores/",
     "/verwaltung/credential-typen/",

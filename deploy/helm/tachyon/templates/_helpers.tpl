@@ -36,7 +36,7 @@ capabilities:
 - name: TACHYON_LDAP_BIND_PASSWORD
   valueFrom: {secretKeyRef: {name: {{ .Values.existingSecret }}, key: TACHYON_LDAP_BIND_PASSWORD}}
 {{- end }}
-# Optional: ohne Schlüssel im Secret lässt sich das Token in der Oberfläche setzen
+# Optional: without this key in the secret, the token can be set in the browser
 - name: TACHYON_METRICS_TOKEN
   valueFrom: {secretKeyRef: {name: {{ .Values.existingSecret }}, key: TACHYON_METRICS_TOKEN, optional: true}}
 {{- if .Values.smtp.passwordFromSecret }}

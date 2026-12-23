@@ -23,7 +23,8 @@ First public version.
 - **Access:** projects with four roles, teams, single sign-on (OpenID Connect), LDAP and Active Directory, mandatory second
   factor with authenticator app or security key, API tokens
 - **Secrets:** encrypted storage, HashiCorp Vault, OpenBao and Azure Key Vault, custom credential types
-- **Operation:** Helm chart for k3s, settings in the browser, encrypted backups with restore, audit log with export,
+- **Operation:** Helm chart for k3s, settings in the browser, encrypted backups with restore and copies to
+  S3, Cloudflare R2, Azure, SFTP and SMB, audit log with export,
   check of installed components for vulnerabilities, Prometheus metrics, runner profiles
 - **Interface:** eight languages, light and dark, for desktop, tablet and phone, usable by keyboard
 - **Documentation:** user guide, installation, configuration, architecture, REST API and a live demo

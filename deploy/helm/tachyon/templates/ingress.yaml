@@ -34,7 +34,7 @@ metadata:
 spec:
   acme:
     server: https://acme-v02.api.letsencrypt.org/directory
-    email: {{ required "tls.email ist für Let's Encrypt nötig" .Values.tls.email | quote }}
+    email: {{ required "tls.email is required for Let's Encrypt" .Values.tls.email | quote }}
     privateKeySecretRef: {name: {{ .Values.tls.clusterIssuer }}-account}
     solvers:
       - http01:

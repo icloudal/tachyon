@@ -39,8 +39,8 @@ def collect() -> str:
     runs = Run.objects
     out = []
     out += _lines("tachyon_info", "gauge", "Version", [({"version": branding.APP_VERSION}, 1)])
-    out += _lines("tachyon_jobs_running", "gauge", "Laufende Jobs", [({}, runs.filter(status="running").count())])
-    out += _lines("tachyon_jobs_queued", "gauge", "Wartende Jobs", [({}, runs.filter(status="queued").count())])
+    out += _lines("tachyon_jobs_running", "gauge", "Running jobs", [({}, runs.filter(status="running").count())])
+    out += _lines("tachyon_jobs_queued", "gauge", "Queued jobs", [({}, runs.filter(status="queued").count())])
     finished = (
         runs.filter(status__in=FINAL)
         .values("project__slug", "status")
@@ -50,7 +50,7 @@ def collect() -> str:
     out += _lines(
         "tachyon_jobs_finished_total",
         "counter",
-        "Beendete Jobs nach Projekt und Status",
+        "Finished jobs by project and status",
         [({"project": r["project__slug"], "status": r["status"]}, r["n"]) for r in finished],
     )
     took = ExpressionWrapper(F("finished_at") - F("started_at"), output_field=DurationField())
@@ -65,10 +65,31 @@ def collect() -> str:
         labels = {"project": r["project__slug"]}
         sums.append((labels, _num(round(r["total"].total_seconds(), 3)) if r["total"] else 0))
         counts.append((labels, r["n"]))
-    out += _lines("tachyon_job_duration_seconds_sum", "counter", "Summe der Laufzeiten beendeter Jobs", sums)
-    out += _lines("tachyon_job_duration_seconds_count", "counter", "Anzahl beendeter Jobs mit Laufzeit", counts)
+    out += _lines("tachyon_job_duration_seconds_sum", "counter", "Total runtime of finished jobs", sums)
+    out += _lines("tachyon_job_duration_seconds_count", "counter", "Number of finished jobs with a runtime", counts)
+    from backups.models import BackupStatus, BackupTarget
+
+    status = BackupStatus.objects.filter(pk=1).first() or BackupStatus()
+    stamp = status.last_ok_at.timestamp() if status.last_ok_at else 0
+    out += _lines("tachyon_backup_last_success_seconds", "gauge", "Time of the last backup", [({}, int(stamp))])
+    out += _lines(
+        "tachyon_backup_ok", "gauge", "0 if the last automatic backup failed", [({}, int(not status.last_error))]
+    )
+    targets = list(BackupTarget.objects.filter(enabled=True))
+    out += _lines(
+        "tachyon_backup_copy_last_success_seconds",
+        "gauge",
+        "Time of the last copy to a backup target",
+        [({"target": t.name}, int(t.last_ok_at.timestamp()) if t.last_ok_at else 0) for t in targets],
+    )
+    out += _lines(
+        "tachyon_backup_copy_ok",
+        "gauge",
+        "0 if the last copy to a backup target failed",
+        [({"target": t.name}, int(not t.last_error)) for t in targets],
+    )
     waiting = StepRun.objects.filter(status=StepRun.Status.WAITING).count()
-    out += _lines("tachyon_approvals_waiting", "gauge", "Workflow-Schritte, die auf Freigabe warten", [({}, waiting)])
+    out += _lines("tachyon_approvals_waiting", "gauge", "Workflow steps waiting for approval", [({}, waiting)])
     return "\n".join(out) + "\n"
 
 

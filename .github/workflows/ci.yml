@@ -1,4 +1,4 @@
-# Prüfungen bei jedem Push und Pull Request: Ruff, Bandit, pip-audit, Migrationen, pytest gegen PostgreSQL
+# Checks for every push and pull request: Ruff, Bandit, pip-audit, migrations, pytest against PostgreSQL
 name: CI
 
 on:
@@ -31,16 +31,16 @@ jobs:
         with:
           python-version: "3.13"
       - name: Install system packages
-        # python-ldap wird gebaut (Header), slapd und ldap-utils für die LDAP-Integrationstests
+        # python-ldap is compiled (headers), slapd and ldap-utils are for the LDAP integration tests
         run: |
           sudo apt-get update
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git-lfs \
             openssh-client git gcc libldap-dev libsasl2-dev slapd ldap-utils postgresql-common
-          # pg_dump muss zur Version des Servers passen (17), auf dem Runner ist eine ältere installiert
+          # pg_dump must match the version of the server (17), the runner comes with an older one
           sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends postgresql-client-17
           echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
-          # AppArmor erlaubt slapd sonst keine Konfiguration unter /tmp
+          # Otherwise AppArmor does not allow slapd a configuration below /tmp
           if [ -f /etc/apparmor.d/usr.sbin.slapd ]; then sudo apparmor_parser -R /etc/apparmor.d/usr.sbin.slapd || true; fi
       - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
       - name: Helm chart lint

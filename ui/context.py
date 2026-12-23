@@ -64,7 +64,9 @@ def nav_state(request):
     }
     user = getattr(request, "user", None)
     if user is not None and user.is_authenticated and user.is_superuser:
+        from backups.models import problem_count
         from components.models import unseen_count
 
         data["components_alert"] = unseen_count(user)
+        data["backups_alert"] = problem_count()
     return data

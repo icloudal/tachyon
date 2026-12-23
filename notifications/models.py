@@ -82,6 +82,7 @@ class Channel(models.Model):
     on_start = models.BooleanField(_("Job gestartet"), default=False)
     on_approval = models.BooleanField(_("Freigabe nötig"), default=False)
     on_alert = models.BooleanField(_("Alarm ausgelöst"), default=True)
+    on_backup = models.BooleanField(_("Backup fehlgeschlagen"), default=False)
     language = models.CharField(_("Sprache"), max_length=10, choices=settings.LANGUAGES, default="de")
     enabled = models.BooleanField(_("Aktiv"), default=True)
     last_sent_at = models.DateTimeField(null=True, blank=True)
@@ -121,4 +122,5 @@ class Channel(models.Model):
             or ("start" in events and self.on_start)
             or ("approval" in events and self.on_approval)
             or ("alert" in events and self.on_alert)
+            or ("backup" in events and self.on_backup)
         )

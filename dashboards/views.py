@@ -8,6 +8,7 @@ from django.db import transaction
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.text import slugify
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_GET, require_POST
@@ -334,16 +335,15 @@ def widget(request):
 
 @login_required
 @require_GET
-def widget_csv(request):
-    """Die Daten eines Diagramms als CSV, mit demselben Zeitraum wie auf der Seite"""
-    item = clean_widget(
-        {"type": "chart", "project": request.GET.get("project", ""), "opts": _json(request.GET.get("opts"))}
-    )
-    f = jobs.read(request.GET)
-    if "from" not in f or "to" not in f or not 0 < f["to"] - f["from"] <= timerange.MAX_DAYS * 86400 * 2:
-        return HttpResponseBadRequest()
-    start, end = jobs._time(f["from"]), jobs._time(f["to"])
-    rng = timerange.Range(timerange.CUSTOM, start, end, start.date(), end.date())
-    c = Builder(request.user, rng).build(item)["x"].get("c", {})
-    data = c.get("data") or {"head": [], "rows": []}
-    return jobs.csv_response([data["head"], *data["rows"]], "dashboard")
+def data_csv(request, pk=None):
+    """Alle Diagramme eines Dashboards in einer Datei, mit dem gewählten Zeitraum: Titel, Spalten, Werte, Leerzeile"""
+    board = _visible(request, pk) if pk else _overview(request.user)
+    rng, _error = pick_range(request, board.period if board else "")
+    items = [clean_widget(i) for i in (board.layout if board else catalog.standard())]
+    rows = []
+    for w in Builder(request.user, rng).build_all([i for i in items if i["type"] == "chart"]):
+        data = w["x"].get("c", {}).get("data")
+        if data:
+            title = " · ".join(str(t) for t in (w["heading"], w["project_name"], w["period_label"]) if t)
+            rows += [[title], data["head"], *data["rows"], []]
+    return jobs.csv_response(rows, slugify(board.name) if board else "dashboard")

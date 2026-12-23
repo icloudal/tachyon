@@ -1,4 +1,4 @@
-# Eingebaute Datenbank (ein Pod). Für Hochverfügbarkeit postgres.external nutzen, z. B. mit CloudNativePG
+# Built-in database (one pod). For high availability use postgres.external, e.g. with CloudNativePG
 {{- if not .Values.postgres.external.enabled }}
 apiVersion: apps/v1
 kind: StatefulSet
@@ -71,7 +71,7 @@ spec:
   {{- end }}
   resources: {requests: {storage: {{ .Values.postgres.backup.storage }}}}
 ---
-# Tägliche verschlüsselte Sicherung (AES-256-GCM) mit Rotation, höchstens backup.keep Dateien
+# Daily encrypted backup (AES-256-GCM) with rotation, at most backup.keep files
 apiVersion: batch/v1
 kind: CronJob
 metadata:

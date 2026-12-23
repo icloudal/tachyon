@@ -25,9 +25,11 @@ sign-in.
 
 ## Backups
 
-**Administration › Backups** shows all backups. One is created every night. They are encrypted: without
-`TACHYON_ENCRYPTION_KEYS` nobody can read them, **you neither**. Keep this key in a safe place outside the server, and try
-a restore before you need it.
+**Administration › Backups** shows all backups. One is created every night and copied to your **backup targets**: AWS S3,
+Cloudflare R2 and other S3 storage, Azure, SFTP or a Windows share. A number in the navigation tells you when something failed.
+
+They are encrypted: without `TACHYON_ENCRYPTION_KEYS` nobody can read them, **you neither**. Keep this key in a safe place
+outside the server, and try a restore before you need it. All details: [Backups, retention and logs](../operations/backups.md).
 
 ## Security
 

@@ -156,27 +156,20 @@ sudo k3s kubectl -n tachyon-runs run nettest --rm -it --restart=Never \
 Create a backup first (**Administration › Backups**), then:
 
 ```bash
-sudo KUBECONFIG=/etc/rancher/k3s/k3s.yaml helm upgrade tachyon deploy/helm/tachyon -n tachyon --reuse-values \
+sudo KUBECONFIG=/etc/rancher/k3s/k3s.yaml helm upgrade tachyon deploy/helm/tachyon -n tachyon --reset-then-reuse-values \
   --set image.tag=<version> --set runnerImage.tag=<version>
 ```
 
-The database is migrated automatically. To update k3s, run its install script again.
+`--reset-then-reuse-values` keeps your settings and takes over new defaults of the chart. The database is migrated
+automatically. To update k3s, run its install script again.
 
 ## 11. Backups
 
-Every night Tachyon creates an encrypted backup of the database and keeps the latest 10. Time and number are under
-**Administration › Backups**. Copy the backups to another place regularly, and keep `TACHYON_ENCRYPTION_KEYS` separately.
+Every night Tachyon creates an encrypted backup of the database on this server. Add a **target outside the server** right away,
+for example S3, SFTP or a Windows share: **Administration › Backups › New target**.
 
-**Restore on a new server:** install Tachyon with the same `TACHYON_ENCRYPTION_KEYS`, then:
-
-```bash
-WEB=$(sudo k3s kubectl -n tachyon get pod -l app.kubernetes.io/name=tachyon-web -o jsonpath='{.items[0].metadata.name}')
-sudo k3s kubectl -n tachyon cp <file>.tbk "$WEB":/var/lib/tachyon/backups/
-sudo k3s kubectl -n tachyon exec -it "$WEB" -- python manage.py tachyon_restore <file>.tbk
-sudo k3s kubectl -n tachyon rollout restart deploy/tachyon-web deploy/tachyon-worker deploy/tachyon-beat
-```
-
-The restore replaces all data. Try it once on a test server before you need it.
+[Backups, retention and logs](backups.md) explains what a backup contains, how long everything is kept and how to restore on a
+new server.
 
 ## 12. Next steps
 

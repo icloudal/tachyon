@@ -50,6 +50,14 @@ class BackupInfo:
     version: str
     key_id: str
 
+    @property
+    def reason_label(self) -> str:
+        """Im Kopf der Datei steht der Anlass deutsch, angezeigt wird er in der Sprache der Person"""
+        fixed = {"manuell": _("Manuell"), "automatisch": _("Automatisch")}
+        if self.reason.startswith("vor Wiederherstellung von "):
+            return _("Vor Wiederherstellung von %(name)s") % {"name": self.reason.rpartition(" ")[2]}
+        return fixed.get(self.reason, self.reason)
+
 
 def backup_dir() -> Path:
     raw = getattr(settings, "TACHYON_BACKUP_DIR", "")
@@ -145,6 +153,11 @@ def create(reason: str, user: str | None = None) -> BackupInfo:
         os.fsync(fh.fileno())
     tmp_path.rename(directory / name)
     rotate()
+    from backups.models import BackupStatus
+
+    BackupStatus.objects.update_or_create(
+        pk=1, defaults={"last_ok_at": timezone.now(), "last_error": "", "alerted_at": None}
+    )
     return get(name)
 
 

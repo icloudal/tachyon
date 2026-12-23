@@ -12,3 +12,6 @@ os.environ.setdefault("DB_HOST", "127.0.0.1")
 os.environ.setdefault("TACHYON_ENCRYPTION_KEYS", "k1:" + base64.b64encode(b"\x01" * 32).decode())
 
 from tachyon.settings import *  # noqa: E402,F403
+
+# Die Tests vergleichen mit den deutschen Quelltexten
+FALLBACK_LANGUAGE = "de"

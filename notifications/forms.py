@@ -28,16 +28,20 @@ class ChannelForm(forms.ModelForm):
             "on_start",
             "on_approval",
             "on_alert",
+            "on_backup",
             "language",
             "enabled",
         ]
         widgets = {"recipients": forms.Textarea(attrs={"rows": 3, "spellcheck": "false"})}
 
-    def __init__(self, *args, project, **kwargs):
+    def __init__(self, *args, project, admin=False, **kwargs):
         kwargs.setdefault("label_suffix", "")
         super().__init__(*args, **kwargs)
         self.project = project
         self.order_fields(self.Meta.fields)
+        # Backups betreffen die ganze Installation, darum wählt nur die Administration dieses Ereignis
+        if not admin:
+            del self.fields["on_backup"]
 
     def clean_name(self):
         name = self.cleaned_data["name"].strip()
@@ -69,8 +73,8 @@ class ChannelForm(forms.ModelForm):
                 validate_recipients(data.get("recipients", ""))
             except ValidationError as exc:
                 self.add_error("recipients", exc)
-        events = ("on_failure", "on_drift", "on_success", "on_start", "on_approval", "on_alert")
-        if not any(data.get(e) for e in events):
+        events = ("on_failure", "on_drift", "on_success", "on_start", "on_approval", "on_alert", "on_backup")
+        if not any(data.get(e) for e in events) and not (self.instance.on_backup and "on_backup" not in data):
             raise ValidationError(_("Mindestens ein Ereignis wählen"))
         return data
 

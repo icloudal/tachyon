@@ -43,6 +43,13 @@
       });
     });
   }
+  // Listen, in denen man innen scrollen kann. Diagramme und Verläufe nicht: dort gehören Achse und Legende ins Bild
+  var LISTS = ["fix", "hosts", "recent", "running", "templates", "slow", "drift", "schedules", "approvals", "cards", "projects"];
+  function scrolls(el) {
+    if (document.body.classList.contains("dash-tv")) { return false; }  // am Wandbildschirm scrollt niemand
+    return LISTS.indexOf(el.getAttribute("data-type")) >= 0 || el.classList.contains("is-v-table") || el.classList.contains("is-v-ranking");
+  }
+  function atEnd(body) { body.parentNode.classList.toggle("is-end", body.scrollTop + body.clientHeight >= body.scrollHeight - 2); }
   function fit(el) {
     var body = el.querySelector(".dash-body"), old = el.querySelector(".dash-more");
     if (!body) { return; }
@@ -51,13 +58,21 @@
     if (name) { if (name.scrollWidth > name.clientWidth + 1) { name.title = name.textContent.trim(); } else { name.removeAttribute("title"); } }
     tidy(body);
     if (old) { old.remove(); }
-    el.classList.remove("has-more", "is-all");
+    var top = body.scrollTop;
+    el.classList.remove("has-more", "is-all", "is-scroll");
     var rows = Array.prototype.slice.call(body.querySelectorAll("tbody > tr, ul:not(.chart-legend):not(.donut-legend) > li, ol > li, .tl-row:not(.tl-axis)"));
     rows.forEach(function (r) { r.classList.remove("is-over"); });
     if (rows.length < 2 || window.matchMedia("(max-width: 760px)").matches) { return; }
     var counted = COUNTED.indexOf(el.getAttribute("data-type")) >= 0, note = body.querySelector(".table-note");
     var clear = !note || rows[rows.length - 1].getBoundingClientRect().bottom <= note.getBoundingClientRect().top + 1;
     if (clear && body.scrollHeight <= body.clientHeight + 1) { return; }
+    if (scrolls(el)) {
+      el.classList.add("is-scroll");
+      body.scrollTop = top;
+      if (!body._ends) { body._ends = true; body.addEventListener("scroll", function () { atEnd(body); }, { passive: true }); }
+      atEnd(body);
+      return;
+    }
     // «+3» braucht unten eine eigene Zeile, darum vor dem Messen reservieren
     el.classList.toggle("has-more", counted);
     // Halbieren statt Zeile für Zeile, das spart Layout-Durchläufe
@@ -307,6 +322,15 @@
     var last = Date.now();
     if (!document.querySelector("#dash-grid[data-refresh]") || !window.htmx) { return; }
     document.addEventListener("dash-shown", function () { last = Date.now(); });
+    // Wer in einer Liste gescrollt hat, bleibt nach dem Aktualisieren an derselben Stelle
+    var tops = [];
+    function lists() { return Array.prototype.slice.call(document.querySelectorAll("#dash-grid .dash-body")); }
+    document.body.addEventListener("htmx:beforeSwap", function (e) { if (e.target.id === "dash-grid") { tops = lists().map(function (b) { return b.scrollTop; }); } });
+    document.body.addEventListener("htmx:afterSettle", function () {
+      if (!tops.length) { return; }
+      var was = tops; tops = [];
+      window.requestAnimationFrame(function () { lists().forEach(function (b, i) { if (was[i]) { b.scrollTop = was[i]; atEnd(b); } }); });
+    });
     window.setInterval(function () {
       var grid = document.getElementById("dash-grid"), every = grid ? parseInt(grid.getAttribute("data-refresh") || "0", 10) : 0;
       // Auf dem Wandbildschirm immer aktualisieren, auch wenn das Dashboard es sonst nicht tut
@@ -348,8 +372,14 @@
       e.target.blur(); restart();
     });
     // Der Balken im Tab ist zugleich die Uhr: er läuft gleichmässig durch, und wenn er voll ist, kommt das nächste Dashboard
-    var clock = null;
+    // Das nächste Dashboard wird vorher geladen, damit das Laden die eingestellte Dauer nicht verlängert
+    var clock = null, ahead = null, AHEAD = 4000, FADE = 260, moved = 0;
+    document.addEventListener("pointermove", function () { moved = Date.now(); }, { passive: true });
+    function get(tab) {
+      return fetch(tab.href, { credentials: "same-origin" }).then(function (r) { return r.text().then(function (text) { return { r: r, text: text }; }); });
+    }
     function restart() {
+      ahead = null;
       if (clock) { clock.onfinish = null; clock.cancel(); clock = null; }
       document.querySelectorAll(".slide-bar").forEach(function (old) { old.remove(); });
       var tab = active();
@@ -357,7 +387,7 @@
       var bar = document.createElement("i");
       bar.className = "slide-bar"; bar.appendChild(document.createElement("i"));
       tab.appendChild(bar);
-      clock = bar.firstChild.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: (seconds(tab) || 30) * 1000, fill: "both", easing: "linear" });
+      clock = bar.firstChild.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: (seconds(tab) || 30) * 1000 - FADE, fill: "both", easing: "linear" });
       clock.onfinish = function () { if (playing) { step(1); } };
       hold();
     }
@@ -366,6 +396,11 @@
       if (!clock || clock.playState === "finished") { return; }
       var wait = loading || document.hidden || busy();
       if (wait && clock.playState === "running") { clock.pause(); } else if (!wait && clock.playState === "paused") { clock.play(); }
+      var next = follow(1);
+      if (!wait && !ahead && next && next !== active() && clock.effect.getTiming().duration - clock.currentTime < AHEAD) {
+        ahead = { href: next.href, page: get(next) };
+        ahead.page.catch(function () { /* wird beim Wechsel behandelt */ });
+      }
     }
     function play(on) {
       playing = on;
@@ -385,17 +420,18 @@
     function show(tab) {
       if (loading || !tab) { return; }
       loading = true;
-      fetch(tab.href, { credentials: "same-origin" }).then(function (r) {
+      (ahead && ahead.href === tab.href ? ahead.page : get(tab)).then(function (got) {
+        var r = got.r;
         // Sitzung abgelaufen oder nicht mehr geteilt: die normale Seite zeigt, warum
         if (r.redirected || r.status === 404) { window.location.reload(); }
         if (!r.ok || r.redirected) { throw new Error(String(r.status)); }
-        return r.text();
+        return got.text;
       }).then(function (html) {
         var page = new DOMParser().parseFromString(html, "text/html"), old = document.getElementById("dash-grid");
         // Weicher Übergang: ausblenden, tauschen, einblenden. Wer weniger Bewegung eingestellt hat, sieht nur den Wechsel
         var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (old && !calm) { old.classList.add("is-leaving"); }
-        return new Promise(function (done) { window.setTimeout(function () { done({ page: page, calm: calm }); }, old && !calm ? 260 : 0); });
+        return new Promise(function (done) { window.setTimeout(function () { done({ page: page, calm: calm }); }, old && !calm ? FADE : 0); });
       }).then(function (got) {
         var page = got.page;
         ["dash-tabs", "dash-grid", "dash-head-actions", "dash-pick-box"].forEach(function (id) {
@@ -421,15 +457,20 @@
           loading = false; restart();
         });
     }
-    // Im normalen Fenster wartet die Diashow, solange jemand liest, wählt oder schreibt
+    // Im normalen Fenster wartet die Diashow, solange jemand wählt, schreibt oder die Maus über den Widgets bewegt.
+    // Eine Maus, die dort nur liegt, hält sie nicht an
     function busy() {
       if (document.querySelector("dialog[open], .tab-name, .range-pick[open], .tab-more[open]")) { return true; }
-      return !body.classList.contains("dash-tv") && !!document.querySelector("#dash-grid:hover");
+      return !body.classList.contains("dash-tv") && Date.now() - moved < 3000 && !!document.querySelector("#dash-grid:hover");
     }
-    function step(by) {
+    function follow(by) {
       var all = tabs(), slides = all.filter(function (t) { return seconds(t) > 0; }), i = all.indexOf(active());
       var next = by > 0 ? slides.filter(function (t) { return all.indexOf(t) > i; })[0] || slides[0]
         : slides.filter(function (t) { return all.indexOf(t) < i; }).pop() || slides[slides.length - 1];
+      return next;
+    }
+    function step(by) {
+      var next = follow(by);
       if (next && next !== active()) { show(next); } else { restart(); }
     }
 

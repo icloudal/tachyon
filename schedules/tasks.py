@@ -50,7 +50,7 @@ def tick() -> int:
                     target=str(s.pk),
                     data={"template": s.template.name, "reason": "; ".join(exc.messages)[:300]},
                 )
-                log.warning("Zeitplan %s übersprungen: %s", s.pk, exc.messages)
+                log.warning("Schedule %s skipped: %s", s.pk, exc.messages)
                 run = None
             if run is not None:
                 s.last_run = run

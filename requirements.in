@@ -18,3 +18,6 @@ webauthn>=3.1.0
 packaging>=26.0
 authlib>=1.9.12
 python-ldap>=3.4.8
+boto3>=1.45
+paramiko>=5.1
+smbprotocol>=1.18

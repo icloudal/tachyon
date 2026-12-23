@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 15:13+0100\n"
+"POT-Creation-Date: 2026-12-23 17:45+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: zh_Hans\n"
@@ -174,6 +174,173 @@ msgstr "24 小时"
 msgid "7 Tage"
 msgstr "7 天"
 
+msgid "Geheimnis"
+msgstr "机密"
+
+msgid ""
+"S3 und R2: Secret Access Key. Azure: SAS-URL des Containers mit den Rechten "
+"Lesen, Erstellen, Schreiben, Löschen, Auflisten. SFTP: Passwort oder "
+"privater SSH-Schlüssel. SMB: Passwort. Wird verschlüsselt gespeichert und "
+"nie wieder angezeigt. Beim Bearbeiten leer lassen, um es zu behalten"
+msgstr ""
+"S3 和 R2：Secret Access Key。Azure：容器的 SAS URL，需要读取、创建、写入、删除、列出权限。SFTP：密码或 SSH "
+"私钥。SMB：密码。加密保存，之后不再显示。编辑时留空则保持不变"
+
+msgid ""
+"R2: https://KONTO-ID.r2.cloudflarestorage.com. Sonst die Adresse deines "
+"S3-Speichers"
+msgstr "R2：https://ACCOUNT-ID.r2.cloudflarestorage.com。其他情况填写你的 S3 存储地址"
+
+msgid "AWS: z. B. eu-central-2 (Zürich). R2 und MinIO: leer lassen"
+msgstr "AWS：例如 eu-central-2（苏黎世）。R2 和 MinIO：留空"
+
+msgid "Eigener Ordner für diese Installation. Leer: oberste Ebene"
+msgstr "为此安装使用单独的文件夹。留空：顶层"
+
+msgid ""
+"Ältere werden am Ziel gelöscht. 0: nie löschen, etwa bei unveränderlichem "
+"Speicher"
+msgstr "目标上较旧的会被删除。0：从不删除，例如使用不可变存储时"
+
+msgid ""
+"So viele Monate bleibt zusätzlich das letzte Backup des Monats. 0: keine"
+msgstr "在这么多个月内，另外保留每月最后一个备份。0：不保留"
+
+msgid "Windows-Domäne: DOMÄNE\\benutzer"
+msgstr "Windows 域：DOMAIN\\user"
+
+msgid "Leer: 22 für SFTP, 445 für SMB"
+msgstr "留空：SFTP 为 22，SMB 为 445"
+
+msgid ""
+"Leer: wird beim Speichern vom Server geholt. Vergleiche danach den "
+"Fingerprint"
+msgstr "留空：保存时从服务器获取。之后请核对指纹"
+
+msgid "Nur nötig, wenn der Speicher ein Zertifikat einer internen CA hat"
+msgstr "仅当存储使用内部 CA 的证书时需要"
+
+msgid "Ungültiger Ordner"
+msgstr "文件夹无效"
+
+msgid "Die Adresse muss mit https:// beginnen"
+msgstr "地址必须以 https:// 开头"
+
+msgid "Nur Server und Port, z. B. https://s3.example.com:9000"
+msgstr "只填服务器和端口，例如 https://s3.example.com:9000"
+
+msgid "Nur Name oder IP-Adresse des Servers"
+msgstr "只填服务器的名称或 IP 地址"
+
+msgid "Kein gültiger SSH-Host-Key"
+msgstr "不是有效的 SSH 主机密钥"
+
+msgid "Pflichtfeld"
+msgstr "必填字段"
+
+msgid "Bitte das Geheimnis eingeben"
+msgstr "请输入密文"
+
+msgid "S3-kompatibel (MinIO, Wasabi, Backblaze B2 …)"
+msgstr "S3 兼容（MinIO、Wasabi、Backblaze B2 …）"
+
+msgid "SFTP (Linux-Server, NAS, Storage Box)"
+msgstr "SFTP（Linux 服务器、NAS、Storage Box）"
+
+msgid "SMB (Windows-Freigabe, NAS)"
+msgstr "SMB（Windows 共享、NAS）"
+
+msgid "Art"
+msgstr "类型"
+
+msgid "Endpunkt"
+msgstr "端点"
+
+msgid "Region"
+msgstr "区域"
+
+msgid "Bucket"
+msgstr "存储桶"
+
+msgid "Access Key ID"
+msgstr "Access Key ID"
+
+msgid "Server"
+msgstr "服务器"
+
+msgid "Port"
+msgstr "端口"
+
+msgctxt "SMB"
+msgid "Freigabe"
+msgstr "共享"
+
+msgid "Benutzer"
+msgstr "用户"
+
+msgid "Ordner"
+msgstr "文件夹"
+
+msgid "SSH-Host-Key"
+msgstr "SSH 主机密钥"
+
+msgid "CA-Zertifikat (PEM)"
+msgstr "CA 证书（PEM）"
+
+msgid "Anzahl aufbewahrter Backups"
+msgstr "保留的备份数量"
+
+msgid "Zusätzlich monatliche Backups"
+msgstr "额外的每月备份"
+
+msgid "Die Datei kam unvollständig an"
+msgstr "文件传输不完整"
+
+msgid "Löschen ist am Ziel nicht erlaubt, alte Backups bleiben dort liegen"
+msgstr "目标不允许删除，旧备份会保留在那里"
+
+#, python-format
+msgid "Backup nicht auf «%(name)s» kopiert"
+msgstr "备份未复制到“%(name)s”"
+
+msgid "Automatisches Backup fehlgeschlagen"
+msgstr "自动备份失败"
+
+msgid "Ungültiger Backup-Name"
+msgstr "备份名称无效"
+
+msgid "SAS-URL wie https://KONTO.blob.core.windows.net/CONTAINER?sv=…"
+msgstr "SAS URL，形如 https://ACCOUNT.blob.core.windows.net/CONTAINER?sv=…"
+
+msgid "Schlüssel mit Passphrase werden nicht unterstützt"
+msgstr "不支持带密码短语的密钥"
+
+msgid "Privater SSH-Schlüssel nicht lesbar"
+msgstr "无法读取 SSH 私钥"
+
+msgid "Kein SSH-Host-Key hinterlegt"
+msgstr "未保存 SSH 主机密钥"
+
+msgid "Der SSH-Host-Key des Servers hat sich geändert, Verbindung abgebrochen"
+msgstr "服务器的 SSH 主机密钥已更改，连接已中止"
+
+#, python-format
+msgid "Server nicht erreichbar: %(err)s"
+msgstr "无法连接服务器：%(err)s"
+
+msgid "Anmeldung abgelehnt: Benutzer, Passwort oder Schlüssel stimmt nicht"
+msgstr "登录被拒绝：用户、密码或密钥不正确"
+
+msgid "Manuell"
+msgstr "手动"
+
+msgid "Automatisch"
+msgstr "自动"
+
+#, python-format
+msgid "Vor Wiederherstellung von %(name)s"
+msgstr "恢复 %(name)s 之前"
+
 msgid "Kein Backup-Ordner konfiguriert (TACHYON_BACKUP_DIR)"
 msgstr "未配置备份目录（TACHYON_BACKUP_DIR）"
 
@@ -200,9 +367,6 @@ msgstr "不是 Tachyon 备份文件"
 msgid "Backup-Kopf ungültig"
 msgstr "备份文件头无效"
 
-msgid "Ungültiger Backup-Name"
-msgstr "备份名称无效"
-
 msgid "Backup nicht gefunden"
 msgstr "未找到备份"
 
@@ -212,6 +376,14 @@ msgstr "备份已损坏或使用了其他密钥创建"
 #, python-format
 msgid "Backup %(name)s erstellt"
 msgstr "已创建备份 %(name)s"
+
+#, python-format
+msgid "Auf «%(name)s» kopiert"
+msgstr "已复制到“%(name)s”"
+
+#, python-format
+msgid "Nicht auf «%(name)s» kopiert: %(err)s"
+msgstr "未复制到“%(name)s”：%(err)s"
 
 #, python-format
 msgid "Backup %(name)s gelöscht"
@@ -227,6 +399,25 @@ msgstr "输入「%(word)s」以确认"
 #, python-format
 msgid "Backup %(name)s wiederhergestellt. Bitte neu anmelden"
 msgstr "已恢复备份 %(name)s。请重新登录"
+
+#, python-format
+msgid "Verbindung zu «%(name)s» fehlgeschlagen: %(err)s"
+msgstr "连接“%(name)s”失败：%(err)s"
+
+#, python-format
+msgid "Verbindung zu «%(name)s» funktioniert"
+msgstr "与“%(name)s”的连接正常"
+
+#, python-format
+msgid "SSH-Host-Key gespeichert, bitte mit dem Server vergleichen: %(fp)s"
+msgstr "已保存 SSH 主机密钥，请与服务器核对：%(fp)s"
+
+msgid "Noch keine Backups"
+msgstr "暂无备份"
+
+#, python-format
+msgid "Backup %(name)s geholt"
+msgstr "已取回备份 %(name)s"
 
 msgid "z.B. sicherheit, windows"
 msgstr "例如 security, windows"
@@ -413,9 +604,6 @@ msgstr "%(n)s：未知字段 %(f)s"
 msgid "%(n)s: nur Platzhalter der Form {{ feld }}"
 msgstr "%(n)s：只允许 {{ 字段 }} 形式的占位符"
 
-msgid "Geheimnis"
-msgstr "机密"
-
 msgid ""
 "Wird verschlüsselt gespeichert und nie wieder angezeigt. Beim Bearbeiten "
 "leer lassen, um es zu behalten"
@@ -432,9 +620,6 @@ msgstr "该名称在此项目中已被使用"
 
 msgid "Bei einem externen Tresor bleibt dieses Feld leer"
 msgstr "使用外部保管库时请留空此字段"
-
-msgid "Bitte das Geheimnis eingeben"
-msgstr "请输入密文"
 
 msgid "Ungültiger Wert"
 msgstr "无效的值"
@@ -454,9 +639,6 @@ msgstr "当有凭据使用该类型时，字段不能在机密与公开之间切
 
 msgid "Beim Bearbeiten leer lassen, um den Wert zu behalten"
 msgstr "编辑时留空即保留原值"
-
-msgid "Pflichtfeld"
-msgstr "必填字段"
 
 msgid "Kein gültiger privater SSH-Key"
 msgstr "不是有效的 SSH 私钥"
@@ -542,9 +724,6 @@ msgstr "字段（YAML）"
 
 msgid "Injektoren (YAML)"
 msgstr "注入器（YAML）"
-
-msgid "Art"
-msgstr "类型"
 
 msgid "SSH-Benutzer"
 msgstr "SSH 用户"
@@ -921,9 +1100,6 @@ msgstr "星期"
 
 msgid "Stunde"
 msgstr "小时"
-
-msgid "Automatisch"
-msgstr "自动"
 
 msgid "Nur mit Fehlern"
 msgstr "仅有错误的"
@@ -1842,6 +2018,9 @@ msgstr "需要审批"
 msgid "Alarm ausgelöst"
 msgstr "告警"
 
+msgid "Backup fehlgeschlagen"
+msgstr "备份失败"
+
 #, python-format
 msgid "Job #%(n)s %(name)s fehlgeschlagen"
 msgstr "作业 #%(n)s %(name)s 失败"
@@ -2386,11 +2565,11 @@ msgstr "（副本）"
 msgid " (Kopie %(n)s)"
 msgstr "（副本 %(n)s）"
 
+msgid "Steht in Adressen und API-Aufrufen. Lässt sich später nicht ändern"
+msgstr "用于地址和 API 调用，之后无法更改"
+
 msgid "Benutzer wählen"
 msgstr "选择用户"
-
-msgid "Benutzer"
-msgstr "用户"
 
 msgid "Benutzer nicht gefunden"
 msgstr "未找到用户"
@@ -3088,9 +3267,6 @@ msgstr "请填写 Role ID"
 msgid "Für Azure Key Vault nötig"
 msgstr "Azure Key Vault 必填"
 
-msgid "Die Adresse muss mit https:// beginnen"
-msgstr "地址必须以 https:// 开头"
-
 msgid "Ungültige Adresse"
 msgstr "无效的地址"
 
@@ -3207,12 +3383,6 @@ msgid ""
 "ausgeschaltet."
 msgstr "用于电子邮件通知。未设置服务器时，电子邮件渠道关闭。"
 
-msgid "Server"
-msgstr "服务器"
-
-msgid "Port"
-msgstr "端口"
-
 msgid "Leer: 587, bei SSL 465"
 msgstr "留空：587，SSL 时为 465"
 
@@ -3277,9 +3447,6 @@ msgstr "URL"
 
 msgid "StartTLS (bei ldap://)"
 msgstr "StartTLS（使用 ldap:// 时）"
-
-msgid "CA-Zertifikat (PEM)"
-msgstr "CA 证书（PEM）"
 
 msgid "Nur nötig, wenn die interne CA nicht im System bekannt ist"
 msgstr "仅当系统不认识内部 CA 时需要"
@@ -3354,9 +3521,6 @@ msgstr "备份时间"
 
 msgid "Zeitzone von Tachyon. Das Backup startet spätestens 15 Minuten danach"
 msgstr "Tachyon 的时区。备份最迟在 15 分钟后开始"
-
-msgid "Anzahl aufbewahrter Backups"
-msgstr "保留的备份数量"
 
 msgid "1 bis 10; ältere werden gelöscht"
 msgstr "1 到 10；较旧的会被删除"
@@ -3903,6 +4067,60 @@ msgstr "已关闭"
 msgid "Ändern ist nur bis %(m)s Minuten nach der Anmeldung möglich."
 msgstr "只能在登录后 %(m)s 分钟内修改。"
 
+msgid "Backup-Ziele"
+msgstr "备份目标"
+
+msgid ""
+"Jedes Backup wird zusätzlich an diese Orte kopiert, verschlüsselt wie auf "
+"dem Server. Ist ein Ziel nicht erreichbar, versucht Tachyon es alle 15 "
+"Minuten wieder. Meldungen: im Projekt unter Benachrichtigungen das Ereignis "
+"«Backup fehlgeschlagen» wählen"
+msgstr ""
+"每个备份还会复制到这些位置，加密方式与服务器上相同。如果目标无法访问，Tachyon 每 15 "
+"分钟重试一次。通知：在项目的“通知”中选择事件“备份失败”"
+
+msgid "Neues Ziel"
+msgstr "新建目标"
+
+msgid "Ort"
+msgstr "位置"
+
+msgid "Letzte Kopie"
+msgstr "上次复制"
+
+msgid "Hinweis"
+msgstr "提示"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Noch keine"
+msgstr "暂无"
+
+msgid "Verbindung testen"
+msgstr "测试连接"
+
+msgid "Neustes Backup jetzt kopieren"
+msgstr "立即复制最新备份"
+
+msgid "Backups am Ziel"
+msgstr "目标上的备份"
+
+msgid "Backups am Ziel ansehen und zurückholen"
+msgstr "查看并取回目标上的备份"
+
+#, python-format
+msgid "Ziel «%(name)s» entfernen? Die Backups dort bleiben erhalten"
+msgstr "移除目标“%(name)s”？那里的备份会保留"
+
+msgid "Löschen"
+msgstr "删除"
+
+msgid ""
+"Alle Backups liegen nur auf diesem Server. Mit einem Ziel wie S3, SFTP oder "
+"SMB überstehen sie auch seinen Ausfall"
+msgstr "所有备份只在这台服务器上。设置 S3、SFTP 或 SMB 等目标后，即使服务器故障，备份也不会丢失"
+
 msgid "Gespeicherte Backups"
 msgstr "已保存的备份"
 
@@ -3946,15 +4164,6 @@ msgstr "恢复"
 msgid "Backup %(name)s endgültig löschen?"
 msgstr "永久删除备份 %(name)s？"
 
-msgid "Löschen"
-msgstr "删除"
-
-msgid "Noch keine Backups"
-msgstr "暂无备份"
-
-msgid "Ordner"
-msgstr "文件夹"
-
 msgid "Backup wiederherstellen"
 msgstr "恢复备份"
 
@@ -3974,6 +4183,26 @@ msgstr "输入 <span class=\"mono\">%(confirm_word)s</span> 以确认"
 
 msgid "Wird wiederhergestellt …"
 msgstr "正在恢复 …"
+
+msgid "Backup-Ziel"
+msgstr "备份目标"
+
+msgid "Gespeicherter Host-Key"
+msgstr "已保存的主机密钥"
+
+msgid "Speichern und Verbindung testen"
+msgstr "保存并测试连接"
+
+msgid ""
+"Ein geholtes Backup liegt danach unter «Gespeicherte Backups» und lässt sich"
+" dort wiederherstellen. Nötig ist derselbe TACHYON_ENCRYPTION_KEYS"
+msgstr "取回的备份会出现在“已保存的备份”中，可在那里恢复。需要相同的 TACHYON_ENCRYPTION_KEYS"
+
+msgid "Auf dem Server"
+msgstr "在服务器上"
+
+msgid "Zurückholen"
+msgstr "取回"
 
 msgid "Navigation minimieren oder erweitern (Strg+B)"
 msgstr "折叠或展开导航（Ctrl+B）"
@@ -4415,9 +4644,6 @@ msgid ""
 "Job-Templates, deren letzter abgeschlossener Job im Zeitraum fehlgeschlagen "
 "ist, neueste zuerst"
 msgstr "时间范围内最后一次已完成作业失败的作业模板，按时间从新到旧"
-
-msgid "Daten als CSV herunterladen"
-msgstr "将数据下载为 CSV"
 
 msgid "Widget einstellen"
 msgstr "组件设置"
@@ -5588,9 +5814,6 @@ msgstr "新建仓库"
 msgid "Inhalt und Struktur"
 msgstr "内容和结构"
 
-msgid "Verbindung testen"
-msgstr "测试连接"
-
 #, python-format
 msgid "Repository «%(name)s» löschen?"
 msgstr "删除仓库「%(name)s」？"
@@ -6149,9 +6372,6 @@ msgstr "外部保管库（HashiCorp Vault、OpenBao、Azure Key Vault）。凭�
 msgid "Neuer Secret-Store"
 msgstr "新建机密存储"
 
-msgid "OK"
-msgstr "OK"
-
 msgid "Anmeldung prüfen"
 msgstr "测试认证"
 
@@ -6263,6 +6483,33 @@ msgstr "浏览器已阻止通知。请在网站设置中允许"
 
 msgid "Hosts der Gruppe anzeigen"
 msgstr "显示该组的主机"
+
+msgid "Kalender öffnen"
+msgstr "打开日历"
+
+msgid "Uhrzeit wählen"
+msgstr "选择时间"
+
+msgid "Voriger Monat"
+msgstr "上个月"
+
+msgid "Nächster Monat"
+msgstr "下个月"
+
+msgid "TT.MM.JJJJ"
+msgstr "DD.MM.YYYY"
+
+msgid "Bitte ein gültiges Datum eingeben"
+msgstr "请输入有效日期"
+
+msgid "Bitte eine gültige Uhrzeit eingeben"
+msgstr "请输入有效时间"
+
+msgid "Leeren"
+msgstr "清除"
+
+msgid "Minute"
+msgstr "分钟"
 
 msgid "Wechseln"
 msgstr "切换"
@@ -6437,8 +6684,11 @@ msgstr "轮播：依次显示仪表板"
 msgid "Vollbild für einen Wandbildschirm (Esc beendet)"
 msgstr "用于墙面显示的全屏（Esc 退出）"
 
-msgid "Dashboard als Datei herunterladen (JSON)"
-msgstr "将仪表板下载为文件（JSON）"
+msgid "Daten aller Diagramme (CSV)"
+msgstr "所有图表的数据 (CSV)"
+
+msgid "Aufbau zum Weitergeben (JSON)"
+msgstr "用于分享的布局 (JSON)"
 
 msgid "Anpassen"
 msgstr "自定义"
@@ -6852,6 +7102,11 @@ msgstr "资源"
 msgid "%(n)s Schwachstelle"
 msgid_plural "%(n)s Schwachstellen"
 msgstr[0] "%(n)s 个漏洞"
+
+#, python-format
+msgid "%(n)s Problem mit Backups"
+msgid_plural "%(n)s Probleme mit Backups"
+msgstr[0] "%(n)s 个备份问题"
 
 msgid "Angeheftet"
 msgstr "已置顶"

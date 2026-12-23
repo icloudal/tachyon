@@ -15,12 +15,12 @@ add others under **Administration › Settings** (`notifyAllowedHosts`).
 
 | Kind | URL | Payload |
 |---|---|---|
-| Microsoft Teams | Teams workflow «Post to a channel when a webhook request is received» | Adaptive Card |
+| Microsoft Teams | Teams workflow "Post to a channel when a webhook request is received" | Adaptive Card |
 | Slack | Incoming webhook (`hooks.slack.com`) | `text` and `attachments` |
 | Mattermost | Incoming webhook; add your Mattermost domain to the allowed hosts | same as Slack |
 | Own webhook | Any https endpoint on an allowed host, e.g. a SIEM or ticket system | JSON, see below |
 
-Own webhooks receive `{"source": "tachyon", "event": "failed|success|drift|start|approval|test", "title", "text",
+Own webhooks receive `{"source": "tachyon", "event": "failed|success|drift|start|approval|alert|backup|test", "title", "text",
 "url", "facts": {…}}` plus `run` (`id`, `project`, `template`, `status`, `mode`, `hosts`) or `workflow_run`
 (`id`, `project`, `workflow`).
 
@@ -29,7 +29,7 @@ For e-mail, add the SMTP server. Store the password in the secret first:
 ```bash
 sudo k3s kubectl -n tachyon patch secret tachyon-secrets --type merge \
   -p '{"stringData":{"TACHYON_SMTP_PASSWORD":"<password>"}}'
-sudo KUBECONFIG=/etc/rancher/k3s/k3s.yaml helm upgrade tachyon deploy/helm/tachyon -n tachyon --reuse-values \
+sudo KUBECONFIG=/etc/rancher/k3s/k3s.yaml helm upgrade tachyon deploy/helm/tachyon -n tachyon --reset-then-reuse-values \
   --set smtp.host=smtp.example.org --set smtp.port=587 --set smtp.security=starttls \
   --set smtp.from=tachyon@example.org --set smtp.user=tachyon@example.org --set smtp.passwordFromSecret=true
 ```
@@ -51,7 +51,7 @@ Tachyon supports one OIDC provider. The redirect URI to register at the provider
 ```bash
 sudo k3s kubectl -n tachyon patch secret tachyon-secrets --type merge \
   -p '{"stringData":{"TACHYON_OIDC_CLIENT_SECRET":"<client-secret>"}}'
-sudo KUBECONFIG=/etc/rancher/k3s/k3s.yaml helm upgrade tachyon deploy/helm/tachyon -n tachyon --reuse-values \
+sudo KUBECONFIG=/etc/rancher/k3s/k3s.yaml helm upgrade tachyon deploy/helm/tachyon -n tachyon --reset-then-reuse-values \
   --set oidc.issuer=https://login.microsoftonline.com/<tenant-id>/v2.0 --set oidc.clientId=<client-id> \
   --set oidc.name="Microsoft Entra ID" --set oidc.createUsers=true --set oidc.allowedDomains=example.org
 ```
@@ -73,7 +73,7 @@ sudo k3s kubectl -n tachyon patch secret tachyon-secrets --type merge \
   -p '{"stringData":{"TACHYON_LDAP_BIND_PASSWORD":"<service-account-password>"}}'
 # Only if the domain controllers use an internal CA:
 sudo k3s kubectl -n tachyon create configmap ldap-ca --from-file=ca.crt=/path/to/internal-ca.crt
-sudo KUBECONFIG=/etc/rancher/k3s/k3s.yaml helm upgrade tachyon deploy/helm/tachyon -n tachyon --reuse-values \
+sudo KUBECONFIG=/etc/rancher/k3s/k3s.yaml helm upgrade tachyon deploy/helm/tachyon -n tachyon --reset-then-reuse-values \
   --set ldap.url=ldaps://dc1.example.org --set ldap.type=ad \
   --set ldap.bindDn="CN=svc-tachyon,OU=Service,DC=example,DC=org" \
   --set ldap.userBase="OU=Users,DC=example,DC=org" \
@@ -158,7 +158,7 @@ A push or a merged merge/pull request starts a job template or a workflow. Creat
 
 ## Provisioning callback
 
-A new host can fetch its configuration itself. On the job template page, **Provisioning callback › Enable** shows
+A new host can fetch its configuration itself. On the job template page, **Provisioning callback › Switch on callback** shows
 a URL and a key once (only a hash is stored). The host calls:
 
 ```bash
@@ -255,6 +255,8 @@ scrape_configs:
 | `tachyon_jobs_finished_total{project,status}` | counter | finished jobs (success, failed, error, canceled) |
 | `tachyon_job_duration_seconds_sum/_count{project}` | counter | runtime of finished jobs, for averages |
 | `tachyon_approvals_waiting` | gauge | workflow steps waiting for approval |
+| `tachyon_backup_last_success_seconds`, `tachyon_backup_ok` | gauge | time of the last backup, 0 if the last automatic one failed |
+| `tachyon_backup_copy_last_success_seconds{target}`, `tachyon_backup_copy_ok{target}` | gauge | the same for every backup target |
 | `tachyon_info{version}` | gauge | running version |
 
 Example alert: `increase(tachyon_jobs_finished_total{status="failed"}[1h]) > 3`.

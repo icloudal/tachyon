@@ -38,8 +38,8 @@ python manage.py migrate
   `scripts/check_button_contrast.py` against a running server. Both need Playwright.
 - **Security before convenience.** No secrets in the database in plain text, in logs or in the repository. Do not
   switch off Ansible's safety features (for example host key checking). Never mount the Docker socket.
-- **Language.** Code identifiers are English, comments are German. UI texts are written in German as source
-  language and wrapped for translation (`{% translate %}` in templates, `gettext` in Python). UI texts end without
+- **Language.** Documentation, scripts and everything below `deploy/` are English. In the application code, identifiers
+  are English and comments are German. UI texts are written in German as source language and wrapped for translation (`{% translate %}` in templates, `gettext` in Python). UI texts end without
   a period (a test checks this).
 - **Translations.** After changing texts run
   `python manage.py makemessages -l en -l es -l fr -l it -l pt_BR -l zh_Hans -l ja --no-location --ignore=.venv --ignore=tests`,

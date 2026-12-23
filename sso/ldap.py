@@ -146,7 +146,7 @@ def user_for_entry(info: dict):
     try:
         UnicodeUsernameValidator()(username)
     except ValidationError:
-        log.warning("LDAP-Benutzername ungültig: %r", username)
+        log.warning("Invalid LDAP user name: %r", username)
         return None
     with transaction.atomic():
         ident = (
@@ -157,7 +157,7 @@ def user_for_entry(info: dict):
         )
         if ident is None:
             if User.objects.filter(username__iexact=username).exists():
-                log.warning("LDAP-Login %s abgelehnt: lokales Konto mit gleichem Namen", username)
+                log.warning("LDAP sign-in of %s refused: a local account has the same name", username)
                 return None
             user = User(username=username, email=info["email"][:254], display_name=info["name"][:150])
             user.set_unusable_password()
@@ -180,7 +180,7 @@ class LdapBackend(ModelBackend):
             if info is None or not check_password(info["dn"], password):
                 return None
         except LdapUnavailable as exc:
-            log.error("LDAP nicht erreichbar: %s", exc)
+            log.error("LDAP not reachable: %s", exc)
             return None
         user = user_for_entry(info)
         if user is None or not self.user_can_authenticate(user):

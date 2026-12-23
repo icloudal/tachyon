@@ -84,12 +84,13 @@ def _project_sections(app, url, ctx, alert_page) -> list[tuple]:
     ]
 
 
-def _admin_items(app, alerts) -> list[dict]:
+def _admin_items(app, alerts, backups) -> list[dict]:
     hint = ngettext("%(n)s Schwachstelle", "%(n)s Schwachstellen", alerts) % {"n": alerts}
+    backup_hint = ngettext("%(n)s Problem mit Backups", "%(n)s Probleme mit Backups", backups) % {"n": backups}
     return [
         _item("accounts:user_list", pgettext("Mehrzahl", "Benutzer"), "users", app == "accounts"),
         _item("teams:list", _("Teams"), "users", app == "teams"),
-        _item("backups:list", _("Backups"), "archive", app == "backups"),
+        _item("backups:list", _("Backups"), "archive", app == "backups", badge=backups, hint=backup_hint),
         _item("credtypes:list", _("Credential-Typen"), "key", app == "credtypes"),
         _item("runnerprofiles:list", _("Runner-Profile"), "server", app == "runnerprofiles"),
         _item("secretstores:list", _("Secret-Stores"), "lock", app == "secretstores"),
@@ -114,7 +115,13 @@ def build(request, ctx) -> list[dict]:
     if ctx.get("current_project"):
         sections += _project_sections(app, url, ctx, alert_page)
     if request.user.is_superuser:
-        sections.append(("admin", _("Administration"), _admin_items(app, ctx.get("components_alert") or 0)))
+        sections.append(
+            (
+                "admin",
+                _("Administration"),
+                _admin_items(app, ctx.get("components_alert") or 0, ctx.get("backups_alert") or 0),
+            )
+        )
     account = [
         _item("mfa:setup", _("Sicherheit"), "key", app == "mfa"),
         _item("api:tokens", _("API-Tokens"), "plug", app == "api"),

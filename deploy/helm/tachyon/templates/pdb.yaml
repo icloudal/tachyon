@@ -1,4 +1,4 @@
-# Bei Updates und Wartung bleibt immer mindestens eine Kopie erreichbar
+# During updates and maintenance at least one copy stays available
 {{- if gt (int .Values.web.replicas) 1 }}
 apiVersion: policy/v1
 kind: PodDisruptionBudget

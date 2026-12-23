@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 15:13+0100\n"
+"POT-Creation-Date: 2026-12-23 17:45+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: fr\n"
@@ -179,6 +179,185 @@ msgstr "24 h"
 msgid "7 Tage"
 msgstr "7 jours"
 
+msgid "Geheimnis"
+msgstr "Secret"
+
+msgid ""
+"S3 und R2: Secret Access Key. Azure: SAS-URL des Containers mit den Rechten "
+"Lesen, Erstellen, Schreiben, Löschen, Auflisten. SFTP: Passwort oder "
+"privater SSH-Schlüssel. SMB: Passwort. Wird verschlüsselt gespeichert und "
+"nie wieder angezeigt. Beim Bearbeiten leer lassen, um es zu behalten"
+msgstr ""
+"S3 et R2 : Secret Access Key. Azure : URL SAS du conteneur avec les droits "
+"Lire, Créer, Écrire, Supprimer, Lister. SFTP : mot de passe ou clé SSH "
+"privée. SMB : mot de passe. Enregistré chiffré et plus jamais affiché. "
+"Laisser vide lors de la modification pour le conserver"
+
+msgid ""
+"R2: https://KONTO-ID.r2.cloudflarestorage.com. Sonst die Adresse deines "
+"S3-Speichers"
+msgstr ""
+"R2 : https://ID-COMPTE.r2.cloudflarestorage.com. Sinon l'adresse de votre "
+"stockage S3"
+
+msgid "AWS: z. B. eu-central-2 (Zürich). R2 und MinIO: leer lassen"
+msgstr "AWS : p. ex. eu-central-2 (Zurich). R2 et MinIO : laisser vide"
+
+msgid "Eigener Ordner für diese Installation. Leer: oberste Ebene"
+msgstr "Dossier propre à cette installation. Vide : niveau supérieur"
+
+msgid ""
+"Ältere werden am Ziel gelöscht. 0: nie löschen, etwa bei unveränderlichem "
+"Speicher"
+msgstr ""
+"Les plus anciennes sont supprimées sur la cible. 0 : ne jamais supprimer, p."
+" ex. avec un stockage immuable"
+
+msgid ""
+"So viele Monate bleibt zusätzlich das letzte Backup des Monats. 0: keine"
+msgstr ""
+"Pendant ce nombre de mois, la dernière sauvegarde du mois est aussi "
+"conservée. 0 : aucune"
+
+msgid "Windows-Domäne: DOMÄNE\\benutzer"
+msgstr "Domaine Windows : DOMAINE\\utilisateur"
+
+msgid "Leer: 22 für SFTP, 445 für SMB"
+msgstr "Vide : 22 pour SFTP, 445 pour SMB"
+
+msgid ""
+"Leer: wird beim Speichern vom Server geholt. Vergleiche danach den "
+"Fingerprint"
+msgstr ""
+"Vide : récupérée du serveur à l'enregistrement. Comparez ensuite l'empreinte"
+
+msgid "Nur nötig, wenn der Speicher ein Zertifikat einer internen CA hat"
+msgstr ""
+"Nécessaire uniquement si le stockage utilise un certificat d'une CA interne"
+
+msgid "Ungültiger Ordner"
+msgstr "Dossier non valide"
+
+msgid "Die Adresse muss mit https:// beginnen"
+msgstr "L'adresse doit commencer par https://"
+
+msgid "Nur Server und Port, z. B. https://s3.example.com:9000"
+msgstr "Uniquement serveur et port, p. ex. https://s3.example.com:9000"
+
+msgid "Nur Name oder IP-Adresse des Servers"
+msgstr "Uniquement le nom ou l'adresse IP du serveur"
+
+msgid "Kein gültiger SSH-Host-Key"
+msgstr "Clé d'hôte SSH non valide"
+
+msgid "Pflichtfeld"
+msgstr "Champ obligatoire"
+
+msgid "Bitte das Geheimnis eingeben"
+msgstr "Veuillez saisir le secret"
+
+msgid "S3-kompatibel (MinIO, Wasabi, Backblaze B2 …)"
+msgstr "Compatible S3 (MinIO, Wasabi, Backblaze B2 …)"
+
+msgid "SFTP (Linux-Server, NAS, Storage Box)"
+msgstr "SFTP (serveur Linux, NAS, Storage Box)"
+
+msgid "SMB (Windows-Freigabe, NAS)"
+msgstr "SMB (partage Windows, NAS)"
+
+msgid "Art"
+msgstr "Type"
+
+msgid "Endpunkt"
+msgstr "Point de terminaison"
+
+msgid "Region"
+msgstr "Région"
+
+msgid "Bucket"
+msgstr "Bucket"
+
+msgid "Access Key ID"
+msgstr "Access Key ID"
+
+msgid "Server"
+msgstr "Serveur"
+
+msgid "Port"
+msgstr "Port"
+
+msgctxt "SMB"
+msgid "Freigabe"
+msgstr "Partage"
+
+msgid "Benutzer"
+msgstr "Utilisateur"
+
+msgid "Ordner"
+msgstr "Dossier"
+
+msgid "SSH-Host-Key"
+msgstr "Clé d'hôte SSH"
+
+msgid "CA-Zertifikat (PEM)"
+msgstr "Certificat de l'AC (PEM)"
+
+msgid "Anzahl aufbewahrter Backups"
+msgstr "Nombre de sauvegardes conservées"
+
+msgid "Zusätzlich monatliche Backups"
+msgstr "Sauvegardes mensuelles supplémentaires"
+
+msgid "Die Datei kam unvollständig an"
+msgstr "Le fichier est arrivé incomplet"
+
+msgid "Löschen ist am Ziel nicht erlaubt, alte Backups bleiben dort liegen"
+msgstr ""
+"La suppression n'est pas autorisée sur la cible, les anciennes sauvegardes y"
+" restent"
+
+#, python-format
+msgid "Backup nicht auf «%(name)s» kopiert"
+msgstr "Sauvegarde non copiée sur « %(name)s »"
+
+msgid "Automatisches Backup fehlgeschlagen"
+msgstr "Échec de la sauvegarde automatique"
+
+msgid "Ungültiger Backup-Name"
+msgstr "Nom de sauvegarde invalide"
+
+msgid "SAS-URL wie https://KONTO.blob.core.windows.net/CONTAINER?sv=…"
+msgstr "URL SAS comme https://COMPTE.blob.core.windows.net/CONTENEUR?sv=…"
+
+msgid "Schlüssel mit Passphrase werden nicht unterstützt"
+msgstr "Les clés avec phrase secrète ne sont pas prises en charge"
+
+msgid "Privater SSH-Schlüssel nicht lesbar"
+msgstr "Clé SSH privée illisible"
+
+msgid "Kein SSH-Host-Key hinterlegt"
+msgstr "Aucune clé d'hôte SSH enregistrée"
+
+msgid "Der SSH-Host-Key des Servers hat sich geändert, Verbindung abgebrochen"
+msgstr "La clé d'hôte SSH du serveur a changé, connexion interrompue"
+
+#, python-format
+msgid "Server nicht erreichbar: %(err)s"
+msgstr "Serveur injoignable : %(err)s"
+
+msgid "Anmeldung abgelehnt: Benutzer, Passwort oder Schlüssel stimmt nicht"
+msgstr "Connexion refusée : utilisateur, mot de passe ou clé incorrect"
+
+msgid "Manuell"
+msgstr "Manuel"
+
+msgid "Automatisch"
+msgstr "Automatique"
+
+#, python-format
+msgid "Vor Wiederherstellung von %(name)s"
+msgstr "Avant la restauration de %(name)s"
+
 msgid "Kein Backup-Ordner konfiguriert (TACHYON_BACKUP_DIR)"
 msgstr "Aucun dossier de sauvegarde configuré (TACHYON_BACKUP_DIR)"
 
@@ -207,9 +386,6 @@ msgstr "Ce n'est pas un fichier de sauvegarde Tachyon"
 msgid "Backup-Kopf ungültig"
 msgstr "En-tête de sauvegarde invalide"
 
-msgid "Ungültiger Backup-Name"
-msgstr "Nom de sauvegarde invalide"
-
 msgid "Backup nicht gefunden"
 msgstr "Sauvegarde introuvable"
 
@@ -219,6 +395,14 @@ msgstr "Sauvegarde endommagée ou créée avec une autre clé"
 #, python-format
 msgid "Backup %(name)s erstellt"
 msgstr "Sauvegarde %(name)s créée"
+
+#, python-format
+msgid "Auf «%(name)s» kopiert"
+msgstr "Copié sur « %(name)s »"
+
+#, python-format
+msgid "Nicht auf «%(name)s» kopiert: %(err)s"
+msgstr "Pas copié sur « %(name)s » : %(err)s"
 
 #, python-format
 msgid "Backup %(name)s gelöscht"
@@ -234,6 +418,26 @@ msgstr "Saisissez «%(word)s» pour confirmer"
 #, python-format
 msgid "Backup %(name)s wiederhergestellt. Bitte neu anmelden"
 msgstr "Sauvegarde %(name)s restaurée. Veuillez vous reconnecter"
+
+#, python-format
+msgid "Verbindung zu «%(name)s» fehlgeschlagen: %(err)s"
+msgstr "Échec de la connexion à « %(name)s » : %(err)s"
+
+#, python-format
+msgid "Verbindung zu «%(name)s» funktioniert"
+msgstr "La connexion à « %(name)s » fonctionne"
+
+#, python-format
+msgid "SSH-Host-Key gespeichert, bitte mit dem Server vergleichen: %(fp)s"
+msgstr ""
+"Clé d'hôte SSH enregistrée, veuillez la comparer avec le serveur : %(fp)s"
+
+msgid "Noch keine Backups"
+msgstr "Pas encore de sauvegarde"
+
+#, python-format
+msgid "Backup %(name)s geholt"
+msgstr "Sauvegarde %(name)s récupérée"
 
 msgid "z.B. sicherheit, windows"
 msgstr "p. ex. sécurité, windows"
@@ -422,9 +626,6 @@ msgstr "%(n)s : champ inconnu %(f)s"
 msgid "%(n)s: nur Platzhalter der Form {{ feld }}"
 msgstr "%(n)s : uniquement des espaces réservés de la forme {{ champ }}"
 
-msgid "Geheimnis"
-msgstr "Secret"
-
 msgid ""
 "Wird verschlüsselt gespeichert und nie wieder angezeigt. Beim Bearbeiten "
 "leer lassen, um es zu behalten"
@@ -443,9 +644,6 @@ msgstr "Ce nom est déjà utilisé dans ce projet"
 
 msgid "Bei einem externen Tresor bleibt dieses Feld leer"
 msgstr "Avec un coffre externe, laissez ce champ vide"
-
-msgid "Bitte das Geheimnis eingeben"
-msgstr "Veuillez saisir le secret"
 
 msgid "Ungültiger Wert"
 msgstr "Valeur non valide"
@@ -469,9 +667,6 @@ msgstr ""
 
 msgid "Beim Bearbeiten leer lassen, um den Wert zu behalten"
 msgstr "Laisser vide lors de la modification pour conserver la valeur"
-
-msgid "Pflichtfeld"
-msgstr "Champ obligatoire"
 
 msgid "Kein gültiger privater SSH-Key"
 msgstr "Clé SSH privée invalide"
@@ -562,9 +757,6 @@ msgstr "Champs (YAML)"
 
 msgid "Injektoren (YAML)"
 msgstr "Injecteurs (YAML)"
-
-msgid "Art"
-msgstr "Type"
 
 msgid "SSH-Benutzer"
 msgstr "Utilisateur SSH"
@@ -947,9 +1139,6 @@ msgstr "Jour"
 
 msgid "Stunde"
 msgstr "Heure"
-
-msgid "Automatisch"
-msgstr "Automatique"
 
 msgid "Nur mit Fehlern"
 msgstr "Avec erreurs uniquement"
@@ -1904,6 +2093,9 @@ msgstr "Approbation requise"
 msgid "Alarm ausgelöst"
 msgstr "Alerte"
 
+msgid "Backup fehlgeschlagen"
+msgstr "Échec de la sauvegarde"
+
 #, python-format
 msgid "Job #%(n)s %(name)s fehlgeschlagen"
 msgstr "Job #%(n)s %(name)s échoué"
@@ -2500,11 +2692,13 @@ msgstr " (copie)"
 msgid " (Kopie %(n)s)"
 msgstr " (copie %(n)s)"
 
+msgid "Steht in Adressen und API-Aufrufen. Lässt sich später nicht ändern"
+msgstr ""
+"Fait partie des adresses et des appels d'API. Ne peut plus être modifié "
+"ensuite"
+
 msgid "Benutzer wählen"
 msgstr "Choisir un utilisateur"
-
-msgid "Benutzer"
-msgstr "Utilisateur"
 
 msgid "Benutzer nicht gefunden"
 msgstr "Utilisateur introuvable"
@@ -3243,9 +3437,6 @@ msgstr "Indiquez le role ID"
 msgid "Für Azure Key Vault nötig"
 msgstr "Nécessaire pour Azure Key Vault"
 
-msgid "Die Adresse muss mit https:// beginnen"
-msgstr "L'adresse doit commencer par https://"
-
 msgid "Ungültige Adresse"
 msgstr "Adresse invalide"
 
@@ -3367,12 +3558,6 @@ msgstr ""
 "Pour les notifications par e-mail. Sans serveur, les canaux e-mail sont "
 "désactivés."
 
-msgid "Server"
-msgstr "Serveur"
-
-msgid "Port"
-msgstr "Port"
-
 msgid "Leer: 587, bei SSL 465"
 msgstr "Vide : 587, avec SSL 465"
 
@@ -3439,9 +3624,6 @@ msgstr "URL"
 
 msgid "StartTLS (bei ldap://)"
 msgstr "StartTLS (avec ldap://)"
-
-msgid "CA-Zertifikat (PEM)"
-msgstr "Certificat de l'AC (PEM)"
 
 msgid "Nur nötig, wenn die interne CA nicht im System bekannt ist"
 msgstr "Nécessaire uniquement si l'AC interne n'est pas connue du système"
@@ -3521,9 +3703,6 @@ msgstr "Heure de la sauvegarde"
 msgid "Zeitzone von Tachyon. Das Backup startet spätestens 15 Minuten danach"
 msgstr ""
 "Fuseau horaire de Tachyon. La sauvegarde démarre au plus 15 minutes après"
-
-msgid "Anzahl aufbewahrter Backups"
-msgstr "Nombre de sauvegardes conservées"
 
 msgid "1 bis 10; ältere werden gelöscht"
 msgstr "1 à 10 ; les plus anciennes sont supprimées"
@@ -4173,6 +4352,66 @@ msgstr ""
 "Les modifications ne sont possibles que jusqu'à %(m)s minutes après la "
 "connexion."
 
+msgid "Backup-Ziele"
+msgstr "Cibles de sauvegarde"
+
+msgid ""
+"Jedes Backup wird zusätzlich an diese Orte kopiert, verschlüsselt wie auf "
+"dem Server. Ist ein Ziel nicht erreichbar, versucht Tachyon es alle 15 "
+"Minuten wieder. Meldungen: im Projekt unter Benachrichtigungen das Ereignis "
+"«Backup fehlgeschlagen» wählen"
+msgstr ""
+"Chaque sauvegarde est aussi copiée à ces endroits, chiffrée comme sur le "
+"serveur. Si une cible est injoignable, Tachyon réessaie toutes les 15 "
+"minutes. Messages : choisir l'événement « Échec de la sauvegarde » dans le "
+"projet, sous Notifications"
+
+msgid "Neues Ziel"
+msgstr "Nouvelle cible"
+
+msgid "Ort"
+msgstr "Emplacement"
+
+msgid "Letzte Kopie"
+msgstr "Dernière copie"
+
+msgid "Hinweis"
+msgstr "Remarque"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Noch keine"
+msgstr "Aucune pour l'instant"
+
+msgid "Verbindung testen"
+msgstr "Tester la connexion"
+
+msgid "Neustes Backup jetzt kopieren"
+msgstr "Copier la dernière sauvegarde maintenant"
+
+msgid "Backups am Ziel"
+msgstr "Sauvegardes sur la cible"
+
+msgid "Backups am Ziel ansehen und zurückholen"
+msgstr "Voir et récupérer les sauvegardes de la cible"
+
+#, python-format
+msgid "Ziel «%(name)s» entfernen? Die Backups dort bleiben erhalten"
+msgstr ""
+"Retirer la cible « %(name)s » ? Les sauvegardes qui s'y trouvent sont "
+"conservées"
+
+msgid "Löschen"
+msgstr "Supprimer"
+
+msgid ""
+"Alle Backups liegen nur auf diesem Server. Mit einem Ziel wie S3, SFTP oder "
+"SMB überstehen sie auch seinen Ausfall"
+msgstr ""
+"Toutes les sauvegardes sont uniquement sur ce serveur. Avec une cible comme "
+"S3, SFTP ou SMB, elles survivent aussi à sa perte"
+
 msgid "Gespeicherte Backups"
 msgstr "Sauvegardes enregistrées"
 
@@ -4218,15 +4457,6 @@ msgstr "Restaurer"
 msgid "Backup %(name)s endgültig löschen?"
 msgstr "Supprimer définitivement la sauvegarde %(name)s ?"
 
-msgid "Löschen"
-msgstr "Supprimer"
-
-msgid "Noch keine Backups"
-msgstr "Pas encore de sauvegarde"
-
-msgid "Ordner"
-msgstr "Dossier"
-
 msgid "Backup wiederherstellen"
 msgstr "Restaurer la sauvegarde"
 
@@ -4249,6 +4479,28 @@ msgstr "Saisissez <span class=\"mono\">%(confirm_word)s</span> pour confirmer"
 
 msgid "Wird wiederhergestellt …"
 msgstr "Restauration …"
+
+msgid "Backup-Ziel"
+msgstr "Cible de sauvegarde"
+
+msgid "Gespeicherter Host-Key"
+msgstr "Clé d'hôte enregistrée"
+
+msgid "Speichern und Verbindung testen"
+msgstr "Enregistrer et tester la connexion"
+
+msgid ""
+"Ein geholtes Backup liegt danach unter «Gespeicherte Backups» und lässt sich"
+" dort wiederherstellen. Nötig ist derselbe TACHYON_ENCRYPTION_KEYS"
+msgstr ""
+"Une sauvegarde récupérée apparaît sous « Sauvegardes enregistrées » et peut "
+"y être restaurée. Le même TACHYON_ENCRYPTION_KEYS est nécessaire"
+
+msgid "Auf dem Server"
+msgstr "Sur le serveur"
+
+msgid "Zurückholen"
+msgstr "Récupérer"
 
 msgid "Navigation minimieren oder erweitern (Strg+B)"
 msgstr "Réduire ou développer la navigation (Ctrl+B)"
@@ -4716,9 +4968,6 @@ msgid ""
 msgstr ""
 "Modèles de job dont le dernier job terminé de la période a échoué, les plus "
 "récents d'abord"
-
-msgid "Daten als CSV herunterladen"
-msgstr "Télécharger les données en CSV"
 
 msgid "Widget einstellen"
 msgstr "Réglages du widget"
@@ -6013,9 +6262,6 @@ msgstr "Nouveau dépôt"
 msgid "Inhalt und Struktur"
 msgstr "Contenu et structure"
 
-msgid "Verbindung testen"
-msgstr "Tester la connexion"
-
 #, python-format
 msgid "Repository «%(name)s» löschen?"
 msgstr "Supprimer le dépôt « %(name)s » ?"
@@ -6629,9 +6875,6 @@ msgstr ""
 msgid "Neuer Secret-Store"
 msgstr "Nouveau coffre de secrets"
 
-msgid "OK"
-msgstr "OK"
-
 msgid "Anmeldung prüfen"
 msgstr "Tester l'authentification"
 
@@ -6755,6 +6998,33 @@ msgstr ""
 
 msgid "Hosts der Gruppe anzeigen"
 msgstr "Afficher les hôtes du groupe"
+
+msgid "Kalender öffnen"
+msgstr "Ouvrir le calendrier"
+
+msgid "Uhrzeit wählen"
+msgstr "Choisir l'heure"
+
+msgid "Voriger Monat"
+msgstr "Mois précédent"
+
+msgid "Nächster Monat"
+msgstr "Mois suivant"
+
+msgid "TT.MM.JJJJ"
+msgstr "JJ.MM.AAAA"
+
+msgid "Bitte ein gültiges Datum eingeben"
+msgstr "Veuillez saisir une date valide"
+
+msgid "Bitte eine gültige Uhrzeit eingeben"
+msgstr "Veuillez saisir une heure valide"
+
+msgid "Leeren"
+msgstr "Effacer"
+
+msgid "Minute"
+msgstr "Minute"
 
 msgid "Wechseln"
 msgstr "Changer"
@@ -6943,8 +7213,11 @@ msgstr "Diaporama: afficher les tableaux de bord l’un après l’autre"
 msgid "Vollbild für einen Wandbildschirm (Esc beendet)"
 msgstr "Plein écran pour un écran mural (Échap pour quitter)"
 
-msgid "Dashboard als Datei herunterladen (JSON)"
-msgstr "Télécharger le tableau de bord (JSON)"
+msgid "Daten aller Diagramme (CSV)"
+msgstr "Données de tous les graphiques (CSV)"
+
+msgid "Aufbau zum Weitergeben (JSON)"
+msgstr "Disposition à transmettre (JSON)"
 
 msgid "Anpassen"
 msgstr "Personnaliser"
@@ -7406,6 +7679,12 @@ msgid "%(n)s Schwachstelle"
 msgid_plural "%(n)s Schwachstellen"
 msgstr[0] "%(n)s vulnérabilité"
 msgstr[1] "%(n)s vulnérabilités"
+
+#, python-format
+msgid "%(n)s Problem mit Backups"
+msgid_plural "%(n)s Probleme mit Backups"
+msgstr[0] "%(n)s problème avec les sauvegardes"
+msgstr[1] "%(n)s problèmes avec les sauvegardes"
 
 msgid "Angeheftet"
 msgstr "Épinglé"

@@ -18,7 +18,7 @@ data:
   TACHYON_RUNNER_CACHE_CLAIM: tachyon-runner-cache
   {{- end }}
   TACHYON_GIT_ALLOWED_HOSTS: {{ .Values.gitAllowedHosts | quote }}
-  # Backups macht der CronJob tachyon-backup, nicht Celery Beat
+  # Backups are made by the CronJob tachyon-backup, not by Celery beat
   TACHYON_BEAT_BACKUP: "false"
   TACHYON_BACKUP_KEEP: {{ .Values.postgres.backup.keep | quote }}
   TACHYON_BASE_URL: {{ printf "https://%s" .Values.host | quote }}

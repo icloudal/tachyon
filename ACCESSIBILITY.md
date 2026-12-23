@@ -22,7 +22,7 @@ We want everybody to be able to use it.
 
 - Job output of Ansible and stored names are shown as entered, not translated.
 - Tested in Chrome and Firefox, not in Safari and not with a real screen reader yet.
-- Some cells of charts are small; the same numbers are available as CSV.
+- Some cells of charts are small; the numbers of a dashboard are available as CSV.
 - There has been no independent audit against WCAG 2.2.
 
 ## Feedback

@@ -99,7 +99,9 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
+# Sprache der Quelltexte. Wer keine der Sprachen spricht (Browser, API), bekommt FALLBACK_LANGUAGE
 LANGUAGE_CODE = "de"
+FALLBACK_LANGUAGE = "en"
 # Deutsch ist die Ausgangssprache, die anderen kommen aus locale/<code>/LC_MESSAGES/django.po
 LANGUAGES = [
     ("de", "Deutsch"),
@@ -148,6 +150,8 @@ LOGGING = {
     "formatters": {"plain": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"}},
     "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "plain"}},
     "root": {"handlers": ["console"], "level": "INFO"},
+    # Diese Bibliotheken melden jeden Verbindungsschritt. Fehler zeigt Tachyon selbst, als kurze Meldung am Ziel
+    "loggers": {n: {"level": "CRITICAL"} for n in ("paramiko", "smbprotocol", "smbclient", "spnego", "botocore")},
 }
 if globals().get("TACHYON_LOG_DIR"):
     os.makedirs(TACHYON_LOG_DIR, mode=0o700, exist_ok=True)  # noqa: F821 (aus config.load)

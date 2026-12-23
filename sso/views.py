@@ -38,7 +38,7 @@ def oidc_login(request):
     try:
         return oidc.client().authorize_redirect(request, request.build_absolute_uri(reverse("sso:oidc_callback")))
     except Exception as exc:  # noqa: BLE001 (Anbieter nicht erreichbar, Metadaten ungültig)
-        log.warning("OIDC-Anmeldung nicht möglich: %s", exc)
+        log.warning("OIDC sign-in not possible: %s", exc)
         return _fail(request, _("Der Anmeldedienst ist nicht erreichbar"), detail=f"{type(exc).__name__}: {exc}")
 
 
@@ -59,7 +59,7 @@ def oidc_callback(request):
     except oidc.OidcError as exc:
         return _fail(request, str(exc))
     except Exception as exc:  # noqa: BLE001 (ungültiger State, Signatur, Nonce oder Netzwerkfehler)
-        log.warning("OIDC-Rückmeldung abgelehnt: %s", exc)
+        log.warning("OIDC response refused: %s", exc)
         return _fail(request, _("Anmeldung fehlgeschlagen"), detail=f"{type(exc).__name__}: {exc}")
     next_url = request.session.pop(NEXT, "")
     login(request, user, backend="django.contrib.auth.backends.ModelBackend")

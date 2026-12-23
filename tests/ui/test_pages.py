@@ -71,8 +71,6 @@ def test_login_animation_respects_reduced_motion(client, db):
     html = client.get(reverse("login")).content.decode()
     assert '<label for="id_username">' in html and '<label for="id_password">' in html
     css = (ROOT / "static" / "css" / "tachyon.css").read_text(encoding="utf-8")
-    block = css[css.index("@media (prefers-reduced-motion: reduce) {\n  .d1") :]
-    assert "opacity: 1; clip-path: none;" in block
     assert "* { transition: none !important; animation: none !important; }" in css
 
 

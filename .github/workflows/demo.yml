@@ -1,5 +1,5 @@
-# Live-Demo auf GitHub Pages: App mit Beispieldaten starten, Seiten speichern, veröffentlichen. Bei jedem Push und jeden
-# Montag, damit die Daten in den Diagrammen aktuell bleiben. Einmalig: Settings > Pages > Source: GitHub Actions
+# Live demo on GitHub Pages: start the app with sample data, save the pages, publish. On every push and every Monday,
+# so that the dates in the charts stay current. Once: Settings > Pages > Source: GitHub Actions
 name: Live demo
 
 on:

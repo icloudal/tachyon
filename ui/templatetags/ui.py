@@ -88,16 +88,6 @@ def line_class(text: str) -> str:
     return "l-text"
 
 
-STATUS_PILL = {
-    "queued": "pill-wait",
-    "running": "pill-run",
-    "success": "pill-ok",
-    "failed": "pill-fail",
-    "canceled": "",
-    "error": "pill-fail",
-}
-
-
 STATUS_ICON = {
     "queued": ("clock", "wait"),
     "running": ("", "run"),
@@ -169,11 +159,6 @@ def ago(value) -> str:
         return _("vor %(n)s Std.") % {"n": seconds // 3600}
     days = seconds // 86400
     return ngettext("vor %(n)s Tag", "vor %(n)s Tagen", days) % {"n": days}
-
-
-@register.filter
-def status_pill(status: str) -> str:
-    return STATUS_PILL.get(status, "")
 
 
 @register.filter

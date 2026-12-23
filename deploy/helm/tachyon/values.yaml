@@ -1,6 +1,6 @@
-# Tachyon – Einstellungen für die Installation auf k3s (oder anderem Kubernetes)
+# Tachyon: settings for the installation on k3s (or another Kubernetes)
 
-# Adresse, unter der das Team Tachyon erreicht
+# Address at which the team reaches Tachyon
 host: tachyon.example.com
 
 image:
@@ -11,118 +11,118 @@ runnerImage:
   repository: registry.example.com/tachyon-runner
   tag: "0.1.0"
 
-# Name des Secrets mit DJANGO_SECRET_KEY, DB_PASSWORD und TACHYON_ENCRYPTION_KEYS.
-# Wird bewusst nicht vom Chart erzeugt, damit keine Geheimnisse in values-Dateien oder im Helm-Verlauf landen
+# Name of the secret with DJANGO_SECRET_KEY, DB_PASSWORD and TACHYON_ENCRYPTION_KEYS.
+# The chart does not create it on purpose, so that no secrets end up in values files or in the Helm history
 existingSecret: tachyon-secrets
 
 tls:
   enabled: true
   clusterIssuer: letsencrypt
-  # Eigenen ClusterIssuer für Let's Encrypt anlegen (braucht cert-manager)
+  # Create a ClusterIssuer for Let's Encrypt (needs cert-manager)
   createIssuer: true
   email: ""
 
-# Nur diese Git-Hosts erlauben, z. B. "gitlab.firma.ch,dev.azure.com" (leer = alle)
+# Allow only these Git hosts, e.g. "gitlab.example.com,dev.azure.com" (empty = all)
 gitAllowedHosts: ""
 
-# E-Mail für Benachrichtigungen (leer = nur Microsoft Teams). Das Passwort kommt als
-# TACHYON_SMTP_PASSWORD aus existingSecret, wenn smtp.passwordFromSecret true ist
+# E-mail for notifications (empty = off). The password comes as
+# TACHYON_SMTP_PASSWORD from existingSecret if smtp.passwordFromSecret is true
 smtp:
   host: ""
   port: 587
-  # starttls, ssl oder none (none nur mit host localhost)
+  # starttls, ssl or none (none only with host localhost)
   security: starttls
   from: ""
   user: ""
   passwordFromSecret: false
 
-# Anmeldung über OpenID Connect (Entra ID, Keycloak, GitLab). Leerer issuer = aus.
-# Das Client-Secret kommt als TACHYON_OIDC_CLIENT_SECRET aus existingSecret
+# Sign-in with OpenID Connect (Entra ID, Keycloak, GitLab). Empty issuer = off.
+# The client secret comes as TACHYON_OIDC_CLIENT_SECRET from existingSecret
 oidc:
   issuer: ""
   clientId: ""
-  # Beschriftung des Knopfs, z. B. "Microsoft Entra ID"
+  # Text of the button, e.g. "Microsoft Entra ID"
   name: ""
   usernameClaim: preferred_username
-  # Konten beim ersten Login anlegen (sonst nur bereits verknüpfte Identitäten)
+  # Create accounts at the first sign-in (otherwise only linked identities)
   createUsers: false
-  # z. B. "firma.ch" (leer = alle Domains des Anbieters)
+  # e.g. "example.com" (empty = all domains of the provider)
   allowedDomains: ""
 
-# Anmeldung gegen LDAP oder Active Directory, danach mit Tachyon-MFA. Leere url = aus.
-# Das Passwort des Dienstkontos kommt als TACHYON_LDAP_BIND_PASSWORD aus existingSecret
+# Sign-in with LDAP or Active Directory, then the second factor of Tachyon. Empty url = off.
+# The password of the service account comes as TACHYON_LDAP_BIND_PASSWORD from existingSecret
 ldap:
-  # ldaps://dc1.firma.ch (Port 636) oder ldap://… mit STARTTLS
+  # ldaps://dc1.example.com (port 636) or ldap://… with STARTTLS
   url: ""
-  # ad oder generic (OpenLDAP, 389 DS, FreeIPA)
+  # ad or generic (OpenLDAP, 389 DS, FreeIPA)
   type: ad
   bindDn: ""
   userBase: ""
-  # leer = Standard je nach type, Platzhalter {username}
+  # empty = default for the type, placeholder {username}
   userFilter: ""
-  # Nur Mitglieder dieser Gruppe (DN), bei AD auch verschachtelt
+  # Only members of this group (DN), with AD also nested ones
   requiredGroup: ""
-  # Name eines ConfigMaps mit der CA (Schlüssel ca.crt), leer = System-CAs
+  # Name of a ConfigMap with the CA (key ca.crt), empty = CAs of the system
   caConfigMap: ""
 
-# Externe Secrets (Vault/OpenBao): ConfigMap mit eigener CA (Schlüssel ca.crt), leer = System-CAs
+# External secrets (Vault/OpenBao): ConfigMap with your own CA (key ca.crt), empty = CAs of the system
 secretStores:
   caConfigMap: ""
 
-# Erlaubte Module für Ad-hoc-Befehle, durch Komma getrennt (leer = Standardliste von Tachyon)
+# Modules allowed for ad hoc commands, comma-separated (empty = default list of Tachyon)
 adhocModules: ""
 
-# Ziele für Teams-Webhooks (Domain und Subdomains)
+# Targets for notification webhooks (domain and subdomains)
 notifyAllowedHosts: "logic.azure.com,api.powerplatform.com,hooks.slack.com"
 
 runs:
   namespace: tachyon-runs
-  # Gleichzeitige Läufe; bei 4 GB RAM auf dem Server 1 lassen
+  # Jobs at the same time; leave it at 1 on a server with 4 GB of memory
   maxParallel: 1
   cpuLimit: "1"
   memoryLimit: 1Gi
-  # Ziel-Ports der Läufe: SSH, HTTPS (auch Azure), WinRM, Proxmox-API (8006, dynamische Inventories)
+  # Target ports of jobs: SSH, HTTPS (also Azure), WinRM, Proxmox API (8006, dynamic inventories)
   egressPorts: [22, 443, 5985, 5986, 8006]
-  # Cache für requirements.yml (Collections, Rollen): einmal installieren, danach geprüft wiederverwenden.
-  # Wie lange, steht unter Administration › Einstellungen (Standard 24 Stunden)
+  # Cache for requirements.yml (collections, roles): installed once, then checked and used again.
+  # The duration is set under Administration › Settings (default 24 hours)
   requirementsCache:
     enabled: true
     storage: 5Gi
-    # ReadWriteMany nötig, wenn Job-Pods auf mehreren Knoten laufen (z. B. storageClass longhorn)
+    # ReadWriteMany is needed if job pods run on several nodes (e.g. storageClass longhorn)
     accessMode: ReadWriteOnce
     storageClass: ""
 
-# Netze von k3s (Standardwerte); Läufe dürfen diese Netze nicht erreichen
+# Networks of k3s (defaults); jobs must not reach these networks
 cluster:
   podCidr: 10.42.0.0/16
   serviceCidr: 10.43.0.0/16
 
 web:
-  # 2 oder 3 für unterbrechungsfreie Updates; ab 2 legt das Chart ein PodDisruptionBudget an
+  # 2 or 3 for updates without interruption; from 2 on, the chart adds a PodDisruptionBudget
   replicas: 1
-  # true: Kopien auf verschiedene Knoten verteilen (nur mit ReadWriteMany-Speicher für Backups, z. B. Longhorn)
+  # true: spread copies across nodes (only with ReadWriteMany storage for backups, e.g. Longhorn)
   spread: false
   resources:
     requests: {cpu: 100m, memory: 256Mi}
     limits: {cpu: "1", memory: 512Mi}
 
 worker:
-  # Mehr Kopien = mehr Jobs gleichzeitig (je runs.maxParallel pro Kopie)
+  # More copies = more jobs at the same time (runs.maxParallel per copy)
   replicas: 1
-  # Zeit, laufende Jobs bei einem Update zu Ende zu führen
+  # Time to finish running jobs during an update
   terminationGracePeriodSeconds: 3600
   resources:
     requests: {cpu: 50m, memory: 192Mi}
     limits: {cpu: 500m, memory: 384Mi}
 
-# Zeitpläne, immer genau eine Kopie
+# Schedules, always exactly one copy
 beat:
   resources:
     requests: {cpu: 10m, memory: 96Mi}
     limits: {cpu: 200m, memory: 192Mi}
 
 postgres:
-  # Eigene, hochverfügbare Datenbank statt des eingebauten Pods, z. B. CloudNativePG (Service <name>-rw)
+  # Your own highly available database instead of the built-in pod, e.g. CloudNativePG (service <name>-rw)
   external:
     enabled: false
     host: ""
@@ -135,12 +135,12 @@ postgres:
     limits: {cpu: "1", memory: 512Mi}
   backup:
     enabled: true
-    # Prüft alle 15 Minuten; die Uhrzeit des Backups stellt man im Browser ein (Einstellungen › Backups)
+    # Checks every 15 minutes; the time of the backup is set in the browser (Administration › Backups)
     schedule: "*/15 * * * *"
-    # Anzahl Backups (1 bis 10), ältere werden gelöscht
+    # Number of backups (1 to 10), older ones are deleted
     keep: 10
     storage: 10Gi
-    # ReadWriteMany nötig, wenn Web-Kopien auf mehreren Knoten laufen (z. B. storageClass longhorn)
+    # ReadWriteMany is needed if web copies run on several nodes (e.g. storageClass longhorn)
     accessMode: ReadWriteOnce
     storageClass: ""
 

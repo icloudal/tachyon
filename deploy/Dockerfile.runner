@@ -1,7 +1,7 @@
-# Tachyon Runner: führt genau einen Ansible-Lauf aus (ein Pod pro Lauf)
+# Tachyon runner: runs exactly one Ansible job (one pod per job)
 
-# Git LFS selbst gebaut: das Paket in Debian 13 (3.6.1) hat bekannte Lücken, ein präpariertes Repository kann damit Befehle
-# ausführen (CVE-2026-105802, CVE-2026-105803, behoben in 3.8.1). Fester Commit, Abhängigkeiten prüft Go über go.sum
+# Own build of Git LFS: the package in Debian 13 (3.6.1) has known vulnerabilities, a crafted repository can run commands
+# (CVE-2026-105802, CVE-2026-105803, fixed in 3.8.1). Pinned commit, Go checks the dependencies with go.sum
 FROM golang:1.27-trixie AS lfs
 ARG LFS_COMMIT=a662a6dbfedf706cfa9fc7a5b7bcc7ba2e2c8a65
 RUN git init -q /src && cd /src \
@@ -20,8 +20,8 @@ COPY --from=lfs /git-lfs /usr/local/bin/git-lfs
 WORKDIR /opt/tachyon
 COPY requirements-runner.txt .
 RUN pip install --require-hashes -r requirements-runner.txt
-# Dynamische Inventories: Collections systemweit, dazu die Python-Pakete, die azure.azcollection selbst vorgibt.
-# Ohne Azure (WITH_AZURE=false) ist das Image rund 800 MB kleiner, dann gehen nur Proxmox und statische Inventories.
+# Dynamic inventories: collections for the whole system and the Python packages that azure.azcollection asks for.
+# Without Azure (WITH_AZURE=false) the image is about 800 MB smaller, then only Proxmox and static inventories work.
 ARG WITH_AZURE=true
 COPY deploy/runner-collections.yml /tmp/runner-collections.yml
 RUN ansible-galaxy collection install -r /tmp/runner-collections.yml -p /usr/share/ansible/collections \
