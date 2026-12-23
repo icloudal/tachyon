@@ -1,9 +1,18 @@
-# Hält die verwendeten GitHub Actions und Basis-Images aktuell (Pull Requests einmal pro Woche)
+# Hält GitHub Actions, Basis-Images und Python-Pakete aktuell (Pull Requests einmal pro Woche)
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: {interval: weekly}
+    groups:
+      actions: {patterns: ["*"]}
   - package-ecosystem: docker
     directory: /deploy
     schedule: {interval: weekly}
+  - package-ecosystem: pip
+    directory: /
+    schedule: {interval: weekly}
+    groups:
+      python:
+        patterns: ["*"]
+        update-types: [minor, patch]

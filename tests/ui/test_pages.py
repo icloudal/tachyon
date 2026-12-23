@@ -129,3 +129,9 @@ def test_icon_buttons_labelled_with_tooltip_and_delete_confirmed(client, django_
     html = client.get("/projekte/p/vorlagen/").content.decode()
     assert ">Check-Mode<" not in html and ">Apply<" not in html
     assert 'aria-label="Check-Mode"' in html and 'aria-label="Apply"' in html
+
+
+@pytest.mark.django_db
+def test_help_links_the_user_guide(client, django_user_model):
+    client.force_login(django_user_model.objects.create_user(username="hilfe", password="x"))
+    assert "docs/guide/README.md" in client.get("/hilfe").content.decode()

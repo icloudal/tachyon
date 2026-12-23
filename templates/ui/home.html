@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% load ui i18n static %}
 {% block title %}{% if board %}{{ board.name }}{% else %}{% translate "Dashboards" %}{% endif %}{% endblock %}
-{% block scripts %}<script src="{% static 'js/dashboard.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% static 'js/dashboard.js' %}" defer blocking="render"></script>{% endblock %}
 {% block content %}
 <div class="page-head dash-head">
   <div class="page-title">{% if editing %}<a class="crumb" href="{% if board %}{% url 'dashboards:show' board.pk %}{% else %}{% url 'home' %}{% endif %}">{% translate "Dashboards" %}</a><span class="sep">›</span><h1>{% if board %}{{ board.name }}{% else %}{% translate "Neues Dashboard" %}{% endif %}</h1>{% else %}<h1>{% translate "Dashboards" %}</h1>{% endif %}</div>
@@ -41,7 +41,7 @@
     <h2 id="onb-title">{% translate "Erste Schritte" %}{% if onboarding.project %} <span class="muted onb-project">{% blocktranslate with name=onboarding.project.name %}im Projekt {{ name }}{% endblocktranslate %}</span>{% endif %}</h2>
     <div class="onb-head-right">
       <span class="muted">{% blocktranslate with done=onboarding.done total=onboarding.total %}{{ done }} von {{ total }} erledigt{% endblocktranslate %}</span>
-      <a class="btn btn-small" href="{% url 'help' %}">{% icon "info" %}{% translate "Wie hängt alles zusammen?" %}</a>
+      <a class="btn btn-small" href="{% url 'help' %}">{% icon "info" %}{% translate "Überblick" %}</a>
       <form method="post" action="{% url 'onboarding_hide' %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-icon" aria-label="{% translate "Ausblenden" %}" data-tip="{% translate "Ausblenden" %}">{% icon "x" %}</button></form>
     </div>
   </div>
@@ -63,6 +63,6 @@
 {% endif %}
 {% endif %}
 {% if project_count or onboarding or editing %}
-<div id="dash-grid" class="dash-grid col-{{ color }}{% if editing %} is-editing{% endif %}"{% if not editing %} data-refresh="{{ board.refresh|default:0 }}" hx-get="{{ request.get_full_path }}" hx-trigger="dash-refresh" hx-select="#dash-grid" hx-swap="outerHTML"{% endif %}>{% for w in widgets %}{% include "dashboards/_widget.html" %}{% empty %}<p class="empty dash-empty">{% translate "Noch keine Widgets" %}</p>{% endfor %}</div>
+<div id="dash-grid" class="dash-grid col-{{ color }}{% if editing %} is-editing{% endif %}"{% if editing %} data-colors="{{ auto_colors }}"{% endif %}{% if not editing %} data-refresh="{{ board.refresh|default:0 }}" hx-get="{{ request.get_full_path }}" hx-trigger="dash-refresh" hx-select="#dash-grid" hx-swap="outerHTML"{% endif %}>{% for w in widgets %}{% include "dashboards/_widget.html" %}{% empty %}<p class="empty dash-empty">{% translate "Noch keine Widgets" %}</p>{% endfor %}</div>
 {% endif %}
 {% endblock %}

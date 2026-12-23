@@ -15,7 +15,7 @@
   <table class="table">
     <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Beschreibung" %}</th><th>{% translate "Playbook / Rolle" %}</th><th>{% translate "Inventory" %}</th><th>{% translate "Limit" %}</th><th class="c nowrap">{% translate "Aktion" %}</th></tr></thead>
     <tbody>{% for t in templates %}<tr>
-      <td data-sort="{{ t.name }}"><b>{{ t.name }}</b>{% if t.labels %}<span class="label-chips">{% for l in t.label_list %}<span class="label-chip">{{ l }}</span>{% endfor %}</span>{% endif %}</td><td class="desc">{{ t.description|default:"" }}</td>
+      <td data-sort="{{ t.name }}">{% if may_edit %}<a class="row-link" href="{% url 'playbooks:edit' project.slug t.pk %}">{% endif %}<b>{{ t.name }}</b>{% if may_edit %}</a>{% endif %}{% if t.labels %}<span class="label-chips">{% for l in t.label_list %}<span class="label-chip">{{ l }}</span>{% endfor %}</span>{% endif %}</td><td class="desc">{{ t.description|default:"" }}</td>
       <td class="mono">{{ t.repository.name }}: {{ t.target_label }}</td><td>{{ t.inventory.name }}</td><td class="mono muted">{{ t.limit|default:_("alle") }}</td>
       <td class="c nowrap"><div class="row-actions">
         {% include "playbooks/_run_buttons.html" %}

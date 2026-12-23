@@ -6,8 +6,9 @@ import pytest
 from django.core.exceptions import ValidationError
 from django.urls import reverse
 
+from dashboards.catalog import standard
 from dashboards.models import Dashboard, HomeDashboard
-from dashboards.widgets import CATALOG, MAX_WIDGETS, STANDARD, clean_layout
+from dashboards.widgets import CATALOG, MAX_WIDGETS, clean_layout
 from projects.models import Membership, Project, Role
 from runs.models import Run
 from tests.runs.conftest import PW, make_user, project  # noqa: F401
@@ -37,13 +38,13 @@ def test_clean_layout_limits_and_defaults():
         )
     )
     assert out[0] == {
-        "type": "recent", "w": 12, "h": 3, "title": "x" * 80, "project": 7, "text": "", "period": "", "opts": {},
+        "type": "recent", "w": 24, "h": 6, "x": None, "y": None, "title": "x" * 80, "project": 7, "text": "", "period": "", "opts": {},
     }  # fmt: skip
     assert out[1]["w"] == 4 and out[1]["h"] == CATALOG["note"].h and len(out[1]["text"]) == 2000
     for bad in ("", "{}", "[1]", '[{"type": "evil"}]', layout(*["note"] * (MAX_WIDGETS + 1))):
         with pytest.raises(ValidationError):
             clean_layout(bad)
-    assert clean_layout(json.dumps(STANDARD)) == STANDARD
+    assert clean_layout(json.dumps(standard())) == standard()
 
 
 def test_every_widget_renders(client, user, tpl):  # noqa: F811
@@ -70,7 +71,7 @@ def test_several_boards_default_copy_and_delete(client, user):
     a, b = Dashboard.objects.get(name="Betrieb"), Dashboard.objects.get(name="Team")
     assert HomeDashboard.objects.get().board == b and a.pk != b.pk
     assert "is-note" in client.get(reverse("home")).content.decode()
-    assert "is-overview" in client.get(reverse("dashboards:standard")).content.decode()
+    assert "is-projects" in client.get(reverse("dashboards:standard")).content.decode()
     data = {"name": "Team", "layout": layout("note", "rate"), "refresh": "0", "is_default": "on", "copy": "1"}
     client.post(reverse("dashboards:save", args=[b.pk]), data)
     copy = Dashboard.objects.get(name="Team 2")
@@ -78,7 +79,7 @@ def test_several_boards_default_copy_and_delete(client, user):
     b.refresh_from_db()
     assert len(b.layout) == 1 and HomeDashboard.objects.get().board == b
     client.post(reverse("dashboards:delete", args=[b.pk]))
-    assert "is-overview" in client.get(reverse("home")).content.decode()
+    assert "is-projects" in client.get(reverse("home")).content.decode()
 
 
 def test_errors_keep_the_arrangement(client, user):
@@ -168,7 +169,7 @@ def test_share_with_project_view_edit_and_revoke(client, user, tpl, make_user): 
     assert client.post(reverse("dashboards:delete", args=[board.pk])).status_code == 404
     Membership.objects.filter(user=user).delete()
     assert client.get(show).status_code == 404
-    assert "is-overview" in client.get(reverse("home")).content.decode()  # nicht mehr geteilt: Übersicht statt Fehler
+    assert "is-projects" in client.get(reverse("home")).content.decode()  # nicht mehr geteilt: Übersicht statt Fehler
 
 
 def test_share_only_where_allowed(client, user, tpl):  # noqa: F811
@@ -221,7 +222,7 @@ def test_minimum_size_per_chart(client, user):  # noqa: F811
         html = r.content.decode()
         return [html.split(f'data-min-{k}="')[1].split('"')[0] for k in "wh"]
 
-    assert size("heatmap") == ["5", "5"] and size("number") == ["3", "3"]
+    assert size("heatmap") == ["8", "8"] and size("number") == ["3", "4"]
 
 
 def test_rename_in_tab(client, user, tpl):  # noqa: F811

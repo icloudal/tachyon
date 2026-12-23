@@ -69,21 +69,22 @@ def test_create_schedule(client, setup):
     client.login(username=u.username, password=PW)
     r = client.post(
         reverse("schedules:create", args=["web"]),
-        {"template": t.pk, "cron": "0 3 * * *", "mode": "check", "enabled": "on"},
+        {"template": t.pk, "rhythm": "daily", "time": "03:00", "mode": "check", "enabled": "on"},
     )
     assert r.status_code == 302, r.content.decode()
     s = Schedule.objects.get()
     assert s.next_run_at > timezone.now() and timezone.localtime(s.next_run_at).hour == 3
     assert AuditEvent.objects.filter(action="schedule.create").exists()
     html = client.get(reverse("schedules:list", args=["web"])).content.decode()
-    assert "0 3 * * *" in html and "Firewall" in html
+    assert s.cron == "0 3 * * *" and "täglich um 03:00" in html and "0 3 * *" not in html and "Firewall" in html
 
 
-def test_invalid_cron_rejected(client, setup):
+def test_invalid_time_rejected(client, setup):
     u, t = setup
     client.login(username=u.username, password=PW)
     r = client.post(
-        reverse("schedules:create", args=["web"]), {"template": t.pk, "cron": "99 * * * *", "mode": "check"}
+        reverse("schedules:create", args=["web"]),
+        {"template": t.pk, "rhythm": "daily", "time": "99:00", "mode": "check"},
     )
     assert r.status_code == 200 and not Schedule.objects.exists()
 
@@ -181,6 +182,6 @@ def test_apply_after_check_clears_drift_per_host(client, setup, project):
     assert row["state"] == "applied" and row["applied_by"] == last.pk and drift_count(project) == 0
     client.login(username=u.username, password=PW)
     html = client.get(reverse("schedules:drift", args=["web"])).content.decode()
-    assert f"Job #{last.pk}" in html and "Was ist Drift?" in html
+    assert f"Job #{last.pk}" in html and "Begriff «Drift»" in html
     _run(t, "check", "success", {"w1": {"changed": 1}})
     assert drift_count(project) == 1

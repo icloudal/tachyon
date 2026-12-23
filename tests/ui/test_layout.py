@@ -144,6 +144,11 @@ def test_log_line_classes():
     assert line_class("[Tachyon] Fehler: git nicht erreichbar") == "l-failed"
     assert line_class("[ERROR]: The role 'x' was not found") == "l-failed"
     assert line_class("[WARNING]: Platform linux") == "l-warn"
+    assert line_class("failed: [web01] (item=a) => ") == line_class("fatal: [web01]: FAILED! => ") == "l-failed"
+    assert line_class("changed: [web01]") == "l-changed" and line_class("ok: [web01] => (item=a)") == "l-ok"
+    # Werte in der Ausgabe eines erfolgreichen Tasks sind kein Ergebnis
+    for value in ("        failed: false", "    changed: false", "    ok: true", "failed: 0"):
+        assert line_class(value) == "l-text", value
 
 
 def test_pinned_pages(client, member):

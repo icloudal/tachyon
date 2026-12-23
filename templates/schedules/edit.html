@@ -5,9 +5,18 @@
 <p class="lead">{% blocktranslate with name=project.name %}Projekt {{ name }}{% endblocktranslate %}</p>
 <section class="card form-card">
   <form method="post" class="form" autocomplete="off">{% csrf_token %}{{ form.non_field_errors }}
-    {% for f in form %}<div{% if f.name == "cron" %} class="wide"{% endif %}>{{ f.as_field_group }}{% if f.name == "cron" %}
-      <div class="cron-presets">{% for expr, words in presets %}<button type="button" class="btn btn-small" data-cron="{{ expr }}">{{ words }}</button>{% endfor %}</div>
-      <div id="cron-next" aria-live="polite" hx-get="{% url 'schedules:preview' project.slug %}" hx-include="#id_cron" hx-trigger="load, input changed delay:300ms from:#id_cron"></div>{% endif %}</div>{% endfor %}
+    <div>{{ form.template.as_field_group }}</div>
+    <div>{{ form.mode.as_field_group }}</div>
+    <fieldset class="form-section wide plan" id="plan"><legend>{% translate "Wiederholung" %}</legend>
+      <div class="plan-rhythm">{{ form.when.rhythm.as_field_group }}</div>
+      <div class="plan-weekly">{{ form.when.weekdays.as_field_group }}</div>
+      <div class="plan-monthly">{{ form.when.day.as_field_group }}</div>
+      <div class="plan-time">{{ form.when.time.as_field_group }}</div>
+      <div class="plan-often">{{ form.when.interval.as_field_group }}</div>
+      {% if form.instance.pk %}<input type="hidden" name="plan" value="{{ form.instance.pk }}">{% endif %}
+      <div id="cron-next" aria-live="polite" hx-get="{% url 'schedules:preview' project.slug %}" hx-include="#plan input, #plan select" hx-trigger="load, input delay:250ms from:#plan, change delay:50ms from:#plan"></div>
+    </fieldset>
+    <div class="wide">{{ form.enabled.as_field_group }}</div>
     <div class="actions"><a class="btn btn-act" href="{% url 'schedules:list' project.slug %}" aria-label="{% translate "Abbrechen" %}" data-tip="{% translate "Abbrechen" %}">{% icon "x" %}</a><button type="submit" class="btn btn-act btn-primary" aria-label="{% translate "Speichern" %}" data-tip="{% translate "Speichern" %}">{% icon "save" %}</button></div>
   </form>
 </section>

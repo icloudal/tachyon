@@ -12,7 +12,7 @@
   <table class="table">
     <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Art" %}</th><th>{% translate "Ziel" %}</th><th>{% translate "Ereignisse" %}</th><th>{% translate "Zuletzt gesendet" %}</th>{% if may_edit %}<th class="c">{% translate "Aktion" %}</th>{% endif %}</tr></thead>
     <tbody>{% for c in channels %}<tr{% if not c.enabled %} class="row-off"{% endif %}>
-      <td data-sort="{{ c.name }}"><b>{{ c.name }}</b>{% if not c.enabled %} <span class="pill">{% translate "Inaktiv" %}</span>{% endif %}</td>
+      <td data-sort="{{ c.name }}">{% if may_edit %}<a class="row-link" href="{% url 'notifications:edit' project.slug c.pk %}">{% endif %}<b>{{ c.name }}</b>{% if may_edit %}</a>{% endif %}{% if not c.enabled %} <span class="pill">{% translate "Inaktiv" %}</span>{% endif %}</td>
       <td>{{ c.get_kind_display }}</td>
       <td class="desc">{% if c.kind == "email" %}{{ c.recipients|truncatechars:80 }}{% else %}<span class="muted">{% translate "Webhook-URL (verschlüsselt)" %}</span>{% endif %}</td>
       <td><div class="pills">{% if c.on_failure %}<span class="pill pill-fail">{% translate "Fehlgeschlagen" %}</span>{% endif %}{% if c.on_drift %}<span class="pill pill-wait">{% translate "Drift" %}</span>{% endif %}{% if c.on_success %}<span class="pill pill-ok">{% translate "Erfolgreich" %}</span>{% endif %}{% if c.on_start %}<span class="pill">{% translate "Start" %}</span>{% endif %}{% if c.on_approval %}<span class="pill">{% translate "Freigabe" %}</span>{% endif %}{% if c.on_alert %}<span class="pill">{% translate "Alarm" %}</span>{% endif %}</div></td>
@@ -33,7 +33,7 @@
   <table class="table">
     <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Bedingung" %}</th><th>{% translate "Zeitraum" %}</th><th>{% translate "Aktueller Wert" %}</th><th>{% translate "Status" %}</th>{% if may_edit %}<th class="c">{% translate "Aktion" %}</th>{% endif %}</tr></thead>
     <tbody>{% for r in alerts %}<tr{% if not r.a.enabled %} class="row-off"{% endif %}>
-      <td><b>{{ r.a.name }}</b></td>
+      <td>{% if may_edit %}<a class="row-link" href="{% url 'dashboards:alert_edit' project.slug r.a.pk %}">{% endif %}<b>{{ r.a.name }}</b>{% if may_edit %}</a>{% endif %}</td>
       <td><span>{{ r.metric }} {{ r.a.get_direction_display }} {{ r.limit }}{% if r.a.template or r.a.inventory %} <span class="muted">({{ r.a.template }}{% if r.a.template and r.a.inventory %}, {% endif %}{{ r.a.inventory }})</span>{% endif %}</span></td>
       <td data-sort="{{ r.a.hours }}">{{ r.a.get_hours_display }}</td>
       <td>{{ r.value }}</td>

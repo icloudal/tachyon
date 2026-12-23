@@ -4,7 +4,6 @@ X-Tachyon-Token. Jeder Aufruf wird als Delivery gespeichert (die letzten 50 pro 
 
 import base64
 import binascii
-import json
 
 from django.core.exceptions import ValidationError
 from django.http import Http404, JsonResponse
@@ -15,6 +14,7 @@ from accounts import throttle
 from accounts.client_ip import client_ip
 from audit.record import record
 from runs import service
+from tachyon.text import json_body
 
 from . import parse
 from .models import Delivery, Webhook
@@ -83,7 +83,7 @@ def receive(request, uid):
         _log(w, request, Delivery.Result.DENIED, detail="falsches oder fehlendes Secret")
         return JsonResponse({"error": "unauthorized"}, status=401)
     try:
-        body = json.loads(request.body or b"{}")
+        body = json_body(request)
         if not isinstance(body, dict):
             raise ValueError
     except ValueError:

@@ -2,18 +2,20 @@ import subprocess
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db.models import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from audit.record import record
 from inventories import keyscan
 from inventories.forms import InventoryForm
 from inventories.models import Inventory
-from inventories.parse import InventoryError, parse_static
+from inventories.parse import InventoryError, parse_saved
 from inventories.repo_source import load_repo_inventory
 from projects.permissions import can, get_project_or_404
+from tachyon.text import in_use
 
 
 @login_required
@@ -37,7 +39,7 @@ def inventory_detail(request, slug, pk):
     tree, error = None, None
     if inv.kind == Inventory.Kind.STATIC:
         try:
-            tree = parse_static(inv.content, inv.fmt)
+            tree = parse_saved(inv.content, inv.fmt)
         except InventoryError as exc:
             error = str(exc)
     return render(
@@ -79,12 +81,36 @@ def inventory_edit(request, slug, pk=None):
 
 
 @login_required
+@require_GET
+def inventory_files(request, slug):
+    """Inventory-Dateien des gewählten Repositorys als Vorschläge für den Pfad (htmx)"""
+    from repos.browse import analyze
+    from repos.git import GitError
+    from repos.models import Repository
+    from repos.views import _snapshot
+
+    project = get_project_or_404(request.user, slug, "edit")
+    pk, files = request.GET.get("repository", ""), []
+    repo = Repository.objects.filter(pk=int(pk), project=project).first() if pk.isdecimal() and len(pk) < 19 else None
+    if repo:
+        try:
+            files = analyze(_snapshot(repo, refresh=False)).inventories
+        except GitError:
+            files = []  # Vorschläge sind freiwillig, den Fehler zeigt das Speichern
+    return render(request, "inventories/_files.html", {"files": files})
+
+
+@login_required
 @require_POST
 def inventory_delete(request, slug, pk):
     project = get_project_or_404(request.user, slug, "edit")
     obj = get_object_or_404(Inventory, pk=pk, project=project)
     name = obj.name
-    obj.delete()
+    try:
+        obj.delete()
+    except ProtectedError as exc:
+        messages.error(request, in_use(name, exc))
+        return redirect("inventories:list", slug=slug)
     record("inventory.delete", actor=request.user, project=project, target=name, request=request)
     return redirect("inventories:list", slug=slug)
 
@@ -105,7 +131,7 @@ def inventory_keyscan(request, slug, pk):
         messages.error(request, _("Bei dynamischen Inventories die Host-Keys bitte unter «Bearbeiten» eintragen"))
         return redirect("inventories:detail", slug=slug, pk=inv.pk)
     try:
-        tree = parse_static(inv.content, inv.fmt) if inv.kind == Inventory.Kind.STATIC else load_repo_inventory(inv)
+        tree = parse_saved(inv.content, inv.fmt) if inv.kind == Inventory.Kind.STATIC else load_repo_inventory(inv)
         found = keyscan.strongest(keyscan.scan(tree.targets))
     except (InventoryError, keyscan.KeyscanError) as exc:
         messages.error(request, str(exc))

@@ -9,7 +9,7 @@ from django.views.decorators.http import require_POST
 
 from accounts import throttle
 from accounts.client_ip import client_ip
-from inventories.parse import InventoryError, parse_static
+from inventories.parse import InventoryError, parse_saved
 from playbooks.models import Template
 from runs.models import Run
 
@@ -20,7 +20,7 @@ def hosts_for_ip(inventory, ip: str) -> list[str]:
     """Hosts, deren Name oder ansible_host genau diese IP ist"""
     if inventory.kind != "static":
         raise ValueError("nur statische Inventories")
-    tree = parse_static(inventory.content, inventory.fmt)
+    tree = parse_saved(inventory.content, inventory.fmt)
     return sorted(h for h, (address, _port) in tree.targets.items() if ip and (h == ip or address == ip))
 
 

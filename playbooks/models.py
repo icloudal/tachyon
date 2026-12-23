@@ -16,7 +16,7 @@ from tachyon import safeyaml
 
 # Task-Datei, Handler o. Ä. einer Rolle: kein Playbook, sondern ein Fall für «Rolle ausführen»
 _ROLE_FILE = re.compile(
-    r"(?:^|/)roles/(?P<role>[^/]+)/(?:tasks|handlers|vars|defaults|meta)/(?P<file>.+?)(?:\.ya?ml)?$"
+    r"(?:^|/)roles/(?P<role>[^/]+(?:/[^/]+){0,3}?)/(?:tasks|handlers|vars|defaults|meta)/(?P<file>.+?)(?:\.ya?ml)?$"
 )
 _PATTERN = re.compile(r"^(?!-)[A-Za-z0-9_.*:!&,\[\]-]{1,500}$")
 _TAGS = re.compile(r"^(?!-)[A-Za-z0-9_.,-]{1,500}$")
@@ -41,7 +41,7 @@ def validate_playbook_path(path: str) -> None:
         )
 
 
-_ROLE_TASKS_FILE = re.compile(r"^(?P<role_path>(?:[^/]+/)*roles/[^/]+)/tasks/(?P<file>[^/]+?)\.ya?ml$")
+_ROLE_TASKS_FILE = re.compile(r"^(?P<role_path>(?:[^/]+/)*roles/[^/]+(?:/[^/]+){0,3}?)/tasks/(?P<file>[^/]+?)\.ya?ml$")
 
 
 def as_role(path: str):
@@ -203,6 +203,15 @@ class Template(models.Model):
         PLAYBOOK = "playbook", _("Playbook ausführen")
         ROLE = "role", _("Rolle ausführen")
 
+    class Platform(models.TextChoices):
+        """Zielsystem: bestimmt nur, welche Anmeldung das Formular anbietet"""
+
+        LINUX = "linux", "Linux"
+        WINDOWS = "windows", "Windows"
+        MACOS = "macos", "macOS"
+        NETWORK = "network", _("Netzwerkgeräte")
+        MIXED = "", _("Gemischt")
+
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="templates")
     name = models.CharField(_("Name"), max_length=100)
     description = models.TextField(_("Beschreibung"), blank=True)
@@ -212,6 +221,9 @@ class Template(models.Model):
     role_path = models.CharField(_("Rolle"), max_length=300, blank=True, validators=[validate_role_path])
     role_tasks = models.CharField(
         _("Task-Datei der Rolle"), max_length=100, blank=True, validators=[validate_role_tasks]
+    )
+    platform = models.CharField(
+        _("Zielsystem"), max_length=10, choices=Platform.choices, blank=True, default=Platform.MIXED
     )
     inventory = models.ForeignKey(Inventory, on_delete=models.PROTECT, related_name="+", verbose_name=_("Inventory"))
     ssh_credential = models.ForeignKey(
@@ -351,7 +363,8 @@ class Template(models.Model):
 
     @property
     def role_name(self) -> str:
-        return self.role_path.rsplit("/", 1)[-1]
+        m = ROLE_PATH.fullmatch(self.role_path)
+        return m.group("name") if m else self.role_path.rsplit("/", 1)[-1]
 
     @property
     def target_label(self) -> str:

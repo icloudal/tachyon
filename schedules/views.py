@@ -1,15 +1,22 @@
 from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from audit.record import record
 from projects.permissions import can, get_project_or_404
+from runs.bulk import picked
 from runs.models import Run
-from schedules.cron import Cron, CronError, describe
+from schedules import calendar
+from schedules.cron import Cron, describe
 from schedules.forms import ScheduleForm, WindowForm
 from schedules.models import Schedule, Window
+from schedules.plain import RhythmForm
 
 
 @login_required
@@ -27,6 +34,16 @@ def schedule_list(request, slug):
             "may_manage": can(request.user, project, "manage_members"),
         },
     )
+
+
+@login_required
+@require_GET
+def schedule_week(request, slug):
+    """Die Starts einer Woche als Kalender"""
+    project = get_project_or_404(request.user, slug, "view")
+    start = calendar.monday(request.GET.get("ab", ""))
+    context = {"project": project, "start": start, "may_edit": can(request.user, project, "edit")}
+    return render(request, "schedules/week.html", {**context, **calendar.week(project, start)})
 
 
 def _window_rows(project) -> list[dict]:
@@ -110,29 +127,26 @@ def schedule_edit(request, slug, pk=None):
     return render(
         request,
         "schedules/edit.html",
-        {"project": project, "form": form, "presets": [(p, describe(p)) for p in PRESETS]},
+        {"project": project, "form": form},
     )
-
-
-PRESETS = ("0 3 * * *", "0 3 * * 1-5", "0 22 * * 0", "0 4 1 * *", "0 * * * *", "*/15 * * * *")
 
 
 @login_required
 @require_GET
-def cron_preview(request, slug):
-    """Die nächsten drei Termine zu einem Ausdruck, während man ihn eintippt"""
-    get_project_or_404(request.user, slug, "edit")
-    expr = " ".join(request.GET.get("cron", "")[:100].split())
-    times, error, at = [], "", timezone.now()
-    if expr:
-        try:
-            cron = Cron.parse(expr)
-            for _n in range(3):
-                at = cron.next_after(at)
-                times.append(at)
-        except CronError as exc:
-            error = str(exc)
-    context = {"times": times, "error": error, "words": describe(expr), "time_zone": settings.TIME_ZONE}
+def schedule_preview(request, slug):
+    """Die nächsten drei Termine zur Auswahl im Formular"""
+    project = get_project_or_404(request.user, slug, "edit")
+    pk = request.GET.get("plan", "")
+    known = project.schedules.filter(pk=pk).first() if pk.isdecimal() and len(pk) < 18 else None
+    form = RhythmForm(request.GET, current=known.cron if known else "")
+    times, words, at = [], "", timezone.now()
+    if form.is_valid():
+        cron, words = Cron.parse(form.cron), describe(form.cron)
+        for _n in range(3):
+            at = cron.next_after(at)
+            times.append(at)
+    hint = next((e[0] for e in form.errors.values()), "")
+    context = {"times": times, "words": words, "time_zone": settings.TIME_ZONE, "hint": hint}
     return render(request, "schedules/_next.html", context)
 
 
@@ -145,6 +159,40 @@ def schedule_delete(request, slug, pk):
     target = str(obj.pk)
     obj.delete()
     record("schedule.delete", actor=request.user, project=project, target=target, data=data, request=request)
+    return redirect("schedules:list", slug=slug)
+
+
+@login_required
+@require_POST
+def schedule_bulk(request, slug):
+    """Mehrere Zeitpläne pausieren oder wieder einschalten"""
+    project = get_project_or_404(request.user, slug, "edit")
+    action = request.POST.get("action")
+    if action not in ("on", "off"):
+        return HttpResponseBadRequest()
+    done = 0
+    for obj in project.schedules.select_related("template").filter(pk__in=picked(request), enabled=action == "off"):
+        obj.enabled = action == "on"
+        # Nach einer Pause ab jetzt rechnen, verpasste Termine nicht nachholen
+        obj.next_run_at = None
+        obj.save()
+        record(
+            "schedule.update",
+            actor=request.user,
+            project=project,
+            target=str(obj.pk),
+            data={"template": obj.template.name, "enabled": obj.enabled},
+            request=request,
+        )
+        done += 1
+    if not done:
+        messages.info(request, _("Nichts geändert"))
+    elif action == "on":
+        text = ngettext("%(n)s Zeitplan eingeschaltet", "%(n)s Zeitpläne eingeschaltet", done)
+        messages.success(request, text % {"n": done})
+    else:
+        text = ngettext("%(n)s Zeitplan pausiert", "%(n)s Zeitpläne pausiert", done)
+        messages.success(request, text % {"n": done})
     return redirect("schedules:list", slug=slug)
 
 

@@ -9,6 +9,7 @@ urlpatterns = [
     path("anmelden/bestaetigen/security-key/optionen", views.verify_key_options, name="verify_key_options"),
     path("anmelden/bestaetigen/security-key", views.verify_key, name="verify_key"),
     path("konto/sicherheit/", views.setup, name="setup"),
+    path("konto/sicherheit/passwort", views.password_change, name="password_change"),
     path("konto/sicherheit/security-key/optionen", views.key_options, name="key_options"),
     path("konto/sicherheit/security-key/registrieren", views.key_register, name="key_register"),
     path("konto/sicherheit/security-key/<int:pk>/entfernen", views.key_remove, name="key_remove"),

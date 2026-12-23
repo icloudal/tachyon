@@ -8,7 +8,7 @@ class WorkflowForm(forms.ModelForm):
     class Meta:
         model = Workflow
         fields = ["name", "description"]
-        widgets = {"description": forms.Textarea(attrs={"rows": 2})}
+        widgets = {"description": forms.TextInput()}
 
     def __init__(self, *args, project, **kwargs):
         kwargs.setdefault("label_suffix", "")

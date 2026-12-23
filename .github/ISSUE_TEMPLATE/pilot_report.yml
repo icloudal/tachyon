@@ -1,0 +1,56 @@
+name: Pilot report
+description: You tried Tachyon with your own servers. What worked, what did not?
+labels: [pilot]
+body:
+  - type: markdown
+    attributes:
+      value: This issue is public. Leave out host names, addresses and credentials.
+  - type: input
+    id: version
+    attributes:
+      label: Tachyon version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: setup
+    attributes:
+      label: Setup
+      options:
+        - k3s with Helm chart
+        - WSL or Linux for testing
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: size
+    attributes:
+      label: Size
+      placeholder: "3 people, 20 servers, 4 weeks"
+  - type: textarea
+    id: good
+    attributes:
+      label: Works well
+  - type: textarea
+    id: bad
+    attributes:
+      label: Problems or missing functions
+    validations:
+      required: true
+  - type: dropdown
+    id: production
+    attributes:
+      label: Use in production
+      options:
+        - Already in use
+        - Planned
+        - Not yet, see problems
+        - "No"
+    validations:
+      required: true
+  - type: checkboxes
+    id: reference
+    attributes:
+      label: Reference
+      options:
+        - label: The project may mention this report. My organization agrees if I name it here

@@ -10,7 +10,7 @@ class EnvironmentForm(forms.ModelForm):
         model = Environment
         fields = ["name", "description", "variables", "env_vars"]
         widgets = {
-            "description": forms.Textarea(attrs={"rows": 2}),
+            "description": forms.TextInput(),
             "variables": forms.Textarea(attrs={"rows": 8, "spellcheck": "false", "data-yaml": "variables"}),
             "env_vars": forms.Textarea(attrs={"rows": 5, "spellcheck": "false"}),
         }

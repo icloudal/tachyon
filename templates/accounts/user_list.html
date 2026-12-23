@@ -10,7 +10,7 @@
   <table class="table table-users">
     <thead><tr><th>{% translate "Benutzer" %}</th><th>{% translate "E-Mail" %}</th><th>{% translate "Rechte" %}</th><th>MFA</th><th class="c">{% translate "Projekte" %}</th><th>{% translate "Letzte Anmeldung" %}</th><th class="c">{% translate "Status" %}</th><th class="c nowrap">{% translate "Aktion" %}</th></tr></thead>
     <tbody>{% for u in users %}<tr>
-      <td data-sort="{{ u.username }}"><span class="mono">{{ u.username }}</span>{% if u.display_name %}<span class="key-meta user-meta">{{ u.display_name }}</span>{% endif %}</td>
+      <td data-sort="{{ u.username }}"><a class="row-link" href="{% url 'accounts:user_edit' u.pk %}"><b>{{ u.username }}</b></a>{% if u.display_name %}<span class="key-meta user-meta">{{ u.display_name }}</span>{% endif %}</td>
       <td class="muted">{{ u.email|default:"–" }}</td>
       <td>{% if u.is_superuser %}<span class="pill pill-owner">{% translate "Administrator" %}</span>{% elif u.is_staff %}<span class="pill">{% translate "Darf Projekte anlegen" %}</span>{% else %}<span class="muted">{% translate "Benutzer" %}</span>{% endif %}</td>
       <td class="nowrap">{% if u.has_totp or u.has_key or u.has_sso %}<span class="pills">{% if u.has_totp %}<span class="pill pill-ok" data-tip="{% translate "Authenticator (TOTP)" %}">TOTP</span>{% endif %}{% if u.has_key %}<span class="pill pill-ok" data-tip="{% translate "Security-Key" %}">FIDO2</span>{% endif %}{% if u.has_sso %}<span class="pill pill-ok" data-tip="{% translate "Anmeldung über OIDC, den zweiten Faktor prüft der Anmeldedienst" %}">SSO</span>{% endif %}</span>{% else %}<span class="pill pill-wait">{% translate "Fehlt" %}</span>{% endif %}</td>

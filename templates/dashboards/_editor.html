@@ -1,4 +1,4 @@
-{% load ui i18n %}<form id="dash-form" method="post" action="{% if board %}{% url 'dashboards:save' board.pk %}{% else %}{% url 'dashboards:save_new' %}{% endif %}" class="card dash-bar" data-widget-url="{% url 'dashboards:widget' %}" data-leave="{% translate "Nicht gespeicherte Änderungen verwerfen?" %}" data-failed="{% translate "Das Widget konnte nicht geladen werden. Bitte noch einmal versuchen" %}">{% csrf_token %}
+{% load ui i18n %}<form id="dash-form" method="post" action="{% if board %}{% url 'dashboards:save' board.pk %}{% else %}{% url 'dashboards:save_new' %}{% endif %}" class="card dash-bar" data-slot="{% translate "Hier ein Widget hinzufügen" %}" data-widget-url="{% url 'dashboards:widget' %}" data-leave="{% translate "Nicht gespeicherte Änderungen verwerfen?" %}" data-failed="{% translate "Das Widget konnte nicht geladen werden. Bitte noch einmal versuchen" %}">{% csrf_token %}
   <input type="hidden" name="layout">
   <div class="dash-field">{{ form.name.label_tag }}{{ form.name }}{{ form.name.errors }}</div>
   <details class="dash-options"><summary class="btn">{% icon "sliders" %}{% translate "Einstellungen" %}</summary><div class="dash-options-panel">
@@ -22,7 +22,7 @@
   <div class="dash-catalog">
     <button type="button" class="is-main" data-type="chart" data-w="6" data-h="5" data-open="1">{% icon "sliders" %}<span><b>{% translate "Eigenes Diagramm" %}</b><small>{% translate "Messwert, Gruppierung und Darstellung frei wählen" %}</small></span></button>
     {% for g in catalog %}<section data-topic="{{ g.key }}"><h3>{{ g.title }}<small>{{ g.text }}</small></h3>
-      <div>{% for e in g.items %}<button type="button" data-type="{{ e.type }}" data-w="{{ e.w }}" data-h="{{ e.h }}"{% if e.opts %} data-opts="{{ e.opts }}" data-name="{{ e.title }}"{% endif %}>{% if e.visual %}<i class="vis vis-{{ e.visual }}" aria-hidden="true"></i>{% else %}{% icon e.icon %}{% endif %}<span><b>{{ e.title }}</b><small>{{ e.text }}</small></span></button>{% endfor %}</div></section>
+      <div>{% for e in g.items %}<button type="button" data-type="{{ e.type }}" data-w="{{ e.w }}" data-h="{{ e.h }}"{% if e.opts %} data-opts="{{ e.opts }}" data-name="{{ e.name }}"{% endif %}>{% if e.visual %}<i class="vis vis-{{ e.visual }}" aria-hidden="true"></i>{% else %}{% icon e.icon %}{% endif %}<span><b>{{ e.title }}</b><small>{{ e.text }}</small></span></button>{% endfor %}</div></section>
     {% endfor %}<p class="empty" id="dash-none" hidden>{% translate "Kein Treffer" %}</p>
   </div>
   <div class="actions"><button type="button" class="btn btn-act" data-dash="close" aria-label="{% translate "Schliessen" %}" data-tip="{% translate "Schliessen" %}">{% icon "x" %}</button></div>
@@ -40,7 +40,7 @@
           <div data-for="text" class="span-all"><label for="ds-text">{% translate "Text" %}</label><textarea id="ds-text" rows="10" maxlength="2000"></textarea></div>
         </div></fieldset>
         <fieldset class="form-section" data-for="chart"><legend>{% translate "Daten" %}</legend><div class="form-grid">
-          <div data-for="chart"><label for="ds-metric">{% translate "Messwert" %}</label><select id="ds-metric" data-opt="metric">{% for k, l in choices.metric %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></div>
+          <div data-for="chart" data-need="metric"><label for="ds-metric">{% translate "Messwert" %}</label><select id="ds-metric" data-opt="metric">{% for k, l in choices.metric %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></div>
           <div data-for="chart" data-need="group"><label for="ds-group">{% translate "Gruppieren nach" %}</label><select id="ds-group" data-opt="group">{% for k, l in choices.group %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></div>
           <div data-for="chart" data-need="top"><label for="ds-top">{% translate "Anzahl Gruppen" %}</label><select id="ds-top" data-opt="top">{% for n in choices.top %}<option value="{{ n }}">{{ n }}</option>{% endfor %}</select></div>
           <div data-for="chart" data-need="limit"><div class="label-row"><label for="ds-warn">{% translate "Warnung ab" %}</label>{% info _("Dauer in Minuten") %}</div><input id="ds-warn" type="number" min="0" step="any" data-opt="warn"></div>
@@ -54,11 +54,12 @@
           <div data-for="chart"><label for="ds-host">{% translate "Host enthält" %}</label><input id="ds-host" type="text" maxlength="100" data-opt="host"></div>
         </div></fieldset>
         <fieldset class="form-section" data-for="chart" data-need="style"><legend>{% translate "Aussehen" %}</legend><div class="form-grid ds-look">
+          <div data-for="chart" data-need="look"><div class="label-row"><label for="ds-look">{% translate "Variante" %}</label>{% info _("Automatisch wechselt die Darstellung ab, wenn derselbe Diagrammtyp mehrmals auf dem Dashboard steht") %}</div><select id="ds-look" data-opt="look" data-choice="">{% for k, l in choices.look %}<option value="{{ k }}"{% if k == "3" %} data-third{% endif %}>{{ l }}</option>{% endfor %}</select></div>
           <div data-for="chart" data-need="color"><label for="ds-color">{% translate "Leitfarbe" %}</label><select id="ds-color" data-opt="color" data-choice="color">{% for k, l in choices.color %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></div>
           <div data-for="chart" data-need="line"><label for="ds-curve">{% translate "Linienform" %}</label><select id="ds-curve" data-opt="curve" data-choice="">{% for k, l in choices.curve %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></div>
-          <div data-for="chart" data-need="line"><label for="ds-width">{% translate "Linienbreite" %}</label><select id="ds-width" data-opt="width" data-choice="width">{% for k, l in choices.width %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></div>
-          <div data-for="chart" data-need="line"><label for="ds-dash">{% translate "Linienart" %}</label><select id="ds-dash" data-opt="dash" data-choice="dash">{% for k, l in choices.dash %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></div>
-          <div data-for="chart" data-need="line"><label for="ds-fill">{% translate "Füllung" %}</label><select id="ds-fill" data-opt="fill" data-choice="">{% for k, l in choices.fill %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></div>
+          <div data-for="chart" data-need="stroke"><label for="ds-width">{% translate "Linienbreite" %}</label><select id="ds-width" data-opt="width" data-choice="width">{% for k, l in choices.width %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></div>
+          <div data-for="chart" data-need="stroke"><label for="ds-dash">{% translate "Linienart" %}</label><select id="ds-dash" data-opt="dash" data-choice="dash">{% for k, l in choices.dash %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></div>
+          <div data-for="chart" data-need="fill"><label for="ds-fill">{% translate "Füllung" %}</label><select id="ds-fill" data-opt="fill" data-choice="">{% for k, l in choices.fill %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></div>
           <div data-for="chart" data-need="line"><label for="ds-points">{% translate "Punkte" %}</label><select id="ds-points" data-opt="points" data-choice="">{% for k, l in choices.points %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></div>
           <div data-for="chart" data-need="legend"><label for="ds-legend">{% translate "Legende" %}</label><select id="ds-legend" data-opt="legend" data-choice="">{% for k, l in choices.legend %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></div>
         </div></fieldset>

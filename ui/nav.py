@@ -69,6 +69,7 @@ def _project_sections(app, url, ctx, alert_page) -> list[tuple]:
         _item("environments:list", _("Environments"), "list", app == "environments", slug),
     ]
     settings = [
+        _item("board:board", "Kanban", "kanban", app == "board", slug),
         _item("projects:detail", _("Mitglieder"), "users", members, slug),
         _item("notifications:list", _("Benachrichtigungen"), "bell", app == "notifications" or alert_page, slug),
         _item("webhooks:list", _("Webhooks"), "plug", app == "webhooks", slug),
@@ -103,8 +104,10 @@ def build(request, ctx) -> list[dict]:
     match = request.resolver_match
     url, app = (match.url_name or "", match.app_name or "") if match else ("", "")
     alert_page = app == "dashboards" and "alert" in url
+    boards = url == "home" or (app == "dashboards" and not alert_page and url != "jobs")
     start = [
-        _item("home", _("Dashboards"), "home", url == "home" or (app == "dashboards" and not alert_page)),
+        _item("home", _("Dashboards"), "home", boards),
+        _item("dashboards:jobs", _("Alle Jobs"), "play", (app, url) == ("dashboards", "jobs")),
         _item("projects:list", _("Projekte"), "folder", app == "projects" and url in ("list", "create")),
     ]
     sections = [("start", _("Start"), start)]
@@ -125,7 +128,15 @@ def build(request, ctx) -> list[dict]:
     for key in pins:
         found[key]["pinned"] = True
     sections.insert(0, ("pins", _("Angeheftet"), [found[k] for k in pins]))
-    return [{"key": key, "title": title, "items": items} for key, title, items in sections]
+
+    def is_open(key, items):
+        """Gleiche Regel wie in tachyon.js. Hier schon richtig, damit beim Laden nichts springt"""
+        if key == "pins" or (key == "start" and not pins):
+            return True
+        # Angeheftete Seiten stehen schon oben, ihre Gruppe bleibt darum zu
+        return any(i["active"] and not i.get("pinned") for i in items)
+
+    return [{"key": k, "title": title, "items": items, "closed": not is_open(k, items)} for k, title, items in sections]
 
 
 @require_POST

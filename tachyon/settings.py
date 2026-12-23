@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "backups",
     "components",
     "dashboards",
+    "board",
     "ui",
 ]
 
@@ -60,6 +61,8 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "accounts.language.UserLanguageMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    "ui.middleware.RejectNulMiddleware",
+    "ui.feedback.FeedbackMiddleware",
     "mfa.middleware.RequireSecondFactorMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]

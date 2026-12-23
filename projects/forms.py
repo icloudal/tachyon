@@ -15,6 +15,13 @@ class ProjectForm(forms.ModelForm):
         fields = ["name", "slug", "description"]
 
 
+class ProjectEditForm(ProjectForm):
+    """Der Kurzname bleibt: er steht in Adressen, Webhooks und API-Aufrufen"""
+
+    class Meta(ProjectForm.Meta):
+        fields = ["name", "description"]
+
+
 class MemberForm(forms.Form):
     def __init__(self, *args, **kwargs):
         kwargs.setdefault("label_suffix", "")

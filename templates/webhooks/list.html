@@ -10,7 +10,7 @@
   <table class="table">
     <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Quelle" %}</th><th>{% translate "Startet" %}</th><th>{% translate "Branch" %}</th><th>{% translate "Letzter Aufruf" %}</th><th class="c">{% translate "Aktion" %}</th></tr></thead>
     <tbody>{% for w in hooks %}{% with last=w.deliveries.all|first %}<tr class="{% if not w.enabled %}muted{% endif %}">
-      <td data-sort="{{ w.name }}"><b>{{ w.name }}</b>{% if not w.enabled %} <span class="pill">{% translate "aus" %}</span>{% endif %}<div class="mono muted small-url">{{ base }}{{ w.url_path }}</div></td>
+      <td data-sort="{{ w.name }}"><a class="row-link" href="{% url 'webhooks:edit' project.slug w.pk %}"><b>{{ w.name }}</b></a>{% if not w.enabled %} <span class="pill">{% translate "aus" %}</span>{% endif %}<div class="mono muted small-url">{{ base }}{{ w.url_path }}</div></td>
       <td>{{ w.get_kind_display }}</td>
       <td>{{ w.target_name }}{% if not w.workflow_id %} · {{ w.get_mode_display }}{% endif %}</td>
       <td class="mono">{{ w.branch|default:"*" }}</td>

@@ -1,20 +1,19 @@
 {% extends "base.html" %}{% load ui i18n %}
 {% block title %}{% translate "Hilfe" %}{% endblock %}
 {% block content %}
-<div class="page-title"><span class="crumb">{% translate "System" %}</span><span class="sep">›</span><h1>{% translate "Hilfe" %}</h1></div>
-<p class="lead">{% translate "Wie die Teile zusammenhängen und wer was darf" %}</p>
+<div class="page-head"><div><div class="page-title"><span class="crumb">{% translate "System" %}</span><span class="sep">›</span><h1>{% translate "Hilfe" %}</h1></div><p class="lead">{% translate "Wie die Teile zusammenhängen und wer was darf" %}</p></div><a class="btn btn-md" href="{{ guide_url }}" target="_blank" rel="noopener">{% icon "doc" %}{% translate "Anleitung auf GitHub (Englisch)" %}</a></div>
 
 <section class="card help-card">
   <div class="card-head"><h2>{% translate "So entsteht ein Job" %}</h2></div>
   <div class="flow" role="img" aria-label="{% translate "Repository, Inventory und Credential ergeben zusammen ein Job-Template; daraus entstehen Jobs" %}">
     <div class="flow-in">
       <div class="flow-box">{% icon "git" %}<b>{% translate "Repository" %}</b><small>{% translate "Playbooks und Rollen aus Git" %}</small></div>
-      <div class="flow-box">{% icon "server" %}<b>{% translate "Inventory" %}</b><small>{% translate "Welche Hosts" %}</small></div>
-      <div class="flow-box">{% icon "key" %}<b>{% translate "Credential" %}</b><small>{% translate "Wie anmelden (SSH-Key, Passwort, Vault)" %}</small></div>
+      <div class="flow-box">{% icon "server" %}<b>{% translate "Inventory" %}</b><small>{% translate "Hosts und Gruppen" %}</small></div>
+      <div class="flow-box">{% icon "key" %}<b>{% translate "Credential" %}</b><small>{% translate "Anmeldung mit SSH-Key, Passwort oder Vault" %}</small></div>
       <div class="flow-box is-optional">{% icon "doc" %}<b>{% translate "Environment" %}</b><small>{% translate "Gemeinsame Variablen, optional" %}</small></div>
     </div>
     <div class="flow-arrow" aria-hidden="true"></div>
-    <div class="flow-box is-main">{% icon "list" %}<b>{% translate "Job-Template" %}</b><small>{% translate "Was, wo, wie: startbereit" %}</small></div>
+    <div class="flow-box is-main">{% icon "list" %}<b>{% translate "Job-Template" %}</b><small>{% translate "Playbook, Inventory und Zugangsdaten, startbereit" %}</small></div>
     <div class="flow-arrow" aria-hidden="true"></div>
     <div class="flow-out">
       <div class="flow-box is-run">{% icon "play" %}<b>{% translate "Job" %}</b><small>{% translate "Ein Lauf mit Output und Ergebnis pro Host" %}</small></div>

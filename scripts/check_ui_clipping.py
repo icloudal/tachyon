@@ -1,5 +1,6 @@
-"""Prüft die Seiten der App in vier Fenstergrössen (auch Handy) auf abgeschnittene Hinweise und Texte ohne «…» und auf
-unnötiges Scrollen. Braucht einen laufenden Server mit Daten und Playwright.
+"""Prüft die Seiten der App in vier Fenstergrössen (auch Handy) auf abgeschnittene Hinweise und Texte ohne «…», auf
+unnötiges Scrollen und auf Spaltentitel, die nicht über ihrem Inhalt stehen.
+Braucht einen laufenden Server mit Daten und Playwright.
 
     TACHYON_URL=http://127.0.0.1:8000 TACHYON_USER=demo TACHYON_PASSWORD=... TACHYON_TOTP_SECRET=... \
         TACHYON_PROJECT=infrastructure python scripts/check_ui_clipping.py
@@ -35,6 +36,7 @@ PAGES = [
     "/verwaltung/einstellungen/",
     P + "/zeitplaene/",
     P + "/zeitplaene/neu",
+    P + "/zeitplaene/woche",
     P + "/zeitplaene/fenster/neu",
     P + "/",
     P + "/drift/",
@@ -44,6 +46,9 @@ PAGES = [
     P + "/webhooks/neu",
     P + "/benachrichtigungen/",
     P + "/benachrichtigungen/neu",
+    P + "/kanban/",
+    P + "/kanban/neu",
+    P + "/bearbeiten",
     P + "/environments/",
     P + "/environments/neu",
     P + "/inventare/1/",
@@ -68,9 +73,10 @@ PAGES = [
     P + "/hosts/",
 ]
 JS = (Path(__file__).with_suffix(".js")).read_text(encoding="utf-8").split("\n", 1)[1]
+ALIGN = Path(__file__).with_name("check_ui_alignment.js").read_text(encoding="utf-8").split("\n", 1)[1]
 # Hinweise ausrichten lassen (wie beim Überfahren), Übergänge abwarten, dann messen
 HOVER = (
-    "() => { document.documentElement.classList.add('tip-measure'); document.querySelectorAll('[data-tip]')"
+    "() => { document.querySelectorAll('[data-tip]')"
     ".forEach(e => e.dispatchEvent(new MouseEvent('mouseover', {bubbles: true}))); }"
 )
 
@@ -78,7 +84,9 @@ HOVER = (
 def measure(page):
     page.evaluate(HOVER)
     page.wait_for_timeout(400)
-    return page.evaluate(JS)
+    res = page.evaluate(JS)
+    res["cut"] += page.evaluate(ALIGN)
+    return res
 
 
 with sync_playwright() as p:
@@ -106,7 +114,7 @@ with sync_playwright() as p:
                 pg.click("#log-max")
                 pg.wait_for_timeout(300)
                 res2 = measure(pg)
-                if res2["tips"] or res2["cut"]:
+                if res2["cut"]:
                     print(w, "run-max", res2)
                     found += 1
             else:
@@ -117,7 +125,7 @@ with sync_playwright() as p:
                     continue
                 res = measure(pg)
                 report = (url, res)
-            if res["tips"] or res["cut"]:
+            if res["cut"]:
                 print(w, report[0], json.dumps(res, ensure_ascii=False)[:1500])
                 found += 1
     b.close()

@@ -1,0 +1,63 @@
+# Dashboards
+
+<p>
+  <img src="../assets/board-security.png" alt="Dashboard for security" width="49%">
+  <img src="../assets/board-windows.png" alt="Dashboard for Windows servers in dark mode" width="49%">
+  <img src="../assets/board-databases.png" alt="Dashboard for databases" width="49%">
+  <img src="../assets/board-patch-day.png" alt="Dashboard for a patch day" width="49%">
+</p>
+
+## Create one
+
+Click **+** next to the tabs. Choose a template, for example **Errors** or **Wall screen**, start with an empty one or load a
+file from a colleague. Then:
+
+- **Add widget** shows all widgets by topic. **Custom chart** lets you choose metric, grouping and display yourself.
+- Drag the title to move a widget. It stays exactly where you drop it, widgets underneath move down. Drag the right or
+  bottom edge or the corner to change the size. By keyboard: arrows move, Shift and arrows resize.
+- Empty places show a **+**. A click adds a widget exactly there.
+- **Fill gaps** enlarges widgets that have empty space next to them.
+- Undo with `Ctrl+Z`, redo with `Ctrl+Y`.
+
+Do not forget to save. **Customize** opens a dashboard again.
+
+## Make it your own
+
+The sliders button of a widget opens its settings: title, project, period, filters and, for charts, the look with 15
+colors, line shape, fill and legend.
+
+- **Style** offers different designs for numbers, rankings, rings, gauges and status histories. **Automatic** alternates
+  them, so that a dashboard does not look monotonous.
+- With **Automatic**, every widget gets a different color, starting with the color of the dashboard. Only the first failure
+  chart is red. Green, yellow and red for a status keep their meaning, so those widgets have no color to choose.
+- Notes and **Longest jobs** can have a color as well.
+- **Warning at** and **Critical at** color a number or a gauge.
+
+**Settings** at the top apply to the whole dashboard: period, automatic refresh, color, home page and sharing.
+
+## Use it
+
+- A click on a bar, a line or a number opens the jobs behind it.
+- The download button of a chart gives you its data as CSV.
+- A short list shows "3 more" when there is no room. A click shows all rows.
+
+## Share
+
+Under **Settings**, choose a project or a team. **Others may edit** allows changes. Everyone only sees data of projects they
+are a member of, even in a shared dashboard.
+
+The download button in the header saves the dashboard as a file, to pass it on or keep it.
+
+## Wall display
+
+The full screen button hides everything but the widgets. The play button shows your dashboards one after another. For each
+one you decide under **In the slideshow** how long it stays, or whether it is left out. Keys: arrow keys to switch, space to
+pause, Esc to leave.
+
+To start directly in this view, add `?tv=slides` to the address, and `&sek=20` for 20 seconds each.
+
+## Alerts
+
+A dashboard only helps if someone looks at it. Under **Project › Notifications › New alert** you set a limit, for example
+success rate below 90 percent in the last 24 hours. Tachyon checks every 5 minutes and sends a message when the limit is
+crossed and when all is well again.

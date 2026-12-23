@@ -185,7 +185,7 @@ def test_axis_maximum(value, unit, expected):
 
 
 def test_style_options_only_known_values(tpl):  # noqa: F811
-    bad = query.clean_opts({"visual": "line", "color": "9", "curve": "x", "width": '1"', "fill": "50", "legend": 3})
+    bad = query.clean_opts({"visual": "line", "color": "99", "curve": "x", "width": '1"', "fill": "50", "legend": 3})
     assert [bad[k] for k in ("color", "curve", "width", "fill", "legend")] == ["", "smooth", "2", "", "bottom"]
     for days in (1, 2, 3):
         job(tpl, ago=timedelta(days=days))
@@ -218,3 +218,80 @@ def test_many_groups_are_bounded_and_sums_stay_right(tpl, django_assert_max_num_
         "c"
     ]
     assert Counter(r["value"] for r in ranked["rows"]) == {"1": 40}
+
+
+def test_looks_and_colors_vary_within_a_dashboard():
+    """Gleiche Diagrammtypen wechseln sich ab, eine gewählte Variante bleibt; Fehler sind immer rot"""
+    from dashboards.widgets import Builder
+
+    b = Builder(None, None)
+    auto = query.clean_opts({"visual": "number"})
+    assert [b._look(auto) for _n in range(4)] == ["1", "2", "3", "1"]
+    assert b._look({**auto, "look": "2"}) == "2"
+    assert b._look(query.clean_opts({"visual": "donut", "look": "3"})) == "2"
+
+
+def test_automatic_colors_do_not_repeat():
+    def chart(**opts):
+        return "chart", query.clean_opts({"visual": "bars", **opts})
+
+    got = query.auto_colors([chart() for _n in range(15)], "3")
+    assert got[0] == "3" and set(got) == set(query.COLORS) == set(query.AUTO_COLORS)
+    # gewählte Farben kommen nicht noch einmal vor; Fehler sind nur einmal rot
+    mix = [chart(color="1"), chart(metric="failed"), chart(metric="failed"), ("slow", {}), ("note", {}), ("fix", {})]
+    assert query.auto_colors(mix) == ["", "bad", "2", "6", "", ""]
+    # wo Farben Status bedeuten, gibt es keine
+    fixed = [chart(group="status"), chart(visual="timeline"), chart(visual="table")]
+    assert query.auto_colors(fixed) == ["", "", ""]
+
+
+def test_number_more():
+    rows = query._number_more([(3, "Mo"), (None, "Di"), (9, "Mi")], 4, "count")
+    assert [(r["value"], r["at"]) for r in rows] == [("4", ""), ("9", "Mi"), ("3", "Mo"), ("6", "")]
+    assert len(query._number_more([], None, "count")) == 1
+
+
+def test_every_color_has_its_style():
+    """Neue Farben brauchen Einträge in Python, Modell und CSS (hell, dunkel zweimal, Auswahlfeld)"""
+    from pathlib import Path
+
+    from dashboards.models import Dashboard
+
+    css = Path("static/css/tachyon.css").read_text(encoding="utf-8")
+    assert [k for k, _name in Dashboard.COLORS] == list(query.COLORS)
+    for key in query.COLORS:
+        assert css.count(f"--q{key}: #") == 3 and f".col-{key} {{" in css and f".pick-color-{key} {{" in css, key
+        assert query.clean_opts({"visual": "line", "color": key})["color"] == key
+
+
+def test_a_chosen_color_wins_until_a_threshold_is_reached():
+    opts = query.clean_opts({"visual": "gauge", "metric": "rate", "color": "3"})
+    assert query._tone(76, opts, "percent") == ""
+    assert query._tone(40, {**opts, "crit": 50}, "percent") == "bad"
+    assert query._tone(76, {**opts, "crit": 50}, "percent") == ""
+    assert query._tone(76, {**opts, "crit": 50, "color": ""}, "percent") == "good"
+
+
+def test_color_for_supplied_widgets():
+    from dashboards.widgets import clean_widget
+
+    assert clean_widget({"type": "note", "opts": {"color": "7", "legend": "right"}})["opts"] == {"color": "7"}
+    for raw in ({"type": "note", "opts": {"color": "99"}}, {"type": "note"}, {"type": "fix", "opts": {"color": "7"}}):
+        assert clean_widget(raw)["opts"] == {}
+
+
+def test_places_are_kept_when_they_fit():
+    import json
+
+    from dashboards.widgets import clean_layout
+
+    def layout(*places):
+        return clean_layout(
+            json.dumps([{"type": "note", "w": 4, "h": 4, "text": str(p), "x": p[0], "y": p[1]} for p in places])
+        )
+
+    assert [(w["x"], w["y"]) for w in layout((4, 4), (8, 0), (4, 0))] == [(4, 0), (8, 0), (4, 4)]
+    # überdeckt, zu weit rechts oder ohne Angabe: die Seite ordnet selbst an, die Reihenfolge bleibt
+    for bad in (((0, 0), (2, 2)), ((0, 0), (22, 0)), ((0, 0), ("", "")), ((0, 0), (-1, 4))):
+        got = layout(*bad)
+        assert [(w["x"], w["y"]) for w in got] == [(None, None)] * 2 and got[0]["text"] == str(bad[0])

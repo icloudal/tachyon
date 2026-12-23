@@ -38,4 +38,18 @@
   </div>{% endif %}
 </section>
 </div>
+{% if password_form %}<details class="card explain" id="passwort"{% if password_form.errors %} open{% endif %}>
+  <summary><h2>{% translate "Passwort ändern" %}</h2>{% info _("Danach sind alle anderen Anmeldungen dieses Kontos beendet, diese hier bleibt") %}</summary>
+  <div class="explain-body"><form method="post" class="form" autocomplete="off" action="{% url 'mfa:password_change' %}">{% csrf_token %}
+    <div class="form-grid">{% for f in password_form %}<div>{{ f.as_field_group }}</div>{% endfor %}</div>
+    <div class="actions"><button type="submit" class="btn btn-primary">{% icon "key" %}{% translate "Passwort ändern" %}</button></div>
+  </form></div>
+</details>{% endif %}
+{% if logins %}<section class="card">
+  <div class="card-head"><h2>{% translate "Letzte Anmeldungen" %}{% info _("Die letzten Anmeldungen mit deinem Konto. Erkennst du eine nicht, ändere sofort dein Passwort und melde dich bei der Administration") %}</h2></div>
+  <table class="table" data-nosort>
+    <thead><tr><th>{% translate "Zeitpunkt" %}</th><th>{% translate "Faktor" %}</th><th>{% translate "IP-Adresse" %}</th><th class="c">{% translate "Ergebnis" %}</th></tr></thead>
+    <tbody>{% for l in logins %}<tr><td class="nowrap">{{ l.at|date:"d.m.Y H:i" }}</td><td>{{ l.how|default:"–" }}</td><td class="mono">{{ l.ip|default:"–" }}</td><td class="c">{% if l.ok %}<span class="pill pill-ok">{% translate "Angemeldet" %}</span>{% else %}<span class="pill pill-warn">{% translate "Faktor falsch" %}</span>{% endif %}</td></tr>{% endfor %}</tbody>
+  </table>
+</section>{% endif %}
 {% endblock %}

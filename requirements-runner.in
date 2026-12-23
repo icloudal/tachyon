@@ -4,3 +4,5 @@ requests>=2.32
 # Prüfung von Repositorys
 ansible-lint>=26.11
 -c requirements.txt
+# Windows-Hosts über WinRM
+pywinrm>=0.5

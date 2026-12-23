@@ -1,4 +1,6 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db.models import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
@@ -9,6 +11,7 @@ from projects.permissions import can, get_project_or_404
 from repos.forms import RepositoryForm
 from repos.git import GitError, ls_remote
 from repos.models import Repository
+from tachyon.text import in_use
 
 
 @login_required
@@ -56,7 +59,11 @@ def repo_delete(request, slug, pk):
     project = get_project_or_404(request.user, slug, "edit")
     obj = get_object_or_404(Repository, pk=pk, project=project)
     name = obj.name
-    obj.delete()
+    try:
+        obj.delete()
+    except ProtectedError as exc:
+        messages.error(request, in_use(name, exc))
+        return redirect("repos:list", slug=slug)
     record("repository.delete", actor=request.user, project=project, target=name, request=request)
     return redirect("repos:list", slug=slug)
 
@@ -214,7 +221,7 @@ def repo_browse(request, slug, pk):
             "repo": repo,
             "a": analysis,
             "error": error,
-            "file": request.GET.get("datei", ""),
+            "file": request.GET.get("datei", "") or (_readme(analysis) if analysis else ""),
             "line": _line(request),
             "lint": lint.grouped(repo),
             "lint_run": project.runs.filter(pk=(repo.lint_result or {}).get("run") or 0).first(),
@@ -232,6 +239,12 @@ def repo_browse(request, slug, pk):
             },
         },
     )
+
+
+def _readme(analysis) -> str:
+    """README im Hauptordner, damit die Vorschau nicht leer beginnt"""
+    names = [path for path, *_rest in analysis.files if "/" not in path and path.lower().startswith("readme")]
+    return min(names, key=lambda n: (not n.lower().endswith(".md"), len(n), n), default="")
 
 
 @login_required

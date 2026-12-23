@@ -3,11 +3,11 @@
 {% block content %}
 <div class="page-head">
   <div><div class="page-title"><a class="crumb" href="{% url 'projects:detail' project.slug %}">{{ project.name }}</a><span class="sep">›</span><h1>{% translate "Drift" %}</h1></div>
-  <p class="lead">{% translate "Passt der Zustand der Hosts noch zum Playbook?" %}</p></div>
+  <p class="lead">{% translate "Hosts, deren Zustand vom Playbook abweicht" %}</p></div>
   {% if may_edit %}<a class="btn" href="{% url 'schedules:list' project.slug %}">{% icon "clock" %}{% translate "Zeitpläne" %}</a>{% endif %}
 </div>
 <details class="card explain" data-remember="drift" open>
-  <summary><h2>{% translate "Was ist Drift?" %}</h2></summary>
+  <summary><h2>{% translate "Begriff «Drift»" %}</h2></summary>
   <div class="explain-body">
     <p>{% translate "Ein Playbook beschreibt, wie ein Host aussehen soll. Drift bedeutet: Der Host sieht inzwischen anders aus, zum Beispiel weil jemand von Hand etwas geändert hat oder weil es neue Updates gibt." %}</p>
     <ol class="explain-steps">

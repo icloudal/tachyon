@@ -31,7 +31,7 @@
   <table class="table jobs-table">
     <thead><tr>{% sort_th sorting "job" _("Job") %}{% sort_th sorting "gestartet" _("Gestartet") %}{% sort_th sorting "template" _("Job-Template") %}{% sort_th sorting "inventory" _("Inventory") %}{% sort_th sorting "von" _("Von") %}{% sort_th sorting "modus" _("Modus") "c" %}{% sort_th sorting "dauer" _("Dauer") "c" %}{% sort_th sorting "hosts" _("Hosts") "c" %}{% sort_th sorting "status" _("Status") "c" %}</tr></thead>
     <tbody>{% for r in runs %}<tr class="{% if r.status == 'failed' or r.status == 'error' %}row-fail{% endif %}">
-      <td class="muted nowrap"><a href="{% url 'runs:detail' project.slug r.pk %}">{{ r.pk }}</a>{% if r.rerun_of_id %}<span class="rerun-of" data-tip="{% blocktranslate with n=r.rerun_of_id %}Rerun von Job #{{ n }}{% endblocktranslate %}" tabindex="0">Rerun #{{ r.rerun_of_id }}</span>{% endif %}</td>
+      <td class="muted nowrap">{% if may_run %}{% include "runs/_pick.html" %}{% endif %}<a href="{% url 'runs:detail' project.slug r.pk %}">{{ r.pk }}</a>{% if r.rerun_of_id %}<span class="rerun-of" data-tip="{% blocktranslate with n=r.rerun_of_id %}Rerun von Job #{{ n }}{% endblocktranslate %}" tabindex="0">Rerun #{{ r.rerun_of_id }}</span>{% endif %}</td>
       <td>{{ r.created_at|date:"d.m.Y H:i" }}</td>
       <td><a href="{% url 'runs:detail' project.slug r.pk %}">{{ r.template_name }}</a></td>
       <td>{{ r.inventory_name }}{% if r.limit %}, <span class="mono">{{ r.limit }}</span>{% endif %}</td>
@@ -46,5 +46,5 @@
   {% else %}
   {% if first %}{% include "ui/_empty.html" with icon="play" title=_("Noch keine Jobs") text=_("Starte ein Job-Template im Check-Mode: Du siehst, was passieren würde, ohne etwas zu ändern") url=first label=_("Zu den Job-Templates") only %}{% else %}<p class="empty">{% translate "Keine Jobs für diesen Filter" %}</p>{% endif %}
   {% endif %}
-</section>
+{% if may_run and runs %}{% include "runs/_bulk.html" %}{% endif %}</section>
 {% endblock %}

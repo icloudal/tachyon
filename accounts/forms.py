@@ -139,6 +139,39 @@ class UserEditForm(forms.ModelForm):
         return user
 
 
+class PasswordChangeForm(forms.Form):
+    """Eigenes Passwort ändern: das bisherige ist nötig, mit derselben Sperre wie bei der Anmeldung"""
+
+    def __init__(self, *args, user, ip="", **kwargs):
+        kwargs.setdefault("label_suffix", "")
+        super().__init__(*args, **kwargs)
+        self.user, self.ip = user, ip
+        self.fields["current"] = forms.CharField(
+            label=_("Bisheriges Passwort"),
+            strip=False,
+            widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
+        )
+        self.fields["password1"], self.fields["password2"] = _password_fields()
+        self.fields["password1"].label = _("Neues Passwort")
+
+    def clean(self):
+        data = super().clean()
+        _check_passwords(self, self.user)
+        if self.errors or not data.get("current"):
+            return data
+        # Erst prüfen, wenn der Rest stimmt: ein Tippfehler beim neuen Passwort zählt nicht als Fehlversuch
+        name = f"passwort:{self.user.get_username()}"
+        if not throttle.acquire(name, self.ip):
+            self.add_error("current", LOCKED)
+        elif not self.user.check_password(data["current"]):
+            self.add_error("current", _("Das Passwort stimmt nicht"))
+        else:
+            throttle.succeeded(name, self.ip)
+            if data["current"] == data["password1"]:
+                self.add_error("password1", _("Bitte ein anderes Passwort als bisher wählen"))
+        return data
+
+
 class PasswordSetForm(forms.Form):
     def __init__(self, *args, user, **kwargs):
         kwargs.setdefault("label_suffix", "")

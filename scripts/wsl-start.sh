@@ -18,6 +18,30 @@ CONF="$HOME/.config/tachyon"
 ENV_FILE="$CONF/env"
 PY="${PYTHON:-python3}"
 
+# Läuft Tachyon schon, z. B. in einem anderen Fenster? Dann zuerst beenden, sonst ist der Port 8000 belegt
+ours() { pgrep -u "$(id -u)" -f 'gunicorn tachyon\.asgi:application|celery -A tachyon worker' || true; }
+port_used() { (exec 3<>/dev/tcp/127.0.0.1/8000) 2>/dev/null; }
+if [ -n "$(ours)" ]; then
+  answer=j
+  if [ -t 0 ]; then read -r -p "Tachyon läuft schon. Beenden und neu starten? [J/n] " answer; fi
+  case "$answer" in
+    [nN]*) echo "Nichts geändert. Tachyon läuft weiter: http://localhost:8000"; exit 0 ;;
+  esac
+  # shellcheck disable=SC2046
+  kill $(ours) 2>/dev/null || true
+  for ((i = 0; i < 600; i++)); do
+    [ -n "$(ours)" ] || break
+    [ "$i" -ne 20 ] || echo "   Warte, bis laufende Jobs fertig sind (abbrechen mit Strg+C)"
+    sleep 0.5
+  done
+  if [ -n "$(ours)" ]; then echo "Tachyon liess sich nicht beenden. In PowerShell hilft: wsl --shutdown"; exit 1; fi
+fi
+if port_used; then
+  echo "Der Port 8000 ist von einem anderen Programm belegt. Es kann auch in einer anderen WSL-Distribution laufen"
+  echo "Nachsehen: sudo ss -ltnp 'sport = :8000'"
+  exit 1
+fi
+
 echo "1/6 Pakete prüfen"
 need=()
 # gcc, python3-dev, libldap-dev und libsasl2-dev: python-ldap wird beim Installieren kompiliert

@@ -33,7 +33,7 @@ def test_templates_leave_no_gap(key):
             c = next(
                 (
                     c
-                    for c in range(13 - w["w"])
+                    for c in range(25 - w["w"])
                     if not any((r + y, c + x) in taken for y in range(w["h"]) for x in range(w["w"]))
                 ),
                 None,
@@ -42,7 +42,7 @@ def test_templates_leave_no_gap(key):
                 break
             r += 1
         taken |= {(r + y, c + x) for y in range(w["h"]) for x in range(w["w"])}
-    assert len(taken) == 12 * (1 + max(y for y, _x in taken))
+    assert len(taken) == 24 * (1 + max(y for y, _x in taken))
     assert len(catalog.template_layout(key)) <= MAX_WIDGETS
 
 

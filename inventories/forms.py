@@ -28,6 +28,7 @@ class InventoryForm(forms.ModelForm):
         ]
         widgets = {
             "content": forms.Textarea(attrs={"rows": 14, "spellcheck": "false", "data-yaml": "inventory"}),
+            "path": forms.TextInput(attrs={"data-suggest": "repo-inventories", "spellcheck": "false"}),
             "ssh_known_hosts": forms.Textarea(attrs={"rows": 4, "spellcheck": "false"}),
             "description": forms.Textarea(attrs={"rows": 2}),
         }

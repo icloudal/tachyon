@@ -33,6 +33,11 @@ class CredentialForm(forms.ModelForm):
         self.project = project
         self.fields["secret"].initial = ""
         self.fields["kind"].choices = [("", _("Bitte wählen")), *[c for c in Kind.choices if c[0] != Kind.CUSTOM]]
+        if self.instance.pk is None:
+            # Eigene Typen haben ein eigenes Formular, das Skript öffnet es bei der Auswahl. Gespeichert werden kann der
+            # Wert hier nicht: das Modell kennt ihn nicht
+            own = [(f"typ-{t.pk}", t.name) for t in CredentialType.objects.order_by("name")]
+            self.fields["kind"].widget.choices = [*self.fields["kind"].choices, *own]
         stores = project.secret_stores.order_by("name")
         self.fields["store"].queryset = stores
         self.fields["store"].empty_label = _("Tachyon (verschlüsselt gespeichert)")
@@ -118,7 +123,7 @@ class CredentialTypeForm(forms.ModelForm):
         model = CredentialType
         fields = ["name", "description", "fields_yaml", "injectors_yaml"]
         widgets = {
-            "description": forms.Textarea(attrs={"rows": 2}),
+            "description": forms.TextInput(),
             "fields_yaml": forms.Textarea(
                 attrs={"rows": 9, "spellcheck": "false", "placeholder": custom.FIELDS_EXAMPLE}
             ),

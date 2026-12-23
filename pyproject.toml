@@ -27,7 +27,7 @@ exclude_dirs = ["tests", ".venv"]
 
 [tool.coverage.run]
 source = ["."]
-omit = [".venv/*", "tests/*", "*/migrations/*", "manage.py"]
+omit = [".venv/*", "tests/*", "*/migrations/*", "scripts/*", "manage.py"]
 branch = true
 
 [tool.coverage.report]

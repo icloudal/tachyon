@@ -1,0 +1,67 @@
+# Working with jobs
+
+## Read a job
+
+The page of a job shows, from top to bottom: status and settings, **Causes of failure** if it failed, the result per host
+and the output.
+
+- **Next error** jumps to the next problem. **Only changed and failed** hides everything that went fine.
+- **Collapse tasks** leaves one line per task.
+- The bell tells you in the browser when a running job is done. Keep the page open; it may be in the background.
+- **Rerun** starts a new job with the same settings. After a failure, a second button runs only the failed hosts.
+- The arrows next to **Rerun** compare the job with the last successful one: settings, hosts and tasks.
+
+## Find a job
+
+- **Run › Jobs** shows the jobs of the open project, with status, period and search. Save a search under a name to use it
+  again.
+- **Start › All jobs** shows all projects you may see.
+- Press `/` to jump to the search at the top. Type the name of a job template and press the arrow key and Enter: the
+  start form opens. `#123` finds job number 123.
+
+Tick several jobs to rerun or stop them together. Shift and click selects everything in between.
+
+## Change values for one job
+
+In the list of job templates, **Launch with options** opens the start form. What you enter there applies to this job
+only.
+
+To let operators change certain values, tick them in the job template under **Prompt on launch**. A **Survey** asks your
+own questions:
+
+```yaml
+- var: stage
+  label: Stage
+  type: choice
+  choices: [test, prod]
+  required: true
+```
+
+The playbook then uses `{{ stage }}`.
+
+## Force a check first
+
+In the job template, **Execution › Apply only after check mode** refuses Apply until a check with the same values has
+succeeded within the given hours. Apply then runs exactly the commit that was checked.
+
+## Environments
+
+An environment holds variables for many job templates, for example a proxy or NTP servers for **Test** and
+**Production**. Create it under **Resources › Environments** and select it in the job template under **Variables**. If a
+name exists in both, the job template wins. Passwords do not belong here, use a credential.
+
+## Hosts
+
+**Resources › Hosts** lists every server a job has run on, problems first. A click shows its history and, if **Store
+facts** is on in the job template, its operating system, memory and more.
+
+## Drift
+
+Drift means that a server no longer matches the playbook, for example after a change by hand. Run a job template
+regularly in check mode, **Run › Drift** then shows the servers that differ. **Apply** brings them back. If the change was
+intended, adapt the playbook.
+
+## Ad hoc commands
+
+**Run › Ad hoc** runs a single Ansible module without a playbook, for example `ping` or `service`. Only maintainers and
+owners may do this, and every command is in the audit log.

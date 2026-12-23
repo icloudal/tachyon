@@ -73,10 +73,19 @@ MAX_COLORS = 7
 # Aussehen: nur feste Werte, sie werden zu CSS-Klassen
 COLORS = {
     "1": gettext_lazy("Petrol"), "2": gettext_lazy("Orange"), "3": gettext_lazy("Blau"), "4": gettext_lazy("Gelb"),
-    "5": gettext_lazy("Pink"), "6": gettext_lazy("Violett"), "7": gettext_lazy("Grün"),
+    "5": gettext_lazy("Pink"), "6": gettext_lazy("Violett"), "7": gettext_lazy("Grün"), "8": gettext_lazy("Türkis"),
+    "9": gettext_lazy("Hellblau"), "10": gettext_lazy("Indigo"), "11": gettext_lazy("Magenta"),
+    "12": gettext_lazy("Weinrot"), "13": gettext_lazy("Braun"), "14": gettext_lazy("Limette"),
+    "15": gettext_lazy("Grau"),
 }  # fmt: skip
 STYLES = {
-    "color": {"": gettext_lazy("Wie Dashboard"), **COLORS},
+    "look": {
+        "": gettext_lazy("Automatisch"),
+        "1": gettext_lazy("Variante 1"),
+        "2": gettext_lazy("Variante 2"),
+        "3": gettext_lazy("Variante 3"),
+    },
+    "color": {"": gettext_lazy("Automatisch"), **COLORS},
     "curve": {"smooth": gettext_lazy("Weich"), "linear": gettext_lazy("Gerade"), "step": gettext_lazy("Stufen")},
     "width": {"1": "1", "2": "2", "3": "3", "4": "4"},
     "dash": {
@@ -95,10 +104,15 @@ STYLES = {
     "points": {"auto": gettext_lazy("Automatisch"), "on": gettext_lazy("Immer"), "off": gettext_lazy("Nie")},
     "legend": {"bottom": gettext_lazy("Unten"), "right": gettext_lazy("Rechts"), "off": gettext_lazy("Ausblenden")},
 }
+# So viele Darstellungen gibt es pro Diagrammtyp. «Automatisch» wechselt sie innerhalb eines Dashboards ab
+LOOKS = {"number": 3, "ranking": 3, "donut": 2, "gauge": 2, "timeline": 2}
+# Automatische Farben eines Dashboards: benachbarte Werte liegen weit auseinander, die Farbe des Dashboards kommt zuerst
+AUTO_COLORS = ("1", "2", "6", "4", "3", "5", "8", "11", "13", "9", "10", "12", "14", "7", "15")
 DEFAULTS = {
     "visual": "bars", "metric": "jobs", "group": "", "top": 5, "status": "", "mode": "", "template": "",
     "inventory": "", "host": "", "warn": None, "crit": None,
-    "color": "", "curve": "smooth", "width": "2", "dash": "solid", "fill": "", "points": "auto", "legend": "bottom",
+    "look": "", "color": "",
+    "curve": "smooth", "width": "2", "dash": "solid", "fill": "", "points": "auto", "legend": "bottom",
 }  # fmt: skip
 
 
@@ -133,6 +147,8 @@ def clean_opts(raw) -> dict:
         out["group"] = "template"
     if out["visual"] in IGNORES_GROUP:
         out["group"] = ""
+    if out["visual"] == "donut" and raw.get("legend") not in STYLES["legend"]:
+        out["legend"] = "right"
     if out["visual"] == "timeline" and out["group"] == "status":
         out["group"] = "template"
     additive = METRICS[out["metric"]][2]
@@ -144,6 +160,40 @@ def clean_opts(raw) -> dict:
         out["metric"] = "jobs"
     if out["visual"] in ("line", "area", "bars", "donut"):
         out["top"] = min(out["top"], MAX_COLORS)
+    return out
+
+
+def takes_color(opts: dict) -> bool:
+    """Ob eine Farbe etwas bewirkt: bei Status, Zeitachse und Tabelle hat jede Farbe schon eine Bedeutung"""
+    return opts.get("visual") not in (None, "timeline", "table") and opts.get("group") != "status"
+
+
+def auto_rule(kind: str, opts: dict) -> str:
+    """«1»: nächste freie Farbe, «bad»: rot, falls noch keines rot ist, «»: keine automatische Farbe"""
+    if opts.get("color") or not (kind == "slow" or takes_color(opts)):
+        return ""
+    if opts.get("visual") == "gauge" and opts.get("metric") == "rate":
+        return ""  # grün, gelb oder rot je nach Quote
+    return "bad" if opts.get("metric") == "failed" and not opts.get("group") else "1"
+
+
+def auto_colors(widgets: list[tuple[str, dict]], lead: str = "1") -> list[str]:
+    """Farbe pro Widget («» = keine automatische). Jede kommt erst wieder vor, wenn alle vergeben sind.
+    Nur das erste Widget mit Fehlern ist rot, sonst wäre ein Dashboard über Fehler einfarbig"""
+    taken = {o["color"] for _type, o in widgets if o.get("color")}
+    order = [lead, *(c for c in AUTO_COLORS if c != lead)]
+    free = [c for c in order if c not in taken] or order
+    out, used, red = [], 0, False
+    for kind, opts in widgets:
+        rule = auto_rule(kind, opts)
+        if rule == "bad" and not red:
+            red = True
+            out.append("bad")
+        elif rule:
+            out.append(free[used % len(free)])
+            used += 1
+        else:
+            out.append("")
     return out
 
 
@@ -510,6 +560,7 @@ def _over_time(q: Query, opts, unit) -> dict:
         "paths": paths,
         "bars": bars,
         "single": not opts["group"],
+        "points": [(v, _labels(q.rng, *spans[i])[0]) for i, v in enumerate(values[""])] if not opts["group"] else [],
         "ticks": [{"cls": c, "text": fmt(peak * f, unit)} for c, f in (("t0", 0), ("t1", 0.5), ("t2", 1))],
         "legend": [
             {
@@ -590,7 +641,9 @@ def _donut(q, opts, unit) -> dict:
         arcs.append(
             {
                 "cls": colors[k], "dash": f"{length - gap:.2f} {DONUT_C - length + gap:.2f}",
-                "offset": f"{-offset:.2f}", "tip": f"{tip}\n{share}: {round(100 * values[k] / whole)} %",
+                "offset": f"{-offset:.2f}", "x": f"{100 * offset / DONUT_C:.2f}",
+                "w": f"{max(0.4, 100 * length / DONUT_C - (0.4 if len(keys) > 1 else 0)):.2f}",
+                "tip": f"{tip}\n{share}: {round(100 * values[k] / whole)} %",
             }
         )  # fmt: skip
         offset += length
@@ -615,7 +668,8 @@ def _donut(q, opts, unit) -> dict:
 
 
 def _tone(value, opts, unit) -> str:
-    """Farbe nach den Schwellwerten; ist «kritisch» kleiner als «Warnung», gilt weniger als schlechter"""
+    """Farbe nach den Schwellwerten; ist «kritisch» kleiner als «Warnung», gilt weniger als schlechter.
+    Eine gewählte Farbe bleibt, solange kein Schwellwert erreicht ist"""
     warn, crit = opts["warn"], opts["crit"]
     if value is None or (warn is None and crit is None):
         return ""
@@ -626,7 +680,7 @@ def _tone(value, opts, unit) -> str:
         return "bad"
     if warn is not None and hit(warn):
         return "warn"
-    return "good"
+    return "" if opts["color"] else "good"
 
 
 def _number(q, opts, unit) -> dict:
@@ -642,11 +696,28 @@ def _number(q, opts, unit) -> dict:
             "text": sign + (f"{abs(round(diff))}" if unit == "percent" else fmt(abs(diff), unit)),
             "cls": "" if not direction or not round(diff, 1) else "is-good" if diff * direction > 0 else "is-bad",
         }
-    spark = _over_time(q, {**opts, "visual": "area", "group": "", "points": "off"}, unit)
+    look = opts["look"]
+    style = {"2": {"visual": "bars"}, "3": {"visual": "line", "curve": "step"}}.get(look, {"visual": "area"})
+    spark = _over_time(q, {**opts, "group": "", "points": "off", **style}, unit)
     return {
+        "more": _number_more(spark["points"], before, unit),
         "value": fmt(now, unit), "tone": _tone(now, opts, unit), "delta": delta, "spark": spark, "empty": False,
         "url": q.link(), "data": spark["data"],
     }  # fmt: skip
+
+
+def _number_more(points, before, unit) -> list[dict]:
+    """Einordnung der Zahl, sichtbar sobald das Widget hoch genug ist"""
+    known = [p for p in points if p[0] is not None]
+    rows = [{"name": _("Vorzeitraum"), "value": fmt(before, unit), "at": ""}]
+    if len(known) > 1:
+        high, low = max(known, key=lambda p: p[0]), min(known, key=lambda p: p[0])
+        rows += [
+            {"name": _("Höchster Wert"), "value": fmt(high[0], unit), "at": high[1]},
+            {"name": _("Tiefster Wert"), "value": fmt(low[0], unit), "at": low[1]},
+            {"name": _("Durchschnitt"), "value": fmt(sum(p[0] for p in known) / len(known), unit), "at": ""},
+        ]
+    return rows
 
 
 def _gauge(q, opts, unit) -> dict:
@@ -656,7 +727,7 @@ def _gauge(q, opts, unit) -> dict:
     half = 3.141592653589793 * 50
     share = min(1.0, (value or 0) / top)
     tone = _tone(value, opts, unit)
-    if not tone and opts["metric"] == "rate" and value is not None:
+    if not tone and not opts["color"] and opts["metric"] == "rate" and value is not None:
         tone = "good" if value >= 80 else "warn" if value >= 50 else "bad"
     return {
         "value": fmt(value, unit), "tone": tone, "dash": f"{half * share:.2f} {half * 2:.2f}", "max": fmt(top, unit),

@@ -1,17 +1,19 @@
+from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.shortcuts import redirect, render
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_http_methods, require_POST
 
 from audit.record import record
-from projects.forms import MemberForm, ProjectForm
+from projects.forms import MemberForm, ProjectEditForm, ProjectForm
 from projects.models import Membership, Role
 from projects.permissions import can, get_project_or_404, visible_projects
 
-LAST_OWNER = _("Das Projekt braucht mindestens einen Owner")
+LAST_OWNER = gettext_lazy("Das Projekt braucht mindestens einen Owner")
 
 
 def _may_create(user) -> bool:
@@ -49,6 +51,45 @@ def project_create(request):
             )
         return redirect("projects:detail", slug=project.slug)
     return render(request, "projects/create.html", {"form": form})
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def project_edit(request, slug):
+    project = get_project_or_404(request.user, slug, "manage_members")
+    form = ProjectEditForm(request.POST or None, instance=project)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        record("project.update", actor=request.user, project=project, target=project.slug, request=request)
+        return redirect("projects:detail", slug=slug)
+    context = {"project": project, "form": form, "may_delete": can(request.user, project, "delete")}
+    return render(request, "projects/edit.html", context)
+
+
+@login_required
+@require_POST
+def project_delete(request, slug):
+    """Mit allem, was dazugehört. Der Kurzname muss eingetippt werden"""
+    from runs.models import Run
+
+    project = get_project_or_404(request.user, slug, "delete")
+    error = ""
+    if request.POST.get("confirm", "").strip() != project.slug:
+        error = _("Der Kurzname stimmt nicht")
+    elif project.runs.filter(status__in=[Run.Status.QUEUED, Run.Status.RUNNING]).exists():
+        error = _("Es laufen noch Jobs in diesem Projekt")
+    if error:
+        messages.error(request, error)
+        return redirect("projects:edit", slug=slug)
+    name = project.name
+    with transaction.atomic():
+        record("project.delete", actor=request.user, project=project, target=slug, data={"name": name}, request=request)
+        # Reihenfolge: zuerst, was auf anderes verweist. Repository, Inventory und Credential sind sonst geschützt
+        for related in ("workflows", "templates", "inventories", "repositories", "credentials"):
+            getattr(project, related).all().delete()
+        project.delete()
+    messages.success(request, _("Projekt «%(name)s» gelöscht") % {"name": name})
+    return redirect("projects:list")
 
 
 def _detail_context(request, project, member_form=None, error=None):

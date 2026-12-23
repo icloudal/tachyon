@@ -31,6 +31,31 @@ HINTS = [
         "Could not resolve hostname",
         _("DNS-Auflösung fehlgeschlagen: im Inventory ansible_host als IP-Adresse oder FQDN angeben"),
     ),
+    (
+        "leaves us with no hosts to target",
+        _(
+            "Kein Host passt zum Limit: Schreibweise mit dem Inventory vergleichen. «Aus Inventory wählen» beim Feld "
+            "Limit zeigt die richtigen Namen"
+        ),
+    ),
+    (
+        "No route to host",
+        _("No route to host: Der Host ist ausgeschaltet, hat eine andere IP-Adresse oder eine Firewall lehnt ab"),
+    ),
+    (
+        "port=5986",
+        _(
+            "WinRM über HTTPS (Port 5986) antwortet nicht. Zeigt «winrm enumerate winrm/config/listener» auf dem "
+            "Server nur HTTP, im Inventory ansible_port: 5985 setzen oder einen HTTPS-Listener einrichten"
+        ),
+    ),
+    (
+        "credentials were rejected",
+        _(
+            "WinRM lehnt die Anmeldung ab: Benutzer (DOMÄNE\\Benutzer) und Passwort im Credential prüfen, das Konto "
+            "braucht Administratorrechte auf dem Server"
+        ),
+    ),
 ]
 
 

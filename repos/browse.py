@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 import yaml
 from django.utils.translation import gettext as _
 
+from runner.job import ROLE_PATH
 from tachyon import safeyaml
 
 SKIP_DIRS = (".git/", ".github/", ".gitlab/", "node_modules/")
@@ -273,7 +274,7 @@ def analyze(snap: dict) -> Analysis:
         for d in dirs
         if is_role(d)
         and "ansible_collections" not in d.split("/")
-        and (d.split("/")[-2:-1] == ["roles"] or posixpath.dirname(d) in role_parents)
+        and (((m := ROLE_PATH.fullmatch(d)) and m.group("base") is not None) or posixpath.dirname(d) in role_parents)
     }
     a.roles = sorted(role_dirs)
 

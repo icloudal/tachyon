@@ -20,6 +20,7 @@ class Hit:
     detail: str
     url: str
     project: str
+    start: str = ""
 
 
 def _edit_or_list(user, project, edit_name: str, list_name: str, pk) -> str:
@@ -82,6 +83,9 @@ def search(user, query: str) -> list[tuple[str, str, list[Hit], bool]]:
             t.playbook or t.role_path,
             _edit_or_list(user, by_pk[t.project_id], "playbooks:edit", "playbooks:list", t.pk),
             by_pk[t.project_id].name,
+            reverse("runs:launch", args=[by_pk[t.project_id].slug, t.pk])
+            if can(user, by_pk[t.project_id], "run")
+            else "",
         ),
     )
     add(

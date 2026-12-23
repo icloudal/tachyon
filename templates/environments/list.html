@@ -10,7 +10,7 @@
   {% if environments %}
   <table class="table">
     <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Beschreibung" %}</th><th class="c">{% translate "Job-Templates" %}</th><th>{% translate "Geändert" %}</th>{% if may_edit %}<th class="c">{% translate "Aktion" %}</th>{% endif %}</tr></thead>
-    <tbody>{% for e in environments %}<tr><td><b>{{ e.name }}</b></td><td class="desc">{{ e.description|default:"" }}</td><td class="c num">{{ e.template_count }}</td><td class="muted">{{ e.updated_at|date:"d.m.Y H:i" }}</td>
+    <tbody>{% for e in environments %}<tr><td>{% if may_edit %}<a class="row-link" href="{% url 'environments:edit' project.slug e.pk %}">{% endif %}<b>{{ e.name }}</b>{% if may_edit %}</a>{% endif %}</td><td class="desc">{{ e.description|default:"" }}</td><td class="c num">{{ e.template_count }}</td><td class="muted">{{ e.updated_at|date:"d.m.Y H:i" }}</td>
       {% if may_edit %}<td class="c"><div class="row-actions"><a class="btn btn-small btn-icon" href="{% url 'environments:edit' project.slug e.pk %}" aria-label="{% translate "Bearbeiten" %}" data-tip="{% translate "Bearbeiten" %}">{% icon "edit" %}</a>
         <form method="post" action="{% url 'environments:delete' project.slug e.pk %}" data-confirm="{% blocktranslate with name=e.name %}Environment «{{ name }}» löschen?{% endblocktranslate %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Löschen" %}" data-tip="{% translate "Löschen" %}">{% icon "trash" %}</button></form></div></td>{% endif %}
     </tr>{% endfor %}</tbody>

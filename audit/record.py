@@ -18,6 +18,10 @@ def record(
     action: str, *, actor=None, project=None, target: str = "", data: dict | None = None, request=None
 ) -> AuditEvent:
     ip = client_ip(request) if request is not None else None
+    if request is not None:
+        from ui.feedback import note
+
+        note(request, action, target, data or {})
     return AuditEvent.objects.create(
         action=action,
         actor_id=getattr(actor, "pk", None),

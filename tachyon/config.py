@@ -274,6 +274,17 @@ def _state_dir(env: Mapping[str, str], name: str, kind: str, mode: str) -> str:
     return ""
 
 
+def _db_pool(env: Mapping[str, str]) -> dict:
+    """Höchstzahl Verbindungen pro Webprozess. Bei Andrang wartet eine Anfrage kurz, statt dass PostgreSQL ablehnt
+
+    Den Wert setzt nur der Webserver (tachyon/asgi.py). Celery hat pro Prozess genau eine Verbindung
+    """
+    raw = env.get("TACHYON_DB_POOL", "0").strip() or "0"
+    if not raw.isdigit() or int(raw) > 100:
+        raise ImproperlyConfigured("TACHYON_DB_POOL muss eine Zahl von 0 (aus) bis 100 sein")
+    return {"pool": {"min_size": 1, "max_size": int(raw), "timeout": 20}} if int(raw) else {}
+
+
 def load(env: Mapping[str, str]) -> dict:
     mode = env.get("TACHYON_ENV", "prod").strip() or "prod"
     if mode not in ENVS:
@@ -344,8 +355,9 @@ def load(env: Mapping[str, str]) -> dict:
                 "PASSWORD": require_env(env, "DB_PASSWORD"),
                 "HOST": require_env(env, "DB_HOST"),
                 "PORT": env.get("DB_PORT", "5432"),
-                "CONN_MAX_AGE": 60,
-                "OPTIONS": {"sslmode": env.get("DB_SSLMODE", "prefer")},
+                # ASGI: jede Anfrage hat ihren eigenen Thread, eine offen gehaltene Verbindung würde nie wieder benutzt
+                "CONN_MAX_AGE": 0,
+                "OPTIONS": {"sslmode": env.get("DB_SSLMODE", "prefer"), **_db_pool(env)},
             }
         },
         "PASSWORD_HASHERS": [

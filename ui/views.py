@@ -8,6 +8,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_GET, require_POST
 
+from tachyon.branding import GUIDE_URL
 from ui import yamlcheck
 
 
@@ -26,9 +27,11 @@ def search_page(request):
 
     query = request.GET.get("q", "").strip()[:100]
     groups = search(request.user, query)
+    # Kurze Liste unter dem Suchfeld, während man tippt
+    page = "ui/_quick.html" if request.GET.get("kurz") == "1" else "ui/search.html"
     return render(
         request,
-        "ui/search.html",
+        page,
         {"query": query, "groups": groups, "too_short": 0 < len(query) < MIN_LENGTH, "min_length": MIN_LENGTH},
     )
 
@@ -36,7 +39,7 @@ def search_page(request):
 @login_required
 @require_GET
 def help_page(request):
-    return render(request, "ui/help.html", {})
+    return render(request, "ui/help.html", {"guide_url": GUIDE_URL})
 
 
 # Lizenzen laut Paket-Metadaten (PyPI), Versionen werden live gelesen

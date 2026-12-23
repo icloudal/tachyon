@@ -20,7 +20,7 @@ class RepositoryForm(forms.ModelForm):
         fields = ["name", "description", "url", "branch", "credential", "ssh_known_hosts", "submodules", "lfs"]
         widgets = {
             "ssh_known_hosts": forms.Textarea(attrs={"rows": 3, "spellcheck": "false"}),
-            "description": forms.Textarea(attrs={"rows": 2}),
+            "description": forms.TextInput(),
         }
         help_texts = {
             "url": _("https://… oder git@host:pfad. Credentials nie in die URL schreiben"),

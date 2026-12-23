@@ -2,8 +2,9 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
-from django.db.models import F
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from audit.record import record
@@ -124,26 +125,61 @@ def _renumber(wf) -> None:
 
 
 @login_required
+@require_http_methods(["GET", "POST"])
+def step_edit(request, slug, pk, step_pk):
+    """Schritt an Ort und Stelle ändern: gleiche Seite, das Formular steht im Schritt"""
+    project = get_project_or_404(request.user, slug, "edit")
+    wf = get_object_or_404(Workflow, pk=pk, project=project)
+    step = get_object_or_404(Step, pk=step_pk, workflow=wf)
+    form = StepForm(request.POST or None, instance=step, project=project)
+    if request.method == "POST" and form.is_valid():
+        # Position nicht mitschreiben: jemand könnte die Schritte inzwischen verschoben haben
+        form.save(commit=False).save(update_fields=[*form.Meta.fields])
+        record(
+            "workflow.step_update",
+            actor=request.user,
+            project=project,
+            target=str(wf.pk),
+            data={"name": wf.name, "position": step.position, "kind": step.kind, "step": step.label()},
+            request=request,
+        )
+        return redirect(f"{reverse('workflows:edit', args=[slug, wf.pk])}#s{step.pk}")
+    context = _edit_context(project, wf, WorkflowForm(instance=wf, project=project), form)
+    return render(request, "workflows/edit.html", {**context, "editing": step.pk})
+
+
+@login_required
 @require_POST
 def step_move(request, slug, pk, step_pk):
+    """Ziehen (JavaScript, «to» ist der neue Platz, Antwort 204) oder Pfeilknöpfe («direction»)"""
     project = get_project_or_404(request.user, slug, "edit")
     wf = get_object_or_404(Workflow, pk=pk, project=project)
     with transaction.atomic():
         Workflow.objects.select_for_update().get(pk=wf.pk)
         step = get_object_or_404(Step, pk=step_pk, workflow=wf)
-        delta = -1 if request.POST.get("direction") == "up" else 1
-        other = wf.steps.filter(position=step.position + delta).first()
-        if other:
-            Step.objects.filter(pk=other.pk).update(position=step.position)
-            Step.objects.filter(pk=step.pk).update(position=F("position") + delta)
-    record(
-        "workflow.step_move",
-        actor=request.user,
-        project=project,
-        target=str(wf.pk),
-        data={"name": wf.name},
-        request=request,
-    )
+        order = [s for s in wf.steps.order_by("position", "pk") if s.pk != step.pk]
+        to = request.POST.get("to", "")
+        if to.isascii() and to.isdigit() and len(to) < 6:
+            place = int(to)
+        else:
+            place = step.position + (-1 if request.POST.get("direction") == "up" else 1)
+        place = min(max(place, 1), len(order) + 1)
+        moved = place != step.position
+        order.insert(place - 1, step)
+        for i, s in enumerate(order, start=1):
+            if s.position != i:
+                Step.objects.filter(pk=s.pk).update(position=i)
+    if moved:
+        record(
+            "workflow.step_move",
+            actor=request.user,
+            project=project,
+            target=str(wf.pk),
+            data={"name": wf.name, "from": step.position, "to": place},
+            request=request,
+        )
+    if request.headers.get("X-Requested-With") == "fetch":
+        return HttpResponse(status=204)
     return redirect("workflows:edit", slug=slug, pk=wf.pk)
 
 

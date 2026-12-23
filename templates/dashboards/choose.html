@@ -1,9 +1,9 @@
 {% extends "base.html" %}{% load ui i18n static %}
 {% block title %}{% translate "Neues Dashboard" %}{% endblock %}
-{% block scripts %}<script src="{% static 'js/dashboard.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% static 'js/dashboard.js' %}" defer blocking="render"></script>{% endblock %}
 {% block content %}
 <div class="page-head"><div><div class="page-title"><a class="crumb" href="{% url 'home' %}">{% translate "Dashboards" %}</a><span class="sep">›</span><h1>{% translate "Neues Dashboard" %}</h1></div>
-  <p class="lead">{% translate "Womit möchtest du beginnen? Danach lässt sich alles ändern" %}</p></div></div>
+  <p class="lead">{% translate "Vorlage wählen. Danach lässt sich alles ändern" %}</p></div></div>
 {% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
 <div class="tpl-cards">{% for t in templates %}<a class="card tpl-card" href="?vorlage={{ t.key }}">
   <span class="tpl-sketch" aria-hidden="true">{% for b in t.blocks %}<span class="dw-{{ b.w }} dh-{{ b.h }}">{% if b.visual %}<i class="vis vis-{{ b.visual }}"></i>{% else %}{% icon b.icon %}{% endif %}</span>{% empty %}{% icon "plus" %}{% endfor %}</span>

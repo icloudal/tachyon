@@ -58,6 +58,9 @@ def num(value):
     return re.sub(r"\d(?=(?:\d{3})+(?!\d))", r"\g<0>’", str(value))
 
 
+RESULT = re.compile(r"(ok|changed|failed|fatal): \[")
+
+
 @register.filter
 def line_class(text: str) -> str:
     """CSS-Klasse für eine Zeile der Ansible-Ausgabe"""
@@ -66,20 +69,22 @@ def line_class(text: str) -> str:
         return "l-play"
     if t.startswith(("TASK [", "RUNNING HANDLER [")):
         return "l-task"
-    if t.startswith("changed:"):
+    # Ergebniszeilen beginnen ganz links mit «ok: [host]». Eingerückt ist es ein Wert der Ausgabe, z. B. «failed: false»
+    result = text if RESULT.match(text or "") else ""
+    if result.startswith("changed:"):
         return "l-changed"
-    if t.startswith(("fatal:", "failed:", "ERROR!", "[ERROR]", *_tachyon_error_prefixes())) or "UNREACHABLE!" in t:
+    if result.startswith(("fatal:", "failed:")):
+        return "l-failed"
+    if t.startswith(("ERROR!", "[ERROR]", *_tachyon_error_prefixes())) or "UNREACHABLE!" in t:
         return "l-failed"
     if t.startswith(("[WARNING]", "[DEPRECATION WARNING]")):
         return "l-warn"
     if t.startswith("[Tachyon]"):
         return "l-info"
-    if t.startswith("ok:"):
+    if result.startswith("ok:"):
         return "l-ok"
     if t.startswith("skipping:"):
         return "l-skip"
-    if t.startswith(("---", "+++", "@@")) or (t[:1] in "+-" and not t.startswith("- ")):
-        return "l-diff"
     return "l-text"
 
 

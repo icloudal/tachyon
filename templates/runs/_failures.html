@@ -1,5 +1,5 @@
 {% load ui i18n %}<div id="run-failures"{% if oob %} hx-swap-oob="true"{% endif %}>{% if failure %}<section class="card fail-card">
-  <div class="card-head"><h2>{% translate "Was ist schiefgelaufen" %}{% info _("Ein Klick auf einen Eintrag zeigt die Stelle im Job-Output. Fehler, die das Playbook ignoriert oder abfängt, fehlen hier") %}</h2></div>
+  <div class="card-head"><h2>{% translate "Fehlerursachen" %}{% info _("Ein Klick auf einen Eintrag zeigt die Stelle im Job-Output. Fehler, die das Playbook ignoriert oder abfängt, fehlen hier") %}</h2></div>
   {% if failure.entries %}<ul class="fails">{% for f in failure.entries %}<li{% if f.n %} data-log-line="{{ f.n }}" data-log-last="{{ f.last|default:f.n }}"{% endif %}>
     <div class="fail-where">
       {% if f.n %}<button type="button" class="fail-task">{{ f.tasks|join:", "|default:"–" }}{% if f.more_tasks %} +{{ f.more_tasks }}{% endif %}</button>{% else %}<b class="fail-task">{{ f.tasks|join:", " }}</b>{% endif %}
