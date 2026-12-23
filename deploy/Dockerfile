@@ -2,7 +2,7 @@
 
 # Stufe 1: Wheels bauen. python-ldap gibt es nur als Quellpaket, dafür Compiler und OpenLDAP-Header.
 # Die Hashes aus requirements.txt werden hier beim Herunterladen geprüft
-FROM python:3.13-slim-trixie AS wheels
+FROM python:3.15-slim-trixie AS wheels
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 RUN apt-get update \
  && apt-get install -y --no-install-recommends gcc libc6-dev libldap-dev libsasl2-dev \
@@ -11,7 +11,7 @@ COPY requirements.txt .
 RUN pip wheel --require-hashes --wheel-dir /wheels -r requirements.txt
 
 # Stufe 2: Laufzeit ohne Compiler, nur die geprüften Wheels
-FROM python:3.13-slim-trixie
+FROM python:3.15-slim-trixie
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 RUN apt-get update \

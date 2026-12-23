@@ -1,5 +1,5 @@
 # Tachyon Runner: führt genau einen Ansible-Lauf aus (ein Pod pro Lauf)
-FROM python:3.13-slim-trixie
+FROM python:3.15-slim-trixie
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 RUN apt-get update \
