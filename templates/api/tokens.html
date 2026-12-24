@@ -3,6 +3,7 @@
 {% block content %}
 <div class="page-title"><span class="crumb">{% translate "Konto" %}</span><span class="sep">›</span><h1>{% translate "API-Tokens" %}</h1></div>
 <p class="lead">{% translate "Für Skripte und Pipelines (GitLab CI, Azure DevOps). Ein Token hat deine Rechte in den Projekten" %}</p>
+{% include "ui/_recent.html" %}
 {% if new_token %}<section class="card token-new" role="status">
   <div class="card-head"><h2>{% translate "Neues Token" %}</h2></div>
   <p>{% translate "Jetzt kopieren und sicher ablegen, z. B. als maskierte CI/CD-Variable. Es wird nie wieder angezeigt" %}</p>
@@ -13,7 +14,7 @@
 <section class="card form-card">
   <div class="card-head"><h2>{% translate "Token erstellen" %}</h2></div>
   <form method="post" class="form" autocomplete="off">{% csrf_token %}{{ form.as_div }}
-    <div class="actions"><button type="submit" class="btn btn-primary">{% icon "plus" %}{% translate "Token erstellen" %}</button></div>
+    <div class="actions"><button type="submit"{% if not recent %} disabled{% endif %} class="btn btn-primary">{% icon "plus" %}{% translate "Token erstellen" %}</button></div>
   </form>
 </section>
 <section class="card">

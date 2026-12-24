@@ -7,7 +7,7 @@
 </div>
 {% if error %}<p class="result result-fail">{{ error }}</p>{% endif %}
 {% if failed %}<p class="result result-fail">{% translate "Automatisches Backup fehlgeschlagen" %}: {{ failed }}</p>{% endif %}
-{% url 'backups:list' as here %}{% include "systemconfig/_recent.html" with next=here %}
+{% include "ui/_recent.html" %}
 <div class="bk-cols">
 <section class="card bk-plan"><div class="card-head"><h2>{% translate "Zeitplan und Aufbewahrung" %}</h2></div>
   {% include "systemconfig/_group_form.html" %}
@@ -26,7 +26,7 @@
         {% if t.last_error %}<form method="post" action="{% url 'backups:target_check' t.pk %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-icon" aria-label="{% translate "Verbindung testen" %}" data-tip="{% translate "Verbindung testen" %}">{% icon "plug" %}</button></form>{% endif %}
         {% if backups %}{% if t.last_error or not t.current %}<form method="post" action="{% url 'backups:target_copy' t.pk %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-icon" aria-label="{% translate "Neustes Backup jetzt kopieren" %}" data-tip="{% translate "Neustes Backup jetzt kopieren" %}">{% icon "send" %}</button></form>{% endif %}{% endif %}
         <a class="btn btn-small btn-icon" href="{% url 'backups:target_edit' t.pk %}" aria-label="{% translate "Bearbeiten" %}" data-tip="{% translate "Bearbeiten" %}">{% icon "edit" %}</a>
-        <form method="post" action="{% url 'backups:target_delete' t.pk %}" data-confirm="{% blocktranslate with name=t.name %}Ziel «{{ name }}» entfernen? Die Backups dort bleiben erhalten{% endblocktranslate %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Löschen" %}" data-tip="{% translate "Löschen" %}">{% icon "trash" %}</button></form>
+        <form method="post" action="{% url 'backups:target_delete' t.pk %}" data-confirm="{% blocktranslate with name=t.name %}Ziel «{{ name }}» entfernen? Die Backups dort bleiben erhalten{% endblocktranslate %}">{% csrf_token %}<button type="submit"{% if not recent %} disabled{% endif %} class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Löschen" %}" data-tip="{% translate "Löschen" %}">{% icon "trash" %}</button></form>
       </div></td>
     </tr>{% endfor %}</tbody>
   </table>{% else %}<p class="note">{% translate "Alle Backups liegen nur auf diesem Server. Mit einem Ziel wie S3, SFTP oder SMB überstehen sie auch seinen Ausfall" %}</p>{% endif %}
@@ -41,9 +41,9 @@
       <td class="mono">{{ b.version }}</td>
       <td class="right num nowrap" data-sort="{{ b.size }}">{{ b.size|filesizeformat }}</td>
       <td class="c nowrap"><div class="row-actions">
-        <a class="btn btn-small btn-icon" href="{% url 'backups:download' b.name %}" aria-label="{% translate "Herunterladen" %}" data-tip="{% translate "Herunterladen (verschlüsselt)" %}">{% icon "download" %}</a>
+        {% if recent %}<a class="btn btn-small btn-icon" href="{% url 'backups:download' b.name %}" aria-label="{% translate "Herunterladen" %}" data-tip="{% translate "Herunterladen (verschlüsselt)" %}">{% icon "download" %}</a>{% else %}<button type="button" class="btn btn-small btn-icon" disabled aria-label="{% translate "Herunterladen" %}" data-tip="{% translate "Herunterladen (verschlüsselt)" %}">{% icon "download" %}</button>{% endif %}
         <a class="btn btn-small btn-icon" href="{% url 'backups:restore' b.name %}" aria-label="{% translate "Wiederherstellen" %}" data-tip="{% translate "Wiederherstellen" %}">{% icon "rotate" %}</a>
-        <form method="post" action="{% url 'backups:delete' b.name %}" data-confirm="{% blocktranslate with name=b.name %}Backup {{ name }} endgültig löschen?{% endblocktranslate %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-icon btn-danger" aria-label="{% translate "Löschen" %}" data-tip="{% translate "Löschen" %}">{% icon "trash" %}</button></form>
+        <form method="post" action="{% url 'backups:delete' b.name %}" data-confirm="{% blocktranslate with name=b.name %}Backup {{ name }} endgültig löschen?{% endblocktranslate %}">{% csrf_token %}<button type="submit"{% if not recent %} disabled{% endif %} class="btn btn-small btn-icon btn-danger" aria-label="{% translate "Löschen" %}" data-tip="{% translate "Löschen" %}">{% icon "trash" %}</button></form>
       </div></td>
     </tr>{% endfor %}</tbody>
   </table>{% else %}<p class="note">{% translate "Noch keine Backups" %}</p>{% endif %}

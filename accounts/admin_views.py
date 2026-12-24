@@ -13,6 +13,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods, require_POST
 
 from accounts.forms import PasswordSetForm, UserCreateForm, UserEditForm
+from accounts.fresh import fresh_login, lock
 from audit.record import record
 from mfa import service as mfa_service
 from mfa.models import SecurityKey, TotpDevice
@@ -50,6 +51,7 @@ def user_list(request):
 
 
 @admin_required
+@fresh_login("accounts:user_create")
 @require_http_methods(["GET", "POST"])
 def user_create(request):
     form = UserCreateForm(request.POST or None)
@@ -65,17 +67,21 @@ def user_create(request):
             )
         messages.success(request, _("Benutzer %(name)s angelegt") % {"name": user.get_username()})
         return redirect("accounts:user_list")
+    lock(request, form)
     return render(request, "accounts/user_edit.html", {"form": form, "target": None})
 
 
 def _edit_page(request, target, form=None, password_form=None, status=200):
+    form = form or UserEditForm(instance=target, acting_user=request.user)
+    password_form = password_form or PasswordSetForm(user=target)
+    lock(request, form, password_form)
     return render(
         request,
         "accounts/user_edit.html",
         {
             "target": target,
-            "form": form or UserEditForm(instance=target, acting_user=request.user),
-            "password_form": password_form or PasswordSetForm(user=target),
+            "form": form,
+            "password_form": password_form,
             "memberships": target.memberships.select_related("project").order_by("project__name"),
             "mfa": mfa_service.status(target),
         },
@@ -84,6 +90,7 @@ def _edit_page(request, target, form=None, password_form=None, status=200):
 
 
 @admin_required
+@fresh_login("accounts:user_edit", keep=("pk",))
 @require_http_methods(["GET", "POST"])
 def user_edit(request, pk):
     target = get_object_or_404(get_user_model(), pk=pk)
@@ -104,6 +111,7 @@ def user_edit(request, pk):
 
 
 @admin_required
+@fresh_login("accounts:user_edit", keep=("pk",))
 @require_POST
 def user_password(request, pk):
     target = get_object_or_404(get_user_model(), pk=pk)

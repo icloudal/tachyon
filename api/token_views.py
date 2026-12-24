@@ -7,6 +7,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
+from accounts.fresh import fresh_login, lock
 from api.forms import TokenForm
 from api.models import ApiToken
 from audit.record import record
@@ -16,6 +17,7 @@ MAX_TOKENS = 20
 
 @never_cache
 @login_required
+@fresh_login("api:tokens")
 @require_http_methods(["GET", "POST"])
 def tokens(request):
     form = TokenForm(request.POST or None)
@@ -40,6 +42,7 @@ def tokens(request):
                 request=request,
             )
             form = TokenForm()
+    lock(request, form)
     return render(
         request,
         "api/tokens.html",

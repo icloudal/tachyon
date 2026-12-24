@@ -1,0 +1,95 @@
+# Two checks in one database, for every pull request:
+#   update   install the previous version with sample data, update to this one: is everything still there?
+#   browser  sign in with password and code, open every page in two widths, click through the most important forms
+name: Browser and update
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
+  pull_request:
+    paths-ignore: ["**.md", "docs/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  update-and-click:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: tachyon
+          POSTGRES_USER: tachyon
+          POSTGRES_PASSWORD: devpass-only-local
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U tachyon" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:8
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TACHYON_ENV: dev
+      TACHYON_USER: demo
+      TACHYON_URL: http://127.0.0.1:8000
+      TACHYON_REDIS_URL: redis://127.0.0.1:6379/0
+      DB_NAME: tachyon
+      DB_USER: tachyon
+      DB_PASSWORD: devpass-only-local
+      DB_HOST: 127.0.0.1
+      DJANGO_SETTINGS_MODULE: tachyon.settings
+      CHROME: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Random secrets for this run
+        run: |
+          {
+            echo "DJANGO_SECRET_KEY=$(openssl rand -hex 48)"
+            echo "TACHYON_ENCRYPTION_KEYS=k1:$(openssl rand -base64 32)"
+            echo "TACHYON_PASSWORD=$(openssl rand -hex 16)"
+            echo "TACHYON_TOTP_SECRET=$(openssl rand 20 | base32)"
+          } >> "$GITHUB_ENV"
+      - name: Previous version with sample data
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git gcc libldap-dev libsasl2-dev
+          # The last release before this commit; without a release the target branch or the commit before
+          old=$(git describe --tags --abbrev=0 --match 'v*' HEAD^ 2>/dev/null || true)
+          if [ -z "$old" ]; then if [ -n "$BASE" ]; then old="origin/$BASE"; else old=HEAD^; fi; fi
+          echo "Previous version: $old ($(git rev-parse --short "$old"))"
+          git worktree add --detach /tmp/old "$old"
+          python -m venv /tmp/old-env
+          /tmp/old-env/bin/pip install -q --require-hashes -r /tmp/old/requirements.txt
+          cd /tmp/old
+          /tmp/old-env/bin/python manage.py migrate -v0
+          /tmp/old-env/bin/python scripts/demo/seed.py
+          /tmp/old-env/bin/python "$GITHUB_WORKSPACE/scripts/check_upgrade.py" save /tmp/before.json
+      - name: Update to this version
+        run: |
+          pip install -q --require-hashes -r requirements.txt
+          python manage.py migrate -v0
+          python scripts/check_upgrade.py compare /tmp/before.json
+      - name: Click through in the browser
+        run: |
+          pip install -q playwright==1.66.1
+          python manage.py collectstatic --noinput -v0
+          gunicorn tachyon.asgi:application -k tachyon.workers.TachyonWorker -b 127.0.0.1:8000 > /tmp/server.log 2>&1 &
+          for _ in $(seq 30); do curl -sf -o /dev/null http://127.0.0.1:8000/anmelden && break; sleep 1; done
+          python scripts/check_browser.py || { tail -50 /tmp/server.log; exit 1; }

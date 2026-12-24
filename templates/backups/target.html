@@ -2,6 +2,7 @@
 {% block title %}{% translate "Backup-Ziel" %}{% endblock %}
 {% block content %}
 <div class="page-title"><a class="crumb" href="{% url 'backups:list' %}">{% translate "Backups" %}</a><span class="sep">›</span><h1>{% if form.instance.pk %}{{ form.instance.name }}{% else %}{% translate "Neues Ziel" %}{% endif %}</h1></div>
+{% include "ui/_recent.html" %}
 <div class="bk-target"><section class="card form-card">
   <form method="post" class="form" autocomplete="off">{% csrf_token %}
     {{ form.non_field_errors }}
@@ -12,7 +13,7 @@
       <div class="form-grid">{% for f in form.more %}<div{% if f.widget_type == "textarea" %} class="span-all"{% endif %}>{{ f.as_field_group }}</div>{% endfor %}</div>
     </details>
     {% if fingerprint %}<p class="muted wide">{% translate "Gespeicherter Host-Key" %}: <span class="mono">{{ fingerprint }}</span></p>{% endif %}
-    <div class="actions"><div class="tpl-switch is-check is-start">{{ form.enabled.label_tag }}{{ form.enabled }}</div><a class="btn btn-act" href="{% url 'backups:list' %}" aria-label="{% translate "Abbrechen" %}" data-tip="{% translate "Abbrechen" %}">{% icon "x" %}</a><button type="submit" class="btn btn-act btn-primary" aria-label="{% translate "Speichern" %}" data-tip="{% translate "Speichern und Verbindung testen" %}">{% icon "save" %}</button></div>
+    <div class="actions"><div class="tpl-switch is-check is-start">{{ form.enabled.label_tag }}{{ form.enabled }}</div><a class="btn btn-act" href="{% url 'backups:list' %}" aria-label="{% translate "Abbrechen" %}" data-tip="{% translate "Abbrechen" %}">{% icon "x" %}</a><button type="submit"{% if not recent %} disabled{% endif %} class="btn btn-act btn-primary" aria-label="{% translate "Speichern" %}" data-tip="{% translate "Speichern und Verbindung testen" %}">{% icon "save" %}</button></div>
   </form>
   <template id="bk-info">{% info "" %}</template>
 </section>

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 12:02+0100\n"
+"POT-Creation-Date: 2026-12-24 14:22+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: en\n"
@@ -62,7 +62,7 @@ msgid "Für die Anmeldung, Buchstaben, Ziffern und @ . + - _"
 msgstr "For signing in: letters, digits and @ . + - _"
 
 msgid "Benutzername ist schon vergeben"
-msgstr "User name is already taken"
+msgstr "Username is already taken"
 
 msgid "Aktiv"
 msgstr "Active"
@@ -85,6 +85,13 @@ msgstr "The password is not correct"
 
 msgid "Bitte ein anderes Passwort als bisher wählen"
 msgstr "Please choose a password different from the current one"
+
+#, python-format
+msgid ""
+"Bitte zuerst neu anmelden: das geht nur bis %(n)s Minuten nach der Anmeldung"
+msgstr ""
+"Please sign in again first: this only works up to %(n)s minutes after "
+"signing in"
 
 msgid "Anzeigename"
 msgstr "Display name"
@@ -907,7 +914,7 @@ msgid ""
 "Ungültiger Benutzername: Buchstaben, Ziffern, _ . @ - erlaubt, nicht mit - "
 "beginnend, max. 64 Zeichen"
 msgstr ""
-"Invalid user name: letters, digits, _ . @ - allowed, must not start with -, "
+"Invalid username: letters, digits, _ . @ - allowed, must not start with -, "
 "max. 64 characters"
 
 msgid "kein OpenSSH-Schlüssel"
@@ -3714,7 +3721,7 @@ msgstr "Incomplete response from the provider"
 
 #, python-format
 msgid "Der Anbieter liefert keinen gültigen Benutzernamen (%(claim)s)"
-msgstr "The provider does not send a valid user name (%(claim)s)"
+msgstr "The provider does not send a valid username (%(claim)s)"
 
 msgid "Dieses Konto gehört nicht zu einer erlaubten Domain"
 msgstr "This account does not belong to an allowed domain"
@@ -3729,7 +3736,7 @@ msgid ""
 "Der Benutzername %(name)s ist in Tachyon schon vergeben. Bitte die "
 "Administration fragen"
 msgstr ""
-"The user name %(name)s is already taken in Tachyon. Please ask an "
+"The username %(name)s is already taken in Tachyon. Please ask an "
 "administrator"
 
 msgid "Dieses Konto ist gesperrt"
@@ -4038,7 +4045,7 @@ msgid ""
 "Feld im Token, das zum Benutzernamen in Tachyon wird. Leer: "
 "preferred_username (Entra ID: UPN)"
 msgstr ""
-"Field in the token that becomes the user name in Tachyon. Empty: "
+"Field in the token that becomes the username in Tachyon. Empty: "
 "preferred_username (Entra ID: UPN)"
 
 msgid ""
@@ -4070,8 +4077,8 @@ msgid ""
 "ad: Microsoft Active Directory (Benutzername sAMAccountName, verschachtelte "
 "Gruppen). generic: OpenLDAP, 389 DS, FreeIPA (Benutzername uid)"
 msgstr ""
-"ad: Microsoft Active Directory (user name sAMAccountName, nested groups). "
-"generic: OpenLDAP, 389 DS, FreeIPA (user name uid)"
+"ad: Microsoft Active Directory (username sAMAccountName, nested groups). "
+"generic: OpenLDAP, 389 DS, FreeIPA (username uid)"
 
 msgid ""
 "Adresse des Domänencontrollers. Empfohlen ldaps://dc01.firma.local (Port "
@@ -4230,13 +4237,6 @@ msgstr ""
 "Tachyon may only send notifications to these domains (Teams, Slack, "
 "webhooks). Protects against sending data to foreign servers"
 
-msgid ""
-"Bitte zuerst neu anmelden: Einstellungen lassen sich nur bis 15 Minuten nach"
-" der Anmeldung ändern"
-msgstr ""
-"Please sign in again first: settings can only be changed up to 15 minutes "
-"after signing in"
-
 #, python-format
 msgid "%(group)s gespeichert"
 msgstr "%(group)s saved"
@@ -4300,7 +4300,7 @@ msgid "Anmelden"
 msgstr "Sign in"
 
 msgid "Benutzername"
-msgstr "User name"
+msgstr "Username"
 
 msgid "Passwort anzeigen"
 msgstr "Show password"
@@ -4758,8 +4758,8 @@ msgstr "Active project"
 msgid "Helles oder dunkles Design"
 msgstr "Light or dark theme"
 
-msgid "Konto und Sicherheit"
-msgstr "Account and security"
+msgid "Konto und Hilfe"
+msgstr "Account and help"
 
 msgid "Abmelden"
 msgstr "Sign out"
@@ -4769,6 +4769,9 @@ msgstr "Main navigation"
 
 msgid "Menü schliessen"
 msgstr "Close menu"
+
+msgid "Angeheftet"
+msgstr "Pinned"
 
 msgid "Bestätigen"
 msgstr "Confirm"
@@ -7054,6 +7057,9 @@ msgstr "Does not start: blocked by “%(name)s”"
 msgid "Startet gleichzeitig mit einem anderen Job auf demselben Inventory"
 msgstr "Starts at the same time as another job on the same inventory"
 
+msgid "Kalender"
+msgstr "Calendar"
+
 msgid "Zeitpläne"
 msgstr "Schedules"
 
@@ -7066,9 +7072,6 @@ msgstr ""
 
 msgid "Ansicht"
 msgstr "View"
-
-msgid "Liste"
-msgstr "List"
 
 msgid "Woche"
 msgstr "Week"
@@ -7310,13 +7313,6 @@ msgstr "Test e-mail to me"
 msgid "Zum Ändern neu anmelden"
 msgstr "Sign in again to change"
 
-#, python-format
-msgid "Ändern ist nur bis %(m)s Minuten nach der Anmeldung möglich."
-msgstr "Changes are only possible up to %(m)s minutes after signing in."
-
-msgid "Neu anmelden"
-msgstr "Sign in again"
-
 msgid "Eine Variable auf dem Server hat Vorrang und sperrt das Feld"
 msgstr "A variable on the server takes precedence and locks the field"
 
@@ -7445,11 +7441,8 @@ msgstr "Clear"
 msgid "Minute"
 msgstr "Minute"
 
-msgid "Oben anheften"
-msgstr "Pin to top"
-
-msgid "Oben anheften oder lösen"
-msgstr "Pin to top or unpin"
+msgid "Nicht mehr anheften"
+msgstr "Unpin"
 
 msgid "Alle Treffer"
 msgstr "All results"
@@ -7467,8 +7460,21 @@ msgstr "To"
 msgid "Anwenden"
 msgstr "Apply"
 
+#, python-format
+msgid "Ändern ist nur bis %(m)s Minuten nach der Anmeldung möglich."
+msgstr "Changes are only possible up to %(m)s minutes after signing in."
+
+msgid "Neu anmelden"
+msgstr "Sign in again"
+
 msgid "Fortschritt"
 msgstr "Progress"
+
+msgid "Seite im Menü anheften"
+msgstr "Pin page to the menu"
+
+msgid "Im Menü anheften"
+msgstr "Pin to the menu"
 
 msgid "Hilfe"
 msgstr "Help"
@@ -7813,13 +7819,10 @@ msgid ""
 msgstr ""
 "Azure DevOps: Project settings › Service hooks › Web Hooks. Event “Code "
 "pushed” or “Pull request merge attempted”, enter the URL, and for basic "
-"authentication any user name with the secret as password."
+"authentication any username with the secret as password."
 
 msgid "Ablauf im Überblick"
 msgstr "Flow"
-
-msgid "Nur nach Fehler"
-msgstr "Only after failure"
 
 msgid "Workflow starten"
 msgstr "Start workflow"
@@ -7882,6 +7885,9 @@ msgid ""
 msgstr ""
 "Maintainers and owners can approve, but not the person who started the "
 "workflow"
+
+msgid "Nur nach Fehler"
+msgstr "Only after failure"
 
 msgid "Workflows"
 msgstr "Workflows"
@@ -8059,8 +8065,15 @@ msgstr[1] "%(n)s job templates with drift"
 msgid "Ad-hoc"
 msgstr "Ad hoc"
 
-msgid "Ressourcen"
-msgstr "Resources"
+msgid "Dieses Projekt"
+msgstr "This project"
+
+msgid "Planung"
+msgstr "Planning"
+
+msgctxt "Mehrzahl"
+msgid "Server"
+msgstr "Servers"
 
 #, python-format
 msgid "%(n)s Schwachstelle"
@@ -8074,8 +8087,14 @@ msgid_plural "%(n)s Probleme mit Backups"
 msgstr[0] "%(n)s problem with backups"
 msgstr[1] "%(n)s problems with backups"
 
-msgid "Angeheftet"
-msgstr "Pinned"
+msgid "Zugang"
+msgstr "Access"
+
+msgid "Betrieb"
+msgstr "Operations"
+
+msgid "Bausteine"
+msgstr "Building blocks"
 
 #, python-format
 msgid "Höchstens %(n)s angeheftete Seiten"
@@ -8192,6 +8211,9 @@ msgstr "The end date is in the future"
 #, python-format
 msgid "Der Zeitraum darf höchstens %(days)s Tage lang sein"
 msgstr "The period may be at most %(days)s days long"
+
+msgid "Seiten"
+msgstr "Pages"
 
 msgid "Web-Framework"
 msgstr "Web framework"

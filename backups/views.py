@@ -9,6 +9,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from accounts.admin_views import admin_required
+from accounts.fresh import fresh_login, lock, recent_login
 from audit.record import record
 from backups import offsite, remote, service
 from backups.forms import BackupTargetForm
@@ -36,14 +37,12 @@ def backup_list(request):
         backups, directory, error = [], "", str(exc)
 
     from systemconfig.forms import GroupForm
-    from systemconfig.views import RECENT_LOGIN, recent_login
 
     targets = list(BackupTarget.objects.all())
     newest = backups[0].name if backups else ""
     for t in targets:
         t.current = bool(t.last_backup) and t.last_backup >= newest
         t.left_out = bool(newest) and t.skipped == newest
-    recent = recent_login(request)
     return render(
         request,
         "backups/list.html",
@@ -51,10 +50,8 @@ def backup_list(request):
             "backups": backups,
             "directory": directory,
             "error": error,
-            "form": GroupForm("backups", editable=recent),
+            "form": GroupForm("backups", editable=recent_login(request)),
             "back": "backups",
-            "recent": recent,
-            "minutes": RECENT_LOGIN // 60,
             "targets": targets,
             "active": [t for t in targets if t.enabled],
             "failed": BackupStatus.load().last_error,
@@ -94,6 +91,7 @@ def _report(request, results) -> None:
 
 @never_cache
 @admin_required
+@fresh_login("backups:list", always=True)
 @require_GET
 def backup_download(request, name):
     info = _info_or_404(name)
@@ -127,6 +125,7 @@ class FileChunks:
 
 
 @admin_required
+@fresh_login("backups:list")
 @require_POST
 def backup_delete(request, name):
     info = _info_or_404(name)
@@ -180,6 +179,7 @@ def _check(request, t: BackupTarget) -> None:
 
 @never_cache
 @admin_required
+@fresh_login("backups:list")
 @require_http_methods(["GET", "POST"])
 def target_edit(request, pk=None):
     instance = get_object_or_404(BackupTarget, pk=pk) if pk else None
@@ -204,11 +204,13 @@ def target_edit(request, pk=None):
             )
         _check(request, t)
         return redirect("backups:list")
+    lock(request, form)
     context = {"form": form, "fingerprint": remote.fingerprint(instance.host_key) if instance else ""}
     return render(request, "backups/target.html", context)
 
 
 @admin_required
+@fresh_login("backups:list")
 @require_POST
 def target_delete(request, pk):
     t = get_object_or_404(BackupTarget, pk=pk)

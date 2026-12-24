@@ -15,9 +15,9 @@ and the output.
 
 ## Find a job
 
-- **Run › Jobs** shows the jobs of the open project, with status, period and search. Save a search under a name to use it
+- **Jobs** shows the jobs of the open project, with status, period and search. Save a search under a name to use it
   again.
-- **Start › All jobs** shows all projects you may see.
+- **Jobs › All projects** shows all projects you may see.
 - Press `/` to jump to the search at the top. Type the name of a job template and press the arrow key and Enter: the
   start form opens. `#123` finds job number 123.
 
@@ -55,18 +55,18 @@ values has succeeded within the given hours. Apply then runs exactly the commit 
 ## Environments
 
 An environment holds variables for many job templates, for example a proxy or NTP servers for **Test** and
-**Production**. Create it under **Resources › Environments** and select it in the job template under **Variables**. If a
+**Production**. Create it under **Sources › Environments** and select it in the job template under **Variables**. If a
 name exists in both, the job template wins. Passwords do not belong here, use a credential.
 
 ## Hosts
 
-**Resources › Hosts** lists every server a job has run on, problems first. The line at the top counts the servers in your
+**Servers › Hosts** lists every server a job has run on, problems first. The line at the top counts the servers in your
 inventories; servers that are no longer in one are marked. A click shows its history and, if **Store
 facts** is on in the job template, its operating system, memory and more.
 
 ## Updates
 
-**Resources › Updates** shows for every host when it was last updated and whether a reboot is pending. After 30 days without an
+**Servers › Updates** shows for every host when it was last updated and whether a reboot is pending. After 30 days without an
 update a host counts as outdated.
 
 Tachyon does not ask the servers itself. It reads the results of your jobs: `apt` with `upgrade`, `dnf`, `yum` and `zypper` with
@@ -86,7 +86,7 @@ stays empty.
 ## Drift
 
 Drift means that a server no longer matches the playbook, for example after a change by hand. Run a job template
-regularly in check mode, **Run › Drift** then shows the servers that differ. **Apply** brings them back. If the change was
+regularly in check mode, **Planning › Drift** then shows the servers that differ. **Apply** brings them back. If the change was
 intended, adapt the playbook.
 
 ## Ad hoc commands

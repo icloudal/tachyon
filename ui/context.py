@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from django.utils import timezone
 
+from accounts.fresh import RECENT_LOGIN, recent_login
 from projects.permissions import can, find
 from tachyon import branding
 
@@ -62,6 +63,8 @@ def nav_state(request):
         "theme": theme if theme in ("dark", "light") else "",
     }
     user = getattr(request, "user", None)
+    if user is not None and user.is_authenticated:
+        data |= {"recent": recent_login(request), "minutes": RECENT_LOGIN // 60}
     if user is not None and user.is_authenticated and user.is_superuser:
         from backups.models import problem_count
         from components.models import unseen_count

@@ -17,15 +17,6 @@ def test_no_persistent_connections_under_asgi():
     assert settings.DATABASES["default"].get("CONN_MAX_AGE", 0) == 0
 
 
-def test_menu_groups_are_closed_by_the_server(admin_client):
-    """Der Server liefert die Gruppen schon zu- oder aufgeklappt, sonst springt das Menü nach dem Laden"""
-    page = admin_client.get("/", follow=True).content.decode()
-    if 'class="nav"' not in page:
-        pytest.skip("Anmeldung mit zweitem Faktor verlangt")
-    assert re.search(r'class="nav-sec" data-sec="start"', page)
-    assert re.search(r'class="nav-sec closed" data-sec="account".*?aria-expanded="false"', page, re.S)
-
-
 def test_scripts_run_before_the_first_paint():
     base = (settings.BASE_DIR / "templates" / "base.html").read_text(encoding="utf-8")
     scripts = re.findall(r"<script src=[^>]+>", base)

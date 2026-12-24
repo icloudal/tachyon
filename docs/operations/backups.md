@@ -89,7 +89,7 @@ note, and old files are removed by a rule of the storage.
 
 ## Get told about problems
 
-- **In the browser:** a number next to **Backups** in the navigation, and the reason at the target.
+- **In the browser:** a number next to **Administration › Backups**, and the reason at the target.
 - **By message:** in any project under **Notifications**, tick the event **Backup failed**. Only administrators see it.
   Tachyon reports the first failure and then at most once a day.
 - **By monitoring:** the [metrics](configuration.md#monitoring-with-prometheus) `tachyon_backup_last_success_seconds`,

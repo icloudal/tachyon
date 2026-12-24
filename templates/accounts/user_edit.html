@@ -3,26 +3,27 @@
 {% block content %}
 <div class="page-title"><a class="crumb" href="{% url 'accounts:user_list' %}">{% translate "Benutzer" context "Mehrzahl" %}</a><span class="sep">›</span><h1>{% if target %}{{ target.username }}{% else %}{% translate "Neu" %}{% endif %}</h1></div>
 <p class="lead">{% if target %}{% translate "Benutzer können nicht gelöscht werden, damit das Prüfprotokoll vollständig bleibt. Sperre sie stattdessen" %}{% else %}{% translate "Das Passwort gibst du der Person persönlich weiter, nie per E-Mail oder Chat" %}{% endif %}</p>
+{% include "ui/_recent.html" %}
 {% if target %}<div class="cols-2">{% endif %}
 <section class="card form-card">
   {% if target %}<div class="card-head"><h2>{% translate "Angaben und Rechte" %}</h2></div>{% endif %}
   <form method="post" class="form" autocomplete="off" {% if target %}action="{% url 'accounts:user_edit' target.pk %}"{% endif %}>{% csrf_token %}
 {{ form.as_div }}
-    <div class="actions"><a class="btn btn-act" href="{% url 'accounts:user_list' %}" aria-label="{% translate "Abbrechen" %}" data-tip="{% translate "Abbrechen" %}">{% icon "x" %}</a><button type="submit" class="btn btn-primary">{% icon "check" %}{% if target %}{% translate "Speichern" %}{% else %}{% translate "Anlegen" %}{% endif %}</button></div>
+    <div class="actions"><a class="btn btn-act" href="{% url 'accounts:user_list' %}" aria-label="{% translate "Abbrechen" %}" data-tip="{% translate "Abbrechen" %}">{% icon "x" %}</a><button type="submit"{% if not recent %} disabled{% endif %} class="btn btn-primary">{% icon "check" %}{% if target %}{% translate "Speichern" %}{% else %}{% translate "Anlegen" %}{% endif %}</button></div>
   </form>
 </section>
 {% if target %}
 <section class="card form-card">
   <div class="card-head"><h2>{% translate "Passwort neu setzen" %}</h2></div>
   <form method="post" class="form" autocomplete="off" action="{% url 'accounts:user_password' target.pk %}" data-confirm-title="{% translate "Passwort setzen" %}" data-confirm="{% blocktranslate with username=target.username %}Das Passwort von {{ username }} wird ersetzt. Bestehende Sitzungen dieses Benutzers werden beendet{% endblocktranslate %}" data-confirm-ok="{% translate "Passwort setzen" %}">{% csrf_token %}{{ password_form.as_div }}
-    <div class="actions"><button type="submit" class="btn btn-primary">{% icon "key" %}{% translate "Passwort setzen" %}</button></div>
+    <div class="actions"><button type="submit"{% if not recent %} disabled{% endif %} class="btn btn-primary">{% icon "key" %}{% translate "Passwort setzen" %}</button></div>
   </form>
 </section>
 </div>
 <section class="card">
   <div class="card-head"><h2>MFA</h2><span>{% if mfa.totp %}<span class="pill pill-ok">{% translate "TOTP aktiv" %}</span> {% endif %}{% if mfa.keys %}<span class="pill pill-ok">{{ mfa.keys|length }} Security-Key{{ mfa.keys|length|pluralize:"s" }}</span>{% endif %}{% if not mfa.totp and not mfa.keys %}<span class="pill pill-wait">{% translate "Nicht eingerichtet" %}</span>{% endif %}</span></div>
   <p class="note">{% blocktranslate with left=mfa.recovery_left %}Recovery-Codes übrig: {{ left }}. Zurücksetzen bei verlorenem Gerät, die Person registriert bei der nächsten Anmeldung neu{% endblocktranslate %}</p>
-  <div class="card-actions"><form method="post" action="{% url 'mfa:admin_reset' target.pk %}" data-confirm="{% blocktranslate with username=target.username %}MFA von {{ username }} zurücksetzen? Die Person registriert bei der nächsten Anmeldung neu{% endblocktranslate %}">{% csrf_token %}<button type="submit" class="btn btn-danger">{% icon "x" %}{% translate "MFA zurücksetzen" %}</button></form></div>
+  <div class="card-actions"><form method="post" action="{% url 'mfa:admin_reset' target.pk %}" data-confirm="{% blocktranslate with username=target.username %}MFA von {{ username }} zurücksetzen? Die Person registriert bei der nächsten Anmeldung neu{% endblocktranslate %}">{% csrf_token %}<button type="submit"{% if not recent %} disabled{% endif %} class="btn btn-danger">{% icon "x" %}{% translate "MFA zurücksetzen" %}</button></form></div>
 </section>
 <section class="card">
   <div class="card-head"><h2>{% translate "Projekte" %}</h2><span class="muted">{{ memberships|length }}</span></div>

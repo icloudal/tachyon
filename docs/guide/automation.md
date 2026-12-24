@@ -2,7 +2,7 @@
 
 ## Run a job automatically
 
-**Run › Schedules › New schedule**. Choose the job template and the mode, then how often it runs: **Daily**, on certain
+**Planning › Schedules › New schedule**. Choose the job template and the mode, then how often it runs: **Daily**, on certain
 **Weekdays**, **Monthly** or **Several times a day**. The next three runs appear right below.
 
 A good start is check mode every night. It changes nothing, and **Drift** shows in the morning which servers differ from

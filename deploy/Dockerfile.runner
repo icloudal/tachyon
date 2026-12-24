@@ -1,20 +1,26 @@
 # Tachyon runner: runs exactly one Ansible job (one pod per job)
 
 # Own build of Git LFS: the package in Debian 13 (3.6.1) has known vulnerabilities, a crafted repository can run commands
-# (CVE-2026-105802, CVE-2026-105803, fixed in 3.8.1). Pinned commit, Go checks the dependencies with go.sum
+# (CVE-2026-105802, CVE-2026-105803, fixed in 3.8.1). Pinned commit, Go checks the dependencies with go.sum.
+# Version 3.8.1 still uses older Go libraries with known vulnerabilities (for example CVE-2026-56854 in x/crypto/ssh), so
+# they are raised here. Remove the go get lines once a newer Git LFS brings them itself
 FROM golang:1.27-trixie AS lfs
 ARG LFS_COMMIT=a662a6dbfedf706cfa9fc7a5b7bcc7ba2e2c8a65
 RUN git init -q /src && cd /src \
  && git fetch -q --depth 1 https://github.com/git-lfs/git-lfs "$LFS_COMMIT" && git checkout -q FETCH_HEAD \
+ && go get golang.org/x/crypto@v0.62.0 golang.org/x/net@v0.65.0 golang.org/x/text@v0.45.0 \
+      github.com/klauspost/compress@v1.20.2 \
+ && go mod tidy \
  && CGO_ENABLED=0 go build -trimpath -o /git-lfs . && /git-lfs version
 
 FROM python:3.13-slim-trixie
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+# Home is the working folder of the pod: for jobs on localhost Ansible writes to the home of the user, not to $HOME
 RUN apt-get update \
  && apt-get install -y --no-install-recommends git openssh-client \
  && rm -rf /var/lib/apt/lists/* \
- && useradd --uid 10001 --no-create-home tachyon
+ && useradd --uid 10001 --home-dir /work --no-create-home tachyon
 
 COPY --from=lfs /git-lfs /usr/local/bin/git-lfs
 WORKDIR /opt/tachyon

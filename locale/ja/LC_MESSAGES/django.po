@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 12:02+0100\n"
+"POT-Creation-Date: 2026-12-24 14:22+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: ja\n"
@@ -84,6 +84,11 @@ msgstr "パスワードが正しくありません"
 
 msgid "Bitte ein anderes Passwort als bisher wählen"
 msgstr "現在とは異なるパスワードを選んでください"
+
+#, python-format
+msgid ""
+"Bitte zuerst neu anmelden: das geht nur bis %(n)s Minuten nach der Anmeldung"
+msgstr "先にもう一度サインインしてください。この操作はサインインから %(n)s 分以内に限られます"
 
 msgid "Anzeigename"
 msgstr "表示名"
@@ -4032,11 +4037,6 @@ msgid ""
 " Webhooks). Schützt davor, Daten an fremde Server zu senden"
 msgstr "Tachyon が通知を送れるのはこれらのドメインのみです（Teams、Slack、Webhook）。外部サーバーへのデータ送信を防ぎます"
 
-msgid ""
-"Bitte zuerst neu anmelden: Einstellungen lassen sich nur bis 15 Minuten nach"
-" der Anmeldung ändern"
-msgstr "先にサインインし直してください。設定はサインイン後 15 分以内のみ変更できます"
-
 #, python-format
 msgid "%(group)s gespeichert"
 msgstr "%(group)s を保存しました"
@@ -4534,8 +4534,8 @@ msgstr "アクティブなプロジェクト"
 msgid "Helles oder dunkles Design"
 msgstr "ライトまたはダークテーマ"
 
-msgid "Konto und Sicherheit"
-msgstr "アカウントとセキュリティ"
+msgid "Konto und Hilfe"
+msgstr "アカウントとヘルプ"
 
 msgid "Abmelden"
 msgstr "サインアウト"
@@ -4545,6 +4545,9 @@ msgstr "メインナビゲーション"
 
 msgid "Menü schliessen"
 msgstr "メニューを閉じる"
+
+msgid "Angeheftet"
+msgstr "固定済み"
 
 msgid "Bestätigen"
 msgstr "確認"
@@ -6681,6 +6684,9 @@ msgstr "開始されません: 「%(name)s」によりブロック中"
 msgid "Startet gleichzeitig mit einem anderen Job auf demselben Inventory"
 msgstr "同じインベントリの別のジョブと同時に開始します"
 
+msgid "Kalender"
+msgstr "カレンダー"
+
 msgid "Zeitpläne"
 msgstr "スケジュール"
 
@@ -6692,9 +6698,6 @@ msgstr ""
 
 msgid "Ansicht"
 msgstr "表示"
-
-msgid "Liste"
-msgstr "一覧"
 
 msgid "Woche"
 msgstr "週"
@@ -6918,13 +6921,6 @@ msgstr "自分にテストメール"
 msgid "Zum Ändern neu anmelden"
 msgstr "変更するには再ログイン"
 
-#, python-format
-msgid "Ändern ist nur bis %(m)s Minuten nach der Anmeldung möglich."
-msgstr "変更はサインイン後 %(m)s 分以内のみ可能です。"
-
-msgid "Neu anmelden"
-msgstr "サインインし直す"
-
 msgid "Eine Variable auf dem Server hat Vorrang und sperrt das Feld"
 msgstr "サーバーの変数が優先され、項目はロックされます"
 
@@ -7049,11 +7045,8 @@ msgstr "クリア"
 msgid "Minute"
 msgstr "分"
 
-msgid "Oben anheften"
-msgstr "上部に固定"
-
-msgid "Oben anheften oder lösen"
-msgstr "上部に固定・解除"
+msgid "Nicht mehr anheften"
+msgstr "固定を解除"
 
 msgid "Alle Treffer"
 msgstr "すべての結果"
@@ -7071,8 +7064,21 @@ msgstr "終了"
 msgid "Anwenden"
 msgstr "適用"
 
+#, python-format
+msgid "Ändern ist nur bis %(m)s Minuten nach der Anmeldung möglich."
+msgstr "変更はサインイン後 %(m)s 分以内のみ可能です。"
+
+msgid "Neu anmelden"
+msgstr "サインインし直す"
+
 msgid "Fortschritt"
 msgstr "進捗"
+
+msgid "Seite im Menü anheften"
+msgstr "ページをメニューに固定"
+
+msgid "Im Menü anheften"
+msgstr "メニューに固定"
 
 msgid "Hilfe"
 msgstr "ヘルプ"
@@ -7396,9 +7402,6 @@ msgstr ""
 msgid "Ablauf im Überblick"
 msgstr "全体の流れ"
 
-msgid "Nur nach Fehler"
-msgstr "失敗後のみ"
-
 msgid "Workflow starten"
 msgstr "ワークフローを開始"
 
@@ -7457,6 +7460,9 @@ msgid ""
 "Freigeben dürfen Maintainer und Owner, aber nicht die Person, die den "
 "Workflow gestartet hat"
 msgstr "Maintainer と Owner が承認できます。ただし、ワークフローを開始した本人は承認できません"
+
+msgid "Nur nach Fehler"
+msgstr "失敗後のみ"
 
 msgid "Workflows"
 msgstr "ワークフロー"
@@ -7623,8 +7629,15 @@ msgstr[0] "ドリフトのあるジョブテンプレート %(n)s 件"
 msgid "Ad-hoc"
 msgstr "アドホック"
 
-msgid "Ressourcen"
-msgstr "リソース"
+msgid "Dieses Projekt"
+msgstr "このプロジェクト"
+
+msgid "Planung"
+msgstr "計画"
+
+msgctxt "Mehrzahl"
+msgid "Server"
+msgstr "サーバー"
 
 #, python-format
 msgid "%(n)s Schwachstelle"
@@ -7636,8 +7649,14 @@ msgid "%(n)s Problem mit Backups"
 msgid_plural "%(n)s Probleme mit Backups"
 msgstr[0] "バックアップの問題 %(n)s 件"
 
-msgid "Angeheftet"
-msgstr "固定済み"
+msgid "Zugang"
+msgstr "アクセス"
+
+msgid "Betrieb"
+msgstr "運用"
+
+msgid "Bausteine"
+msgstr "構成要素"
 
 #, python-format
 msgid "Höchstens %(n)s angeheftete Seiten"
@@ -7747,6 +7766,9 @@ msgstr "終了日が未来の日付です"
 #, python-format
 msgid "Der Zeitraum darf höchstens %(days)s Tage lang sein"
 msgstr "期間は最大 %(days)s 日です"
+
+msgid "Seiten"
+msgstr "ページ"
 
 msgid "Web-Framework"
 msgstr "Web フレームワーク"

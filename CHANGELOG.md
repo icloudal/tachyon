@@ -28,5 +28,5 @@ First public version.
   check of installed components for vulnerabilities, Prometheus metrics, runner profiles
 - **Updates:** last update, pending reboots and outdated hosts per project; hints about duplicate code and unused files in a
   repository; job templates as a file from one project to another
-- **Interface:** eight languages, light and dark, for desktop, tablet and phone, usable by keyboard
+- **Interface:** a short menu with the pages of each area as tabs, eight languages, light and dark, for desktop, tablet and phone, usable by keyboard
 - **Documentation:** user guide, installation, configuration, architecture, REST API and a live demo

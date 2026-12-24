@@ -36,7 +36,7 @@ picture above the steps shows the flow: the upper line while everything succeeds
 
 ## Approve
 
-A waiting approval appears as a number next to **Workflows** in the navigation. Open the run, look at the job of the first
+A waiting approval appears as a number next to **Run › Workflows**. Open the run, look at the job of the first
 step and choose **Approve** or **Deny**.
 
 Maintainers and owners can approve, but not the person who started the workflow. So there are always two people involved.

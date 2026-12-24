@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 12:02+0100\n"
+"POT-Creation-Date: 2026-12-24 14:22+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: fr\n"
@@ -89,6 +89,13 @@ msgstr "Le mot de passe est incorrect"
 
 msgid "Bitte ein anderes Passwort als bisher wählen"
 msgstr "Choisissez un mot de passe différent de l’actuel"
+
+#, python-format
+msgid ""
+"Bitte zuerst neu anmelden: das geht nur bis %(n)s Minuten nach der Anmeldung"
+msgstr ""
+"Reconnectez-vous d’abord : c’est possible seulement jusqu’à %(n)s minutes "
+"après la connexion"
 
 msgid "Anzeigename"
 msgstr "Nom affiché"
@@ -4320,13 +4327,6 @@ msgstr ""
 "Tachyon ne peut envoyer de notifications qu’à ces domaines (Teams, Slack, "
 "webhooks). Évite d’envoyer des données à des serveurs externes"
 
-msgid ""
-"Bitte zuerst neu anmelden: Einstellungen lassen sich nur bis 15 Minuten nach"
-" der Anmeldung ändern"
-msgstr ""
-"Veuillez d'abord vous reconnecter : les paramètres ne peuvent être modifiés "
-"que jusqu'à 15 minutes après la connexion"
-
 #, python-format
 msgid "%(group)s gespeichert"
 msgstr "%(group)s enregistré"
@@ -4861,8 +4861,8 @@ msgstr "Projet actif"
 msgid "Helles oder dunkles Design"
 msgstr "Thème clair ou sombre"
 
-msgid "Konto und Sicherheit"
-msgstr "Compte et sécurité"
+msgid "Konto und Hilfe"
+msgstr "Compte et aide"
 
 msgid "Abmelden"
 msgstr "Se déconnecter"
@@ -4872,6 +4872,9 @@ msgstr "Navigation principale"
 
 msgid "Menü schliessen"
 msgstr "Fermer le menu"
+
+msgid "Angeheftet"
+msgstr "Épinglé"
 
 msgid "Bestätigen"
 msgstr "Confirmer"
@@ -7184,6 +7187,9 @@ msgstr "Ne démarre pas : bloqué par «%(name)s»"
 msgid "Startet gleichzeitig mit einem anderen Job auf demselben Inventory"
 msgstr "Démarre en même temps qu'un autre job sur le même inventaire"
 
+msgid "Kalender"
+msgstr "Calendrier"
+
 msgid "Zeitpläne"
 msgstr "Planifications"
 
@@ -7196,9 +7202,6 @@ msgstr ""
 
 msgid "Ansicht"
 msgstr "Affichage"
-
-msgid "Liste"
-msgstr "Liste"
 
 msgid "Woche"
 msgstr "Semaine"
@@ -7442,15 +7445,6 @@ msgstr "E-mail de test pour moi"
 msgid "Zum Ändern neu anmelden"
 msgstr "Se reconnecter pour modifier"
 
-#, python-format
-msgid "Ändern ist nur bis %(m)s Minuten nach der Anmeldung möglich."
-msgstr ""
-"Les modifications ne sont possibles que jusqu'à %(m)s minutes après la "
-"connexion."
-
-msgid "Neu anmelden"
-msgstr "Se reconnecter"
-
 msgid "Eine Variable auf dem Server hat Vorrang und sperrt das Feld"
 msgstr "Une variable sur le serveur est prioritaire et verrouille le champ"
 
@@ -7583,11 +7577,8 @@ msgstr "Effacer"
 msgid "Minute"
 msgstr "Minute"
 
-msgid "Oben anheften"
-msgstr "Épingler en haut"
-
-msgid "Oben anheften oder lösen"
-msgstr "Épingler en haut ou détacher"
+msgid "Nicht mehr anheften"
+msgstr "Détacher"
 
 msgid "Alle Treffer"
 msgstr "Tous les résultats"
@@ -7605,8 +7596,23 @@ msgstr "Au"
 msgid "Anwenden"
 msgstr "Appliquer"
 
+#, python-format
+msgid "Ändern ist nur bis %(m)s Minuten nach der Anmeldung möglich."
+msgstr ""
+"Les modifications ne sont possibles que jusqu'à %(m)s minutes après la "
+"connexion."
+
+msgid "Neu anmelden"
+msgstr "Se reconnecter"
+
 msgid "Fortschritt"
 msgstr "Progression"
+
+msgid "Seite im Menü anheften"
+msgstr "Épingler la page au menu"
+
+msgid "Im Menü anheften"
+msgstr "Épingler au menu"
 
 msgid "Hilfe"
 msgstr "Aide"
@@ -7964,9 +7970,6 @@ msgstr ""
 msgid "Ablauf im Überblick"
 msgstr "Déroulement"
 
-msgid "Nur nach Fehler"
-msgstr "Seulement après échec"
-
 msgid "Workflow starten"
 msgstr "Lancer le workflow"
 
@@ -8030,6 +8033,9 @@ msgid ""
 msgstr ""
 "Les maintainers et owners peuvent approuver, mais pas la personne qui a "
 "lancé le workflow"
+
+msgid "Nur nach Fehler"
+msgstr "Seulement après échec"
 
 msgid "Workflows"
 msgstr "Workflows"
@@ -8215,8 +8221,15 @@ msgstr[1] "%(n)s modèles de job avec dérive"
 msgid "Ad-hoc"
 msgstr "Ad hoc"
 
-msgid "Ressourcen"
-msgstr "Ressources"
+msgid "Dieses Projekt"
+msgstr "Ce projet"
+
+msgid "Planung"
+msgstr "Planification"
+
+msgctxt "Mehrzahl"
+msgid "Server"
+msgstr "Serveurs"
 
 #, python-format
 msgid "%(n)s Schwachstelle"
@@ -8230,8 +8243,14 @@ msgid_plural "%(n)s Probleme mit Backups"
 msgstr[0] "%(n)s problème avec les sauvegardes"
 msgstr[1] "%(n)s problèmes avec les sauvegardes"
 
-msgid "Angeheftet"
-msgstr "Épinglé"
+msgid "Zugang"
+msgstr "Accès"
+
+msgid "Betrieb"
+msgstr "Exploitation"
+
+msgid "Bausteine"
+msgstr "Briques"
 
 #, python-format
 msgid "Höchstens %(n)s angeheftete Seiten"
@@ -8351,6 +8370,9 @@ msgstr "La date de fin est dans le futur"
 #, python-format
 msgid "Der Zeitraum darf höchstens %(days)s Tage lang sein"
 msgstr "La période ne peut pas dépasser %(days)s jours"
+
+msgid "Seiten"
+msgstr "Pages"
 
 msgid "Web-Framework"
 msgstr "Framework web"

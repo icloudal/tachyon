@@ -50,18 +50,86 @@ def test_icon_sprite_has_all_symbols():
     assert set(ICONS) <= ids
 
 
-def test_nav_groups_outside_project(client, member):
+def test_menu_without_project(client, member):
     html = client.get(reverse("home")).content.decode()
-    assert 'data-sec="start"' in html
-    assert 'data-sec="system"' in html
-    assert 'data-sec="project"' not in html
+    assert 'data-sec="start"' in html and 'data-sec="project"' not in html and 'data-sec="admin"' not in html
+    assert reverse("dashboards:jobs") in html and 'class="area' not in html
     assert 'aria-current="page"' in html
+
+
+def _tabs(html):
+    strip = re.search(r'<nav class="area-tabs".*?</nav>', html, re.S)
+    return re.findall(r'<a href="([^"]+)"( aria-current="page")?', strip.group(0)) if strip else []
+
+
+def test_pages_of_an_area_are_tabs(client, member):
+    """Das Menü bleibt kurz, jede Seite ist über die Reiter ihres Bereichs erreichbar"""
+    html = client.get(reverse("workflows:list", args=["web"])).content.decode()
+    menu = re.search(r'<nav class="nav".*?</nav>', html, re.S).group(0)
+    assert menu.count('class="nav-item"') == 8 and 'data-label="Ausführen" aria-current="page"' in menu
+    tabs = _tabs(html)
+    assert [u for u, _on in tabs] == [
+        reverse(n, args=["web"]) for n in ("playbooks:list", "workflows:list", "runs:adhoc")
+    ]
+    assert [bool(on) for _u, on in tabs] == [False, True, False]
+    # Unterseite: gleicher Reiter, dafür der Pfad zurück zur Liste
+    assert 'class="content is-tab"' in html
+    html = client.get(reverse("workflows:create", args=["web"])).content.decode()
+    assert dict(_tabs(html))[reverse("workflows:list", args=["web"])] and "is-tab" not in html
+    # Der Kalender hat zwei Ansichten, beide gehören zum selben Reiter
+    for view in ("week", "month"):
+        html = client.get(reverse(f"schedules:{view}", args=["web"])).content.decode()
+        assert dict(_tabs(html))[reverse("schedules:month", args=["web"])] and "is-tab" in html
+
+
+def test_tabs_follow_the_role(client, member):
+    Membership.objects.filter(user=member).update(role=Role.GUEST)
+    html = client.get(reverse("workflows:list", args=["web"])).content.decode()
+    assert reverse("runs:adhoc", args=["web"]) not in html
+    html = client.get(reverse("projects:members", args=["web"])).content.decode()
+    assert reverse("webhooks:list", args=["web"]) not in dict(_tabs(html))
+
+
+def test_every_page_belongs_to_one_area(client, member):
+    """Jede Seite steht genau einmal in der Navigation, und ihr eigener Reiter ist aktiv"""
+    from types import SimpleNamespace
+
+    from django.urls import resolve
+
+    from ui import nav
+
+    project = Project.objects.get(slug="web")
+    member.is_superuser = True
+    ctx = {"current_project": project, "nav_may_edit": True}
+
+    def areas(path):
+        menu, other = nav._areas(SimpleNamespace(user=member, resolver_match=resolve(path)), ctx)
+        return [a for _key, _title, group in menu for a in group] + other
+
+    pages = [p for a in areas("/") for p in a.pages]
+    assert len({p.key for p in pages}) == len(pages) > 25
+    for page in pages:
+        assert [p.key for a in areas(page.url) for p in a.pages if p.active] == [page.key]
+
+
+def test_search_finds_pages(client, member):
+    def hits(q):
+        html = client.get(reverse("search"), {"q": q, "kurz": "1"}).content.decode()
+        return re.findall(r'class="quick-item" role="option" href="([^"]+)"', html)
+
+    assert reverse("api:tokens") in hits("tokens")
+    assert not any("vorlagen" in u for u in hits("templates"))
+    client.get(reverse("projects:detail", args=["web"]))
+    assert hits("Drift")[0] == reverse("schedules:drift", args=["web"])
+    # Wer den Bereich eintippt, sieht seine Seiten; fremde Bereiche erscheinen nie
+    assert {reverse("hosts:list", args=["web"]), reverse("inventories:list", args=["web"])} <= set(hits("Server"))
+    assert not hits("Prüfprotokoll")
 
 
 def test_project_context_in_nav_header_and_crumb(client, member):
     html = client.get(reverse("projects:detail", args=["web"])).content.decode()
     assert 'data-sec="project"' in html
-    assert reverse("credentials:list", args=["web"]) in html
+    assert reverse("repos:list", args=["web"]) in html
     assert 'class="project-button"' in html and "Webserver" in html
     assert re.search(r'class="crumb"[^>]*>Projekte</', html)
 
@@ -90,7 +158,7 @@ def test_nav_mini_mode_rendered_from_cookie(client, member):
 
 def test_nav_links_carry_labels_for_mini_mode(client, member):
     html = client.get(reverse("projects:detail", args=["web"])).content.decode()
-    assert 'data-label="Jobs"' in html and 'data-label="Credentials"' in html
+    assert 'data-label="Jobs"' in html and 'data-label="Quellen"' in html
 
 
 def test_nav_marks_recent_failed_jobs(client, member):
@@ -154,49 +222,29 @@ def test_log_line_classes():
 
 
 def test_pinned_pages(client, member):
-    url = reverse("nav_pin")
-    client.get(reverse("projects:detail", args=["web"]))
-    assert 'data-sec="pins" hidden' in client.get(reverse("help")).content.decode()
+    url, jobs = reverse("nav_pin"), reverse("runs:list", args=["web"])
+    item = 'class="nav-item" data-key="runs:list"'
+    html = client.get(jobs).content.decode()
+    # Nur die Vorlage für das Skript, noch nichts im Menü
+    assert 'data-sec="pins" hidden' in html and html.count(item) == 1
+    assert 'class="area-pin nav-pin" aria-pressed="false"' in html
     assert client.post(url, {"key": "runs:list", "on": "1"}).status_code == 204
-    html = client.get(reverse("help")).content.decode()
-    assert 'data-sec="pins" hidden' not in html and html.count('data-key="runs:list"') == 2
+    html = client.get(jobs).content.decode()
+    assert 'data-sec="pins" hidden' not in html and html.count(item) == 2
+    assert 'class="area-pin nav-pin" aria-pressed="true"' in html
+    assert client.get(reverse("help")).content.decode().count(item) == 1
     assert client.post(url, {"key": "x" * 80, "on": "1"}).status_code == 400
     assert client.post(url, {"key": "evil", "on": "1"}).status_code == 400
-    # Unbekannte Namen und Seiten ohne Recht erscheinen nie
-    client.post(url, {"key": "accounts:user_list", "on": "1"})
-    assert "accounts:user_list" not in client.get(reverse("help")).content.decode()
+    # Seiten ohne Recht und Seiten, die selbst im Menü stehen, erscheinen nie
+    for key in ("accounts:user_list", "projects:list"):
+        client.post(url, {"key": key, "on": "1"})
+        assert f'data-key="{key}"' not in client.get(reverse("help")).content.decode()
     codes = [client.post(url, {"key": f"a:{i}", "on": "1"}).status_code for i in range(8)]
     assert codes[-1] == 409
     client.post(url, {"key": "runs:list", "on": "0"})
-    assert client.get(reverse("help")).content.decode().count('data-key="runs:list"') == 1
+    assert item not in client.get(reverse("help")).content.decode()
     client.logout()
     assert client.post(url, {"key": "help", "on": "1"}).status_code in (302, 403)
-
-
-def test_nav_groups_stay_as_the_user_left_them(client, member):
-    url = reverse("nav_group")
-
-    def is_open(page="projects:list"):
-        html = client.get(reverse(page)).content.decode()
-        return {k for closed, k in re.findall(r'class="nav-sec( closed)?" data-sec="([\w-]+)"', html) if not closed}
-
-    client.get(reverse("projects:detail", args=["web"]))
-    assert is_open() == {"pins", "start", "project", "resources"}
-    assert is_open("api:tokens") == {"pins", "start", "project", "resources", "account"}
-    # Öffnen schliesst nichts anderes, und beides gilt auf jeder Seite
-    assert client.post(url, {"key": "project-settings", "open": "1"}).status_code == 204
-    client.post(url, {"key": "start", "open": "0"})
-    assert is_open() == is_open("help") - {"system"} == {"pins", "project", "resources", "project-settings"}
-    # Eine angeheftete Seite schliesst ihre Gruppe nicht
-    client.post(reverse("nav_pin"), {"key": "projects:list", "on": "1"})
-    client.post(url, {"key": "start", "open": "1"})
-    assert "start" in is_open()
-    # Selbst geschlossen bleibt zu, auch wenn die aktuelle Seite darin steht
-    client.post(url, {"key": "account", "open": "0"})
-    assert "account" not in is_open("api:tokens")
-    assert client.post(url, {"key": "evil", "open": "1"}).status_code == 400
-    client.logout()
-    assert client.post(url, {"key": "start", "open": "1"}).status_code in (302, 403)
 
 
 def test_language_menu_works_without_script(client, db):

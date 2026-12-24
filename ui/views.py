@@ -9,7 +9,8 @@ from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_GET, require_POST
 
 from tachyon.branding import GUIDE_URL
-from ui import yamlcheck
+from ui import nav, yamlcheck
+from ui.context import current_project
 
 
 @login_required
@@ -23,10 +24,14 @@ def onboarding_hide(request):
 @login_required
 @require_GET
 def search_page(request):
-    from ui.search import MIN_LENGTH, search
+    from ui.search import MIN_LENGTH, PER_GROUP, Hit, search
 
     query = request.GET.get("q", "").strip()[:100]
     groups = search(request.user, query)
+    if len(query) >= MIN_LENGTH:
+        pages = nav.find(request, current_project(request), query)[:PER_GROUP]
+        if pages:
+            groups.insert(0, (_("Seiten"), "sidebar", [Hit(p.name, area, p.url, "") for p, area in pages], False))
     # Kurze Liste unter dem Suchfeld, während man tippt
     page = "ui/_quick.html" if request.GET.get("kurz") == "1" else "ui/search.html"
     return render(

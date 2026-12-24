@@ -1,5 +1,3 @@
-import time
-
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
@@ -9,6 +7,8 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods, require_POST
 
+from accounts import fresh
+from accounts.fresh import recent_login
 from audit.record import record
 
 from . import runtime
@@ -17,7 +17,6 @@ from .models import ConfigValue
 from .registry import GROUPS, SECRET_KEYS
 
 # Ändern nur kurz nach der Anmeldung mit dem zweiten Faktor: ein offener, unbeaufsichtigter Browser reicht nicht
-RECENT_LOGIN = 15 * 60
 # Seiten, auf denen eine Einstellungsgruppe eingebettet ist; nach dem Speichern geht es dorthin zurück
 BACK_PAGES = {"backups": "backups:list"}
 
@@ -25,10 +24,6 @@ BACK_PAGES = {"backups": "backups:list"}
 def _admin(request):
     if not request.user.is_superuser:
         raise PermissionDenied
-
-
-def recent_login(request) -> bool:
-    return time.time() - float(request.session.get("auth_at", 0)) < RECENT_LOGIN
 
 
 @login_required
@@ -49,10 +44,7 @@ def settings_view(request):
         if form is None:
             raise PermissionDenied
         if not recent_login(request):
-            messages.error(
-                request,
-                _("Bitte zuerst neu anmelden: Einstellungen lassen sich nur bis 15 Minuten nach der Anmeldung ändern"),
-            )
+            messages.error(request, fresh.message())
             return redirect(BACK_PAGES.get(request.POST.get("back"), "systemconfig:settings"))
         if form.is_valid():
             _save(request, form)
@@ -68,7 +60,7 @@ def settings_view(request):
     return render(
         request,
         "systemconfig/settings.html",
-        {"forms": forms_, "open_group": group, "recent": recent_login(request), "minutes": RECENT_LOGIN // 60},
+        {"forms": forms_, "open_group": group},
     )
 
 

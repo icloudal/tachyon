@@ -264,7 +264,7 @@ def checkbox_fields(fields):
 
 @register.simple_tag(takes_context=True)
 def nav_sections(context):
-    """Navigation der Seite: Gruppen, Zähler und angeheftete Einträge"""
+    """Navigation der Seite: Bereiche, Zähler, Reiter und angeheftete Seiten"""
     from ui import nav
 
     return nav.build(context["request"], context)
