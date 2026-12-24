@@ -8,13 +8,20 @@
   if (rows().length < 2 || list.querySelector(".is-open")) { return; }
   list.querySelectorAll(".wf-grip").forEach(function (g) { g.hidden = false; });
 
-  function number() { rows().forEach(function (li, i) { li.querySelector(".wf-num").textContent = String(i + 1); }); }
+  function number() {
+    rows().forEach(function (li, i, all) {
+      li.querySelector(".wf-num").textContent = String(i + 1);
+      li.querySelector(".wf-up button").disabled = i === 0;
+      li.querySelector(".wf-down button").disabled = i === all.length - 1;
+    });
+  }
   function place(li, before) { list.insertBefore(li, before); number(); }
   // Das Bild oben hat die gleiche Reihenfolge
   function redraw(from, to) {
     if (!flow || from === to) { return; }
     var node = flow.children[from], rest = Array.prototype.filter.call(flow.children, function (n) { return n !== node; });
     flow.insertBefore(node, rest[to] || null);
+    flow.querySelectorAll(".wf-no").forEach(function (n, i) { n.textContent = String(i + 1); });
   }
   function save(li, from, next) {
     var to = rows().indexOf(li), body = new FormData();

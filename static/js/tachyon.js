@@ -286,7 +286,12 @@
     if (kind) {
       kind.addEventListener("change", function () {
         var own = /^typ-(\d+)$/.exec(kind.value);
-        if (own) { document.dispatchEvent(new Event("form-leave")); window.location.search = "?typ=" + own[1]; }
+        if (!own && !kind.hasAttribute("data-own-type")) { return; }
+        // Name und Beschreibung mitnehmen, Geheimnisse nie: sie stünden sonst in der Adresse
+        var to = new URLSearchParams({ typ: own ? own[1] : kind.value });
+        ["name", "description"].forEach(function (n) { var x = document.getElementById("id_" + n); if (x && x.value) { to.set(n, x.value); } });
+        document.dispatchEvent(new Event("form-leave"));
+        window.location.search = "?" + to;
       });
     }
     var user = document.getElementById("id_username");
@@ -462,6 +467,23 @@
     document.addEventListener("change", function (e) { if (e.target.id === "id_playbook" || e.target.id === "id_role_path") { warn(); } });
     document.body.addEventListener("htmx:afterSwap", function (e) { if (e.detail.target && e.detail.target.id === "repo-options") { window.setTimeout(function () { fields(); warn(); }, 0); } });
     fields();
+  }
+
+  // Ad-hoc: nur Module, die auf dem gewählten Zielsystem laufen, und ein passendes Beispiel
+  function setupAdhoc() {
+    var system = document.getElementById("id_platform"), module = document.getElementById("id_module"), args = document.getElementById("id_args");
+    if (!system || !module || !args) { return; }
+    var all = Array.prototype.slice.call(module.options), linux = args.placeholder;
+    function fit() {
+      var own = system.value, chosen = module.value;
+      var fits = all.filter(function (o) { return !own || (own === "windows") === /(^|\.)win_\w+$/.test(o.value); });
+      module.replaceChildren.apply(module, fits);
+      if (fits.some(function (o) { return o.value === chosen; })) { module.value = chosen; } else { module.selectedIndex = 0; }
+      args.placeholder = own === "windows" ? "Get-Service" : linux;
+      module.dispatchEvent(new Event("dd-refresh"));
+    }
+    system.addEventListener("change", fit);
+    fit();
   }
 
   // Zugeklappte Abschnitte (details.form-fold): bei ungültigen Feldern öffnen
@@ -1241,6 +1263,7 @@
       });
       document.addEventListener("click", function (e) { if (!wrap.contains(e.target)) { close(false); } });
       sel.addEventListener("change", sync);
+      sel.addEventListener("dd-refresh", function () { build(); sync(); });
       sel.addEventListener("invalid", function () { wrap.classList.add("dd-invalid"); btn.focus(); });
       sel.addEventListener("change", function () { wrap.classList.remove("dd-invalid"); });
       build();
@@ -2259,6 +2282,7 @@
     setupInventoryKind();
     setupTemplateKind();
     setupPlatform();
+    setupAdhoc();
     setupProjectIcon();
     setupStart();
     setupFolds();

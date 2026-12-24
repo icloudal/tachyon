@@ -37,6 +37,7 @@ PAGES = [
     P + "/zeitplaene/",
     P + "/zeitplaene/neu",
     P + "/zeitplaene/woche",
+    P + "/zeitplaene/monat",
     P + "/zeitplaene/fenster/neu",
     P + "/",
     P + "/drift/",

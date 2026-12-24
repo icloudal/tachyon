@@ -1,9 +1,9 @@
-{% extends "base.html" %}{% load static i18n %}
+{% extends "base.html" %}{% load i18n %}
 {% block title %}{% translate "Info" %}{% endblock %}
 {% block content %}
 <div class="page-title"><span class="crumb">{% translate "System" %}</span><span class="sep">›</span><h1>{% translate "Info" %}</h1></div>
 <section class="card about">
-  <img src="{% static 'brand/logo.svg' %}" alt="" width="72" height="72">
+  {% include "ui/_logo.html" with size=80 only %}
   <dl class="kv">
     <dt>{% translate "Anwendung" %}</dt><dd>{{ APP_NAME }}</dd>
     <dt>{% translate "Version" %}</dt><dd>{{ APP_VERSION }}</dd>

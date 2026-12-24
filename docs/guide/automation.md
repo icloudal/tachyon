@@ -10,7 +10,8 @@ the playbook.
 
 To pause several schedules at once, tick them in the list and click **Pause**.
 
-**Week** at the top shows the same schedules as a calendar. You see at a glance what starts when. A lock marks an Apply
+**Week** and **Month** at the top show the same schedules as a calendar. Month suits jobs that run rarely, such as monthly
+updates. You see at a glance what starts when. A lock marks an Apply
 that will not start because of a blocked period, a warning sign marks jobs that start at the same time on the same
 inventory. Schedules with many starts a day are shown once per day with their number.
 

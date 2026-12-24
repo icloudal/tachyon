@@ -93,3 +93,7 @@ intended, adapt the playbook.
 
 **Run › Ad hoc** runs a single Ansible module without a playbook, for example `ping` or `service`. Only maintainers and
 owners may do this, and every command is in the audit log.
+
+Choose the target system first. For **Windows** you get the `win_` modules and the sign-in with user and password (WinRM),
+for example `win_ping` to test the connection. Try it before you write a playbook. The connection itself, such as
+`ansible_connection: winrm`, comes from the [inventory](windows.md#2-inventory-in-your-repository).

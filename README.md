@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.png" alt="Tachyon: Ansible playbooks for teams. Isolated, auditable, secure" width="100%">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.png"><img src="docs/assets/banner.png" alt="Tachyon: Ansible playbooks for teams. Isolated, auditable, secure" width="100%"></picture>
 </p>
 
 <p align="center">
@@ -70,7 +70,7 @@ cover, it does not patch.
 | **Inventories** | Typed in, from a file in Git, or live from Proxmox VE and Azure |
 | **Windows and Linux** | SSH and WinRM. The form only shows the fields that fit the target system |
 | **Workflows** | Several job templates in a row, with an approval by a second person in between |
-| **Schedules** | Week calendar, maintenance windows, and drift detection for servers that no longer match the playbook |
+| **Schedules** | Calendar by week and month, maintenance windows, and drift detection for servers that no longer match the playbook |
 | **Dashboards** | More than 50 widgets, shared with a project or team, with alerts and a view for wall displays |
 | **Kanban board** | Tasks and improvements per project. A failed job becomes a card with one click |
 | **Backups** | Encrypted, every night, with copies to S3, Cloudflare R2, Azure, SFTP or SMB |

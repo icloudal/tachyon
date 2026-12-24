@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 10:30+0100\n"
+"POT-Creation-Date: 2026-12-24 12:02+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: en\n"
@@ -3245,6 +3245,9 @@ msgstr "from inventory"
 msgid "Ungültiges Host-Muster"
 msgstr "Invalid host pattern"
 
+msgid "Dieses Modul läuft nicht auf dem gewählten Zielsystem"
+msgstr "This module does not run on the chosen target system"
+
 msgid "Lege zuerst ein Inventory an"
 msgstr "Create an inventory first"
 
@@ -3398,6 +3401,9 @@ msgstr "Dynamic inventory %(name)s: no credential chosen for the source"
 
 msgid "Inventory des Ad-hoc-Befehls wurde gelöscht"
 msgstr "The inventory of the ad hoc command was deleted"
+
+msgid "Das Credential für die Anmeldung wurde gelöscht"
+msgstr "The credential for signing in was deleted"
 
 msgid "Das Repository wurde gelöscht"
 msgstr "The repository was deleted"
@@ -7067,8 +7073,23 @@ msgstr "List"
 msgid "Woche"
 msgstr "Week"
 
+msgid "Monat"
+msgstr "Month"
+
 msgid "Neuer Zeitplan"
 msgstr "New schedule"
+
+msgid "Startet nicht, Apply ist dann gesperrt"
+msgstr "Does not start, apply is blocked at that time"
+
+msgid "Gleichzeitig mit einem anderen Job auf demselben Inventory"
+msgstr "At the same time as another job on the same inventory"
+
+msgid "Sperrzeit"
+msgstr "Blocked period"
+
+msgid "Wartungsfenster"
+msgstr "Maintenance window"
 
 msgid "Nächste Termine"
 msgstr "Next runs"
@@ -7187,12 +7208,6 @@ msgstr "New time window"
 msgid "Zeit"
 msgstr "Time"
 
-msgid "Sperrzeit"
-msgstr "Blocked period"
-
-msgid "Wartungsfenster"
-msgstr "Maintenance window"
-
 #, python-format
 msgid "Aktiv bis %(t)s"
 msgstr "Active until %(t)s"
@@ -7211,6 +7226,18 @@ msgstr "Delete time window “%(name)s”?"
 msgid "Keine Zeitfenster: Apply ist jederzeit erlaubt"
 msgstr "No time windows: Apply is allowed at any time"
 
+msgid "Dieser Monat"
+msgstr "This month"
+
+msgid "Voriger Monat"
+msgstr "Previous month"
+
+msgid "Nächster Monat"
+msgstr "Next month"
+
+msgid "In diesem Monat startet kein Zeitplan"
+msgstr "No schedule starts this month"
+
 msgid "Diese Woche"
 msgstr "This week"
 
@@ -7228,12 +7255,6 @@ msgstr "Repeated"
 
 msgid "Keine Starts"
 msgstr "No starts"
-
-msgid "Startet nicht, Apply ist dann gesperrt"
-msgstr "Does not start, apply is blocked at that time"
-
-msgid "Gleichzeitig mit einem anderen Job auf demselben Inventory"
-msgstr "At the same time as another job on the same inventory"
 
 msgid "Zeitfenster"
 msgstr "Time window"
@@ -7408,12 +7429,6 @@ msgstr "Open calendar"
 
 msgid "Uhrzeit wählen"
 msgstr "Choose time"
-
-msgid "Voriger Monat"
-msgstr "Previous month"
-
-msgid "Nächster Monat"
-msgstr "Next month"
 
 msgid "TT.MM.JJJJ"
 msgstr "DD.MM.YYYY"
@@ -7803,11 +7818,29 @@ msgstr ""
 msgid "Ablauf im Überblick"
 msgstr "Flow"
 
+msgid "Nur nach Fehler"
+msgstr "Only after failure"
+
+msgid "Workflow starten"
+msgstr "Start workflow"
+
+#, python-format
+msgid ""
+"«%(name)s» wird gestartet. Die Job-Templates laufen mit ihren Standardwerten"
+msgstr ""
+"“%(name)s” will be started. The job templates run with their default values"
+
 msgid "Startet einen Job und wartet auf das Ergebnis"
 msgstr "Starts a job and waits for the result"
 
 msgid "Wartet, bis ein Maintainer oder Owner zustimmt"
 msgstr "Waits until a maintainer or owner approves"
+
+msgid "Check-Mode: zeigt, was sich ändern würde"
+msgstr "Check mode: shows what would change"
+
+msgid "Apply: ändert die Hosts"
+msgstr "Apply: changes the hosts"
 
 msgid "Workflow abbrechen"
 msgstr "Cancel workflow"
@@ -7860,12 +7893,8 @@ msgstr ""
 "The upper line runs as long as everything succeeds. After a failure, the "
 "lower line continues"
 
-msgid ""
-"Laufen nacheinander. Nach einem Fehler mit «Workflow stoppen» laufen nur "
-"noch Schritte «nach einem Fehler» und «immer»"
-msgstr ""
-"Run one after another. After a failure with “stop workflow”, only steps "
-"“after a failure” and “always” run"
+msgid "Laufen von oben nach unten. Die Nummern sind dieselben wie im Bild"
+msgstr "Run from top to bottom. The numbers match the picture"
 
 msgid "Der Schritt konnte nicht verschoben werden"
 msgstr "The step could not be moved"
@@ -7876,15 +7905,6 @@ msgstr "Move %(name)s: drag or use the arrow keys"
 
 msgid "Ziehen oder Pfeiltasten"
 msgstr "Drag or use the arrow keys"
-
-#, python-format
-msgid "Frist %(n)s Stunde"
-msgid_plural "Frist %(n)s Stunden"
-msgstr[0] "Deadline %(n)s hour"
-msgstr[1] "Deadline %(n)s hours"
-
-msgid "bei Fehler"
-msgstr "on failure"
 
 msgid "Nach oben"
 msgstr "Move up"
@@ -7907,15 +7927,6 @@ msgstr ""
 
 msgid "Neuer Workflow"
 msgstr "New workflow"
-
-msgid "Workflow starten"
-msgstr "Start workflow"
-
-#, python-format
-msgid ""
-"«%(name)s» wird gestartet. Die Job-Templates laufen mit ihren Standardwerten"
-msgstr ""
-"“%(name)s” will be started. The job templates run with their default values"
 
 msgid "Workflow löschen? Der Verlauf bleibt erhalten"
 msgstr "Delete workflow? The history is kept"
@@ -8290,6 +8301,30 @@ msgstr "The job template was deleted"
 msgid "Diesen Namen gibt es in diesem Projekt schon"
 msgstr "This name already exists in this project"
 
+msgid "Prüfen, freigeben, ausführen"
+msgstr "Check, approve, apply"
+
+msgid "Prüfen, dann ausführen"
+msgstr "Check, then apply"
+
+msgid "Eigener Ablauf"
+msgstr "Own flow"
+
+msgid "Eine zweite Person sieht das Ergebnis an und gibt frei"
+msgstr "A second person looks at the result and approves"
+
+msgid "Läuft ohne Freigabe weiter, wenn die Prüfung keinen Fehler zeigt"
+msgstr "Continues without approval if the check shows no error"
+
+msgid "Schritte danach selbst hinzufügen, auch aus mehreren Job-Templates"
+msgstr "Add the steps yourself afterwards, also from several job templates"
+
+msgid "Bitte ein Job-Template wählen"
+msgstr "Please choose a job template"
+
+msgid "Änderungen ausführen?"
+msgstr "Apply the changes?"
+
 msgid "z. B. Patch auf Produktion ausrollen?"
 msgstr "e.g. Roll out the patch to production?"
 
@@ -8297,9 +8332,6 @@ msgid ""
 "Ohne Entscheid bis dann gilt die Freigabe als abgelehnt. 0 = ohne Frist"
 msgstr ""
 "Without a decision by then, the approval counts as denied. 0 = no deadline"
-
-msgid "Bitte ein Job-Template wählen"
-msgstr "Please choose a job template"
 
 msgid "Höchstens 30 Tage"
 msgstr "At most 30 days"
@@ -8325,6 +8357,21 @@ msgstr "On failure"
 msgid "Frage"
 msgstr "Question"
 
+#, python-format
+msgid "Frist %(n)s Stunde"
+msgid_plural "Frist %(n)s Stunden"
+msgstr[0] "Deadline %(n)s hour"
+msgstr[1] "Deadline %(n)s hours"
+
+msgid "Zweite Person"
+msgstr "Second person"
+
+msgid "Bei Fehler: stoppen"
+msgstr "On failure: stop"
+
+msgid "Bei Fehler: weiter"
+msgstr "On failure: continue"
+
 msgid "Wartet auf Freigabe"
 msgstr "Waiting for approval"
 
@@ -8339,3 +8386,23 @@ msgstr "Deadline expired"
 
 msgid "Übersprungen"
 msgstr "Skipped"
+
+msgid "Ein Workflow startet vorhandene Job-Templates nacheinander"
+msgstr "A workflow starts existing job templates one after another"
+
+msgid "Name und Ablauf"
+msgstr "Name and flow"
+
+msgid "Gib einen Namen ein, wähle den Ablauf und speichere"
+msgstr "Enter a name, choose the flow and save"
+
+msgid ""
+"Unten hinzufügen, was nacheinander laufen soll. Zum Ändern auf einen Schritt"
+" klicken"
+msgstr ""
+"Add below what should run one after another. Click a step to change it"
+
+msgid ""
+"Oben auf «Starten» klicken. Danach siehst du jeden Schritt mit seinem "
+"Ergebnis"
+msgstr "Click “Start” at the top. You then see every step with its result"

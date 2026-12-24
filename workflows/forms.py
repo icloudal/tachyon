@@ -1,4 +1,5 @@
 from django import forms
+from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 from .models import Step, Workflow
@@ -21,6 +22,58 @@ class WorkflowForm(forms.ModelForm):
         if qs.exists():
             raise forms.ValidationError(_("Diesen Namen gibt es in diesem Projekt schon"))
         return name
+
+
+class NewWorkflowForm(WorkflowForm):
+    """Beim Anlegen: aus einem Job-Template gleich die üblichen Schritte machen"""
+
+    class Plan(models.TextChoices):
+        APPROVE = "approve", _("Prüfen, freigeben, ausführen")
+        CHECK = "check", _("Prüfen, dann ausführen")
+        OWN = "own", _("Eigener Ablauf")
+
+    PLAN_HELP = {
+        Plan.APPROVE: _("Eine zweite Person sieht das Ergebnis an und gibt frei"),
+        Plan.CHECK: _("Läuft ohne Freigabe weiter, wenn die Prüfung keinen Fehler zeigt"),
+        Plan.OWN: _("Schritte danach selbst hinzufügen, auch aus mehreren Job-Templates"),
+    }
+    PLAN_ICONS = {Plan.APPROVE: "lock", Plan.CHECK: "flask", Plan.OWN: "list"}
+
+    plan = forms.ChoiceField(label=_("Ablauf"), choices=Plan.choices, initial=Plan.APPROVE, required=False)
+    template = forms.ModelChoiceField(label=_("Job-Template"), queryset=None, required=False)
+
+    def __init__(self, *args, project, **kwargs):
+        super().__init__(*args, project=project, **kwargs)
+        self.fields["template"].queryset = project.templates.order_by("name")
+        self.fields["template"].empty_label = _("Bitte wählen")
+
+    @property
+    def plans(self) -> list[dict]:
+        chosen, help_, icons = self["plan"].value(), self.PLAN_HELP, self.PLAN_ICONS
+        return [
+            {"value": p.value, "label": p.label, "help": help_[p], "icon": icons[p], "on": p == chosen}
+            for p in self.Plan
+        ]
+
+    def clean(self):
+        data = super().clean()
+        data["plan"] = data.get("plan") or self.Plan.OWN
+        if data["plan"] != self.Plan.OWN and not data.get("template") and "template" not in self.errors:
+            self.add_error("template", _("Bitte ein Job-Template wählen"))
+        return data
+
+    def steps(self) -> list[Step]:
+        """Die Schritte zum gewählten Ablauf, noch nicht gespeichert"""
+        plan, template = self.cleaned_data["plan"], self.cleaned_data.get("template")
+        if plan == self.Plan.OWN:
+            return []
+        out = [Step(kind=Step.Kind.TEMPLATE, template=template, mode="check", timeout_hours=0)]
+        if plan == self.Plan.APPROVE:
+            out.append(Step(kind=Step.Kind.APPROVAL, prompt=_("Änderungen ausführen?")))
+        out.append(Step(kind=Step.Kind.TEMPLATE, template=template, mode="run", timeout_hours=0))
+        for i, step in enumerate(out, start=1):
+            step.position = i
+        return out
 
 
 class StepForm(forms.ModelForm):

@@ -53,16 +53,6 @@ def is_locked(username: str, ip: str) -> bool:
     return _count(_key("user", username)) >= MAX_PER_USER or _count(_key("ip", ip)) >= MAX_PER_IP
 
 
-def register_failure(username: str, ip: str) -> None:
-    _bump(_key("user", username))
-    _bump(_key("ip", ip))
-
-
-def reset(username: str, ip: str) -> None:
-    # Nur der Zähler des Benutzers: ein gültiges Konto darf den IP-Zähler nicht zurücksetzen können
-    cache.delete(_key("user", username))
-
-
 # Maschinen-Endpunkte (Webhooks, Provisioning-Callback): Fehlversuche pro IP
 MAX_KEY_FAILURES = 30
 

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 10:30+0100\n"
+"POT-Creation-Date: 2026-12-24 12:02+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: fr\n"
@@ -3314,6 +3314,9 @@ msgstr "de l'inventaire"
 msgid "Ungültiges Host-Muster"
 msgstr "Motif d'hôtes invalide"
 
+msgid "Dieses Modul läuft nicht auf dem gewählten Zielsystem"
+msgstr "Ce module ne fonctionne pas sur le système cible choisi"
+
 msgid "Lege zuerst ein Inventory an"
 msgstr "Créez d'abord un inventaire"
 
@@ -3473,6 +3476,9 @@ msgstr ""
 
 msgid "Inventory des Ad-hoc-Befehls wurde gelöscht"
 msgstr "L'inventaire de la commande ad hoc a été supprimé"
+
+msgid "Das Credential für die Anmeldung wurde gelöscht"
+msgstr "L’identifiant de connexion a été supprimé"
 
 msgid "Das Repository wurde gelöscht"
 msgstr "Le dépôt a été supprimé"
@@ -7197,8 +7203,23 @@ msgstr "Liste"
 msgid "Woche"
 msgstr "Semaine"
 
+msgid "Monat"
+msgstr "Mois"
+
 msgid "Neuer Zeitplan"
 msgstr "Nouvelle planification"
+
+msgid "Startet nicht, Apply ist dann gesperrt"
+msgstr "Ne démarre pas, apply est bloqué à ce moment"
+
+msgid "Gleichzeitig mit einem anderen Job auf demselben Inventory"
+msgstr "En même temps qu'un autre job sur le même inventaire"
+
+msgid "Sperrzeit"
+msgstr "Période bloquée"
+
+msgid "Wartungsfenster"
+msgstr "Fenêtre de maintenance"
 
 msgid "Nächste Termine"
 msgstr "Prochaines exécutions"
@@ -7319,12 +7340,6 @@ msgstr "Nouvelle plage horaire"
 msgid "Zeit"
 msgstr "Horaire"
 
-msgid "Sperrzeit"
-msgstr "Période bloquée"
-
-msgid "Wartungsfenster"
-msgstr "Fenêtre de maintenance"
-
 #, python-format
 msgid "Aktiv bis %(t)s"
 msgstr "Actif jusqu'au %(t)s"
@@ -7343,6 +7358,18 @@ msgstr "Supprimer la plage horaire « %(name)s » ?"
 msgid "Keine Zeitfenster: Apply ist jederzeit erlaubt"
 msgstr "Aucune plage horaire : Apply est autorisé à tout moment"
 
+msgid "Dieser Monat"
+msgstr "Ce mois-ci"
+
+msgid "Voriger Monat"
+msgstr "Mois précédent"
+
+msgid "Nächster Monat"
+msgstr "Mois suivant"
+
+msgid "In diesem Monat startet kein Zeitplan"
+msgstr "Aucune planification ne démarre ce mois-ci"
+
 msgid "Diese Woche"
 msgstr "Cette semaine"
 
@@ -7360,12 +7387,6 @@ msgstr "Répété"
 
 msgid "Keine Starts"
 msgstr "Aucun démarrage"
-
-msgid "Startet nicht, Apply ist dann gesperrt"
-msgstr "Ne démarre pas, apply est bloqué à ce moment"
-
-msgid "Gleichzeitig mit einem anderen Job auf demselben Inventory"
-msgstr "En même temps qu'un autre job sur le même inventaire"
 
 msgid "Zeitfenster"
 msgstr "Plage horaire"
@@ -7546,12 +7567,6 @@ msgstr "Ouvrir le calendrier"
 
 msgid "Uhrzeit wählen"
 msgstr "Choisir l'heure"
-
-msgid "Voriger Monat"
-msgstr "Mois précédent"
-
-msgid "Nächster Monat"
-msgstr "Mois suivant"
 
 msgid "TT.MM.JJJJ"
 msgstr "JJ.MM.AAAA"
@@ -7949,11 +7964,30 @@ msgstr ""
 msgid "Ablauf im Überblick"
 msgstr "Déroulement"
 
+msgid "Nur nach Fehler"
+msgstr "Seulement après échec"
+
+msgid "Workflow starten"
+msgstr "Lancer le workflow"
+
+#, python-format
+msgid ""
+"«%(name)s» wird gestartet. Die Job-Templates laufen mit ihren Standardwerten"
+msgstr ""
+"« %(name)s » va être lancé. Les job templates s'exécutent avec leurs valeurs"
+" par défaut"
+
 msgid "Startet einen Job und wartet auf das Ergebnis"
 msgstr "Lance un job et attend le résultat"
 
 msgid "Wartet, bis ein Maintainer oder Owner zustimmt"
 msgstr "Attend qu'un maintainer ou owner approuve"
+
+msgid "Check-Mode: zeigt, was sich ändern würde"
+msgstr "Check mode : montre ce qui changerait"
+
+msgid "Apply: ändert die Hosts"
+msgstr "Apply : modifie les hôtes"
 
 msgid "Workflow abbrechen"
 msgstr "Annuler le workflow"
@@ -8007,12 +8041,9 @@ msgstr ""
 "La ligne du haut s'exécute tant que tout réussit. Après une erreur, la suite"
 " se fait sur la ligne du bas"
 
-msgid ""
-"Laufen nacheinander. Nach einem Fehler mit «Workflow stoppen» laufen nur "
-"noch Schritte «nach einem Fehler» und «immer»"
+msgid "Laufen von oben nach unten. Die Nummern sind dieselben wie im Bild"
 msgstr ""
-"S'exécutent l'un après l'autre. Après un échec avec « arrêter le workflow »,"
-" seules les étapes « après un échec » et « toujours » s'exécutent"
+"S’exécutent de haut en bas. Les numéros sont les mêmes que sur l’image"
 
 msgid "Der Schritt konnte nicht verschoben werden"
 msgstr "L'étape n'a pas pu être déplacée"
@@ -8023,15 +8054,6 @@ msgstr "Déplacer %(name)s : glisser ou touches fléchées"
 
 msgid "Ziehen oder Pfeiltasten"
 msgstr "Glisser ou touches fléchées"
-
-#, python-format
-msgid "Frist %(n)s Stunde"
-msgid_plural "Frist %(n)s Stunden"
-msgstr[0] "Délai de %(n)s heure"
-msgstr[1] "Délai de %(n)s heures"
-
-msgid "bei Fehler"
-msgstr "en cas d'erreur"
 
 msgid "Nach oben"
 msgstr "Monter"
@@ -8054,16 +8076,6 @@ msgstr ""
 
 msgid "Neuer Workflow"
 msgstr "Nouveau workflow"
-
-msgid "Workflow starten"
-msgstr "Lancer le workflow"
-
-#, python-format
-msgid ""
-"«%(name)s» wird gestartet. Die Job-Templates laufen mit ihren Standardwerten"
-msgstr ""
-"« %(name)s » va être lancé. Les job templates s'exécutent avec leurs valeurs"
-" par défaut"
 
 msgid "Workflow löschen? Der Verlauf bleibt erhalten"
 msgstr "Supprimer le workflow ? L'historique est conservé"
@@ -8450,6 +8462,31 @@ msgstr "Le job template a été supprimé"
 msgid "Diesen Namen gibt es in diesem Projekt schon"
 msgstr "Ce nom existe déjà dans ce projet"
 
+msgid "Prüfen, freigeben, ausführen"
+msgstr "Vérifier, approuver, exécuter"
+
+msgid "Prüfen, dann ausführen"
+msgstr "Vérifier, puis exécuter"
+
+msgid "Eigener Ablauf"
+msgstr "Déroulement personnalisé"
+
+msgid "Eine zweite Person sieht das Ergebnis an und gibt frei"
+msgstr "Une deuxième personne examine le résultat et approuve"
+
+msgid "Läuft ohne Freigabe weiter, wenn die Prüfung keinen Fehler zeigt"
+msgstr "Continue sans approbation si la vérification ne montre aucune erreur"
+
+msgid "Schritte danach selbst hinzufügen, auch aus mehreren Job-Templates"
+msgstr ""
+"Ajoutez ensuite les étapes vous-même, aussi à partir de plusieurs modèles"
+
+msgid "Bitte ein Job-Template wählen"
+msgstr "Veuillez choisir un job template"
+
+msgid "Änderungen ausführen?"
+msgstr "Exécuter les modifications ?"
+
 msgid "z. B. Patch auf Produktion ausrollen?"
 msgstr "p. ex. Déployer le correctif en production ?"
 
@@ -8458,9 +8495,6 @@ msgid ""
 msgstr ""
 "Sans décision d'ici là, l'approbation est considérée comme refusée. 0 = sans"
 " délai"
-
-msgid "Bitte ein Job-Template wählen"
-msgstr "Veuillez choisir un job template"
 
 msgid "Höchstens 30 Tage"
 msgstr "30 jours au maximum"
@@ -8486,6 +8520,21 @@ msgstr "En cas d'erreur"
 msgid "Frage"
 msgstr "Question"
 
+#, python-format
+msgid "Frist %(n)s Stunde"
+msgid_plural "Frist %(n)s Stunden"
+msgstr[0] "Délai %(n)s heure"
+msgstr[1] "Délai %(n)s heures"
+
+msgid "Zweite Person"
+msgstr "Deuxième personne"
+
+msgid "Bei Fehler: stoppen"
+msgstr "En cas d’échec : arrêter"
+
+msgid "Bei Fehler: weiter"
+msgstr "En cas d’échec : continuer"
+
 msgid "Wartet auf Freigabe"
 msgstr "En attente d'approbation"
 
@@ -8500,3 +8549,26 @@ msgstr "Délai expiré"
 
 msgid "Übersprungen"
 msgstr "Ignoré"
+
+msgid "Ein Workflow startet vorhandene Job-Templates nacheinander"
+msgstr "Un workflow démarre des modèles de job existants l’un après l’autre"
+
+msgid "Name und Ablauf"
+msgstr "Nom et déroulement"
+
+msgid "Gib einen Namen ein, wähle den Ablauf und speichere"
+msgstr "Saisissez un nom, choisissez le déroulement et enregistrez"
+
+msgid ""
+"Unten hinzufügen, was nacheinander laufen soll. Zum Ändern auf einen Schritt"
+" klicken"
+msgstr ""
+"Ajoutez ci-dessous ce qui doit s’exécuter à la suite. Cliquez sur une étape "
+"pour la modifier"
+
+msgid ""
+"Oben auf «Starten» klicken. Danach siehst du jeden Schritt mit seinem "
+"Ergebnis"
+msgstr ""
+"Cliquez sur « Lancer » en haut. Vous voyez ensuite chaque étape avec son "
+"résultat"

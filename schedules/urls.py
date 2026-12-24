@@ -6,6 +6,7 @@ app_name = "schedules"
 urlpatterns = [
     path("<slug:slug>/zeitplaene/", views.schedule_list, name="list"),
     path("<slug:slug>/zeitplaene/woche", views.schedule_week, name="week"),
+    path("<slug:slug>/zeitplaene/monat", views.schedule_month, name="month"),
     path("<slug:slug>/zeitplaene/neu", views.schedule_edit, name="create"),
     path("<slug:slug>/zeitplaene/auswahl", views.schedule_bulk, name="bulk"),
     path("<slug:slug>/zeitplaene/vorschau", views.schedule_preview, name="preview"),

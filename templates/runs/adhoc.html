@@ -6,7 +6,7 @@
 <section class="card form-card launch-card">
   <form method="post" class="form" autocomplete="off" novalidate>{% csrf_token %}
     {% if form.non_field_errors %}<div class="alert" role="alert">{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
-    {{ form.as_div }}
+    {% for f in form %}<div class="{% if f.widget_type == "checkbox" %}is-check{% else %}fld{% endif %}{% if f.name == "platform" %} is-wide{% endif %}">{{ f.as_field_group }}</div>{% endfor %}
     <fieldset class="mode-choice">
       <legend>{% translate "Modus" %}</legend>
       <label class="mode-option"><input type="radio" name="mode" value="check"{% if mode == "check" %} checked{% endif %}>

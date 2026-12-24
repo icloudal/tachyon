@@ -43,7 +43,17 @@ def schedule_week(request, slug):
     project = get_project_or_404(request.user, slug, "view")
     start = calendar.monday(request.GET.get("ab", ""))
     context = {"project": project, "start": start, "may_edit": can(request.user, project, "edit")}
-    return render(request, "schedules/week.html", {**context, **calendar.week(project, start)})
+    return render(request, "schedules/week.html", {**context, **calendar.week(project, start), "view": "week"})
+
+
+@login_required
+@require_GET
+def schedule_month(request, slug):
+    """Die Starts eines Monats als Kalender"""
+    project = get_project_or_404(request.user, slug, "view")
+    first = calendar.first_of_month(request.GET.get("ab", ""))
+    context = {"project": project, "first": first, "may_edit": can(request.user, project, "edit")}
+    return render(request, "schedules/month.html", {**context, **calendar.month(project, first), "view": "month"})
 
 
 def _window_rows(project) -> list[dict]:

@@ -5,6 +5,7 @@ from django.db import transaction
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from audit.record import record
@@ -12,7 +13,7 @@ from projects.permissions import can, get_project_or_404
 from ui import sorting
 
 from . import engine
-from .forms import StepForm, WorkflowForm
+from .forms import NewWorkflowForm, StepForm, WorkflowForm
 from .models import Step, StepRun, Workflow, WorkflowRun
 
 HISTORY = 50
@@ -51,12 +52,17 @@ def workflow_list(request, slug):
 def workflow_edit(request, slug, pk=None):
     project = get_project_or_404(request.user, slug, "edit")
     wf = get_object_or_404(Workflow, pk=pk, project=project) if pk else None
-    form = WorkflowForm(request.POST or None, instance=wf, project=project)
+    form = (WorkflowForm if wf else NewWorkflowForm)(request.POST or None, instance=wf, project=project)
     if request.method == "POST" and form.is_valid():
         is_new = form.instance.pk is None
         obj = form.save(commit=False)
         obj.project = project
-        obj.save()
+        with transaction.atomic():
+            obj.save()
+            if is_new:
+                for step in form.steps():
+                    step.workflow = obj
+                    step.save()
         record(
             "workflow.create" if is_new else "workflow.update",
             actor=request.user,
@@ -69,13 +75,52 @@ def workflow_edit(request, slug, pk=None):
     return render(request, "workflows/edit.html", _edit_context(project, wf, form, StepForm(project=project)))
 
 
+def _guide(project, wf, steps) -> dict | None:
+    """Was als Nächstes kommt, bis der Workflow einmal gestartet wurde"""
+    if wf and wf.runs.exists():
+        return None
+    has_templates = project.templates.exists()
+    todo = [
+        {
+            "key": "template",
+            "title": _("Job-Template"),
+            "text": _("Ein Workflow startet vorhandene Job-Templates nacheinander"),
+            "done": has_templates or bool(steps),
+            "url": reverse("playbooks:create", args=[project.slug]),
+            "action": _("Anlegen"),
+        },
+        {
+            "key": "create",
+            "title": _("Name und Ablauf"),
+            "text": _("Gib einen Namen ein, wähle den Ablauf und speichere"),
+            "done": wf is not None,
+        },
+        {
+            "key": "steps",
+            "title": _("Schritte"),
+            "text": _("Unten hinzufügen, was nacheinander laufen soll. Zum Ändern auf einen Schritt klicken"),
+            "done": bool(steps),
+        },
+        {
+            "key": "start",
+            "title": _("Starten"),
+            "text": _("Oben auf «Starten» klicken. Danach siehst du jeden Schritt mit seinem Ergebnis"),
+            "done": False,
+        },
+    ]
+    done = sum(s["done"] for s in todo)
+    return {"steps": todo, "done": done, "total": 4, "current": next(s["key"] for s in todo if not s["done"])}
+
+
 def _edit_context(project, wf, form, step_form):
+    steps = list(wf.steps.select_related("template")) if wf else []
     return {
+        "guide": _guide(project, wf, steps),
         "project": project,
         "wf": wf,
         "form": form,
         "step_form": step_form,
-        "steps": wf.steps.select_related("template") if wf else [],
+        "steps": steps,
     }
 
 

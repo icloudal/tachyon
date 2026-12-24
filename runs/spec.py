@@ -84,6 +84,10 @@ def build_adhoc_spec(run) -> dict:
             spec["remote_user"] = ssh.username
     if a.get("become_credential"):
         spec["become_password"] = creds.get(pk=a["become_credential"], kind=Kind.PASSWORD).reveal()
+    if a.get("login_credential"):
+        _custom_credentials(creds.filter(pk=a["login_credential"]), spec)
+        if "credential_vars" not in spec:
+            raise ValueError(_("Das Credential für die Anmeldung wurde gelöscht"))
     if settings.TACHYON_ENV == "test" and getattr(settings, "TACHYON_GIT_TEST_ALLOW_FILE", False):
         spec["allow_file_repo"] = True
     return spec
@@ -189,17 +193,17 @@ def _build_spec(run) -> dict:
             "auth_url": params.get("auth_url", ""),
             "token": t.galaxy_credential.reveal(),
         }
-    _custom_credentials(t, spec)
+    _custom_credentials(t.extra_credentials, spec)
     if settings.TACHYON_ENV == "test" and getattr(settings, "TACHYON_GIT_TEST_ALLOW_FILE", False):
         spec["allow_file_repo"] = True
     return spec
 
 
-def _custom_credentials(t, spec) -> None:
+def _custom_credentials(chosen, spec) -> None:
     """Werte der Credentials eigener Typen: Umgebungsvariablen, Variablen (als unsafe, ohne Jinja), Maskierung"""
     from credentials import custom
 
-    for cred in t.extra_credentials.filter(kind=Kind.CUSTOM).select_related("credential_type").order_by("name"):
+    for cred in chosen.filter(kind=Kind.CUSTOM).select_related("credential_type").order_by("name"):
         env, extra, secrets = custom.inject(cred.credential_type, cred.custom_values())
         spec["env"] = {**spec.get("env", {}), **env}
         # Eigene Datei vor den Survey-Antworten (eine Antwort kann sie bewusst überschreiben); hier ist ansible_*
@@ -214,11 +218,13 @@ def requirements_cache_spec(run, directory: str) -> dict | None:
 
     from django.utils import timezone
 
+    from runs.adhoc import for_windows
     from runs.models import RequirementsCache
     from systemconfig import runtime
 
     hours = runtime.get().requirements_cache_hours
-    if not directory or hours <= 0 or (run.adhoc and not run.lint_repo):
+    installs = not run.adhoc or run.lint_repo or for_windows(run.adhoc.get("module", ""))
+    if not directory or hours <= 0 or not installs:
         return None
     since = timezone.now() - timedelta(hours=hours)
     trusted = dict(

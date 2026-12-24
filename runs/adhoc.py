@@ -15,14 +15,33 @@ from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_http_methods
 
 from audit.record import record
-from credentials.models import Kind
-from playbooks.models import validate_limit
+from credentials.models import Kind, password_logins
+from playbooks.models import Template, validate_limit
 from projects.permissions import get_project_or_404
 from runs.models import Run
 from systemconfig import runtime
 
 
+def for_windows(module: str) -> bool:
+    """Module für Windows heissen win_… (Collections ansible.windows, community.windows); andere laufen dort nicht"""
+    return module.rpartition(".")[2].startswith("win_")
+
+
+def usual_system(project) -> str:
+    """Zielsystem, das zum Projekt passt: nach den Credentials, sonst wie beim zuletzt geänderten Job-Template"""
+    if password_logins(project).exists() and not project.credentials.filter(kind=Kind.SSH_KEY).exists():
+        return "windows"
+    last = project.templates.order_by("-updated_at").values_list("platform", flat=True).first()
+    return {None: "linux", "network": ""}.get(last, last)
+
+
 class AdhocForm(forms.Form):
+    platform = forms.ChoiceField(
+        label=gettext_lazy("Zielsystem"),
+        required=False,
+        choices=[c for c in Template.Platform.choices if c[0] != Template.Platform.NETWORK],
+        widget=forms.Select(attrs={"data-choice": ""}),
+    )
     inventory = forms.ModelChoiceField(label=gettext_lazy("Inventory"), queryset=None, empty_label=None)
     pattern = forms.CharField(
         label=gettext_lazy("Hosts"),
@@ -39,6 +58,12 @@ class AdhocForm(forms.Form):
         help_text=gettext_lazy("Wie bei ansible -a, z. B. «uptime» oder «name=nginx state=restarted»"),
     )
     credential = forms.ModelChoiceField(label=gettext_lazy("SSH-Key"), queryset=None, required=False)
+    login_credential = forms.ModelChoiceField(
+        label=gettext_lazy("Anmeldung mit Benutzer und Passwort"),
+        queryset=None,
+        required=False,
+        help_text=gettext_lazy("Credential eines Typs, der ansible_password setzt, z. B. «Windows (WinRM)»"),
+    )
     become = forms.BooleanField(label=gettext_lazy("become (sudo)"), required=False)
     become_credential = forms.ModelChoiceField(label=gettext_lazy("become-Passwort"), queryset=None, required=False)
     forks = forms.IntegerField(label=gettext_lazy("Forks"), initial=5, min_value=1, max_value=100)
@@ -49,6 +74,13 @@ class AdhocForm(forms.Form):
         choices=[(0, "normal"), (1, "-v"), (2, "-vv"), (3, "-vvv")],
     )
 
+    # Was zu einem Zielsystem nicht passt: im Formular ausgeblendet (tachyon.js), beim Start weggelassen
+    NOT_FOR = {
+        "linux": ("login_credential",),
+        "macos": ("login_credential",),
+        "windows": ("credential", "become", "become_credential"),
+    }
+
     def __init__(self, *args, project, **kwargs):
         kwargs.setdefault("label_suffix", "")
         super().__init__(*args, **kwargs)
@@ -58,7 +90,15 @@ class AdhocForm(forms.Form):
         self.fields["become_credential"].queryset = creds.filter(kind=Kind.PASSWORD)
         self.fields["credential"].empty_label = _("aus Inventory")
         self.fields["become_credential"].empty_label = _("Keines")
+        logins = self.fields["login_credential"]
+        logins.queryset = password_logins(project).order_by("name")
+        logins.empty_label = _("aus Inventory") if logins.queryset.exists() else _("Noch keine im Projekt")
         self.fields["module"].choices = [(m, m) for m in runtime.get().adhoc_modules]
+        self.initial["platform"] = usual_system(project)
+        for system, names in self.NOT_FOR.items():
+            for name in names:
+                attrs = self.fields[name].widget.attrs
+                attrs["data-not-for"] = f"{attrs.get('data-not-for', '')} {system}".strip()
 
     def clean_pattern(self):
         value = self.cleaned_data["pattern"].strip() or "all"
@@ -73,6 +113,15 @@ class AdhocForm(forms.Form):
             raise ValidationError(_("Jinja-Ausdrücke ({{ … }}) sind in Antworten nicht erlaubt"))
         return value
 
+    def clean(self):
+        data = super().clean()
+        system, module = data.get("platform"), data.get("module", "")
+        if module and system and (system == "windows") != for_windows(module):
+            self.add_error("module", _("Dieses Modul läuft nicht auf dem gewählten Zielsystem"))
+        for name in self.NOT_FOR.get(system, ()):
+            data[name] = False if name == "become" else None
+        return data
+
     def options(self) -> dict:
         d = self.cleaned_data
         return {
@@ -80,6 +129,7 @@ class AdhocForm(forms.Form):
             "args": d["args"],
             "pattern": d["pattern"],
             "credential": d["credential"].pk if d["credential"] else None,
+            "login_credential": d["login_credential"].pk if d["login_credential"] else None,
             "become": d["become"],
             "become_credential": d["become_credential"].pk if d["become_credential"] else None,
             "forks": d["forks"],

@@ -63,10 +63,6 @@ class BackupTarget(models.Model):
         return f"backuptarget:{self.uid}".encode()
 
     @property
-    def kind_name(self) -> str:
-        return kind_text(self.kind)[0]
-
-    @property
     def has_secret(self) -> bool:
         return bool(self.key_id)
 

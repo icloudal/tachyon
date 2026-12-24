@@ -1,4 +1,4 @@
-"""Wochenansicht der Zeitpläne"""
+"""Wochen- und Monatsansicht der Zeitpläne"""
 
 from datetime import date, datetime, time, timedelta
 
@@ -68,6 +68,33 @@ def test_page(client, project, tpl):  # noqa: F811
     page = client.get(url).content.decode()
     assert tpl.name in page and "/zeitplaene/1/" not in page and 'class="cal"' in page
     assert client.get(url + "?ab=" + "9" * 50).status_code == 200
+
+
+def test_month_limits(now):
+    this = date(2026, 12, 1)
+    assert calendar.first_of_month() == calendar.first_of_month("x") == calendar.first_of_month("2020-05") == this
+    assert calendar.first_of_month("2027-02") == date(2027, 2, 1)
+    assert calendar.first_of_month("2999-01") == date(2027, 12, 1)
+
+
+def test_month(client, now, project, tpl):  # noqa: F811
+    for cron in ("0 0 1 * *", "0 3 15 1 *", "1 3 15 1 *", "2 3 15 1 *", "3 3 15 1 *", "4 3 15 1 *"):
+        Schedule.objects.create(project=project, template=tpl, cron=cron, mode="run")
+    m = calendar.month(project, date(2027, 1, 1))
+    cells = [c for w in m["weeks"] for c in w]
+    assert len(cells) == 35 and cells[0]["date"] == date(2026, 12, 28) and cells[0]["other"]
+    assert [c["date"].day for c in cells if c["events"] and not c["other"]] == [1, 15]
+    full = next(c for c in cells if c["date"] == date(2027, 1, 15))
+    assert len(full["shown"]) == 3 and full["more"] == 2 and m["count"] == 6
+    assert m["previous"] == date(2026, 12, 1) and m["next"] == date(2027, 2, 1)
+    assert calendar.month(project, date(2026, 12, 1))["previous"] is None
+    assert calendar.month(project, date(2027, 12, 1))["next"] is None
+    Schedule.objects.create(project=project, template=tpl, cron="0 5 * * *", mode="check")
+    assert calendar.month(project, date(2026, 12, 1))["agenda"][0]["date"] == date(2026, 12, 23)
+    Membership.objects.create(project=project, user=make(project, "gast"), role=Role.GUEST)
+    assert client.login(username="gast", password=PW)
+    page = client.get(reverse("schedules:month", args=["web"]) + "?ab=2027-01").content.decode()
+    assert "Januar 2027" in page and "3 weitere" in page and "/zeitplaene/1/" not in page
 
 
 def make(project, name):  # noqa: F811
