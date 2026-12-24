@@ -9,6 +9,7 @@ from django.contrib.auth import get_user_model, login, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render, resolve_url
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
@@ -20,7 +21,7 @@ from webauthn.helpers import base64url_to_bytes, bytes_to_base64url
 
 from accounts import throttle
 from accounts.admin_views import admin_required
-from accounts.client_ip import client_ip
+from accounts.client_ip import client_ip, login_context
 from accounts.forms import LOCKED, PasswordChangeForm
 from audit.record import record
 from credentials import crypto
@@ -64,11 +65,13 @@ def _mfa_key(username: str) -> str:
 @sensitive_post_parameters("code")
 @require_http_methods(["GET", "POST"])
 def verify(request):
+    # login.js schickt den Code im Hintergrund und zeigt das Ergebnis an, ohne die Seite neu zu laden
+    quiet = "application/json" in request.headers.get("Accept", "")
     data = _pending(request)
     user = get_user_model().objects.filter(pk=data["uid"], is_active=True).first() if data else None
     if user is None:
         request.session.pop(PENDING, None)
-        return redirect("login")
+        return JsonResponse({"redirect": reverse("login")}) if quiet else redirect("login")
     error = None
     if request.method == "POST":
         ip = client_ip(request)
@@ -90,9 +93,12 @@ def verify(request):
                 if factor == "recovery_code":
                     left = service.remaining_recovery_codes(user)
                     messages.warning(request, _("Recovery-Code verwendet, noch %(n)s übrig") % {"n": left})
-                return redirect(_safe_next(request, data.get("next", "")))
+                target = _safe_next(request, data.get("next", ""))
+                return JsonResponse({"redirect": target}) if quiet else redirect(target)
             record("login.mfa_failed", actor=user, target=username, request=request)
             error = WRONG_CODE
+    if quiet and error:
+        return JsonResponse({"error": str(error)}, status=400)
     return render(
         request,
         "mfa/verify.html",
@@ -101,6 +107,7 @@ def verify(request):
             "username": user.get_username(),
             "has_totp": service.has_totp(user),
             "has_keys": SecurityKey.objects.filter(user=user).exists(),
+            **login_context(request),
         },
     )
 

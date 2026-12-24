@@ -1,26 +1,5 @@
-{% load static i18n %}<main class="auth">
-  <aside class="auth-brand" aria-hidden="true">
-    <div class="auth-streaks"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
-    <svg class="auth-wave" viewBox="0 0 120 1000" preserveAspectRatio="none" focusable="false">
-      <path class="w1" d="M120 0H70C20 140 100 290 52 470C10 630 96 790 60 1000H120Z"/>
-      <path class="w2" d="M120 0H92C50 160 118 320 78 500C44 660 116 820 84 1000H120Z"/>
-    </svg>
-    <div class="auth-logo"><img src="{% static 'brand/logo.svg' %}" alt="" width="40" height="40"><span>{{ APP_NAME }}</span></div>
-    <p class="auth-claim">{% translate "Schneller als das Licht." %}<br><span>{% translate "Sicherer als von Hand." %}</span></p>
-    <div class="auth-demo">
-      <div class="auth-demo-head"><span class="auth-demo-dot"></span><b>site.yml</b><span class="auth-demo-mode">Apply</span><span class="auth-demo-pod">pod/run-1042</span></div>
-      <ul class="auth-demo-hosts">
-        <li><span class="h">web-01</span><span class="s"><em class="wait">···</em><em class="ok">ok</em></span></li>
-        <li><span class="h">web-02</span><span class="s"><em class="wait">···</em><em class="chg">changed</em></span></li>
-        <li><span class="h">db-01</span><span class="s"><em class="wait">···</em><em class="ok">ok</em></span></li>
-        <li><span class="h">proxy-01</span><span class="s"><em class="wait">···</em><em class="ok">ok</em></span></li>
-        <li><span class="h">fw-01</span><span class="s"><em class="wait">···</em><em class="chg">changed</em></span></li>
-      </ul>
-      <div class="auth-demo-bar"><span></span></div>
-      <div class="auth-demo-foot"><span>PLAY RECAP</span><span class="auth-demo-done">ok=5 changed=2 failed=0</span></div>
-    </div>
-    <ul class="auth-points">
-      <li>{% translate "Jeder Job isoliert in Kubernetes" %}</li>
-      <li>{% translate "Zugangsdaten verschlüsselt, zweiter Faktor Pflicht" %}</li>
-    </ul>
-  </aside>
+{% load static ui i18n %}<main class="auth" id="auth">
+  <svg class="auth-art" id="auth-art" aria-hidden="true" focusable="false"></svg>
+  <section class="auth-window{% if oidc_name %} has-sso{% endif %}">
+    <header class="auth-head"><img src="{% static 'brand/logo.svg' %}" alt="" width="44" height="44"><b>{{ APP_NAME }}</b>{% include "ui/_language.html" %}</header>
+    <div class="auth-steps" role="img" aria-label="{% blocktranslate %}Schritt {{ step }} von 2{% endblocktranslate %}"><i class="on"></i><i{% if step == 2 %} class="on"{% endif %}></i></div>

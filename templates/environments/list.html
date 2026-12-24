@@ -4,7 +4,7 @@
 <div class="page-head">
   <div><div class="page-title"><a class="crumb" href="{% url 'projects:detail' project.slug %}">{{ project.name }}</a><span class="sep">›</span><h1>{% translate "Environments" %}</h1></div>
   <p class="lead">{% translate "Gemeinsame Variablen und Umgebungsvariablen, z. B. pro Stage. Secrets gehören in Credentials" %}</p></div>
-  {% if may_edit %}<a class="btn btn-primary" href="{% url 'environments:create' project.slug %}">{% icon "plus" %}{% translate "Neues Environment" %}</a>{% endif %}
+  {% if may_edit %}<div class="head-actions">{% if environments %}{% copy_button "environment" %}{% endif %}<a class="btn btn-primary" href="{% url 'environments:create' project.slug %}">{% icon "plus" %}{% translate "Neues Environment" %}</a></div>{% endif %}
 </div>
 <section class="card">
   {% if environments %}

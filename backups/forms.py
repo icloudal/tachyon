@@ -6,6 +6,7 @@ from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 
 from backups import remote
+from backups.guide import guides
 from backups.models import BackupTarget, kind_text
 
 K = BackupTarget.Kind
@@ -27,6 +28,7 @@ FIELDS = {
 # Name, Hilfe und Beispiel, wenn sie von der Art abhängen. tachyon.js setzt sie beim Wechsel (data-label-smb usw.)
 SECRET_KEY = ("Secret Access Key", "", "")
 PER_KIND = {
+    "name": {k: ("", "", kind_text(k)[0]) for k in K},
     "secret": {
         K.AWS: SECRET_KEY,
         K.R2: SECRET_KEY,
@@ -34,7 +36,7 @@ PER_KIND = {
         K.AZURE: (
             _("SAS-URL des Containers"),
             _(
-                "Im Azure-Portal beim Container unter «Shared access tokens» erstellen, mit den Rechten Lesen, "
+                "Im Azure-Portal beim Container unter «Generate SAS» erstellen, mit den Rechten Lesen, "
                 "Erstellen, Schreiben, Löschen und Auflisten"
             ),
             "https://konto.blob.core.windows.net/backups?sv=…",
@@ -52,7 +54,7 @@ PER_KIND = {
     "port": {K.SFTP: ("", "", "22"), K.SMB: ("", "", "445")},
 }  # fmt: skip
 # Nur bei Bedarf: steht zugeklappt unter «Weitere Optionen»
-MORE = ("port", "folder", "keep", "keep_months", "host_key", "ca_pem")
+MORE = ("name", "port", "folder", "keep", "keep_months", "host_key", "ca_pem")
 REQUIRED = ("endpoint", "bucket", "access_key", "host", "share", "login")
 # Ändert sich eines davon, muss das Geheimnis neu eingegeben werden: sonst ginge es an einen anderen Server
 BOUND = ("kind", "endpoint", "host", "port", "login", "access_key")
@@ -83,9 +85,10 @@ class BackupTargetForm(forms.ModelForm):
             "private_key", "folder", "keep", "keep_months", "host_key", "ca_pem", "enabled",
         ]  # fmt: skip
         help_texts = {
+            "name": _("Nur nötig bei mehreren Zielen derselben Art. Leer: Name der Art"),
             "folder": _("Eigener Ordner für diese Installation. Leer: oberste Ebene"),
-            "keep": _("Ältere werden am Ziel gelöscht. 0: nie löschen, etwa bei unveränderlichem Speicher"),
-            "keep_months": _("So viele Monate bleibt zusätzlich das letzte Backup des Monats. 0: keine"),
+            "keep": _("So viele Backups bleiben höchstens am Ziel, ältere löscht Tachyon. 0: nie löschen"),
+            "keep_months": _("Dazu bleibt das letzte Backup jedes Monats, so viele Monate zurück. 0: keine"),
             "host_key": _("Leer: wird beim Speichern vom Server geholt. Vergleiche danach den Fingerprint"),
             "ca_pem": _("Nur nötig, wenn der Speicher ein Zertifikat einer internen CA hat"),
         }
@@ -107,6 +110,7 @@ class BackupTargetForm(forms.ModelForm):
         self.stored = {f: getattr(self.instance, f) for f in BOUND} if self.instance.pk else None
         self.before = {f: getattr(self.instance, f) for f in PLACE}
         self.fetched_key = False
+        self.fields["name"].required = False
         for name, kinds in FIELDS.items():
             self.fields[name].widget.attrs["data-kinds"] = " ".join(k.value for k in kinds)
         now = self["kind"].value()
@@ -142,6 +146,9 @@ class BackupTargetForm(forms.ModelForm):
             for k in K
         ]
 
+    def guides(self) -> list[dict]:
+        return guides(self["kind"].value())
+
     def clean_folder(self):
         folder = self.cleaned_data["folder"].strip().replace("\\", "/")
         if ".." in folder.split("/"):
@@ -156,6 +163,10 @@ class BackupTargetForm(forms.ModelForm):
         local = settings.TACHYON_ENV != "prod" and parts.hostname in ("localhost", "127.0.0.1")
         if parts.scheme != "https" and not local:
             raise ValidationError(_("Die Adresse muss mit https:// beginnen"))
+        # Cloudflare zeigt beim Bucket die Adresse mit dem Bucket dahinter: das ist auch gemeint
+        if parts.path.strip("/") and parts.path.strip("/") == self.data.get("bucket", "").strip():
+            url = f"{parts.scheme}://{parts.netloc}"
+            parts = urlsplit(url)
         if not parts.hostname or parts.username or parts.password or parts.query or parts.path:
             raise ValidationError(_("Nur Server und Port, z. B. https://s3.example.com:9000"))
         return url
@@ -187,6 +198,8 @@ class BackupTargetForm(forms.ModelForm):
                 self._errors.pop(name, None)
             elif name in REQUIRED and not data.get(name) and name not in self.errors:
                 self.add_error(name, _("Pflichtfeld"))
+        if kind and not data.get("name") and "name" not in self.errors:
+            data["name"] = self.free_name(str(kind_text(kind)[0]))
         if kind == K.AWS and not data.get("region"):
             self.add_error("region", _("Pflichtfeld"))
         if data.get("private_key", "").strip():
@@ -214,6 +227,11 @@ class BackupTargetForm(forms.ModelForm):
                 self.add_error("host", str(exc))
         return data
 
+    def free_name(self, base: str) -> str:
+        """«Cloudflare R2», beim zweiten «Cloudflare R2 2»"""
+        taken = set(BackupTarget.objects.exclude(pk=self.instance.pk).values_list("name", flat=True))
+        return next(n for n in (base, *(f"{base} {i}" for i in range(2, len(taken) + 3))) if n not in taken)
+
     def save(self, commit=True):
         obj = super().save(commit=False)
         secret = self.cleaned_data.get("secret", "")
@@ -226,7 +244,7 @@ class BackupTargetForm(forms.ModelForm):
         elif obj.kind == K.AZURE and self.stored:
             obj.endpoint = self.stored["endpoint"]
         if any(getattr(obj, f) != old for f, old in self.before.items()):
-            obj.last_backup, obj.last_ok_at, obj.last_try_at = "", None, None
+            obj.last_backup, obj.last_ok_at, obj.last_try_at, obj.stored, obj.skipped = "", None, None, None, ""
         if commit:
             obj.save()
         return obj

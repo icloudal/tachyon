@@ -13,7 +13,6 @@ from audit.record import record
 from backups import offsite, remote, service
 from backups.forms import BackupTargetForm
 from backups.models import BackupStatus, BackupTarget
-from systemconfig import runtime
 
 CONFIRM_WORD = "WIEDERHERSTELLEN"
 
@@ -39,9 +38,12 @@ def backup_list(request):
     from systemconfig.forms import GroupForm
     from systemconfig.views import RECENT_LOGIN, recent_login
 
-    rt = runtime.get()
     targets = list(BackupTarget.objects.all())
-    active = [t for t in targets if t.enabled]
+    newest = backups[0].name if backups else ""
+    for t in targets:
+        t.current = bool(t.last_backup) and t.last_backup >= newest
+        t.left_out = bool(newest) and t.skipped == newest
+    recent = recent_login(request)
     return render(
         request,
         "backups/list.html",
@@ -49,19 +51,12 @@ def backup_list(request):
             "backups": backups,
             "directory": directory,
             "error": error,
-            "keep": rt.backup_keep,
-            "auto": rt.beat_backup,
-            "time": rt.backup_time,
-            "form": GroupForm("backups"),
+            "form": GroupForm("backups", editable=recent),
             "back": "backups",
-            "recent": recent_login(request),
+            "recent": recent,
             "minutes": RECENT_LOGIN // 60,
             "targets": targets,
-            "targets_on": len(active),
-            "targets_ok": sum(1 for t in active if t.last_ok_at and not t.last_error),
-            "targets_bad": any(t.last_error for t in active),
-            "total": sum(b.size for b in backups),
-            "newest": backups[0].name if backups else "",
+            "active": [t for t in targets if t.enabled],
             "failed": BackupStatus.load().last_error,
         },
     )
@@ -83,7 +78,8 @@ def backup_create(request):
         request=request,
     )
     messages.success(request, _("Backup %(name)s erstellt") % {"name": info.name})
-    _report(request, offsite.copy_all(info))
+    only = set(request.POST.getlist("to")) if "choose" in request.POST else None
+    _report(request, offsite.copy_all(info, only))
     return redirect("backups:list")
 
 
@@ -235,7 +231,18 @@ def target_copy(request, pk):
     t = get_object_or_404(BackupTarget, pk=pk)
     backups = service.list_backups()
     if backups:
-        _report(request, [(t, offsite.copy(t, backups[0]))])
+        again, ok = t.last_backup == backups[0].name, offsite.copy(t, backups[0])
+        if again and ok:
+            messages.info(
+                request,
+                _(
+                    "Das neuste Backup lag schon auf «%(name)s» und wurde ersetzt. "
+                    "Ein neues entsteht mit «Backup erstellen»"
+                )
+                % {"name": t.name},
+            )
+        else:
+            _report(request, [(t, ok)])
     else:
         messages.error(request, _("Noch keine Backups"))
     return redirect("backups:list")

@@ -20,6 +20,17 @@ for the project. The short name can change too: old addresses and API calls go o
 old name.
 **Delete project** is on the same page and asks for the name of the project. It removes everything in the project, so make a backup first.
 
+### Copy to another project
+
+The arrow button above the lists of credentials, repositories, inventories, environments and job templates copies entries
+to another project. What an entry needs comes along: a job template brings its repository, inventory and credentials. A
+preview shows everything first, and nothing is overwritten.
+
+- A copy is independent. If you change a password in the original, change it in the copy too.
+- Everyone who may start jobs in the target project can use a copied credential there. Therefore only an **Owner** of both
+  projects copies credentials. For everything else **Maintainer** in both is enough.
+- Schedules, jobs and the provisioning callback are not copied.
+
 ## Settings
 
 **Administration › Settings** holds SMTP for e-mail, single sign-on, LDAP and how long jobs are kept. Changes need a recent

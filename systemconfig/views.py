@@ -43,7 +43,7 @@ def settings_view(request):
         if request.method == "POST" and g == group:
             forms_.append(GroupForm(g, request.POST))
         else:
-            forms_.append(GroupForm(g))
+            forms_.append(GroupForm(g, editable=recent_login(request)))
     if request.method == "POST":
         form = next((f for f in forms_ if f.group == group), None)
         if form is None:

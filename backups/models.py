@@ -36,13 +36,16 @@ class BackupTarget(models.Model):
     folder = models.CharField(_("Ordner"), max_length=300, blank=True)
     host_key = models.TextField(_("SSH-Host-Key"), blank=True, max_length=2000)
     ca_pem = models.TextField(_("CA-Zertifikat (PEM)"), blank=True, max_length=20000)
-    keep = models.PositiveIntegerField(_("Anzahl aufbewahrter Backups"), default=30)
-    keep_months = models.PositiveSmallIntegerField(_("Zusätzlich monatliche Backups"), default=12)
+    keep = models.PositiveIntegerField(_("Neuste Backups behalten"), default=30)
+    keep_months = models.PositiveSmallIntegerField(_("Monatsbackups behalten"), default=12)
     # Secret Access Key, SAS-URL, Passwort oder privater SSH-Schlüssel, verschlüsselt
     ciphertext = models.BinaryField(editable=False, default=b"")
     key_id = models.CharField(max_length=40, editable=False, blank=True)
     enabled = models.BooleanField(_("Aktiv"), default=True)
     last_backup = models.CharField(max_length=60, blank=True, editable=False)
+    # Dieses Backup wurde beim Erstellen für das Ziel abgewählt, der Nachlauf holt es nicht nach
+    skipped = models.CharField(max_length=60, blank=True, editable=False)
+    stored = models.PositiveIntegerField(null=True, blank=True, editable=False)  # Anzahl Backups am Ziel
     last_ok_at = models.DateTimeField(null=True, blank=True, editable=False)
     last_try_at = models.DateTimeField(null=True, blank=True, editable=False)
     last_error = models.CharField(max_length=500, blank=True, editable=False)

@@ -86,6 +86,8 @@ English, German, Spanish, French, Italian, Portuguese, Chinese and Japanese. Lig
   <img src="docs/assets/board-kanban.png" alt="Kanban board with ideas, to do, in progress and done" width="49%">
   <img src="docs/assets/hero-repository.png" alt="Repository with files, checks and findings of ansible-lint" width="49%">
   <img src="docs/assets/board-network.png" alt="Dashboard in dark mode" width="49%">
+  <img src="docs/assets/backups.png" alt="Backups with copies on six external targets" width="49%">
+  <picture><source media="(prefers-color-scheme: light)" srcset="docs/assets/login-light.png"><img src="docs/assets/login.png" alt="Sign-in page, light or dark like the system" width="49%"></picture>
 </p>
 
 ## Quick start

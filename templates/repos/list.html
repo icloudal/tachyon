@@ -4,7 +4,7 @@
 <div class="page-head">
   <div><div class="page-title"><a class="crumb" href="{% url 'projects:detail' project.slug %}">{{ project.name }}</a><span class="sep">›</span><h1>{% translate "Repositories" %}</h1></div>
   <p class="lead">{% translate "Git-Repositories mit den Playbooks. Jeder Job klont sie frisch auf einen festen Commit" %}</p></div>
-  {% if may_edit %}<a class="btn btn-primary" href="{% url 'repos:create' project.slug %}">{% icon "plus" %}{% translate "Neues Repository" %}</a>{% endif %}
+  {% if may_edit %}<div class="head-actions">{% if repos %}{% copy_button "repository" %}{% endif %}<a class="btn btn-primary" href="{% url 'repos:create' project.slug %}">{% icon "plus" %}{% translate "Neues Repository" %}</a></div>{% endif %}
 </div>
 <section class="card">
   {% if repos %}

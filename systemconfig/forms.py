@@ -1,5 +1,7 @@
 from django import forms
+from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
+from django.utils.text import format_lazy
 from django.utils.translation import gettext_lazy as _
 
 from .registry import GROUPS, ITEMS, TIPS
@@ -21,7 +23,7 @@ class GroupForm(forms.Form):
     """Felder einer Gruppe. Auf dem Server gesetzte Werte sind gesperrt, Geheimnisse werden nie angezeigt:
     leer lassen = unverändert, «Entfernen» löscht den gespeicherten Wert"""
 
-    def __init__(self, group: str, *args, **kwargs):
+    def __init__(self, group, *args, editable=True, **kwargs):
         kwargs.setdefault("label_suffix", "")
         super().__init__(*args, **kwargs)
         self.group = group
@@ -33,6 +35,9 @@ class GroupForm(forms.Form):
             self.fields[item.key] = self._field(item)
             if item.kind == "secret" and item.key in self.stored and item.key not in self.locked:
                 self.fields[f"clear_{item.key}"] = forms.BooleanField(label=_("Entfernen"), required=False)
+        if not editable:  # Anmeldung zu alt: nichts eintippen lassen, was sich nicht speichern lässt
+            for f in self.fields.values():
+                f.disabled = True
 
     def _field(self, item):
         locked = item.key in self.locked
@@ -51,8 +56,12 @@ class GroupForm(forms.Form):
                 widget=forms.PasswordInput(attrs={**attrs, "autocomplete": "new-password"}), **common
             )
         if item.kind == "bool":
+            default = getattr(settings, item.key, None)
+            standard = _("Standard")
+            if isinstance(default, bool):  # zeigen, was ohne eigene Wahl gilt
+                standard = format_lazy("{} ({})", standard, _("Ja") if default else _("Nein"))
             return forms.ChoiceField(
-                choices=[("", _("Standard")), ("true", _("Ja")), ("false", _("Nein"))], initial=current, **common
+                choices=[("", standard), ("true", _("Ja")), ("false", _("Nein"))], initial=current, **common
             )
         if item.kind == "choice":
             return forms.ChoiceField(
