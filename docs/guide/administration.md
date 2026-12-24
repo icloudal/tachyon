@@ -6,7 +6,7 @@ This page covers the daily work in the browser. Installation, updates and high a
 ## People and teams
 
 - **Administration › Users › New user** creates an account. Hand over the password yourself, never by e-mail or chat.
-  The person changes it under **Account › Security**.
+  The person changes it under **Your name › Security**.
 - Access to a project is given in the project, under **Members**.
 - With many people, use **Teams**: a team gives all its members a role in one or more projects. Members can come from a
   group in Entra ID, Keycloak or Active Directory.

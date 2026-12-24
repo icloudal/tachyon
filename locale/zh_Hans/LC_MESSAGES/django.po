@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 12:02+0100\n"
+"POT-Creation-Date: 2026-12-24 14:22+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: zh_Hans\n"
@@ -84,6 +84,11 @@ msgstr "密码不正确"
 
 msgid "Bitte ein anderes Passwort als bisher wählen"
 msgstr "请选择与当前不同的密码"
+
+#, python-format
+msgid ""
+"Bitte zuerst neu anmelden: das geht nur bis %(n)s Minuten nach der Anmeldung"
+msgstr "请先重新登录：仅可在登录后 %(n)s 分钟内进行此操作"
 
 msgid "Anzeigename"
 msgstr "显示名称"
@@ -4010,11 +4015,6 @@ msgid ""
 " Webhooks). Schützt davor, Daten an fremde Server zu senden"
 msgstr "Tachyon 只能向这些域发送通知（Teams、Slack、Webhook）。防止数据被发送到外部服务器"
 
-msgid ""
-"Bitte zuerst neu anmelden: Einstellungen lassen sich nur bis 15 Minuten nach"
-" der Anmeldung ändern"
-msgstr "请先重新登录：设置只能在登录后 15 分钟内修改"
-
 #, python-format
 msgid "%(group)s gespeichert"
 msgstr "%(group)s 已保存"
@@ -4507,8 +4507,8 @@ msgstr "当前项目"
 msgid "Helles oder dunkles Design"
 msgstr "浅色或深色主题"
 
-msgid "Konto und Sicherheit"
-msgstr "账户和安全"
+msgid "Konto und Hilfe"
+msgstr "账户与帮助"
 
 msgid "Abmelden"
 msgstr "退出登录"
@@ -4518,6 +4518,9 @@ msgstr "主导航"
 
 msgid "Menü schliessen"
 msgstr "关闭菜单"
+
+msgid "Angeheftet"
+msgstr "已置顶"
 
 msgid "Bestätigen"
 msgstr "确认"
@@ -6642,6 +6645,9 @@ msgstr "不会启动：被“%(name)s”阻止"
 msgid "Startet gleichzeitig mit einem anderen Job auf demselben Inventory"
 msgstr "与同一清单上的另一个作业同时启动"
 
+msgid "Kalender"
+msgstr "日历"
+
 msgid "Zeitpläne"
 msgstr "计划"
 
@@ -6652,9 +6658,6 @@ msgstr "自动启动作业模板。在检查模式下，Tachyon 会检测漂移�
 
 msgid "Ansicht"
 msgstr "视图"
-
-msgid "Liste"
-msgstr "列表"
 
 msgid "Woche"
 msgstr "周"
@@ -6871,13 +6874,6 @@ msgstr "发送测试邮件给我"
 msgid "Zum Ändern neu anmelden"
 msgstr "重新登录以更改"
 
-#, python-format
-msgid "Ändern ist nur bis %(m)s Minuten nach der Anmeldung möglich."
-msgstr "只能在登录后 %(m)s 分钟内修改。"
-
-msgid "Neu anmelden"
-msgstr "重新登录"
-
 msgid "Eine Variable auf dem Server hat Vorrang und sperrt das Feld"
 msgstr "服务器上的变量优先，并锁定该字段"
 
@@ -7000,11 +6996,8 @@ msgstr "清除"
 msgid "Minute"
 msgstr "分钟"
 
-msgid "Oben anheften"
-msgstr "置顶"
-
-msgid "Oben anheften oder lösen"
-msgstr "置顶或取消置顶"
+msgid "Nicht mehr anheften"
+msgstr "取消固定"
 
 msgid "Alle Treffer"
 msgstr "所有结果"
@@ -7022,8 +7015,21 @@ msgstr "到"
 msgid "Anwenden"
 msgstr "应用"
 
+#, python-format
+msgid "Ändern ist nur bis %(m)s Minuten nach der Anmeldung möglich."
+msgstr "只能在登录后 %(m)s 分钟内修改。"
+
+msgid "Neu anmelden"
+msgstr "重新登录"
+
 msgid "Fortschritt"
 msgstr "进度"
+
+msgid "Seite im Menü anheften"
+msgstr "将页面固定到菜单"
+
+msgid "Im Menü anheften"
+msgstr "固定到菜单"
 
 msgid "Hilfe"
 msgstr "帮助"
@@ -7346,9 +7352,6 @@ msgstr ""
 msgid "Ablauf im Überblick"
 msgstr "流程概览"
 
-msgid "Nur nach Fehler"
-msgstr "仅失败后"
-
 msgid "Workflow starten"
 msgstr "启动工作流"
 
@@ -7407,6 +7410,9 @@ msgid ""
 "Freigeben dürfen Maintainer und Owner, aber nicht die Person, die den "
 "Workflow gestartet hat"
 msgstr "Maintainer 和 Owner 可以审批，但启动该工作流的人不可以"
+
+msgid "Nur nach Fehler"
+msgstr "仅失败后"
 
 msgid "Workflows"
 msgstr "工作流"
@@ -7573,8 +7579,15 @@ msgstr[0] "%(n)s 个作业模板存在漂移"
 msgid "Ad-hoc"
 msgstr "临时命令"
 
-msgid "Ressourcen"
-msgstr "资源"
+msgid "Dieses Projekt"
+msgstr "此项目"
+
+msgid "Planung"
+msgstr "计划"
+
+msgctxt "Mehrzahl"
+msgid "Server"
+msgstr "服务器"
 
 #, python-format
 msgid "%(n)s Schwachstelle"
@@ -7586,8 +7599,14 @@ msgid "%(n)s Problem mit Backups"
 msgid_plural "%(n)s Probleme mit Backups"
 msgstr[0] "%(n)s 个备份问题"
 
-msgid "Angeheftet"
-msgstr "已置顶"
+msgid "Zugang"
+msgstr "访问"
+
+msgid "Betrieb"
+msgstr "运维"
+
+msgid "Bausteine"
+msgstr "构建模块"
 
 #, python-format
 msgid "Höchstens %(n)s angeheftete Seiten"
@@ -7697,6 +7716,9 @@ msgstr "结束日期在未来"
 #, python-format
 msgid "Der Zeitraum darf höchstens %(days)s Tage lang sein"
 msgstr "时间范围最长 %(days)s 天"
+
+msgid "Seiten"
+msgstr "页面"
 
 msgid "Web-Framework"
 msgstr "Web 框架"

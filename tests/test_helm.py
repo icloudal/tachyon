@@ -119,7 +119,8 @@ def test_external_postgres():
 
 def test_smtp_and_notify_config(docs):
     data = by(docs, "ConfigMap", "tachyon-config")["data"]
-    assert data["TACHYON_SMTP_SECURITY"] == "starttls" and data["TACHYON_SMTP_HOST"] == ""
+    # Leer heisst starttls (tachyon/config.py), so lässt es sich in den Einstellungen noch ändern
+    assert data["TACHYON_SMTP_SECURITY"] == "" and data["TACHYON_SMTP_HOST"] == ""
     assert data["TACHYON_BASE_URL"].startswith("https://")
     assert "TACHYON_SMTP_PASSWORD" not in data
 

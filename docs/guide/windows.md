@@ -54,9 +54,9 @@ For a failover cluster, enter the own address of each node, not the addresses of
 
 ## 3. In Tachyon
 
-1. **Resources › Credentials › New credential**, type **Windows (WinRM)**. User `DOMAIN\user` or a local account. The
+1. **Sources › Credentials › New credential**, type **Windows (WinRM)**. User `DOMAIN\user` or a local account. The
    account needs administrator rights on the servers. Use a service account, not the domain administrator.
-2. **Resources › Inventories › New inventory**, type **File in the repository**.
+2. **Servers › Inventories › New inventory**, type **File in the repository**.
 3. **Run › Job templates › New job template**: target system **Windows**, then select the credential under
    **Sign-in with user and password**.
 

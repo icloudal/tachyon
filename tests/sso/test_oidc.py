@@ -242,3 +242,27 @@ def test_userinfo_with_other_subject_rejected(client, cfg, provider):
     r = client.get(reverse("sso:oidc_callback"), {"code": "c1", "state": state})
     assert r["Location"] == reverse("login")
     assert not get_user_model().objects.filter(username="gitlab-user").exists()
+
+
+@pytest.mark.parametrize(
+    "asked,age,fresh",
+    [
+        (False, None, False),  # still weitergeleitet, der Anbieter sagt nicht, seit wann (Entra ID)
+        (True, None, True),
+        (False, 60, True),
+        (False, 3600, False),
+        (True, 3600, False),  # Neue Eingabe verlangt, der Anbieter hat aber keine verlangt
+    ],
+)
+def test_silent_sign_in_does_not_count_as_fresh(client, cfg, provider, monkeypatch, asked, age, fresh):
+    if age is not None:
+        real = claims
+        monkeypatch.setitem(globals(), "claims", lambda **kw: real(**kw) | {"auth_time": int(time.time()) - age})
+    r = client.get(reverse("sso:oidc_login"), {"next": "/konto/api-tokens/"} | ({"frisch": "1"} if asked else {}))
+    q = parse_qs(urlsplit(r["Location"]).query)
+    assert (q.get("prompt") == ["login"]) == asked
+    provider["nonce"] = q["nonce"][0]
+    r = client.get(reverse("sso:oidc_callback"), {"code": "c1", "state": q["state"][0]})
+    html = client.get(r["Location"]).content.decode()
+    assert ('id="relogin"' not in html) == fresh
+    assert fresh or f"{reverse('sso:oidc_login')}?frisch=1&amp;next=/konto/api-tokens/" in html

@@ -9,7 +9,7 @@
 
 ## Overview of a project
 
-Every project has its own start page under **Run › Overview**: its size, jobs, failures, drift, approvals, next schedules and open
+Every project has its own start page under **Project › Overview**: its size, jobs, failures, drift, approvals, next schedules and open
 cards. A new project shows the steps up to the first job there instead.
 
 ## Create one

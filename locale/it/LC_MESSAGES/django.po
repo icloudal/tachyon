@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 12:02+0100\n"
+"POT-Creation-Date: 2026-12-24 14:22+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: it\n"
@@ -85,6 +85,12 @@ msgstr "La password non è corretta"
 
 msgid "Bitte ein anderes Passwort als bisher wählen"
 msgstr "Scegli una password diversa da quella attuale"
+
+#, python-format
+msgid ""
+"Bitte zuerst neu anmelden: das geht nur bis %(n)s Minuten nach der Anmeldung"
+msgstr ""
+"Prima accedi di nuovo: è possibile solo entro %(n)s minuti dall’accesso"
 
 msgid "Anzeigename"
 msgstr "Nome visualizzato"
@@ -4272,13 +4278,6 @@ msgstr ""
 "Tachyon può inviare notifiche solo a questi domini (Teams, Slack, webhook). "
 "Evita di inviare dati a server esterni"
 
-msgid ""
-"Bitte zuerst neu anmelden: Einstellungen lassen sich nur bis 15 Minuten nach"
-" der Anmeldung ändern"
-msgstr ""
-"Accedere di nuovo: le impostazioni si possono modificare solo fino a 15 "
-"minuti dopo l'accesso"
-
 #, python-format
 msgid "%(group)s gespeichert"
 msgstr "%(group)s salvato"
@@ -4810,8 +4809,8 @@ msgstr "Progetto attivo"
 msgid "Helles oder dunkles Design"
 msgstr "Tema chiaro o scuro"
 
-msgid "Konto und Sicherheit"
-msgstr "Account e sicurezza"
+msgid "Konto und Hilfe"
+msgstr "Account e aiuto"
 
 msgid "Abmelden"
 msgstr "Esci"
@@ -4821,6 +4820,9 @@ msgstr "Navigazione principale"
 
 msgid "Menü schliessen"
 msgstr "Chiudi menu"
+
+msgid "Angeheftet"
+msgstr "Fissati"
 
 msgid "Bestätigen"
 msgstr "Conferma"
@@ -7122,6 +7124,9 @@ msgstr "Non parte: bloccato da «%(name)s»"
 msgid "Startet gleichzeitig mit einem anderen Job auf demselben Inventory"
 msgstr "Parte insieme a un altro job sullo stesso inventario"
 
+msgid "Kalender"
+msgstr "Calendario"
+
 msgid "Zeitpläne"
 msgstr "Pianificazioni"
 
@@ -7134,9 +7139,6 @@ msgstr ""
 
 msgid "Ansicht"
 msgstr "Vista"
-
-msgid "Liste"
-msgstr "Elenco"
 
 msgid "Woche"
 msgstr "Settimana"
@@ -7380,13 +7382,6 @@ msgstr "E-mail di prova a me"
 msgid "Zum Ändern neu anmelden"
 msgstr "Accedi di nuovo per modificare"
 
-#, python-format
-msgid "Ändern ist nur bis %(m)s Minuten nach der Anmeldung möglich."
-msgstr "Le modifiche sono possibili solo fino a %(m)s minuti dopo l'accesso."
-
-msgid "Neu anmelden"
-msgstr "Accedi di nuovo"
-
 msgid "Eine Variable auf dem Server hat Vorrang und sperrt das Feld"
 msgstr "Una variabile sul server ha la precedenza e blocca il campo"
 
@@ -7517,11 +7512,8 @@ msgstr "Cancella"
 msgid "Minute"
 msgstr "Minuto"
 
-msgid "Oben anheften"
-msgstr "Fissa in alto"
-
-msgid "Oben anheften oder lösen"
-msgstr "Fissa in alto o rimuovi"
+msgid "Nicht mehr anheften"
+msgstr "Rimuovi dai fissati"
 
 msgid "Alle Treffer"
 msgstr "Tutti i risultati"
@@ -7539,8 +7531,21 @@ msgstr "A"
 msgid "Anwenden"
 msgstr "Applica"
 
+#, python-format
+msgid "Ändern ist nur bis %(m)s Minuten nach der Anmeldung möglich."
+msgstr "Le modifiche sono possibili solo fino a %(m)s minuti dopo l'accesso."
+
+msgid "Neu anmelden"
+msgstr "Accedi di nuovo"
+
 msgid "Fortschritt"
 msgstr "Avanzamento"
+
+msgid "Seite im Menü anheften"
+msgstr "Fissa la pagina nel menu"
+
+msgid "Im Menü anheften"
+msgstr "Fissa nel menu"
 
 msgid "Hilfe"
 msgstr "Guida"
@@ -7891,9 +7896,6 @@ msgstr ""
 msgid "Ablauf im Überblick"
 msgstr "Flusso"
 
-msgid "Nur nach Fehler"
-msgstr "Solo dopo un errore"
-
 msgid "Workflow starten"
 msgstr "Avvia workflow"
 
@@ -7956,6 +7958,9 @@ msgid ""
 "Workflow gestartet hat"
 msgstr ""
 "Possono approvare maintainer e owner, ma non chi ha avviato il workflow"
+
+msgid "Nur nach Fehler"
+msgstr "Solo dopo un errore"
 
 msgid "Workflows"
 msgstr "Workflows"
@@ -8137,8 +8142,15 @@ msgstr[1] "%(n)s job template con drift"
 msgid "Ad-hoc"
 msgstr "Ad hoc"
 
-msgid "Ressourcen"
-msgstr "Risorse"
+msgid "Dieses Projekt"
+msgstr "Questo progetto"
+
+msgid "Planung"
+msgstr "Pianificazione"
+
+msgctxt "Mehrzahl"
+msgid "Server"
+msgstr "Server"
 
 #, python-format
 msgid "%(n)s Schwachstelle"
@@ -8152,8 +8164,14 @@ msgid_plural "%(n)s Probleme mit Backups"
 msgstr[0] "%(n)s problema con i backup"
 msgstr[1] "%(n)s problemi con i backup"
 
-msgid "Angeheftet"
-msgstr "Fissati"
+msgid "Zugang"
+msgstr "Accesso"
+
+msgid "Betrieb"
+msgstr "Gestione"
+
+msgid "Bausteine"
+msgstr "Elementi base"
 
 #, python-format
 msgid "Höchstens %(n)s angeheftete Seiten"
@@ -8271,6 +8289,9 @@ msgstr "La data di fine è nel futuro"
 #, python-format
 msgid "Der Zeitraum darf höchstens %(days)s Tage lang sein"
 msgstr "Il periodo può durare al massimo %(days)s giorni"
+
+msgid "Seiten"
+msgstr "Pagine"
 
 msgid "Web-Framework"
 msgstr "Framework web"

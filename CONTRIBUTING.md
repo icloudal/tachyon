@@ -36,6 +36,8 @@ python manage.py migrate
   is only merged when it passes.
 - **Interface changes** are also checked with `scripts/check_ui_clipping.py` (cut-off texts, several window sizes) and
   `scripts/check_button_contrast.py` against a running server. Both need Playwright.
+- **Database and browser:** `scripts/check_upgrade.py` compares the data before and after an update,
+  `scripts/check_browser.py` signs in and clicks through every page. CI runs both for each pull request.
 - **Security before convenience.** No secrets in the database in plain text, in logs or in the repository. Do not
   switch off Ansible's safety features (for example host key checking). Never mount the Docker socket.
 - **Language.** Documentation, scripts and everything below `deploy/` are English. In the application code, identifiers

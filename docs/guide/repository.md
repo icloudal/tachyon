@@ -76,7 +76,7 @@ The second role waits until the SQL services are running again.
 
 ## See what Tachyon finds
 
-The folder icon in **Resources › Repositories** opens the content as a job will use it: files, playbooks, roles and a check
+The folder icon in **Sources › Repositories** opens the content as a job will use it: files, playbooks, roles and a check
 for roles that are missing, playbooks that repeat the work of a role, and `group_vars` without a group. Nothing is executed. **ansible-lint** on the same page checks the style of your playbooks.
 
 - **Submodules** and **Git LFS** are switched on in the settings of the repository. Submodules must be on the same server.

@@ -7,7 +7,7 @@ Start and follow Tachyon jobs from scripts and pipelines (GitLab CI, Azure DevOp
   session is not accepted, so the API needs no CSRF token.
 - A token has exactly the rights of its owner in each project (Viewer, Operator, Maintainer, Owner). Projects you
   are not a member of answer with `404`.
-- Tokens are created under **Account › API tokens**. They are shown once, stored only as a SHA-256 hash, expire
+- Tokens are created under **Your name › API tokens**. They are shown once, stored only as a SHA-256 hash, expire
   after 30, 90 or 365 days (or never) and can be revoked at any time. A *read-only* token can list and read, but
   cannot start or cancel jobs.
 - Every job started or canceled through the API is written to the audit log with `"via": "api"` and the name of
@@ -71,7 +71,7 @@ Errors always return JSON: `{"error": "…"}`.
 
 ```bash
 export TACHYON_URL=https://tachyon.example.org
-export TACHYON_TOKEN=tch_…   # from Account › API tokens
+export TACHYON_TOKEN=tch_…   # from Your name › API tokens
 
 # Projects and job templates
 curl -s -H "Authorization: Bearer $TACHYON_TOKEN" "$TACHYON_URL/api/v1/projects"
@@ -153,7 +153,7 @@ steps:
 - Treat tokens like passwords: never commit them, store them as secret pipeline variables.
 - Prefer one token per pipeline with a clear name, so you can revoke it alone and see it in the audit log.
 - Use read-only tokens for dashboards and monitoring.
-- If a token leaks, revoke it under **Account › API tokens**; it stops working immediately.
+- If a token leaks, revoke it under **Your name › API tokens**; it stops working immediately.
 
 Approvals in workflows can only be given in the browser, on purpose: a pipeline token must not approve its own
 changes.

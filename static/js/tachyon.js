@@ -1342,50 +1342,44 @@
     if (input.value) { run(); }
   });
 
-  // Navigation: Gruppen bleiben, wie man sie auf- und zuklappt. Der Server merkt es sich (ui/nav.py) und liefert sie schon so
+  // Navigation: Seiten anheften, auf dem Server gespeichert, gilt also auf jedem Gerät
   (function () {
-    var secs = Array.prototype.slice.call(document.querySelectorAll(".nav-sec")), nav = document.querySelector(".nav");
-    if (!secs.length) { return; }
-    var csrf = document.querySelector("input[name=csrfmiddlewaretoken]");
-    secs.forEach(function (sec) {
-      var head = sec.querySelector("button.nav-group");
-      head.addEventListener("click", function () {
-        var open = !sec.classList.toggle("closed"), body = new FormData();
-        head.setAttribute("aria-expanded", open ? "true" : "false");
-        if (!csrf) { return; }
-        body.append("key", sec.getAttribute("data-sec")); body.append("open", open ? "1" : "0");
-        // keepalive: auch wenn gleich danach eine Seite geöffnet wird
-        fetch(nav.getAttribute("data-group-url"), { method: "POST", credentials: "same-origin", keepalive: true, headers: { "X-CSRFToken": csrf.value }, body: body }).catch(function () { /* offline */ });
-      });
-    });
-    // Die Leiste bleibt beim Seitenwechsel an derselben Stelle, die aktuelle Seite ist zu sehen
-    var KEY = "tachyon-nav-scroll", here = nav.querySelector('.nav-sec:not(.closed) [aria-current="page"]');
-    try { nav.scrollTop = Number(window.sessionStorage.getItem(KEY)) || 0; } catch (e) { /* privat */ }
-    if (here) {
-      var a = here.getBoundingClientRect(), b = nav.getBoundingClientRect();
-      if (a.top < b.top || a.bottom > b.bottom) { nav.scrollTop += a.top - b.top - b.height / 2; }
-    }
-    window.addEventListener("pagehide", function () { try { window.sessionStorage.setItem(KEY, String(nav.scrollTop)); } catch (e) { /* privat */ } });
-
-    // Seiten anheften: auf dem Server gespeichert, gilt also auf jedem Gerät
+    var nav = document.querySelector(".nav"), area = document.querySelector(".area");
+    if (!nav) { return; }
     var pins = nav.querySelector("[data-sec=pins]"), token = document.querySelector("input[name=csrfmiddlewaretoken]");
-    nav.addEventListener("click", function (e) {
+    document.addEventListener("click", function (e) {
       var btn = e.target.closest(".nav-pin");
       if (!btn || !pins || !token) { return; }
-      var item = btn.closest(".nav-item"), key = item.getAttribute("data-key"), on = btn.getAttribute("aria-pressed") !== "true";
+      var key = btn.closest("[data-key]").getAttribute("data-key"), on = btn.getAttribute("aria-pressed") !== "true";
       var body = new FormData();
       body.append("key", key); body.append("on", on ? "1" : "0");
       fetch(nav.getAttribute("data-pin-url"), { method: "POST", credentials: "same-origin", headers: { "X-CSRFToken": token.value }, body: body })
         .then(function (r) {
           if (r.status === 409) { return r.text().then(function (text) { window.alert(text); }); }
           if (!r.ok) { return; }
-          var list = pins.querySelector(".nav-items"), same = '[data-key="' + key + '"]';
-          nav.querySelectorAll(same + " .nav-pin").forEach(function (b) { b.setAttribute("aria-pressed", on ? "true" : "false"); });
-          if (on) { list.appendChild(item.cloneNode(true)); } else { var old = list.querySelector(same); if (old) { old.remove(); } }
+          var list = pins.querySelector(".nav-items"), old = list.querySelector('[data-key="' + key + '"]');
+          if (old) { old.remove(); }
+          if (area && area.getAttribute("data-key") === key) {
+            area.querySelector(".area-pin").setAttribute("aria-pressed", on ? "true" : "false");
+            if (on) { list.appendChild(area.querySelector("template").content.cloneNode(true)); }
+          }
           pins.hidden = !list.children.length;
-          if (!on) { var next = nav.querySelector(same + " .nav-pin"); if (next) { next.focus(); } }
         }).catch(function () { /* offline: nichts ändern */ });
     });
+    // Schmaler Bildschirm: der aktuelle Reiter ist zu sehen
+    var tabs = area && area.querySelector(".area-tabs"), here = tabs && tabs.querySelector("[aria-current]");
+    if (here && tabs.scrollWidth > tabs.clientWidth) { var r = here.getBoundingClientRect(), t = tabs.getBoundingClientRect(); tabs.scrollLeft += r.left + r.width / 2 - t.left - t.width / 2; }
+    function ends() {
+      tabs.classList.toggle("more-left", tabs.scrollLeft > 2);
+      tabs.classList.toggle("more-right", tabs.scrollLeft + tabs.clientWidth < tabs.scrollWidth - 2);
+    }
+    if (!tabs) { return; }
+    ends();
+    tabs.addEventListener("wheel", function (e) {
+      if (e.deltaX || !e.deltaY || tabs.scrollWidth <= tabs.clientWidth) { return; }
+      e.preventDefault(); tabs.scrollLeft += e.deltaY;
+    }, { passive: false });
+    tabs.addEventListener("scroll", ends, { passive: true }); window.addEventListener("resize", ends);
   })();
 
   // Mini-Navigation: Beschriftung als festes Feld neben dem Symbol (wird von der scrollbaren Leiste nicht abgeschnitten)
@@ -1410,21 +1404,6 @@
     nav.addEventListener("focusin", function (e) { var a = e.target.closest("a[data-label]"); if (a) { show(a); } });
     nav.addEventListener("focusout", hide);
     nav.addEventListener("scroll", hide, { passive: true });
-    // Mini-Navigation ohne Bildlauf: passt sie nicht, Abstände verkleinern (dense), notfalls noch enger (denser)
-    function fit() {
-      document.body.classList.remove("nav-dense", "nav-denser");
-      if (!document.body.classList.contains("nav-collapsed")) { return; }
-      if (nav.scrollHeight > nav.clientHeight + 1) { document.body.classList.add("nav-dense"); }
-      if (nav.scrollHeight > nav.clientHeight + 1) { document.body.classList.add("nav-denser"); }
-    }
-    fit();
-    window.addEventListener("resize", fit);
-    // Nur beim Umschalten der Navigation neu messen (fit ändert selbst Klassen am body)
-    var wasMini = document.body.classList.contains("nav-collapsed");
-    new MutationObserver(function () {
-      var mini = document.body.classList.contains("nav-collapsed");
-      if (mini !== wasMini) { wasMini = mini; fit(); }
-    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   })();
 
   // Kopieren-Knöpfe: Wert aus data-copy, kurze Bestätigung im Tooltip
@@ -2104,10 +2083,10 @@
     });
   }
 
-  // Sprachwahl: ein <details>, das ohne JavaScript geht. Hier nur Pfeiltasten, Escape und Klick daneben
+  // Sprachwahl und Konto: ein <details>, das ohne JavaScript geht. Hier nur Pfeiltasten, Escape und Klick daneben
   function setupLanguage() {
-    document.querySelectorAll(".lang-menu").forEach(function (menu) {
-      var items = Array.prototype.slice.call(menu.querySelectorAll("button")), head = menu.querySelector("summary");
+    document.querySelectorAll(".lang-menu, .user-menu").forEach(function (menu) {
+      var items = Array.prototype.slice.call(menu.querySelectorAll("button, a")), head = menu.querySelector("summary");
       menu.addEventListener("toggle", function () {
         if (menu.open) { (menu.querySelector("[aria-current]") || items[0]).focus({ preventScroll: true }); }
       });

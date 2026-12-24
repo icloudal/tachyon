@@ -15,7 +15,7 @@ No playbook yet? Put this in your repository as `playbooks/ping.yml`. It only te
 
 ## 1. Create a project
 
-**Start › Projects › New project**. Only administrators can do this. The short name follows the name; it is part of the
+**Projects › New project**. Only administrators can do this. The short name follows the name; it is part of the
 address and cannot be changed later. Add your colleagues under **Members**:
 
 | Role | May |
@@ -27,7 +27,7 @@ address and cannot be changed later. Add your colleagues under **Members**:
 
 ## 2. Store the credentials
 
-**Resources › Credentials › New credential**. You usually need two:
+**Sources › Credentials › New credential**. You usually need two:
 
 - Type **Access token**: lets Tachyon read the Git repository. A token with read access is enough. For a public
   repository you do not need one.
@@ -35,12 +35,12 @@ address and cannot be changed later. Add your colleagues under **Members**:
 
 ## 3. Connect the repository
 
-**Resources › Repositories › New repository**. Enter the Git address and the branch and select the access token.
+**Sources › Repositories › New repository**. Enter the Git address and the branch and select the access token.
 **Test connection** in the list shows whether it works.
 
 ## 4. Create the inventory
 
-**Resources › Inventories › New inventory**. Two common types:
+**Servers › Inventories › New inventory**. Two common types:
 
 - **File in the repository**: click into **Path in the repository**, Tachyon suggests the inventory files it finds.
   Changes in Git take effect with the next job.

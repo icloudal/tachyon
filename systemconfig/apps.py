@@ -10,10 +10,12 @@ class SystemConfigConfig(AppConfig):
 
         from django.contrib.auth.signals import user_logged_in
 
+        from accounts.fresh import AUTH_AT
+
         def remember_login(sender, request, user, **kwargs):
             # Zeitpunkt der Anmeldung (nach dem zweiten Faktor): Einstellungen ändern nur kurz danach
             if request is not None and hasattr(request, "session"):
-                request.session["auth_at"] = time.time()
+                request.session[AUTH_AT] = time.time()
 
         user_logged_in.connect(remember_login, weak=False, dispatch_uid="systemconfig.remember_login")
 

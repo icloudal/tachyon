@@ -23,6 +23,7 @@ from accounts import throttle
 from accounts.admin_views import admin_required
 from accounts.client_ip import client_ip, login_context
 from accounts.forms import LOCKED, PasswordChangeForm
+from accounts.fresh import fresh_login
 from audit.record import record
 from credentials import crypto
 from mfa import service
@@ -151,6 +152,7 @@ def _fail(message: str, status: int = 400) -> JsonResponse:
 
 @never_cache
 @login_required
+@fresh_login()
 @require_POST
 def key_options(request):
     try:
@@ -163,6 +165,7 @@ def key_options(request):
 
 @never_cache
 @login_required
+@fresh_login()
 @require_POST
 def key_register(request):
     data = _json_body(request)
@@ -193,6 +196,7 @@ def key_register(request):
 
 
 @login_required
+@fresh_login("mfa:setup")
 @require_POST
 def key_remove(request, pk):
     key = get_object_or_404(SecurityKey, pk=pk, user=request.user)
@@ -401,6 +405,7 @@ def recovery_ack(request):
 
 @never_cache
 @login_required
+@fresh_login("mfa:setup")
 @require_POST
 def totp_start(request):
     return _totp_page(request, service.start_totp(request.user))
@@ -409,6 +414,7 @@ def totp_start(request):
 @never_cache
 @sensitive_post_parameters("code")
 @login_required
+@fresh_login("mfa:setup")
 @require_POST
 def totp_confirm(request):
     if service.confirm_totp(request.user, request.POST.get("code", "")):
@@ -422,6 +428,7 @@ def totp_confirm(request):
 
 
 @login_required
+@fresh_login("mfa:setup")
 @require_POST
 def recovery_regenerate(request):
     stash_codes(request, service.new_recovery_codes(request.user), _("Neue Recovery-Codes"))
@@ -430,6 +437,7 @@ def recovery_regenerate(request):
 
 
 @login_required
+@fresh_login("mfa:setup")
 @require_POST
 def totp_remove(request):
     if settings.TACHYON_MFA_REQUIRED and service.factor_count(request.user) <= 1:
@@ -441,6 +449,7 @@ def totp_remove(request):
 
 
 @admin_required
+@fresh_login("accounts:user_edit", keep=("pk",))
 @require_POST
 def admin_reset(request, pk):
     target = get_object_or_404(get_user_model(), pk=pk)

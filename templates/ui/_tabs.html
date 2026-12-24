@@ -1,0 +1,5 @@
+{% load ui i18n %}<div class="area{% if nav.area.groups|length > 1 %} has-groups{% endif %}" data-key="{{ nav.page.key }}">
+  <nav class="area-tabs" aria-label="{{ nav.area.label }}">{% for title, pages in nav.area.groups %}<div class="area-group">{% if title %}<small>{{ title }}</small>{% endif %}<div>{% for p in pages %}<a href="{{ p.url }}"{% if p.active %} aria-current="page"{% endif %}>{{ p.label }}{% if p.badge %}<b class="nav-badge{% if p.tone == "warn" %} nav-badge-warn{% endif %}" aria-hidden="true">{{ p.badge }}</b><span class="sr-only">, {{ p.hint }}</span>{% endif %}</a>{% endfor %}</div></div>{% endfor %}</nav>
+  <button type="button" class="area-pin nav-pin" aria-pressed="{% if nav.pinned %}true{% else %}false{% endif %}" aria-label="{% translate "Seite im Menü anheften" %}" data-tip="{% translate "Im Menü anheften" %}">{% icon "pin" %}</button>
+  <template>{% include "ui/_nav_item.html" with i=nav.page pin=True only %}</template>
+</div>

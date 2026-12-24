@@ -58,6 +58,9 @@ sudo KUBECONFIG=/etc/rancher/k3s/k3s.yaml helm upgrade tachyon deploy/helm/tachy
 
 - **Second factor:** people who sign in via OIDC do not need a Tachyon factor; enforce MFA at the provider (for
   example Conditional Access in Entra ID). Local accounts keep the mandatory Tachyon second factor.
+- **[Sensitive changes](../guide/account.md#sensitive-changes):** Tachyon asks the provider for a new sign-in. If the
+  provider reports when that happened (`auth_time`), only that time counts. Entra ID does not report it by default; add
+  `auth_time` as an optional claim of the ID token.
 - **Accounts:** with `createUsers=true` Tachyon creates an account at the first sign-in (only for
   `allowedDomains`, if set). An existing local account with the same name is never taken over; the person gets a
   message to contact an administrator. Project access is still granted in Tachyon under **Members**.

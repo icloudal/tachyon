@@ -19,7 +19,7 @@
 {% block body %}
 {% include "ui/_js_strings.html" %}
 {% with url=request.resolver_match.url_name app=request.resolver_match.app_name %}
-<header class="appbar">
+{% nav_sections as nav %}<header class="appbar">
   <button type="button" id="nav-toggle" class="icon-button" aria-label="{% translate "Navigation minimieren oder erweitern (Strg+B)" %}" data-tip="{% translate "Navigation (Strg+B)" %}" aria-expanded="{% if nav_mini %}false{% else %}true{% endif %}">{% icon "sidebar" %}<span class="nav-menu-icon">{% icon "menu" %}</span></button>
   <a class="brand" href="{% url 'home' %}">{% include "ui/_logo.html" with size=30 only %}<span>{{ APP_NAME }}</span></a>
   <form class="appbar-search" method="get" action="{% url 'search' %}" role="search" aria-label="{% translate "Suche" %}"><span class="appbar-search-icon">{% icon "search" %}</span><input type="search" name="q" id="global-search" placeholder="{% translate "Suchen" %}" aria-label="{% translate "Suchen (Taste /)" %}" data-tip="{% translate "Suchen (Taste /)" %}" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="quick" aria-autocomplete="list"><div id="quick" class="quick" role="listbox" aria-label="{% translate "Suchergebnisse" %}" hidden></div></form>
@@ -29,16 +29,16 @@
     {% endif %}
     <div class="userbar">
       <button type="button" id="theme-toggle" class="userbar-btn" aria-label="{% translate "Helles oder dunkles Design" %}" data-tip="{% translate "Helles oder dunkles Design" %}"><span class="theme-light-only">{% icon "moon" %}</span><span class="theme-dark-only">{% icon "sun" %}</span></button>
-      <a class="userbar-user" href="{% url 'mfa:setup' %}" data-tip="{% translate "Konto und Sicherheit" %}"><span class="avatar" aria-hidden="true">{{ request.user.get_username|slice:":2"|upper }}</span><span class="userbar-name">{{ request.user.get_username }}</span></a>
+      <details class="user-menu"><summary class="userbar-user" aria-label="{% translate "Konto und Hilfe" %}: {{ request.user.get_username }}"><span class="avatar" aria-hidden="true">{{ request.user.get_username|slice:":2"|upper }}</span><span class="userbar-name">{{ request.user.get_username }}</span>{% icon "chevron-down" %}</summary><div>{% for a in nav.other %}{% if not forloop.first %}<hr>{% endif %}{% for p in a.pages %}<a href="{{ p.url }}"{% if p.active %} aria-current="page"{% endif %}>{% icon p.icon %}{{ p.label }}</a>{% endfor %}{% endfor %}</div></details>
       <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit" class="userbar-btn" aria-label="{% translate "Abmelden" %}" data-tip="{% translate "Abmelden" %}">{% icon "logout" %}</button></form>
     </div>
   </div>
 </header>
 <div class="layout">
-  <nav class="nav" aria-label="{% translate "Hauptnavigation" %}" data-pin-url="{% url 'nav_pin' %}" data-group-url="{% url 'nav_group' %}">
+  <nav class="nav" aria-label="{% translate "Hauptnavigation" %}" data-pin-url="{% url 'nav_pin' %}">
     <div class="nav-head"><form method="get" action="{% url 'search' %}" role="search">{% icon "search" %}<input type="search" name="q" placeholder="{% translate "Suchen" %}" aria-label="{% translate "Suchen" %}" autocomplete="off"></form><button type="button" id="nav-close" aria-label="{% translate "Menü schliessen" %}">{% icon "x" %}</button></div>
-    {% nav_sections as nav_secs %}{% for sec in nav_secs %}<div class="nav-sec{% if sec.closed %} closed{% endif %}" data-sec="{{ sec.key }}"{% if not sec.items %} hidden{% endif %}><button type="button" class="nav-group" aria-expanded="{% if sec.closed %}false{% else %}true{% endif %}">{{ sec.title }}{% icon "chevron-down" %}</button><div class="nav-items">
-    {% for i in sec.items %}{% include "ui/_nav_item.html" %}{% endfor %}</div></div>
+    <div class="nav-sec" data-sec="pins"{% if not nav.pins %} hidden{% endif %}><div class="nav-group">{% translate "Angeheftet" %}</div><div class="nav-items">{% for i in nav.pins %}{% include "ui/_nav_item.html" with pin=True %}{% endfor %}</div></div>
+    {% for key, title, items in nav.menu %}<div class="nav-sec" data-sec="{{ key }}">{% if title %}<div class="nav-group">{{ title }}</div>{% endif %}<div class="nav-items">{% for i in items %}{% include "ui/_nav_item.html" %}{% endfor %}</div></div>
     {% endfor %}
   </nav>
   <div class="nav-back" id="nav-back"></div>
@@ -51,9 +51,10 @@
       <div class="actions"><button type="submit" value="cancel" class="btn btn-act" autofocus aria-label="{% translate "Abbrechen" %}" data-tip="{% translate "Abbrechen" %}">{% icon "x" %}</button><button type="submit" value="ok" class="btn btn-danger-solid" id="confirm-ok">{% translate "Bestätigen" %}</button></div>
     </form>
   </dialog>
-  <main class="content">
+  <main class="content{% if nav.top %} is-tab{% endif %}">
     {% if messages %}<ul class="messages">{% for m in messages %}{% if m.level_tag != "success" %}<li class="msg msg-{{ m.tags }}">{{ m }}</li>{% endif %}{% endfor %}</ul>
     <ul class="toasts" role="status">{% for m in messages %}{% if m.level_tag == "success" %}<li>{% icon "check" %}<span>{{ m }}</span><button type="button" aria-label="{% translate "Schliessen" %}">{% icon "x" %}</button></li>{% endif %}{% endfor %}</ul>{% endif %}
+    {% if nav.area %}{% include "ui/_tabs.html" %}{% endif %}
     {% block content %}{% endblock %}
   </main>
 </div>
