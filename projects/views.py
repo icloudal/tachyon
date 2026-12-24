@@ -6,7 +6,7 @@ from django.db import transaction
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
-from django.utils.translation import gettext_lazy
+from django.utils.translation import gettext_lazy, ngettext
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from audit.record import record
@@ -182,3 +182,60 @@ def member_remove(request, slug, username):
         m.delete()
         record("project.member.remove", actor=request.user, project=project, target=username, request=request)
     return redirect("projects:members", slug=slug)
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def copy_items(request, slug):
+    """Einträge in ein anderes Projekt: wählen (GET), Vorschau (GET mit ziel), kopieren (POST)"""
+    from projects import copying
+
+    project = get_project_or_404(request.user, slug, "edit")
+    data = request.POST if request.method == "POST" else request.GET
+    targets = copying.targets(request.user, project)
+    target = next((t for t in targets if t.slug == data.get("ziel")), None)
+    art = data.get("art") if data.get("art") in copying.TYPES else "template"
+    picked = set(data.getlist("pick"))
+    groups, picks = [], []
+    for key, kind in copying.TYPES.items():
+        objects = list(getattr(project, kind.related).order_by("name"))
+        entries = [{"key": copying.key_of(o), "obj": o, "picked": copying.key_of(o) in picked} for o in objects]
+        picks += [e["obj"] for e in entries if e["picked"]]
+        groups.append(
+            {"key": key, "kind": kind, "entries": entries, "open": key == art or any(e["picked"] for e in entries)}
+        )
+    context = {"project": project, "targets": targets, "target": target, "groups": groups, "art": art}
+    if target is None or not picks or "zurueck" in data:
+        context["nothing"] = target is not None and not picks
+        return render(request, "projects/copy.html", context)
+    modes = {k[5:]: v for k, v in data.items() if k.startswith("mode-") and v in (copying.USE, copying.COPY)}
+    plan = copying.Plan(request.user, project, target, picks, modes)
+    if request.method == "POST":
+        if "zeigen" in data:
+            pass  # nur die Vorschau nachführen
+        elif data.get("seen") != plan.signature():
+            messages.info(request, _("Die Auswahl hat sich geändert, bitte noch einmal prüfen"))
+        elif plan.new:
+            try:
+                done = copying.run(plan, request.user)
+            except copying.CopyError as exc:
+                messages.error(request, str(exc))
+            else:
+                return _copied(request, project, target, done, copying.TYPES[art].url)
+    return render(request, "projects/copy.html", {**context, "plan": plan, "rows": plan.rows()})
+
+
+def _copied(request, project, target, done, url):
+    names = [f"{i.type.label}: {i.name}" for i in done]
+    for where, data in ((project, {"to": target.slug}), (target, {"from": project.slug})):
+        record(
+            "project.copy",
+            actor=request.user,
+            project=where,
+            target=project.slug,
+            data={**data, "items": names[:200]},
+            request=request,
+        )
+    text = ngettext("%(n)s Eintrag nach «%(name)s» kopiert", "%(n)s Einträge nach «%(name)s» kopiert", len(done))
+    messages.success(request, text % {"n": len(done), "name": target.name})
+    return redirect(url, slug=target.slug)

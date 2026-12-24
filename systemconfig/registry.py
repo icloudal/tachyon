@@ -147,9 +147,9 @@ GROUPS = [
             ),
             Item(
                 "TACHYON_BACKUP_KEEP",
-                _("Anzahl aufbewahrter Backups"),
+                _("Neuste Backups behalten"),
                 "int",
-                _("1 bis 10; ältere werden gelöscht"),
+                _("So viele Backups bleiben höchstens auf diesem Server (1 bis 10), ältere löscht Tachyon"),
                 placeholder="10",
             ),
         ],

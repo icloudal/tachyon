@@ -88,3 +88,11 @@ def test_login_page_shows_own_ip_and_host(client, db):
     html = client.get(reverse("login"), REMOTE_ADDR="10.0.5.23", HTTP_HOST="testserver:8000").content.decode()
     assert "10.0.5.23 → testserver<" in html and ":8000" not in html
     assert "Tachyon-Konto" not in html
+
+
+def test_login_follows_the_theme_chosen_in_this_browser(client, db):
+    """Ohne Wahl entscheidet das System (CSS), nach einer Wahl das Cookie, auch abgemeldet"""
+    url = "/anmelden"
+    assert "data-theme" not in client.get(url).content.decode()
+    client.cookies["tachyon_theme"] = "light"
+    assert '<html lang="de" data-theme="light">' in client.get(url).content.decode()

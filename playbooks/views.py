@@ -13,6 +13,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from audit.record import record
 from playbooks.forms import TemplateForm
 from playbooks.models import Template
+from projects.copying import free_name
 from projects.permissions import can, get_project_or_404
 from repos.git import GitError
 from repos.models import Repository
@@ -112,12 +113,7 @@ def template_copy(request, slug, pk):
     """Kopie mit allen Einstellungen (ohne Zeitpläne und Jobs), danach direkt zum Bearbeiten"""
     project = get_project_or_404(request.user, slug, "edit")
     src = get_object_or_404(Template, pk=pk, project=project)
-    names = set(project.templates.values_list("name", flat=True))
-    suffix = _(" (Kopie)")
-    name, n = f"{src.name[: 100 - 12]}{suffix}", 2
-    while name in names:
-        numbered = _(" (Kopie %(n)s)") % {"n": n}
-        name, n = f"{src.name[: 100 - 12]}{numbered}", n + 1
+    name = free_name(set(project.templates.values_list("name", flat=True)), src.name)
     copy = Template.objects.get(pk=src.pk)
     copy.pk = copy.id = None
     copy._state.adding = True

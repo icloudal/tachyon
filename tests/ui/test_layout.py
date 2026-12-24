@@ -132,8 +132,10 @@ def test_remembered_project_dropped_without_access(client, member):
 
 def test_login_fields_never_hidden_by_animation():
     """Eingabefelder dürfen nie unsichtbar sein, sonst tippt man blind (Autofokus, Passwortmanager, schnelles Tippen)"""
-    css = (settings.BASE_DIR / "static" / "css" / "tachyon.css").read_text()
-    rules = [ln for ln in css.splitlines() if ln.startswith((".auth-form", ".auth-submit", ".auth-panel"))]
+    css = (settings.BASE_DIR / "static" / "css" / "login.css").read_text()
+    rules = [
+        ln for ln in css.splitlines() if ln.startswith((".auth-form", ".auth-field", ".auth-submit", ".auth-window"))
+    ]
     assert rules and not any("animation" in r or "opacity: 0" in r for r in rules)
 
 
@@ -195,3 +197,12 @@ def test_nav_groups_stay_as_the_user_left_them(client, member):
     assert client.post(url, {"key": "evil", "open": "1"}).status_code == 400
     client.logout()
     assert client.post(url, {"key": "start", "open": "1"}).status_code in (302, 403)
+
+
+def test_language_menu_works_without_script(client, db):
+    html = client.get(reverse("login")).content.decode()
+    assert '<details class="lang-menu">' in html and "German" not in html
+    assert re.search(r'<button type="submit" name="language" value="de" lang="de" aria-current="true">Deutsch', html)
+    assert html.count('name="language"') == 8
+    client.post(reverse("set_language"), {"language": "es", "next": reverse("login")})
+    assert "Contraseña" in client.get(reverse("login")).content.decode()

@@ -1,5 +1,6 @@
 """Einstellungen in der Oberfläche: Vorrang des Servers, Verschlüsselung, Prüfung, Wirkung ohne Neustart"""
 
+import re
 import time
 
 import pytest
@@ -154,7 +155,9 @@ def test_requires_recent_login(client, admin):
     s.save()
     r = post(client, "smtp", TACHYON_SMTP_HOST="smtp.firma.ch")
     assert r.status_code == 302 and not ConfigValue.objects.exists()
-    assert "Neu anmelden" in client.get(URL).content.decode()
+    html = client.get(URL).content.decode()
+    # kein grauer Knopf ohne Erklärung, und nichts eintippen lassen, was sich nicht speichern lässt
+    assert "Zum Ändern neu anmelden" in html and re.search(r'name="TACHYON_SMTP_HOST"[^>]* disabled', html)
 
 
 def test_smtp_test_mail(client, admin):

@@ -908,7 +908,7 @@
       else if (action === "copy") { load(values(el), null, el); }
       else if (action === "undo") { go(-1); }
       else if (action === "redo") { go(1); }
-      else if (action === "cancel") { if (dirty && !window.confirm(form.getAttribute("data-leave"))) { e.preventDefault(); } else { leaving = true; } }
+      else if (action === "cancel") { if (!dirty) { leaving = true; } }
       else if (action === "settings") {
         current = el;
         var v = values(el), type = v.type;
@@ -1075,6 +1075,8 @@
     var del = document.getElementById("dash-delete");
     if (del) { del.addEventListener("submit", function () { leaving = true; }); }
     window.addEventListener("beforeunload", function (e) { if (dirty && !leaving) { e.preventDefault(); } });
+    document.addEventListener("leave-check", function (e) { if (dirty && !leaving) { e.preventDefault(); } });
+    document.addEventListener("form-leave", function () { leaving = true; });
   }
 
   document.addEventListener("DOMContentLoaded", function () { setupFit(); setupFocus(); setupPhone(); setupRename(); setupRefresh(); setupTv(); setupEditor(); });

@@ -564,6 +564,15 @@ def test_manual_backup_copies_and_files_can_be_fetched(client, admin, fake):
     assert name in client.get(reverse("backups:target_files", args=[t.pk])).content.decode()
     client.post(reverse("backups:target_fetch", args=[t.pk, name]))
     assert service.get(name)
+    copy_url = reverse("backups:target_copy", args=[t.pk])
+    client.post(copy_url)
+    count = len(fake.files)
+    page = client.post(copy_url, follow=True).content.decode()
+    assert "lag schon auf «NAS»" in page and len(fake.files) == count
+    t.refresh_from_db()
+    assert t.stored == count
+    page = client.get(reverse("backups:list")).content.decode()
+    assert "Aktuell" in page and copy_url not in page
     fake.fail = "Server aus"
     assert "Server aus" in client.get(reverse("backups:target_files", args=[t.pk])).content.decode()
     page = client.post(reverse("backups:target_copy", args=[t.pk]), follow=True).content.decode()
@@ -601,3 +610,22 @@ def test_fingerprint_like_ssh_keygen():
     blob = base64.b64encode(b"x" * 40).decode()
     assert remote.fingerprint(f"ssh-ed25519 {blob}").startswith("SHA256:")
     assert remote.fingerprint("quatsch") == ""
+
+
+def test_choose_where_the_backup_goes(client, admin, fake):
+    for name in ("A", "B"):
+        client.post(reverse("backups:target_create"), {**SMB, "name": name, "secret": "pw"})
+    a, b = BackupTarget.objects.order_by("name")
+    assert 'id="backup-dialog"' in client.get(reverse("backups:list")).content.decode()
+    client.post(reverse("backups:create"), {"choose": "1", "to": [a.pk]})
+    a.refresh_from_db()
+    b.refresh_from_db()
+    newest = service.list_backups()[0].name
+    assert a.last_backup == newest and (b.last_backup, b.skipped) == ("", newest)
+    assert "Ausgelassen" in client.get(reverse("backups:list")).content.decode()
+    offsite.catch_up()  # der Nachlauf respektiert die Wahl
+    b.refresh_from_db()
+    assert b.last_backup == ""
+    offsite.copy_all(service.list_backups()[0])  # ein automatisches Backup geht wieder an alle
+    b.refresh_from_db()
+    assert (b.last_backup, b.skipped) == (newest, "")

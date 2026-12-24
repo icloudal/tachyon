@@ -4,7 +4,7 @@
 <div class="page-head">
   <div><div class="page-title"><a class="crumb" href="{% url 'projects:detail' project.slug %}">{{ project.name }}</a><span class="sep">›</span><h1>{% translate "Inventories" %}</h1></div>
   <p class="lead">{% translate "Ziel-Hosts der Jobs. Statisch hier gepflegt oder als Datei aus einem Repository" %}</p></div>
-  {% if may_edit %}<a class="btn btn-primary" href="{% url 'inventories:create' project.slug %}">{% icon "plus" %}{% translate "Neues Inventory" %}</a>{% endif %}
+  {% if may_edit %}<div class="head-actions">{% if inventories %}{% copy_button "inventory" %}{% endif %}<a class="btn btn-primary" href="{% url 'inventories:create' project.slug %}">{% icon "plus" %}{% translate "Neues Inventory" %}</a></div>{% endif %}
 </div>
 <section class="card">
   {% if inventories %}

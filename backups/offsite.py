@@ -44,15 +44,18 @@ def expired(names: list[str], keep: int, months: int) -> list[str]:
 def copy(t: BackupTarget, info: service.BackupInfo) -> bool:
     """Kopiert ein Backup an ein Ziel, prüft die Grösse und löscht dort die ältesten"""
     BackupTarget.objects.filter(pk=t.pk).update(last_try_at=timezone.now())
-    note = ""
+    note, stored = "", None
     try:
         with remote.connect(t) as client:
             client.put(info.path, info.name)
             if client.size(info.name) != info.size:
                 raise remote.TargetError(_("Die Datei kam unvollständig an"))
             try:
-                for name in expired(list(remote.backups_on(client)), t.keep, t.keep_months):
+                names = list(remote.backups_on(client))
+                stored = len(names)
+                for name in expired(names, t.keep, t.keep_months):
                     client.delete(name)
+                    stored -= 1
                 remote.remove_leftovers(client, info.name)
             except Exception as exc:  # noqa: BLE001 (die Kopie selbst ist da)
                 log.warning("Backup target %s: old backups not deleted: %s", t.name, exc)
@@ -65,14 +68,26 @@ def copy(t: BackupTarget, info: service.BackupInfo) -> bool:
         _alert(t, lambda: _("Backup nicht auf «%(name)s» kopiert") % {"name": t.name}, error)
         return False
     BackupTarget.objects.filter(pk=t.pk).update(
-        last_error="", last_note=note, last_ok_at=timezone.now(), last_backup=info.name, alerted_at=None
+        last_error="",
+        last_note=note,
+        last_ok_at=timezone.now(),
+        last_backup=info.name,
+        alerted_at=None,
+        stored=stored,
+        skipped="",
     )
     record("backup.copied", target=t.name, data={"backup": info.name, "size": info.size})
     return True
 
 
-def copy_all(info: service.BackupInfo) -> list[tuple[BackupTarget, bool]]:
-    return [(t, copy(t, info)) for t in BackupTarget.objects.filter(enabled=True)]
+def copy_all(info: service.BackupInfo, only: set[str] | None = None) -> list[tuple[BackupTarget, bool]]:
+    """An alle aktiven Ziele, oder nur an die gewählten (only: IDs). Die anderen bekommen erst das nächste Backup"""
+    targets = BackupTarget.objects.filter(enabled=True)
+    if only is not None:
+        left_out = [t.pk for t in targets if str(t.pk) not in only]
+        BackupTarget.objects.filter(pk__in=left_out).update(skipped=info.name)
+        targets = [t for t in targets if t.pk not in left_out]
+    return [(t, copy(t, info)) for t in targets]
 
 
 def catch_up() -> None:
@@ -81,7 +96,9 @@ def catch_up() -> None:
     if not backups:
         return
     late = Q(last_try_at=None) | Q(last_try_at__lt=timezone.now() - RETRY)
-    for t in BackupTarget.objects.filter(late, enabled=True, last_backup__lt=backups[0].name):
+    for t in BackupTarget.objects.filter(late, enabled=True, last_backup__lt=backups[0].name).exclude(
+        skipped=backups[0].name
+    ):
         copy(t, backups[0])
 
 

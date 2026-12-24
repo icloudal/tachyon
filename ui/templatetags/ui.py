@@ -1,6 +1,7 @@
 import re
 
 from django import template
+from django.conf import settings
 from django.templatetags.static import static
 from django.utils.html import format_html
 from django.utils.translation import gettext as _
@@ -20,6 +21,19 @@ def icon(name: str, cls: str = "") -> str:
         static("icons.svg"),
         name,
     )
+
+
+@register.filter
+def pairs(data: dict) -> list[tuple]:
+    """Schlüssel und Werte eines dict mit fremden Schlüsseln. «data.items» nähme im Template den Eintrag «items»,
+    wenn es einen gibt. Listen als Text, sonst stünden Klammern und Anführungszeichen da"""
+    return [(k, ", ".join(map(str, v)) if isinstance(v, list) else v) for k, v in (data or {}).items()]
+
+
+@register.filter
+def own_language(code: str) -> str:
+    """«de» -> «Deutsch», so wie die Sprache sich selbst nennt"""
+    return dict(settings.LANGUAGES).get(code, code)
 
 
 @register.simple_tag
@@ -46,6 +60,16 @@ def project_icon(project) -> str:
         return format_html('<img class="tile tile-lg tile-img" src="{}" alt="" width="40" height="40">', url)
     inner = icon(project.icon) if project.icon in SYMBOLS else initials(project.name)
     return format_html('<span class="tile tile-lg hue-{}" aria-hidden="true">{}</span>', hue(project.slug), inner)
+
+
+@register.inclusion_tag("projects/_copy_button.html", takes_context=True)
+def copy_button(context, art: str) -> dict:
+    """Knopf «In anderes Projekt kopieren», nur wenn es ein Projekt gibt, in das jemand kopieren darf"""
+    from projects.copying import targets
+
+    project = context["project"]
+    action = "manage_members" if art == "credential" else "edit"
+    return {"project": project, "art": art, "show": bool(targets(context["request"].user, project, action))}
 
 
 def _tachyon_error_prefixes() -> tuple[str, ...]:

@@ -4,7 +4,7 @@
 <div class="page-title"><a class="crumb" href="{% url 'backups:list' %}">{% translate "Backups" %}</a><span class="sep">›</span><h1>{{ t.name }}</h1>{% target_icon t.kind %}</div>
 {% if error %}<p class="result result-fail">{{ error }}</p>{% endif %}
 <section class="card">
-  <div class="card-head"><h2>{% translate "Backups am Ziel" %}{% info _("Ein geholtes Backup liegt danach unter «Gespeicherte Backups» und lässt sich dort wiederherstellen. Nötig ist derselbe TACHYON_ENCRYPTION_KEYS") %}</h2><span class="muted mono">{{ t.place }}</span></div>
+  <div class="card-head"><h2>{% translate "Backups am Ziel" %}{% info _("Ein geholtes Backup liegt danach unter «Backups auf diesem Server» und lässt sich dort wiederherstellen. Nötig ist derselbe TACHYON_ENCRYPTION_KEYS") %}</h2><span class="muted mono">{{ t.place }}</span></div>
   {% if files %}<table class="table">
     <thead><tr><th>{% translate "Backup" %}</th><th class="right">{% translate "Grösse" %}</th><th class="c">{% translate "Aktion" %}</th></tr></thead>
     <tbody>{% for f in files %}<tr>

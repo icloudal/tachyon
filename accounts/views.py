@@ -1,6 +1,7 @@
 from django.contrib.auth.views import LoginView, LogoutView
 from django.shortcuts import redirect
 
+from accounts.client_ip import login_context
 from accounts.forms import LoginForm
 
 
@@ -18,15 +19,7 @@ class TachyonLoginView(LoginView):
         ctx["sso_error"] = self.request.session.pop("sso_error", "")
         ldap = get().ldap
         ctx["ldap_name"] = ldap["name"] if ldap else ""
-        from accounts.client_ip import client_ip
-
-        # Eigene Adresse anzeigen (hinter Traefik die echte Client-IP): zeigt, von wo die Anmeldung kommt
-        ctx["client_ip"] = client_ip(self.request)
-        # Servername ohne Port: der Port verrät nichts Nützliches für die Person, aber etwas über den Aufbau
-        import re
-
-        ctx["server_name"] = re.sub(r":\d+$", "", self.request.get_host())
-        return ctx
+        return ctx | login_context(self.request)
 
     def form_valid(self, form):
         from mfa import service, views

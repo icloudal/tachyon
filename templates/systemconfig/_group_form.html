@@ -11,6 +11,6 @@
     {% for field in form %}{% if field.name|slice:":6" == "clear_" %}<label class="toggle form-wide">{{ field }} {{ field.label }}: {{ field.name|slice:"6:" }}</label>{% endif %}{% endfor %}
     <div class="actions">
       {% if form.group == "smtp" %}<button type="submit" class="btn" formaction="{% url 'systemconfig:smtp_test' %}" formnovalidate>{% icon "send" %}{% translate "Test-Mail an mich" %}</button>{% endif %}
-      <button type="submit" class="btn btn-act btn-primary"{% if not recent %} disabled{% endif %} aria-label="{% translate "Speichern" %}" data-tip="{% translate "Speichern" %}">{% icon "save" %}</button>
+      {% if not recent %}<button type="submit" form="relogin" class="btn btn-primary">{% icon "lock" %}{% translate "Zum Ändern neu anmelden" %}</button>{% else %}<button type="submit" class="btn btn-act btn-primary" aria-label="{% translate "Speichern" %}" data-tip="{% translate "Speichern" %}">{% icon "save" %}</button>{% endif %}
     </div>
   </form>

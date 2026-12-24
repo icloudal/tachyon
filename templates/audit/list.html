@@ -23,11 +23,11 @@
     <thead><tr>{% sort_th sorting "zeitpunkt" _("Zeitpunkt") %}{% sort_th sorting "benutzer" _("Benutzer") %}{% sort_th sorting "aktion" _("Aktion") %}{% if not project %}{% sort_th sorting "projekt" _("Projekt") %}{% endif %}{% sort_th sorting "ziel" _("Ziel") %}<th>{% translate "Details" %}</th>{% sort_th sorting "ip" "IP" %}</tr></thead>
     <tbody>{% for e in events %}<tr>
       <td class="nowrap">{{ e.created_at|date:"d.m.Y H:i:s" }}</td>
-      <td>{% if e.actor_name %}{% person e.actor_name %}{% else %}–{% endif %}</td>
+      <td class="nowrap">{% if e.actor_name %}{% person e.actor_name %}{% else %}–{% endif %}</td>
       <td class="mono">{{ e.action }}</td>
-      {% if not project %}<td>{{ e.project_slug|default:"–" }}</td>{% endif %}
+      {% if not project %}<td class="nowrap">{{ e.project_slug|default:"–" }}</td>{% endif %}
       <td>{{ e.target }}</td>
-      <td class="mono audit-data">{% if e.data %}{% for k, v in e.data.items %}<span>{{ k }}={{ v }}</span>{% endfor %}{% endif %}</td>
+      <td class="mono audit-data">{% if e.data %}{% for k, v in e.data|pairs %}<span>{{ k }}={{ v }}</span>{% endfor %}{% endif %}</td>
       <td class="mono muted">{{ e.ip|default:"" }}</td>
     </tr>{% endfor %}</tbody>
   </table>

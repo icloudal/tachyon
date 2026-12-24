@@ -49,6 +49,27 @@
     });
     dlg.querySelector("[data-close]").addEventListener("click", function () { dlg.close(); });
   }
+  // Knopf mit data-dialog öffnet zuerst den Dialog. Ohne JavaScript sendet er sein Formular
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest && e.target.closest("[data-dialog]"), dlg = btn && document.getElementById(btn.getAttribute("data-dialog"));
+    if (!dlg || !dlg.showModal) { return; }
+    e.preventDefault();
+    dlg.querySelector("[data-close]").onclick = function () { dlg.close(); };
+    dlg.showModal();
+  });
+  // In anderes Projekt kopieren: «Alle» pro Gruppe, und die Vorschau folgt der Wahl
+  document.addEventListener("change", function (e) {
+    var el = e.target;
+    if (el.matches(".copy-pick input[type=checkbox]")) {
+      var list = el.closest(".copy-list"), all = list.querySelector("[data-check-all]"), boxes = Array.prototype.slice.call(list.querySelectorAll("[name=pick]"));
+      if (el === all) { boxes.forEach(function (b) { b.checked = all.checked; }); }
+      else if (all) { all.checked = boxes.every(function (b) { return b.checked; }); }
+    } else if (el.matches("select[data-preview]")) {
+      var show = document.createElement("input");
+      show.type = "hidden"; show.name = "zeigen"; show.value = "1";
+      el.form.appendChild(show); el.form.submit();
+    }
+  });
   // Projektsymbol: eigenes Bild im Browser auf 128 × 128 Pixel verkleinern und als PNG mitschicken
   function setupProjectIcon() {
     var box = document.querySelector(".icon-pick");
@@ -353,6 +374,7 @@
         if (row) { row.hidden = !kind || el.getAttribute("data-kinds").split(" ").indexOf(kind.value) < 0; }
       });
       if (!kind) { return; }
+      document.querySelectorAll("[data-guide]").forEach(function (el) { el.hidden = el.getAttribute("data-guide") !== kind.value; });
       // Name, Hilfe und Beispiel des Felds passend zur Art: «Passwort» bei SMB, «Secret Access Key» bei S3
       document.querySelectorAll("[data-label-" + kind.value + "]").forEach(function (el) {
         var label = document.querySelector('label[for="' + el.id + '"]'), row = label && label.parentNode, tip = row && row.querySelector(".info-tip");
@@ -2028,7 +2050,56 @@
       e.returnValue = "";
     });
     document.addEventListener("form-leave", function () { leaving = true; });
+    document.addEventListener("leave-check", function (e) {
+      if (!leaving && before && forms.some(function (f, i) { return f.isConnected && state(f) !== before[i]; })) { e.preventDefault(); }
+    });
     window.addEventListener("pageshow", function (e) { if (e.persisted) { leaving = false; } });
+  }
+
+  // Links in Tachyon fragen im eigenen Dialog nach. Das Fenster des Browsers lässt sich nicht gestalten, es bleibt nur
+  // beim Schliessen und Neuladen. Wer etwas Ungespeichertes hat, meldet sich mit preventDefault auf «leave-check»
+  function setupLeave() {
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a[href]"), dlg = document.getElementById("confirm-dialog");
+      if (!a || !dlg || !dlg.showModal || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) { return; }
+      if (a.target || a.hasAttribute("download") || a.origin !== window.location.origin || a.getAttribute("href").charAt(0) === "#") { return; }
+      if (document.dispatchEvent(new Event("leave-check", { cancelable: true }))) { return; }
+      e.preventDefault();
+      var ok = document.getElementById("confirm-ok");
+      document.getElementById("confirm-title").textContent = t("leave-title", "Änderungen verwerfen");
+      document.getElementById("confirm-text").textContent = t("leave", "Nicht gespeicherte Änderungen gehen verloren");
+      document.getElementById("confirm-list").hidden = true;
+      ok.textContent = t("leave-ok", "Verwerfen");
+      ok.className = "btn btn-danger-solid";
+      dlg.returnValue = "";
+      dlg.addEventListener("close", function () {
+        if (dlg.returnValue !== "ok") { return; }
+        document.dispatchEvent(new Event("form-leave"));
+        window.location.assign(a.href);
+      }, { once: true });
+      dlg.showModal();
+    });
+  }
+
+  // Sprachwahl: ein <details>, das ohne JavaScript geht. Hier nur Pfeiltasten, Escape und Klick daneben
+  function setupLanguage() {
+    document.querySelectorAll(".lang-menu").forEach(function (menu) {
+      var items = Array.prototype.slice.call(menu.querySelectorAll("button")), head = menu.querySelector("summary");
+      menu.addEventListener("toggle", function () {
+        if (menu.open) { (menu.querySelector("[aria-current]") || items[0]).focus({ preventScroll: true }); }
+      });
+      menu.addEventListener("keydown", function (e) {
+        if (!menu.open) { return; }
+        var step = { ArrowDown: 1, ArrowUp: -1 }[e.key], at = items.indexOf(document.activeElement);
+        if (e.key === "Escape") { menu.open = false; head.focus(); }
+        else if (step) { items[(at + step + items.length) % items.length].focus(); }
+        else if (e.key === "Home" || e.key === "End") { items[e.key === "Home" ? 0 : items.length - 1].focus(); }
+        else { return; }
+        e.preventDefault();
+      });
+      document.addEventListener("pointerdown", function (e) { if (!menu.contains(e.target)) { menu.open = false; } });
+      menu.addEventListener("focusout", function (e) { if (e.relatedTarget && !menu.contains(e.relatedTarget)) { menu.open = false; } });
+    });
   }
 
   // Mehrere Zeilen auswählen: Leiste unten an der Tabelle, Umschalt+Klick wählt den Bereich dazwischen
@@ -2203,7 +2274,8 @@
     setupTheme();
     setupSearchKey();
     setupTips();
-    setupUnsaved();
+    setupUnsaved(); setupLeave();
+    setupLanguage();
     // Sprache: Auswahl sendet sofort, der Knopf ist nur ohne JavaScript nötig
     document.querySelectorAll("select[data-autosubmit]").forEach(function (sel) {
       var b = sel.form && sel.form.querySelector(".js-hide");

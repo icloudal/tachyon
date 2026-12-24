@@ -2,26 +2,22 @@
 {% load static ui i18n %}
 {% block title %}{% translate "Anmelden" %}{% endblock %}
 {% block body_class %}auth-body{% endblock %}
+{% block scripts %}<link rel="stylesheet" href="{% static 'css/login.css' %}"><script src="{% static 'js/login.js' %}" defer></script>{% endblock %}
 {% block body %}
-{% include "accounts/_auth_shell_top.html" %}
-  <section class="auth-panel">
-    <form method="post" class="auth-form" novalidate>
+{% include "accounts/_auth_shell_top.html" with step=1 %}
+    <form method="post" class="auth-form" id="auth-password" novalidate>
       {% csrf_token %}
-      <h1>{% translate "Anmelden" %}</h1>
-      {% for m in messages %}<p class="result {% if m.level_tag == "success" %}result-ok{% else %}result-fail{% endif %}" role="status">{{ m }}</p>{% endfor %}
-      {% if sso_error %}<div class="auth-alert" role="alert">{% icon "alert" %}<span>{{ sso_error }}</span></div>{% endif %}
-      {% if form.non_field_errors %}<div class="auth-alert" role="alert">{% icon "alert" %}<span>{% for e in form.non_field_errors %}{{ e }}{% endfor %}</span></div>{% endif %}
+      <h1 class="sr-only">{% translate "Anmelden" %}</h1>
       <label for="id_username">{% translate "Benutzername" %}</label>
-      {{ form.username }}
+      <div class="auth-field">{% icon "user" %}{{ form.username }}</div>
       <label for="id_password">{% translate "Passwort" %}</label>
-      {{ form.password }}
-      <button type="submit" class="btn btn-primary auth-submit">{% translate "Anmelden" %}</button>
-      {% if oidc_name %}
-      <div class="auth-or"><span>{% translate "oder" %}</span></div>
-      <a class="btn auth-submit" href="{% url 'sso:oidc_login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{% icon "key" %}{% blocktranslate with name=oidc_name %}Mit {{ name }} anmelden{% endblocktranslate %}</a>
-      {% endif %}
-      <p class="auth-conn">{% icon "shield" %}<span>{% translate "Verbindung" %}: <span class="mono">{% if client_ip %}{{ client_ip }} → {% endif %}{{ server_name }}</span></span></p>
+      <div class="auth-field">{% icon "lock" %}{{ form.password }}<button type="button" class="auth-eye" id="auth-eye" aria-pressed="false" aria-label="{% translate "Passwort anzeigen" %}" hidden>{% icon "eye" %}</button></div>
+      {% for m in messages %}<p class="auth-note" role="status">{{ m }}</p>{% endfor %}
+      {% if sso_error %}<div class="auth-alert" role="alert">{% icon "alert-circle" %}<span>{{ sso_error }}</span></div>{% endif %}
+      {% if form.non_field_errors %}<div class="auth-alert" role="alert">{% icon "alert-circle" %}<span>{% for e in form.non_field_errors %}{{ e }}{% endfor %}</span></div>{% endif %}
+      <p class="auth-note" id="auth-caps" role="status" data-text="{% translate "Feststelltaste ist an" %}"></p>
+      <button type="submit" class="auth-submit">{% translate "Anmelden" %}{% icon "arrow-right" %}</button>
+      {% if oidc_name %}<a class="auth-second" href="{% url 'sso:oidc_login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{% icon "key" %}{% blocktranslate with name=oidc_name %}Mit {{ name }} anmelden{% endblocktranslate %}</a>{% endif %}
     </form>
-  </section>
 {% include "accounts/_auth_shell_bottom.html" %}
 {% endblock %}

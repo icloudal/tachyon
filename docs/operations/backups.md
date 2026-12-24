@@ -1,6 +1,6 @@
 # Backups, retention and logs
 
-<p><img src="../assets/backups.png" alt="Backup targets with type, location and last copy, below them the backups on the server" width="100%"></p>
+<p><img src="../assets/backups.png" alt="Backup targets with their state and number of backups, below them the backups on the server" width="100%"></p>
 
 ## At a glance
 
@@ -45,17 +45,19 @@ the server only.
 A backup on the same server does not survive the loss of this server. Add at least one target under
 **Administration › Backups › New target**. Saving tests the connection: Tachyon writes, reads and deletes a small file.
 
+The daily backup is copied to every active target. **Create backup** asks where to copy it when there are several targets.
+
 | Type | What you need |
 |---|---|
 | **AWS S3** | Region, bucket, Access Key ID and Secret Access Key |
 | **Cloudflare R2** | Endpoint `https://ACCOUNT-ID.r2.cloudflarestorage.com`, bucket, and an API token with *Object Read & Write* for this bucket |
 | **S3-compatible** | Address of MinIO, Wasabi, Backblaze B2 or another storage, bucket and keys. For an internal CA, add its certificate |
-| **Azure Blob Storage** | SAS URL of the container with the permissions Read, Create, Write, Delete and List. Note its expiry date |
+| **Azure Blob Storage** | SAS URL of the container, signed with the account key, with the permissions Read, Create, Write, Delete and List. Note its expiry date |
 | **SFTP** | Server, user, and a password or private SSH key without passphrase. For Linux servers, NAS devices and most backup servers |
 | **SMB** | Server, share (`backups`, not `\\server\backups`), user (`DOMAIN\user`) and password. For Windows shares and NAS devices |
 
-The form shows only the fields of the chosen type. Folder, port, retention and host key have defaults and are under **More
-options**.
+The form shows only the fields of the chosen type, and next to them the steps at the provider. Name, folder, port,
+retention and host key have defaults and are under **More options**.
 
 - Use an account of its own that can only reach this one bucket or folder.
 - Use a folder of its own for every Tachyon installation. Tachyon only ever deletes files named like its backups, but two
@@ -71,10 +73,12 @@ Tachyon shows its own symbols for the types. How to show the logos of the provid
 
 ## Retention at a target
 
+These are upper limits: every new backup adds one file, and only above the limit are the oldest deleted.
+
 | Setting | Default | Effect |
 |---|---|---|
-| **Number of backups kept** | 30 | The latest backups, automatic and manual ones |
-| **Additional monthly backups** | 12 | Also the last backup of each month, for this many months |
+| **Newest backups to keep** | 30 | The latest backups, automatic and manual ones |
+| **Monthly backups to keep** | 12 | Also the last backup of each month, for this many months |
 
 With one backup a day this gives a month of single days and a year of months, about 41 files. `0` for the number of backups
 never deletes anything.
@@ -104,7 +108,7 @@ signs in again afterwards.
 
 1. [Install Tachyon](installation-k3s-debian13.md) with the **old** `TACHYON_ENCRYPTION_KEYS`, in the same or a newer version.
 2. Create an administrator and add the target again.
-3. Click the folder icon of the target and fetch the backup. The page for restoring opens by itself.
+3. Click the number of backups at the target and fetch the backup. The page for restoring opens by itself.
 4. Sign in with your old account and second factor. Everything is there again, also the targets.
 
 Without a target, copy the file into the pod and use the command line:

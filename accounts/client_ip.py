@@ -5,6 +5,7 @@ Von rechts gelesen zählt die erste Adresse, die kein vertrauenswürdiger Proxy 
 """
 
 import ipaddress
+import re
 
 from django.conf import settings
 
@@ -35,3 +36,8 @@ def client_ip(request) -> str:
         if not _trusted(hop, nets):
             return hop
     return remote
+
+
+def login_context(request) -> dict:
+    """Für die Anmeldung: von welcher Adresse an welchen Server. Ohne Port, der verrät etwas über den Aufbau"""
+    return {"client_ip": client_ip(request), "server_name": re.sub(r":\d+$", "", request.get_host())}

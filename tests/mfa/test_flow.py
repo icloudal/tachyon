@@ -113,3 +113,22 @@ def test_not_required_lets_through(client, ana, settings):
     settings.TACHYON_MFA_REQUIRED = False
     password_login(client)
     assert client.get("/").status_code == 200
+
+
+def test_code_in_the_background(client, ana):
+    """login.js schickt den Code ohne Neuladen: Fehler und Ziel kommen als JSON, die Regeln bleiben dieselben"""
+    secret = enroll(ana)
+    json = {"headers": {"accept": "application/json"}}
+    assert client.post(reverse("mfa:verify"), {"code": "1"}, **json).json() == {"redirect": reverse("login")}
+    password_login(client, nxt="/info")
+    r = client.post(reverse("mfa:verify"), {"code": "000000"}, **json)
+    assert r.status_code == 400 and r.json()["error"] and not logged_in(client)
+    r = client.post(reverse("mfa:verify"), {"code": pyotp.TOTP(secret).now()}, **json)
+    assert r.json() == {"redirect": "/info"} and logged_in(client)
+
+
+def test_verify_page_offers_what_the_user_has(client, ana):
+    enroll(ana)
+    password_login(client)
+    page = client.get(reverse("mfa:verify")).content.decode()
+    assert 'data-way="app"' in page and 'data-way="recovery"' in page and 'data-way="key"' not in page

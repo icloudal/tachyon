@@ -2,28 +2,30 @@
 {% load static ui i18n %}
 {% block title %}{% translate "Anmeldung bestätigen" %}{% endblock %}
 {% block body_class %}auth-body{% endblock %}
+{% block scripts %}<link rel="stylesheet" href="{% static 'css/login.css' %}"><script src="{% static 'js/login.js' %}" defer></script>{% endblock %}
 {% block body %}
 {% include "ui/_js_strings.html" %}
-{% include "accounts/_auth_shell_top.html" %}
-  <section class="auth-panel">
-    <form method="post" class="auth-form" novalidate autocomplete="off">
+{% include "accounts/_auth_shell_top.html" with step=2 %}
+    <form method="post" class="auth-form" id="auth-code" novalidate autocomplete="off">
       {% csrf_token %}
-      <h1>{% translate "Zweiter Faktor" %}</h1>
-      <p class="auth-sub">{% blocktranslate %}Passwort für {{ username }} geprüft. Bestätige jetzt die Anmeldung{% endblocktranslate %}</p>
-      {% if error %}<div class="auth-alert" role="alert">{% icon "alert" %}<span>{{ error }}</span></div>{% endif %}
-      {% if has_keys %}
-      <button type="button" class="btn btn-primary auth-submit" data-webauthn="login" data-options="{% url 'mfa:verify_key_options' %}" data-submit="{% url 'mfa:verify_key' %}" autofocus>{% icon "fido" %}{% translate "Security-Key verwenden" %}</button>
-      <div class="auth-key" data-state="idle">
-        <span class="auth-key-ico" aria-hidden="true">{% icon "fido" %}</span>
-        <span class="auth-key-text"><span class="key-status" role="status" aria-live="polite">{% translate "Key einstecken und berühren, wenn er blinkt" %}</span></span>
+      <h1 class="sr-only">{% translate "Zweiter Faktor" %}</h1>
+      <div class="auth-tabs" role="group" aria-label="{% translate "Zweiter Faktor" %}" hidden>
+        {% if has_keys %}<button type="button" data-way="key">{% translate "Security-Key" %}</button>{% endif %}
+        {% if has_totp %}<button type="button" data-way="app">{% translate "App-Code" %}</button>{% endif %}
+        <button type="button" data-way="recovery">{% translate "Recovery-Code" %}</button>
       </div>
-      <div class="auth-or"><span>{% translate "oder mit Code" %}</span></div>
-      {% endif %}
-      <label for="id_code">{% if has_totp %}{% translate "Code aus der Authenticator-App" %}{% else %}{% translate "Recovery-Code" %}{% endif %}</label>
-      <input type="text" name="code" id="id_code" class="auth-code" {% if has_totp %}inputmode="numeric" placeholder="000000" {% else %}placeholder="XXXXX-XXXXX" {% endif %}autocomplete="one-time-code" maxlength="20" required{% if not has_keys %} autofocus{% endif %}>
-      <button type="submit" class="btn {% if not has_keys %}btn-primary {% endif %}auth-submit">{% translate "Code bestätigen" %}</button>
-      <a class="auth-back" href="{% url 'login' %}">{% translate "Abbrechen und neu anmelden" %}</a>
+      {% if has_keys %}<div data-panel="key">
+        <div class="auth-key" data-state="idle"><span class="auth-key-ico" aria-hidden="true">{% icon "fido" %}</span><span class="key-status" role="status" aria-live="polite">{% translate "Key einstecken und berühren, wenn er blinkt" %}</span></div>
+        <button type="button" class="auth-submit" data-webauthn="login" data-options="{% url 'mfa:verify_key_options' %}" data-submit="{% url 'mfa:verify_key' %}" autofocus>{% translate "Security-Key verwenden" %}{% icon "arrow-right" %}</button>
+      </div>{% endif %}
+      <div data-panel="code">
+        <label for="id_code" data-app="{% translate "Code aus der Authenticator-App" %}" data-recovery="{% translate "Recovery-Code" %}">{% if has_totp %}{% translate "Code aus der Authenticator-App" %}{% else %}{% translate "Recovery-Code" %}{% endif %}</label>
+        <div class="auth-code"><input type="text" name="code" id="id_code" {% if has_totp %}inputmode="numeric" {% else %}placeholder="XXXXX-XXXXX" {% endif %}autocomplete="one-time-code" maxlength="20" required{% if not has_keys %} autofocus{% endif %}></div>
+        {% if has_totp %}<div class="auth-left" id="auth-left" data-text="{% translate "Neuer Code in {n} s" %}" hidden><i></i><span></span></div>{% endif %}
+        <div class="auth-alert" id="auth-error" role="alert"{% if not error %} hidden{% endif %}>{% icon "alert-circle" %}<span>{{ error|default:"" }}</span></div>
+        <button type="submit" class="auth-submit">{% translate "Code bestätigen" %}{% icon "arrow-right" %}</button>
+      </div>
+      <a class="auth-back" href="{% url 'login' %}">{% icon "arrow-left" %}{% translate "Abbrechen und neu anmelden" %}</a>
     </form>
-  </section>
 {% include "accounts/_auth_shell_bottom.html" %}
 {% endblock %}
