@@ -1,4 +1,4 @@
-"""Alle Bildschirme: nichts springt beim Laden, und unter Last bleiben genug Datenbankverbindungen"""
+"""All screens: nothing jumps when loading, and enough database connections stay available under load"""
 
 import re
 
@@ -11,7 +11,7 @@ pytestmark = pytest.mark.django_db
 
 
 def test_no_persistent_connections_under_asgi():
-    """Unter ASGI hat jede Anfrage ihren eigenen Thread. Offen gehaltene Verbindungen häufen sich an, bis PostgreSQL ablehnt"""
+    """Under ASGI every request has its own thread. Connections kept open pile up until PostgreSQL rejects them"""
     source = open(config.__file__, encoding="utf-8").read()
     assert re.search(r'"CONN_MAX_AGE": 0,', source)
     assert settings.DATABASES["default"].get("CONN_MAX_AGE", 0) == 0
@@ -29,7 +29,7 @@ def test_touch_rules_exist():
 
 
 def test_template_form_has_repository_values_at_once(monkeypatch, rf):
-    """Schon gelesenes Repository: Werte stehen in der Seite. Noch nicht gelesen: kein Warten auf Git, die Werte kommen nach"""
+    """Repository already read: values are in the page. Not read yet: no waiting for Git, the values come later"""
     from types import SimpleNamespace
 
     from playbooks import views

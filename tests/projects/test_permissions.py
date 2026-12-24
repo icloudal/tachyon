@@ -22,7 +22,7 @@ def test_matrix(project, make_user, role, action):
 
 
 def test_non_member_cannot_anything(project, make_user):
-    u = make_user("fremd")
+    u = make_user("foreign")
     assert not any(can(u, project, a) for a in ACTIONS)
 
 
@@ -44,12 +44,12 @@ def test_unknown_action_raises(project):
 
 
 def test_get_project_or_404(project, make_user):
-    guest = make_user("gast")
+    guest = make_user("visitor")
     Membership.objects.create(project=project, user=guest, role=Role.GUEST)
     assert get_project_or_404(guest, "web", "view") == project
     with pytest.raises(PermissionDenied):
         get_project_or_404(guest, "web", "edit")
     with pytest.raises(Http404):
-        get_project_or_404(make_user("fremd"), "web", "view")
+        get_project_or_404(make_user("foreign"), "web", "view")
     with pytest.raises(Http404):
         get_project_or_404(guest, "gibtsnicht", "view")

@@ -35,7 +35,7 @@ class Migration(migrations.Migration):
                     models.CharField(
                         max_length=500,
                         validators=[repos.validators.validate_git_url],
-                        verbose_name="Git-Adresse",
+                        verbose_name="Git address",
                     ),
                 ),
                 (
@@ -49,7 +49,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "ssh_known_hosts",
-                    models.TextField(blank=True, verbose_name="SSH-Host-Schlüssel"),
+                    models.TextField(blank=True, verbose_name="SSH host keys"),
                 ),
                 ("updated_at", models.DateTimeField(auto_now=True)),
                 (
@@ -69,7 +69,7 @@ class Migration(migrations.Migration):
                         on_delete=django.db.models.deletion.PROTECT,
                         related_name="+",
                         to="credentials.credential",
-                        verbose_name="Zugangsdaten",
+                        verbose_name="Credentials",
                     ),
                 ),
                 (

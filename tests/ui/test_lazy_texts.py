@@ -1,4 +1,4 @@
-"""Texte, die beim Laden eines Moduls entstehen, müssen gettext_lazy nutzen. Sonst bleiben sie immer deutsch"""
+"""Texts that are created when a module is loaded must use gettext_lazy. Otherwise they always stay English"""
 
 import ast
 from pathlib import Path

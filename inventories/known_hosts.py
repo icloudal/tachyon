@@ -1,8 +1,7 @@
-"""Prüfung von known_hosts-Zeilen (Format laut sshd(8), Abschnitt SSH_KNOWN_HOSTS FILE FORMAT)
+"""Check of known_hosts lines (format according to sshd(8), section SSH_KNOWN_HOSTS FILE FORMAT)
 
-Häufiger Fehler: der öffentliche Benutzer-Schlüssel (id_ed25519.pub) wird eingefügt. Der beginnt mit dem Schlüsseltyp,
-eine known_hosts-Zeile dagegen mit Hostnamen oder IP
-"""
+Common mistake: the public user key (id_ed25519.pub) is pasted. It starts with the key type, a known_hosts line
+starts with host names or an IP"""
 
 import base64
 import binascii
@@ -43,17 +42,17 @@ def validate_known_hosts(text: str) -> None:
         if fields and fields[0] in KEY_TYPES:
             errors.append(
                 _(
-                    "Zeile %(n)s: das ist ein öffentlicher Benutzer-Schlüssel (z. B. aus id_ed25519.pub), kein "
-                    "Host-Key. Eine known_hosts-Zeile beginnt mit Hostname oder IP. Host-Key holen mit "
-                    "«ssh-keyscan -t ed25519 HOST» oder hier mit «SSH-Host-Keys scannen»"
+                    "Line %(n)s: this is a public user key (e.g. from id_ed25519.pub), not a host key. A "
+                    "known_hosts line starts with a host name or IP. Get the host key with “ssh-keyscan -t "
+                    "ed25519 HOST” or here with “Scan host keys”"
                 )
                 % {"n": n}
             )
         elif len(fields) < 3:
-            errors.append(_("Zeile %(n)s: erwartet «HOST SCHLÜSSELTYP SCHLÜSSEL»") % {"n": n})
+            errors.append(_("Line %(n)s: expected “HOST KEYTYPE KEY”") % {"n": n})
         elif fields[1] not in KEY_TYPES:
-            errors.append(_("Zeile %(n)s: unbekannter Schlüsseltyp %(type)s") % {"n": n, "type": fields[1][:40]})
+            errors.append(_("Line %(n)s: unknown key type %(type)s") % {"n": n, "type": fields[1][:40]})
         elif not _key_ok(fields[2]):
-            errors.append(_("Zeile %(n)s: Schlüssel ist kein gültiges Base64") % {"n": n})
+            errors.append(_("Line %(n)s: key is not valid Base64") % {"n": n})
     if errors:
         raise ValidationError(errors)

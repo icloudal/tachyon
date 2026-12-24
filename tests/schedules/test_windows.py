@@ -1,4 +1,4 @@
-"""Sperrzeiten und Wartungsfenster"""
+"""Blocked periods and maintenance windows"""
 
 from datetime import datetime, time
 
@@ -33,7 +33,7 @@ def window(project, **kw):  # noqa: F811
     return w
 
 
-# 2026-12-25 ist ein Freitag
+# 2026-12-25 is a Friday
 @pytest.mark.parametrize(
     ("when", "is_blocked"),
     [
@@ -51,10 +51,10 @@ def test_weekly_over_midnight(tpl, when, is_blocked):  # noqa: F811
 
 
 def test_message_names_first_free_moment(tpl):  # noqa: F811
-    window(tpl.project, name="Abend", start_time=time(18), end_time=time(0))
-    window(tpl.project, name="Wochenende", weekdays=[5, 6], start_time=time(0), end_time=time(0))
+    window(tpl.project, name="Evening", start_time=time(18), end_time=time(0))
+    window(tpl.project, name="Weekend", weekdays=[5, 6], start_time=time(0), end_time=time(0))
     text = windows.blocked(tpl.project_id, tpl.inventory, "run", at("2026-12-25T20:00"))
-    assert "Abend" in text and "28.12.2026 00:00" in text
+    assert "Evening" in text and "28.12.2026 00:00" in text
 
 
 def test_once_inventory_and_disabled(tpl):  # noqa: F811
@@ -67,7 +67,7 @@ def test_once_inventory_and_disabled(tpl):  # noqa: F811
     )  # fmt: skip
     now = at("2026-12-30T10:00")
     assert windows.blocked(tpl.project_id, tpl.inventory, "run", now)
-    assert windows.blocked(tpl.project_id, both, "run", now)  # Quelle eines kombinierten Inventories
+    assert windows.blocked(tpl.project_id, both, "run", now)  # Source of a combined inventory
     assert not windows.blocked(tpl.project_id, other, "run", now)
     assert not windows.blocked(tpl.project_id, tpl.inventory, "run", at("2027-01-02T08:00"))
     w.enabled = False
@@ -76,24 +76,24 @@ def test_once_inventory_and_disabled(tpl):  # noqa: F811
 
 
 def test_maintenance_allows_only_inside_and_block_wins(tpl):  # noqa: F811
-    window(tpl.project, name="Nacht", kind="maintenance", weekdays=[1], start_time=time(22), end_time=time(23))
+    window(tpl.project, name="Night", kind="maintenance", weekdays=[1], start_time=time(22), end_time=time(23))
     text = windows.blocked(tpl.project_id, tpl.inventory, "run", at("2026-12-25T10:00"))
-    assert "Nacht" in text and "29.12.2026 22:00" in text
+    assert "Night" in text and "29.12.2026 22:00" in text
     assert not windows.blocked(tpl.project_id, tpl.inventory, "run", at("2026-12-29T22:30"))
-    window(tpl.project, name="Stopp", weekdays=[1], start_time=time(22), end_time=time(22, 45))
+    window(tpl.project, name="Stop", weekdays=[1], start_time=time(22), end_time=time(22, 45))
     text = windows.blocked(tpl.project_id, tpl.inventory, "run", at("2026-12-29T22:30"))
-    assert "Stopp" in text and "22:45" in text
+    assert "Stop" in text and "22:45" in text
 
 
 @pytest.fixture
 def always(tpl):  # noqa: F811
-    return window(tpl.project, name="Immer", weekdays=list(range(7)), start_time=time(0), end_time=time(0))
+    return window(tpl.project, name="Always", weekdays=list(range(7)), start_time=time(0), end_time=time(0))
 
 
 def test_every_start_is_blocked(tpl, always):  # noqa: F811
-    with pytest.raises(ValidationError, match="Immer"):
+    with pytest.raises(ValidationError, match="Always"):
         service.start_run(tpl, "run", None, enqueue_fn=lambda r: None)
-    with pytest.raises(ValidationError, match="Immer"):
+    with pytest.raises(ValidationError, match="Always"):
         start_adhoc(tpl.project, tpl.inventory, {"module": "ping", "args": "", "pattern": "all"}, "run", None)
     assert not Run.objects.exists()
     service.start_run(tpl, "check", None, enqueue_fn=lambda r: None)
@@ -101,11 +101,11 @@ def test_every_start_is_blocked(tpl, always):  # noqa: F811
 
 def test_waiting_job_is_canceled_when_window_begins(tpl, monkeypatch):  # noqa: F811
     run = service.start_run(tpl, "run", None, enqueue_fn=lambda r: None)
-    window(tpl.project, name="Immer", weekdays=list(range(7)), start_time=time(0), end_time=time(0))
-    monkeypatch.setattr(tasks, "get_executor", lambda: pytest.fail("darf nicht starten"))
+    window(tpl.project, name="Always", weekdays=list(range(7)), start_time=time(0), end_time=time(0))
+    monkeypatch.setattr(tasks, "get_executor", lambda: pytest.fail("must not start"))
     assert tasks.execute_run(run.pk) == "canceled"
     run.refresh_from_db()
-    assert run.status == "canceled" and "Immer" in run.error
+    assert run.status == "canceled" and "Always" in run.error
 
 
 def test_only_owner_edits(client, tpl, make_user):  # noqa: F811
@@ -113,19 +113,19 @@ def test_only_owner_edits(client, tpl, make_user):  # noqa: F811
     Membership.objects.create(project=tpl.project, user=u, role=Role.MANAGER)
     url = reverse("schedules:window_create", args=["web"])
     data = {
-        "name": "Freitag", "kind": "block", "repeat": "weekly", "weekdays": ["4"], "start_time": "16:00",
+        "name": "Friday", "kind": "block", "repeat": "weekly", "weekdays": ["4"], "start_time": "16:00",
         "end_time": "00:00", "inventories": [tpl.inventory_id], "enabled": "on",
     }  # fmt: skip
     client.login(username="maint", password=PW)
     assert client.post(url, data).status_code == 403
-    assert "fenster/neu" not in client.get(reverse("schedules:list", args=["web"])).content.decode()
+    assert "windows/new" not in client.get(reverse("schedules:list", args=["web"])).content.decode()
     client.login(username="owner", password=PW)
     assert client.post(url, data).status_code == 302
     w = Window.objects.get()
     assert w.weekdays == [4] and list(w.inventories.all()) == [tpl.inventory] and w.created_by.username == "owner"
     html = client.get(reverse("schedules:list", args=["web"])).content.decode()
-    assert "Freitag" in html and "16:00–00:00" in html
-    assert "Freitag" in client.get(reverse("schedules:window_edit", args=["web", w.pk])).content.decode()
+    assert "Friday" in html and "16:00–00:00" in html
+    assert "Friday" in client.get(reverse("schedules:window_edit", args=["web", w.pk])).content.decode()
     client.post(reverse("schedules:window_delete", args=["web", w.pk]))
     assert not Window.objects.exists()
     assert {"window.create", "window.delete"} <= set(AuditEvent.objects.values_list("action", flat=True))
@@ -159,7 +159,7 @@ def test_foreign_inventory_rejected(client, tpl):  # noqa: F811
     from projects.models import Project
 
     p = Project.objects.create(name="B", slug="b")
-    inv = Inventory.objects.create(project=p, name="fremd", kind="static", fmt="ini", content="x\n")
+    inv = Inventory.objects.create(project=p, name="foreign", kind="static", fmt="ini", content="x\n")
     client.login(username="owner", password=PW)
     data = {
         "name": "A",

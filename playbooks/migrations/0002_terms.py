@@ -7,8 +7,8 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("credentials", "0002_begriffe"),
-        ("inventories", "0003_begriffe"),
+        ("credentials", "0002_terms"),
+        ("inventories", "0003_terms"),
         ("playbooks", "0001_initial"),
     ]
 
@@ -32,7 +32,7 @@ class Migration(migrations.Migration):
                 on_delete=django.db.models.deletion.PROTECT,
                 related_name="+",
                 to="credentials.credential",
-                verbose_name="SSH-Key für die Hosts",
+                verbose_name="SSH key for the hosts",
             ),
         ),
     ]

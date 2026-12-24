@@ -77,13 +77,13 @@ def repo_test(request, slug, pk):
         branches = ls_remote(repo)
         ok = repo.branch in branches
         msg = (
-            ngettext("Verbindung erfolgreich, %(n)s Branch", "Verbindung erfolgreich, %(n)s Branches", len(branches))
+            ngettext("Connection successful, %(n)s branch", "Connection successful, %(n)s branches", len(branches))
             % {"n": len(branches)}
             if ok
-            else _("Verbindung erfolgreich, aber Branch %(branch)s nicht gefunden") % {"branch": repo.branch}
+            else _("Connection successful, but branch %(branch)s not found") % {"branch": repo.branch}
         )
     except GitError as exc:
-        ok, msg = False, _("Verbindung fehlgeschlagen: %(error)s") % {"error": exc}
+        ok, msg = False, _("Connection failed: %(error)s") % {"error": exc}
     record("repository.test", actor=request.user, project=project, target=repo.name, data={"ok": ok}, request=request)
     repo.store_check(ok, msg)
     if request.headers.get("HX-Request"):
@@ -101,8 +101,8 @@ SECTION_VISIBLE = 6
 
 
 def _sections(a) -> list[dict]:
-    """Bereiche für die Übersicht: jeweils Titel, Symbol und Zeilen (text, sub, path, tone, n).
-    Lange Listen zeigen die ersten Einträge, der Rest klappt auf; Texte werden gekürzt statt umgebrochen"""
+    """Areas for the overview: title, icon and rows (text, sub, path, tone, n) each. Long lists show the first entries,
+    the rest unfolds; texts are shortened instead of wrapped"""
     from repos.browse import CFG_OVERRIDDEN
 
     files = {p for p, _s in a.files}
@@ -115,7 +115,7 @@ def _sections(a) -> list[dict]:
 
     def section(key, title, icon, rows, empty=""):
         for row in rows:
-            # Pfade: Ordner darf gekürzt werden, der Dateiname bleibt immer lesbar
+            # Paths: the folder may be shortened, the file name always stays readable
             text = row.get("text", "")
             if "/" in text and " " not in text:
                 row["dir"], row["base"] = text.rsplit("/", 1)[0] + "/", text.rsplit("/", 1)[1]
@@ -126,13 +126,13 @@ def _sections(a) -> list[dict]:
 
     req_rows, seen = [], set()
     for req in a.requirements:
-        for kind, names in ((_("Collection"), req["collections"]), (_("Rolle"), req["roles"])):
+        for kind, names in ((_("Collection"), req["collections"]), (_("Role"), req["roles"])):
             for name in names:
                 if (kind, name) not in seen:
                     seen.add((kind, name))
                     req_rows.append({"text": name, "sub": kind, "path": req["path"]})
-    search = [{"label": _("Rollen")}]
-    search += [{"text": t, "n": i + 1} for i, t in enumerate([_("neben dem Playbook (roles/)"), *a.roles_search])]
+    search = [{"label": _("Roles")}]
+    search += [{"text": t, "n": i + 1} for i, t in enumerate([_("next to the playbook (roles/)"), *a.roles_search])]
     search += [{"label": _("Collections")}]
     search += [{"text": t, "n": i + 1} for i, t in enumerate(a.collections_search)]
     cfg_rows = [
@@ -140,32 +140,32 @@ def _sections(a) -> list[dict]:
         for k, v in a.cfg.get("settings", [])
     ]
     return [
-        section("req", _("Abhängigkeiten"), "download", req_rows, _("keine requirements.yml")),
+        section("req", _("Dependencies"), "download", req_rows, _("no requirements.yml")),
         section(
             "roles",
-            _("Rollen im Repository"),
+            _("Roles in the repository"),
             "list",
             [{"text": r, "path": first_file(r)} for r in a.roles],
-            _("keine"),
+            _("none"),
         ),  # fmt: skip
         section(
             "cols",
-            _("Collections im Repository"),
+            _("Collections in the repository"),
             "server",
             [{"text": c["name"], "sub": c["path"]} for c in a.collections],
-            _("keine"),
+            _("none"),
         ),  # fmt: skip
-        section("inv", _("Inventories"), "server", [{"text": i, "path": i} for i in a.inventories], _("keine")),
-        section("vars", "group_vars / host_vars", "sliders", [{"text": d} for d in a.vars_dirs], _("keine")),
-        section("cfg", "ansible.cfg", "sliders", cfg_rows, _("keine ansible.cfg im Hauptordner")),
-        section("search", _("Suchpfade beim Job"), "search", search),
-        section("vault", _("Vault-Dateien"), "lock", [{"text": v, "path": v} for v in a.vault_files], _("keine")),
+        section("inv", _("Inventories"), "server", [{"text": i, "path": i} for i in a.inventories], _("none")),
+        section("vars", "group_vars / host_vars", "sliders", [{"text": d} for d in a.vars_dirs], _("none")),
+        section("cfg", "ansible.cfg", "sliders", cfg_rows, _("no ansible.cfg in the top folder")),
+        section("search", _("Search paths during the job"), "search", search),
+        section("vault", _("Vault files"), "lock", [{"text": v, "path": v} for v in a.vault_files], _("none")),
     ]
 
 
 def _line(request) -> int:
-    """Zeile, die in der Dateivorschau markiert wird; 0 ohne"""
-    value = request.GET.get("zeile", "")
+    """Line that is highlighted in the file preview; 0 without"""
+    value = request.GET.get("line", "")
     return int(value) if value.isascii() and value.isdigit() and len(value) < 8 else 0
 
 
@@ -177,14 +177,14 @@ def _snapshot_key(repo) -> str:
 
 
 def snapshot_cached(repo):
-    """Stand aus dem Zwischenspeicher oder None, ohne Git-Zugriff"""
+    """State from the cache or None, without Git access"""
     from django.core.cache import cache
 
     return cache.get(_snapshot_key(repo))
 
 
 def _snapshot(repo, refresh: bool):
-    """Stand des Branches, 5 Minuten zwischengespeichert (Knopf «Neu laden» holt ihn sofort)"""
+    """State of the branch, cached for 5 minutes (the button "Reload" fetches it right away)"""
     from django.core.cache import cache
 
     from repos.git import snapshot
@@ -207,12 +207,12 @@ def repo_browse(request, slug, pk):
     repo = get_object_or_404(Repository, pk=pk, project=project)
     error, analysis = "", None
     try:
-        snap = _snapshot(repo, refresh=request.GET.get("neu") == "1")
+        snap = _snapshot(repo, refresh=request.GET.get("reload") == "1")
         analysis = analyze(snap)
-        repo.store_check(True, _("Verbindung erfolgreich"))
+        repo.store_check(True, _("Connection successful"))
     except GitError as exc:
         error = str(exc)
-        repo.store_check(False, _("Verbindung fehlgeschlagen: %(error)s") % {"error": exc})
+        repo.store_check(False, _("Connection failed: %(error)s") % {"error": exc})
     return render(
         request,
         "repos/browse.html",
@@ -221,7 +221,7 @@ def repo_browse(request, slug, pk):
             "repo": repo,
             "a": analysis,
             "error": error,
-            "file": request.GET.get("datei", "") or (_readme(analysis) if analysis else ""),
+            "file": request.GET.get("file", "") or (_readme(analysis) if analysis else ""),
             "line": _line(request),
             "lint": lint.grouped(repo),
             "lint_run": project.runs.filter(pk=(repo.lint_result or {}).get("run") or 0).first(),
@@ -231,7 +231,7 @@ def repo_browse(request, slug, pk):
             "a_roles": set(analysis.roles) if analysis else set(),
             "a_vault": set(analysis.vault_files) if analysis else set(),
             "a_inventories": set(analysis.inventories) if analysis else set(),
-            # Ordner mit Playbooks aufgeklappt, damit man sie sofort sieht
+            # Folders with playbooks unfolded, so that they are visible right away
             "open_dirs": {
                 "/".join(pb["path"].split("/")[:i])
                 for pb in (analysis.playbooks if analysis else [])
@@ -242,7 +242,7 @@ def repo_browse(request, slug, pk):
 
 
 def _readme(analysis) -> str:
-    """README im Hauptordner, damit die Vorschau nicht leer beginnt"""
+    """README in the main folder, so that the preview does not start empty"""
     names = [path for path, *_rest in analysis.files if "/" not in path and path.lower().startswith("readme")]
     return min(names, key=lambda n: (not n.lower().endswith(".md"), len(n), n), default="")
 
@@ -254,7 +254,7 @@ def repo_file(request, slug, pk):
 
     project = get_project_or_404(request.user, slug, "run")
     repo = get_object_or_404(Repository, pk=pk, project=project)
-    path = request.GET.get("pfad", "")
+    path = request.GET.get("path", "")
     try:
         snap = _snapshot(repo, refresh=False)
     except GitError as exc:

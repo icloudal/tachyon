@@ -28,7 +28,7 @@ def setup(project, make_user):
 
 def data(repo, inv, **kw):
     d = {
-        "name": "Zertifikate",
+        "name": "Certificates",
         "description": "",
         "repository": repo.pk,
         "playbook": "site.yml",
@@ -135,10 +135,10 @@ def test_runner_cannot_edit_but_sees(client, project, setup, make_user):
 @pytest.mark.parametrize(
     "ev,key",
     [
-        ("db_password: geheim123", "db_password"),
+        ("db_password: secret123", "db_password"),
         ("ansible_become_password: x", "ansible_become_password"),
         ("api:\n  token: abc123", "api.token"),
-        ("dienste:\n  - name: a\n    client_secret: s3cr3t", "dienste[0].client_secret"),
+        ("services:\n  - name: a\n    client_secret: s3cr3t", "services[0].client_secret"),
         ("aws_secret_access_key: AKIAxyz", "aws_secret_access_key"),
         ("github_api_key: ghp_xyz", "github_api_key"),
     ],

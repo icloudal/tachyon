@@ -1,4 +1,4 @@
-// Steht jeder Spaltentitel auf derselben Linie wie der Inhalt darunter (links, rechts oder Mitte)?
+// Is every column title on the same line as the content below it (left, right or center)?
 () => {
   const painted = (n) => { const c = getComputedStyle(n); return c.borderLeftWidth !== "0px" || !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(c.backgroundColor); };
   const box = (el, onlyText) => {
@@ -23,7 +23,7 @@
       if (!cells.length) { return; }
       const near = (a, b, d) => Math.abs(a - b) <= d;
       const ok = cells.every((c) => near(c.l, title.l, 3)) || cells.every((c) => near(c.r, title.r, 3)) || cells.every((c) => near((c.l + c.r) / 2, (title.l + title.r) / 2, 4));
-      if (!ok) { out.push(`Titel «${text}» steht nicht über dem Inhalt (Titel ${Math.round(title.l)}–${Math.round(title.r)}, Inhalt ${Math.round(cells[0].l)}–${Math.round(cells[0].r)})`); }
+      if (!ok) { out.push(`title "${text}" is not above the content (title ${Math.round(title.l)}–${Math.round(title.r)}, content ${Math.round(cells[0].l)}–${Math.round(cells[0].r)})`); }
     });
   });
   return out;

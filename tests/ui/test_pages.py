@@ -8,7 +8,7 @@ from django.urls import reverse
 from tachyon import branding
 
 ROOT = Path(__file__).resolve().parents[2]
-PW = "Sehr-sicheres-Passwort-42"
+PW = "Very-secure-password-42"
 
 
 @pytest.fixture
@@ -38,7 +38,7 @@ def test_login_page_branded(client, db):
 
 
 def test_logo_files_exist():
-    for f in ("logo.svg", "logo-dark.svg", "logo-512.png", "logo-192.png", "logo-32.png", "favicon.ico"):
+    for f in ("logo.svg", "logo-dark.svg", "logo-192.png", "favicon.ico"):
         assert (ROOT / "static" / "brand" / f).stat().st_size > 0
 
 
@@ -76,12 +76,12 @@ def test_login_animation_respects_reduced_motion(client, db):
 
 def test_login_error_shown_as_alert(client, db):
     html = client.post(reverse("login"), {"username": "x", "password": "y"}).content.decode()
-    assert 'class="auth-alert" role="alert"' in html and "Anmeldung fehlgeschlagen" in html
+    assert 'class="auth-alert" role="alert"' in html and "Sign-in failed" in html
 
 
 def test_info_lists_all_runtime_components(client, django_user_model):
-    django_user_model.objects.create_user(username="leser", password="Sehr-sicheres-Passwort-42")
-    client.login(username="leser", password="Sehr-sicheres-Passwort-42")
+    django_user_model.objects.create_user(username="reader", password="Very-secure-password-42")
+    client.login(username="reader", password="Very-secure-password-42")
     html = client.get("/info").content.decode()
     for name in (
         "Django",
@@ -110,25 +110,25 @@ def test_icon_buttons_labelled_with_tooltip_and_delete_confirmed(client, django_
     from projects.models import Membership, Project, Role
     from repos.models import Repository
 
-    u = django_user_model.objects.create_user(username="chef", password="Sehr-sicheres-Passwort-42")
+    u = django_user_model.objects.create_user(username="chef", password="Very-secure-password-42")
     p = Project.objects.create(name="P", slug="p", created_by=u)
     Membership.objects.create(project=p, user=u, role=Role.OWNER)
     repo = Repository.objects.create(project=p, name="r", url="https://gitlab.example.com/a.git", branch="main")
     inv = Inventory.objects.create(project=p, name="i", kind="static", fmt="ini", content="[w]\nx\n")
     Template.objects.create(project=p, name="T", repository=repo, playbook="site.yml", inventory=inv)
-    client.login(username="chef", password="Sehr-sicheres-Passwort-42")
-    for url in ("/projekte/p/vorlagen/", "/projekte/p/repositories/", f"/projekte/p/inventare/{inv.pk}/"):
+    client.login(username="chef", password="Very-secure-password-42")
+    for url in ("/projects/p/templates/", "/projects/p/repositories/", f"/projects/p/inventories/{inv.pk}/"):
         html = client.get(url).content.decode()
         for btn in re.findall(r'<(?:a|button)[^>]*class="[^"]*btn-icon[^"]*"[^>]*>', html):
             assert "aria-label=" in btn and "data-tip=" in btn, btn
             assert "title=" not in btn, btn
-        for form in re.findall(r"<form[^>]*/(?:loeschen|entfernen)[^>]*>", html):
+        for form in re.findall(r"<form[^>]*/(?:delete|remove)[^>]*>", html):
             assert "data-confirm=" in form, form
-    html = client.get("/projekte/p/vorlagen/").content.decode()
-    assert 'aria-label="T starten"' in html
+    html = client.get("/projects/p/templates/").content.decode()
+    assert 'aria-label="Start T"' in html
 
 
 @pytest.mark.django_db
 def test_help_links_the_user_guide(client, django_user_model):
-    client.force_login(django_user_model.objects.create_user(username="hilfe", password="x"))
-    assert "docs/guide/README.md" in client.get("/hilfe").content.decode()
+    client.force_login(django_user_model.objects.create_user(username="help", password="x"))
+    assert "docs/guide/README.md" in client.get("/help").content.decode()

@@ -1,4 +1,4 @@
-"""Jobs starten, gemeinsam für Oberfläche (später) und REST-API"""
+"""Start jobs, shared by the web interface and the REST API"""
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -18,7 +18,7 @@ def enqueue(run: Run) -> None:
 
 
 def check_startable(template) -> None:
-    """Klartext-Secrets in extra_vars oder im Environment und ungültige Umgebungsvariablen verhindern den Start"""
+    """Plain text secrets in extra_vars or in the environment and invalid environment variables prevent the start"""
     validate_extra_vars(template.extra_vars)
     if template.environment:
         validate_variables(template.environment.variables)
@@ -38,7 +38,7 @@ def start_run(
     enqueue_fn=None,
     full: bool = False,
 ) -> Run:
-    """Legt den Job an und reiht ihn ein. answers: Werte aus Start-Formular, API oder (bei Rerun) vom alten Job"""
+    """Creates the job and queues it. answers: values from the start form, the API or (for a rerun) from the old job"""
     from playbooks.survey import resolve
 
     if mode not in Run.Mode.values:
@@ -61,13 +61,13 @@ def start_run(
         if check is None:
             raise ValidationError(
                 _(
-                    "Apply ist gesperrt: zuerst im Check-Mode starten, mit denselben Werten (Inventory, Limit, Tags, "
-                    "Variablen). Ein erfolgreicher Check-Mode-Lauf seit der letzten Änderung und in den letzten "
-                    "%(h)s Stunden gibt Apply frei"
+                    "Apply is locked: first run in check mode with the same values (inventory, limit, tags, "
+                    "variables). A successful check-mode run since the last change and within the last %(h)s "
+                    "hours unlocks apply"
                 )
                 % {"h": template.require_check_hours}
             )
-        # Apply läuft nur auf dem geprüften Commit und nur, solange das Template unverändert ist
+        # Apply only runs on the checked commit and only as long as the template is unchanged
         launch.options = {**launch.options, "check_run": check.pk, "check_commit": check.commit}
     if launch.environment is not None and launch.environment != template.environment:
         validate_variables(launch.environment.variables)
@@ -116,7 +116,7 @@ def start_run(
 
 
 def answers_of(run: Run) -> dict:
-    """Werte eines alten Jobs für einen Rerun mit denselben Einstellungen"""
+    """Values of an old job for a rerun with the same settings"""
     if not run.launched:
         return {"limit": run.limit}
     opts = run.options or {}

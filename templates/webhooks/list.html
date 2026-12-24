@@ -3,28 +3,28 @@
 {% block content %}
 <div class="page-head">
   <div class="page-title"><a class="crumb" href="{% url 'projects:detail' project.slug %}">{{ project.name }}</a><span class="sep">›</span><h1>{% translate "Webhooks" %}</h1></div>
-  <a class="btn btn-primary" href="{% url 'webhooks:create' project.slug %}">{% icon "plus" %}{% translate "Neuer Webhook" %}</a>
+  <a class="btn btn-primary" href="{% url 'webhooks:create' project.slug %}">{% icon "plus" %}{% translate "New webhook" %}</a>
 </div>
 <section class="card">
   {% if hooks %}
   <table class="table">
-    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Quelle" %}</th><th>{% translate "Startet" %}</th><th>{% translate "Branch" %}</th><th>{% translate "Letzter Aufruf" %}</th><th class="c">{% translate "Aktion" %}</th></tr></thead>
+    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Source" %}</th><th>{% translate "Starts" %}</th><th>{% translate "Branch" %}</th><th>{% translate "Last call" %}</th><th class="c">{% translate "Action" %}</th></tr></thead>
     <tbody>{% for w in hooks %}{% with last=w.deliveries.all|first %}<tr class="{% if not w.enabled %}muted{% endif %}">
-      <td data-sort="{{ w.name }}"><a class="row-link" href="{% url 'webhooks:edit' project.slug w.pk %}"><b>{{ w.name }}</b></a>{% if not w.enabled %} <span class="pill">{% translate "aus" %}</span>{% endif %}<div class="mono muted small-url">{{ base }}{{ w.url_path }}</div></td>
+      <td data-sort="{{ w.name }}"><a class="row-link" href="{% url 'webhooks:edit' project.slug w.pk %}"><b>{{ w.name }}</b></a>{% if not w.enabled %} <span class="pill">{% translate "off" %}</span>{% endif %}<div class="mono muted small-url">{{ base }}{{ w.url_path }}</div></td>
       <td>{{ w.get_kind_display }}</td>
       <td>{{ w.target_name }}{% if not w.workflow_id %} · {{ w.get_mode_display }}{% endif %}</td>
       <td class="mono">{{ w.branch|default:"*" }}</td>
       <td data-sort="{{ last.received_at|date:"U" }}">{% if last %}{% status_icon last.result last.get_result_display %} <span class="muted">{{ last.received_at|date:"d.m.Y H:i" }}</span>{% if last.run_id %} <a href="{% url 'runs:detail' project.slug last.run_id %}">#{{ last.run_id }}</a>{% endif %}{% if last.detail %}<div class="muted small-url">{{ last.detail }}</div>{% endif %}{% else %}–{% endif %}</td>
       <td class="c"><div class="row-actions">
-        <button type="button" class="btn btn-small btn-icon" data-copy="{{ base }}{{ w.url_path }}" data-tip="{% translate "URL kopieren" %}" aria-label="{% translate "URL kopieren" %}">{% icon "copy" %}</button>
-        <a class="btn btn-small btn-icon" href="{% url 'webhooks:edit' project.slug w.pk %}" data-tip="{% translate "Bearbeiten" %}" aria-label="{% translate "Bearbeiten" %}">{% icon "edit" %}</a>
-        <form method="post" action="{% url 'webhooks:rotate' project.slug w.pk %}" data-confirm="{% translate "Neues Secret erzeugen? Das alte gilt sofort nicht mehr" %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-icon" data-tip="{% translate "Neues Secret" %}" aria-label="{% translate "Neues Secret" %}">{% icon "key" %}</button></form>
-        <form method="post" action="{% url 'webhooks:delete' project.slug w.pk %}" data-confirm="{% translate "Webhook löschen?" %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" data-tip="{% translate "Löschen" %}" aria-label="{% translate "Löschen" %}">{% icon "trash" %}</button></form>
+        <button type="button" class="btn btn-small btn-icon" data-copy="{{ base }}{{ w.url_path }}" data-tip="{% translate "Copy URL" %}" aria-label="{% translate "Copy URL" %}">{% icon "copy" %}</button>
+        <a class="btn btn-small btn-icon" href="{% url 'webhooks:edit' project.slug w.pk %}" data-tip="{% translate "Edit" %}" aria-label="{% translate "Edit" %}">{% icon "edit" %}</a>
+        <form method="post" action="{% url 'webhooks:rotate' project.slug w.pk %}" data-confirm="{% translate "Create a new secret? The old one stops working immediately" %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-icon" data-tip="{% translate "New secret" %}" aria-label="{% translate "New secret" %}">{% icon "key" %}</button></form>
+        <form method="post" action="{% url 'webhooks:delete' project.slug w.pk %}" data-confirm="{% translate "Delete webhook?" %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" data-tip="{% translate "Delete" %}" aria-label="{% translate "Delete" %}">{% icon "trash" %}</button></form>
       </div></td>
     </tr>{% endwith %}{% endfor %}</tbody>
   </table>
   {% else %}
-  {% url 'webhooks:create' project.slug as empty_url %}{% include "ui/_empty.html" with icon="plug" title=_("Noch keine Webhooks") text=_("Ein Push in GitLab oder Azure DevOps startet dann ein Job-Template oder einen Workflow") url=empty_url label=_("Neuer Webhook") only %}
+  {% url 'webhooks:create' project.slug as empty_url %}{% include "ui/_empty.html" with icon="plug" title=_("No webhooks yet") text=_("A push in GitLab or Azure DevOps then starts a job template or a workflow") url=empty_url label=_("New webhook") only %}
   {% endif %}
 </section>
 {% endblock %}

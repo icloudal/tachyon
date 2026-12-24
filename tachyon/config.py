@@ -1,7 +1,6 @@
-"""Einstellungen aus Umgebungsvariablen
+"""Settings from environment variables
 
-Ohne TACHYON_ENV gilt «prod»: ein vergessener Wert macht die App nie unsicher, sondern verhindert den Start
-"""
+Without TACHYON_ENV, "prod" applies: a forgotten value never makes the app insecure but prevents the start"""
 
 import os
 from collections.abc import Mapping
@@ -52,7 +51,7 @@ def _mfa_required(env: Mapping[str, str], mode: str) -> bool:
 
 
 def _webauthn(env: Mapping[str, str], mode: str, csrf_origins: list[str]) -> tuple[str, list[str]]:
-    """Relying Party für Security-Keys: nie aus dem Host-Header, immer aus der Konfiguration"""
+    """Relying party for security keys: never from the Host header, always from the configuration"""
     defaults = {"dev": ["http://localhost:8000"], "test": ["http://testserver"]}
     origins = _csv(env.get("TACHYON_WEBAUTHN_ORIGINS", "")) or csrf_origins or defaults.get(mode, [])
     if not origins:
@@ -97,7 +96,7 @@ NOTIFY_HOSTS_DEFAULT = "logic.azure.com,api.powerplatform.com,hooks.slack.com"
 
 
 def _smtp(env: Mapping[str, str], mode: str) -> dict:
-    """E-Mail-Versand für Benachrichtigungen. Ohne TACHYON_SMTP_HOST sind E-Mail-Kanäle deaktiviert"""
+    """Sending emails for notifications. Without TACHYON_SMTP_HOST email channels are disabled"""
     security = env.get("TACHYON_SMTP_SECURITY", "starttls").strip().lower() or "starttls"
     if security not in SMTP_SECURITY:
         raise ImproperlyConfigured(f"TACHYON_SMTP_SECURITY must be one of {', '.join(SMTP_SECURITY)}")
@@ -120,7 +119,7 @@ def _smtp(env: Mapping[str, str], mode: str) -> dict:
 
 
 def _oidc(env: Mapping[str, str], mode: str) -> dict | None:
-    """Anmeldung über einen OpenID-Connect-Anbieter (Entra ID, Keycloak, GitLab). Ohne Issuer ausgeschaltet"""
+    """Sign-in through an OpenID Connect provider (Entra ID, Keycloak, GitLab). Switched off without an issuer"""
     issuer = env.get("TACHYON_OIDC_ISSUER", "").strip().rstrip("/")
     if not issuer:
         return None
@@ -141,7 +140,8 @@ def _oidc(env: Mapping[str, str], mode: str) -> dict | None:
         "scopes": " ".join(scopes),
         "name": env.get("TACHYON_OIDC_NAME", "").strip() or "SSO",
         "username_claim": env.get("TACHYON_OIDC_USERNAME_CLAIM", "").strip() or "preferred_username",
-        # Gruppen für den Abgleich der Teams (Entra ID: Objekt-IDs, Keycloak: Namen mit Mapper «Group Membership»)
+        # Groups for synchronizing the teams (Entra ID: object IDs, Keycloak: names with the mapper "Group
+        # Membership")
         "groups_claim": env.get("TACHYON_OIDC_GROUPS_CLAIM", "").strip() or "groups",
         "create_users": _flag(env, "TACHYON_OIDC_CREATE_USERS", False),
         "allowed_domains": [d.lower().lstrip("@") for d in _csv(env.get("TACHYON_OIDC_ALLOWED_DOMAINS", ""))],
@@ -149,14 +149,14 @@ def _oidc(env: Mapping[str, str], mode: str) -> dict | None:
 
 
 LDAP_TYPES = {
-    # Active Directory: verschachtelte Gruppen über LDAP_MATCHING_RULE_IN_CHAIN, stabile ID objectGUID
+    # Active Directory: nested groups through LDAP_MATCHING_RULE_IN_CHAIN, stable ID objectGUID
     "ad": {
         "filter": "(&(objectClass=user)(sAMAccountName={username}))",
         "username": "sAMAccountName",
         "id": "objectGUID",
         "group_rule": "memberOf:1.2.840.113556.1.4.1941:",
     },
-    # OpenLDAP, 389 DS, FreeIPA (memberOf-Overlay nötig für die Gruppe)
+    # OpenLDAP, 389 DS, FreeIPA (memberOf overlay needed for the group)
     "generic": {
         "filter": "(&(objectClass=person)(uid={username}))",
         "username": "uid",
@@ -167,7 +167,7 @@ LDAP_TYPES = {
 
 
 def _ldap(env: Mapping[str, str], mode: str) -> dict | None:
-    """Anmeldung gegen LDAP oder Active Directory, danach wie lokal mit Tachyon-MFA. Ohne URL ausgeschaltet"""
+    """Sign-in against LDAP or Active Directory, then with Tachyon MFA as locally. Switched off without a URL"""
     url = env.get("TACHYON_LDAP_URL", "").strip()
     if not url:
         return None
@@ -224,7 +224,7 @@ CACHE_HOURS_MAX = 720
 
 
 def _backup_time(env: Mapping[str, str]) -> str:
-    """Uhrzeit des täglichen Backups, HH:MM in der Zeitzone von Tachyon"""
+    """Time of the daily backup, HH:MM in the time zone of Tachyon"""
     import re
 
     raw = (env.get("TACHYON_BACKUP_TIME") or "02:17").strip()
@@ -238,7 +238,7 @@ KEEP_DAYS_MAX = 3650
 
 
 def _keep_days(env: Mapping[str, str], name: str) -> int:
-    """Aufbewahrung in Tagen; 0 = nie löschen (Standard)"""
+    """Retention in days; 0 = never delete (default)"""
     raw = (env.get(name) or "0").strip()
     try:
         days = int(raw)
@@ -250,7 +250,7 @@ def _keep_days(env: Mapping[str, str], name: str) -> int:
 
 
 def _cache_hours(env: Mapping[str, str]) -> int:
-    """Wie lange installierte Collections und Rollen wiederverwendet werden; 0 = jedes Mal neu installieren"""
+    """How long installed collections and roles are reused; 0 = install again every time"""
     raw = (env.get("TACHYON_REQUIREMENTS_CACHE_HOURS") or "24").strip()
     try:
         hours = int(raw)
@@ -262,11 +262,11 @@ def _cache_hours(env: Mapping[str, str]) -> int:
 
 
 def _state_dir(env: Mapping[str, str], name: str, kind: str, mode: str) -> str:
-    """Außerhalb des Code-Ordners, damit ein Update (rsync --delete) nichts löscht"""
+    """Outside the code folder, so that an update (rsync --delete) deletes nothing"""
     if env.get(name):
         return env[name]
     if mode == "prod":
-        # In Kubernetes gehen Logs nach stdout (rotiert der Cluster), Backups auf ein eigenes Volume
+        # In Kubernetes logs go to stdout (rotated by the cluster), backups to their own volume
         return "/var/lib/tachyon/backups" if kind == "backups" else ""
     if mode == "dev":
         base = env.get("XDG_STATE_HOME") or os.path.join(os.path.expanduser("~"), ".local", "state")
@@ -275,10 +275,10 @@ def _state_dir(env: Mapping[str, str], name: str, kind: str, mode: str) -> str:
 
 
 def _db_pool(env: Mapping[str, str]) -> dict:
-    """Höchstzahl Verbindungen pro Webprozess. Bei Andrang wartet eine Anfrage kurz, statt dass PostgreSQL ablehnt
+    """Maximum number of connections per web process. Under load a request waits briefly instead of PostgreSQL
+    rejecting it
 
-    Den Wert setzt nur der Webserver (tachyon/asgi.py). Celery hat pro Prozess genau eine Verbindung
-    """
+    Only the web server sets the value (tachyon/asgi.py). Celery has exactly one connection per process"""
     raw = env.get("TACHYON_DB_POOL", "0").strip() or "0"
     if not raw.isdigit() or int(raw) > 100:
         raise ImproperlyConfigured("TACHYON_DB_POOL must be a number from 0 (off) to 100")
@@ -310,9 +310,9 @@ def load(env: Mapping[str, str]) -> dict:
         "TACHYON_ENV": mode,
         "TACHYON_MFA_REQUIRED": _mfa_required(env, mode),
         **dict(zip(("TACHYON_WEBAUTHN_RP_ID", "TACHYON_WEBAUTHN_ORIGINS"), _webauthn(env, mode, origins), strict=True)),
-        # Netze der Reverse-Proxys (z. B. Pod-Netz von k3s 10.42.0.0/16), nur dann zählt X-Forwarded-For
+        # Networks of the reverse proxies (e.g. pod network of k3s 10.42.0.0/16), only then X-Forwarded-For counts
         "TACHYON_TRUSTED_PROXIES": _csv(env.get("TACHYON_TRUSTED_PROXIES", "")),
-        # Wenn gesetzt: nur diese Git-Hosts sind erlaubt (z. B. gitlab.firma.ch,dev.azure.com)
+        # If set: only these Git hosts are allowed (e.g. gitlab.example.com,dev.azure.com)
         "TACHYON_GIT_ALLOWED_HOSTS": _csv(env.get("TACHYON_GIT_ALLOWED_HOSTS", "")),
         "TACHYON_REDIS_URL": require_env(env, "TACHYON_REDIS_URL") if prod else env.get("TACHYON_REDIS_URL", ""),
         "TACHYON_EXECUTOR": _executor(env.get("TACHYON_EXECUTOR", "kubernetes" if prod else "local"), prod),
@@ -323,31 +323,32 @@ def load(env: Mapping[str, str]) -> dict:
         "TACHYON_ENCRYPTION_KEYS": _keys(require_env(env, "TACHYON_ENCRYPTION_KEYS")),
         "TACHYON_BACKUP_DIR": _state_dir(env, "TACHYON_BACKUP_DIR", "backups", mode),
         "TACHYON_BACKUP_KEEP": _backup_keep(env),
-        # Tägliches Backup ein oder aus, auch in der Oberfläche einstellbar
+        # Daily backup on or off, can also be set in the web interface
         "TACHYON_BEAT_BACKUP": _flag(env, "TACHYON_BEAT_BACKUP", True),
-        # In Kubernetes erstellt es der CronJob: der Worker hat das Backup-Volume nicht und hält sich dann heraus
+        # In Kubernetes the CronJob creates it: the worker does not have the backup volume and then stays out of it
         "TACHYON_BACKUP_CRONJOB": _flag(env, "TACHYON_BACKUP_CRONJOB", False),
         "TACHYON_BACKUP_TIME": _backup_time(env),
-        # Für Links in Benachrichtigungen, z. B. https://tachyon.firma.ch (Standard: erster vertrauter Origin)
+        # For links in notifications, e.g. https://tachyon.example.com (default: first trusted origin)
         "TACHYON_BASE_URL": (env.get("TACHYON_BASE_URL", "").strip() or (origins[0] if origins else "")).rstrip("/"),
-        # Erlaubte Ziele für Webhook-Benachrichtigungen (Domain und Subdomains), schützt vor Anfragen ins interne Netz
+        # Allowed targets for webhook notifications (domain and subdomains), protects against requests into the
+        # internal network
         "TACHYON_NOTIFY_ALLOWED_HOSTS": _csv(env.get("TACHYON_NOTIFY_ALLOWED_HOSTS", "") or NOTIFY_HOSTS_DEFAULT),
         **_smtp(env, mode),
         "TACHYON_OIDC": _oidc(env, mode),
         "TACHYON_LDAP": _ldap(env, mode),
-        # Erlaubte Module für Ad-hoc-Befehle
+        # Allowed modules for ad hoc commands
         "TACHYON_ADHOC_MODULES": _csv(env.get("TACHYON_ADHOC_MODULES", ADHOC_MODULES_DEFAULT)),
-        # Eigene CA für Vault/OpenBao (PEM), leer = System-CAs
+        # Own CA for Vault/OpenBao (PEM), empty = system CAs
         "TACHYON_SECRET_STORE_CA_FILE": env.get("TACHYON_SECRET_STORE_CA_FILE", "").strip(),
         "TACHYON_LOG_DIR": _state_dir(env, "TACHYON_LOG_DIR", "logs", mode),
-        # Cache für requirements.yml: lokal ein Ordner, in Kubernetes ein PVC im Job-Namespace (leer = aus)
+        # Cache for requirements.yml: a folder locally, a PVC in the job namespace in Kubernetes (empty = off)
         "TACHYON_REQUIREMENTS_CACHE_DIR": _state_dir(env, "TACHYON_REQUIREMENTS_CACHE_DIR", "requirements-cache", mode),
         "TACHYON_RUNNER_CACHE_CLAIM": env.get("TACHYON_RUNNER_CACHE_CLAIM", "").strip(),
         "TACHYON_REQUIREMENTS_CACHE_HOURS": _cache_hours(env),
-        # Aufbewahrung in Tagen, 0 = nie löschen
+        # Retention in days, 0 = never delete
         "TACHYON_OUTPUT_KEEP_DAYS": _keep_days(env, "TACHYON_OUTPUT_KEEP_DAYS"),
         "TACHYON_JOB_KEEP_DAYS": _keep_days(env, "TACHYON_JOB_KEEP_DAYS"),
-        # Bearer-Token für /metrics (Prometheus); leer = Endpunkt aus
+        # Bearer token for /metrics (Prometheus); empty = endpoint off
         "TACHYON_METRICS_TOKEN": _metrics_token(env),
         "DATABASES": {
             "default": {
@@ -357,7 +358,7 @@ def load(env: Mapping[str, str]) -> dict:
                 "PASSWORD": require_env(env, "DB_PASSWORD"),
                 "HOST": require_env(env, "DB_HOST"),
                 "PORT": env.get("DB_PORT", "5432"),
-                # ASGI: jede Anfrage hat ihren eigenen Thread, eine offen gehaltene Verbindung würde nie wieder benutzt
+                # ASGI: every request has its own thread, a connection kept open would never be used again
                 "CONN_MAX_AGE": 0,
                 "OPTIONS": {"sslmode": env.get("DB_SSLMODE", "prefer"), **_db_pool(env)},
             }
@@ -381,12 +382,12 @@ def load(env: Mapping[str, str]) -> dict:
         "SECURE_HSTS_SECONDS": 31536000 if prod else 0,
         "SECURE_HSTS_INCLUDE_SUBDOMAINS": prod,
         "SECURE_HSTS_PRELOAD": False,
-        # Preload entscheidet der Domain-Inhaber bewusst (kaum rückgängig zu machen)
+        # The domain owner decides on preload deliberately (hard to undo)
         "SILENCED_SYSTEM_CHECKS": ["security.W021"],
         "SECURE_PROXY_SSL_HEADER": ("HTTP_X_FORWARDED_PROTO", "https") if prod else None,
     }
     if s["TACHYON_REDIS_URL"]:
-        # Gemeinsamer Cache für alle Prozesse (u. a. Sperre nach Fehlanmeldungen)
+        # Shared cache for all processes (among other things lockout after failed sign-ins)
         s["CACHES"] = {
             "default": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": s["TACHYON_REDIS_URL"]}
         }

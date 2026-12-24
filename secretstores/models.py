@@ -15,20 +15,20 @@ def validate_address(value: str, kind: str) -> str:
     parts = urlsplit(url)
     local = settings.TACHYON_ENV != "prod" and parts.hostname in ("localhost", "127.0.0.1")
     if parts.scheme != "https" and not local:
-        raise ValidationError(_("Die Adresse muss mit https:// beginnen"))
+        raise ValidationError(_("The address must start with https://"))
     if not parts.hostname or parts.username or parts.password or parts.query or parts.fragment:
-        raise ValidationError(_("Ungültige Adresse"))
+        raise ValidationError(_("Invalid address"))
     if kind == SecretStore.Kind.AZURE:
         if not parts.hostname.endswith(".vault.azure.net"):
-            raise ValidationError(_("Azure Key Vault: Adresse wie https://NAME.vault.azure.net"))
+            raise ValidationError(_("Azure Key Vault: address like https://NAME.vault.azure.net"))
         if parts.path not in ("", "/"):
-            raise ValidationError(_("Ungültige Adresse"))
+            raise ValidationError(_("Invalid address"))
     return url
 
 
 class SecretStore(models.Model):
-    """Externer Tresor, aus dem Credentials beim Start eines Jobs gelesen werden. Nur die Administration legt sie an
-    und gibt sie einzelnen Projekten frei; die Rechte im Tresor (Policy) sollten genau zu diesen Projekten passen"""
+    """External vault from which credentials are read when a job starts. Only the administration creates it and
+    releases it for individual projects; the permissions in the vault (policy) should match exactly these projects"""
 
     class Kind(models.TextChoices):
         VAULT = "vault", _("HashiCorp Vault / OpenBao (KV v2)")
@@ -37,27 +37,29 @@ class SecretStore(models.Model):
     class Auth(models.TextChoices):
         TOKEN = "token", _("Token")
         APPROLE = "approle", _("AppRole")
-        CLIENT_SECRET = "client_secret", _("Service Principal (Client-Secret)")
+        CLIENT_SECRET = "client_secret", _("Service principal (client secret)")
 
     uid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     name = models.CharField(_("Name"), max_length=100, unique=True)
-    kind = models.CharField(_("Art"), max_length=10, choices=Kind.choices, default=Kind.VAULT)
+    kind = models.CharField(_("Type"), max_length=10, choices=Kind.choices, default=Kind.VAULT)
     address = models.CharField(
-        _("Adresse"), max_length=300, help_text=_("z. B. https://vault.firma.ch:8200 oder https://NAME.vault.azure.net")
+        _("Address"),
+        max_length=300,
+        help_text=_("e.g. https://vault.example.com:8200 or https://NAME.vault.azure.net"),
     )
-    auth = models.CharField(_("Anmeldung"), max_length=20, choices=Auth.choices, default=Auth.APPROLE)
-    mount = models.CharField(_("KV-Mount"), max_length=100, blank=True, default="secret")
+    auth = models.CharField(_("Authentication"), max_length=20, choices=Auth.choices, default=Auth.APPROLE)
+    mount = models.CharField(_("KV mount"), max_length=100, blank=True, default="secret")
     namespace = models.CharField(
-        _("Namespace"), max_length=200, blank=True, help_text=_("Nur Vault Enterprise / OpenBao")
+        _("Namespace"), max_length=200, blank=True, help_text=_("Vault Enterprise / OpenBao only")
     )
     # AppRole: role_id. Azure: Tenant-ID und Client-ID
-    role_id = models.CharField(_("Role-ID"), max_length=200, blank=True)
-    tenant_id = models.CharField(_("Tenant-ID"), max_length=100, blank=True)
-    client_id = models.CharField(_("Client-ID"), max_length=100, blank=True)
-    # Token, Secret-ID oder Client-Secret, verschlüsselt
+    role_id = models.CharField(_("Role ID"), max_length=200, blank=True)
+    tenant_id = models.CharField(_("Tenant ID"), max_length=100, blank=True)
+    client_id = models.CharField(_("Client ID"), max_length=100, blank=True)
+    # Token, secret ID or client secret, encrypted
     ciphertext = models.BinaryField(editable=False, default=b"")
     key_id = models.CharField(max_length=40, editable=False, blank=True)
-    projects = models.ManyToManyField(Project, blank=True, related_name="secret_stores", verbose_name=_("Projekte"))
+    projects = models.ManyToManyField(Project, blank=True, related_name="secret_stores", verbose_name=_("Projects"))
     last_check_at = models.DateTimeField(null=True, blank=True)
     last_check_error = models.CharField(max_length=500, blank=True)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")

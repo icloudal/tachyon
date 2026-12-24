@@ -8,7 +8,7 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ("environments", "0001_initial"),
-        ("playbooks", "0003_optionen"),
+        ("playbooks", "0003_options"),
     ]
 
     operations = [

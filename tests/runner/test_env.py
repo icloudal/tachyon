@@ -1,4 +1,4 @@
-"""Umgebungsvariablen aus einem Environment: geprüft im Runner, Sicherheitseinstellungen von Tachyon gewinnen"""
+"""Environment variables from an environment: checked in the runner, security settings of Tachyon win"""
 
 import pytest
 
@@ -51,7 +51,7 @@ def test_facts_masked_before_json_escaping(tmp_path):
 
     from runner.job import Masker, report_facts
 
-    secret = 'Pässwört"\\x'
+    secret = 'Pässwörd"\\x'
     (tmp_path / "facts.json").write_text(
         json.dumps({"h1": {"ansible_env": {"TOKEN": secret}, "nested": [secret]}}), encoding="utf-8"
     )
@@ -71,7 +71,7 @@ def test_unsafe_yaml_nested_and_blocked_names():
 
     L.add_constructor("!unsafe", lambda loader, node: ("U", loader.construct_scalar(node)))
     text = unsafe_yaml({"a": {"k{{x}}": ["{{ x }}", 1, None, True]}})
-    data = yaml.load(text, Loader=L)  # noqa: S506 - Testloader mit eigenem Tag
+    data = yaml.load(text, Loader=L)  # noqa: S506 - test loader with its own tag
     assert data == {"a": {("U", "k{{x}}"): [("U", "{{ x }}"), 1, None, True]}}
     with pytest.raises(RunnerError):
         unsafe_yaml({"ansible_user": "x"})

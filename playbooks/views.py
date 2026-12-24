@@ -49,7 +49,7 @@ def template_list(request, slug):
 @login_required
 @require_GET
 def template_export(request, slug):
-    """Alle Job-Templates des Projekts (oder eines Labels) als Datei, ohne Geheimnisse"""
+    """All job templates of the project (or of a label) as a file, without secrets"""
     from playbooks import transfer
 
     project = get_project_or_404(request.user, slug, "edit")
@@ -63,7 +63,7 @@ def template_export(request, slug):
 @login_required
 @require_POST
 def template_import(request, slug):
-    """Zuerst zeigen, was geschieht. Gespeichert wird erst beim zweiten Absenden, und nur das Angekreuzte"""
+    """First show what happens. Saving only happens on the second submit, and only what is ticked"""
     from playbooks import transfer
 
     project = get_project_or_404(request.user, slug, "edit")
@@ -71,13 +71,13 @@ def template_import(request, slug):
     try:
         if upload is not None:
             if upload.size > transfer.MAX_BYTES:
-                raise ValidationError(_("Die Datei ist zu gross (höchstens 1 MB)"))
+                raise ValidationError(_("The file is too large (1 MB at most)"))
             text = upload.read().decode("utf-8-sig")
         else:
             text = request.POST.get("data", "")
         items = transfer.check(project, transfer.parse(text))
     except UnicodeDecodeError:
-        messages.error(request, _("Die Datei ist kein gültiges JSON"))
+        messages.error(request, _("The file is not valid JSON"))
         return redirect("playbooks:list", slug=slug)
     except ValidationError as exc:
         messages.error(request, " ".join(exc.messages))
@@ -102,15 +102,15 @@ def template_import(request, slug):
                 data={"updated": item.exists},
                 request=request,
             )
-    text = ngettext("%(n)s Job-Template geladen", "%(n)s Job-Templates geladen", len(done)) % {"n": len(done)}
-    (messages.success if done else messages.warning)(request, text if done else _("Nichts ausgewählt"))
+    text = ngettext("%(n)s job template imported", "%(n)s job templates imported", len(done)) % {"n": len(done)}
+    (messages.success if done else messages.warning)(request, text if done else _("Nothing selected"))
     return redirect("playbooks:list", slug=slug)
 
 
 @login_required
 @require_POST
 def template_copy(request, slug, pk):
-    """Kopie mit allen Einstellungen (ohne Zeitpläne und Jobs), danach direkt zum Bearbeiten"""
+    """Copy with all settings (without schedules and jobs), then directly to the edit page"""
     project = get_project_or_404(request.user, slug, "edit")
     src = get_object_or_404(Template, pk=pk, project=project)
     name = free_name(set(project.templates.values_list("name", flat=True)), src.name)
@@ -118,7 +118,7 @@ def template_copy(request, slug, pk):
     copy.pk = copy.id = None
     copy._state.adding = True
     copy.name, copy.created_by = name, request.user
-    copy.callback_uid, copy.callback_key_hash = None, ""  # jede Kopie braucht eine eigene Adresse und Schlüssel
+    copy.callback_uid, copy.callback_key_hash = None, ""  # every copy needs its own address and key
     copy.save()
     copy.extra_credentials.set(src.extra_credentials.all())
     copy.extra_ssh_credentials.set(src.extra_ssh_credentials.all())
@@ -134,7 +134,7 @@ def template_copy(request, slug, pk):
 
 
 def _repo_values(project, repo, inv_id: str, refresh: bool = False) -> dict:
-    """Werte für templates/playbooks/_roles.html"""
+    """Values for templates/playbooks/_roles.html"""
     from inventories.models import Inventory
     from repos.options import inventory_patterns, template_options
     from repos.views import _snapshot
@@ -169,13 +169,14 @@ def _repo_values(project, repo, inv_id: str, refresh: bool = False) -> dict:
 
 
 def _known_values(project, instance) -> dict | None:
-    """Werte gleich mitliefern, wenn das Repository schon gelesen ist. So springt das Formular beim Laden nicht"""
+    """Deliver the values right away if the repository has already been read. That way the form does not jump when
+    loading"""
     from repos.views import snapshot_cached
 
     if instance is None or not instance.repository_id or snapshot_cached(instance.repository) is None:
         return None
     inv = instance.inventory
-    # Inventory aus einem Repository, das noch nicht gelesen ist: nicht hier auf Git warten
+    # Inventory from a repository that has not been read yet: do not wait for Git here
     if inv and inv.repository_id and snapshot_cached(inv.repository) is None:
         return None
     return _repo_values(project, instance.repository, str(inv.pk) if inv else "")
@@ -193,7 +194,7 @@ def template_edit(request, slug, pk=None):
         if is_new:
             obj.created_by = request.user
         obj.save()
-        form.save_m2m()  # Mehrfachauswahl: weitere SSH-Keys und Credentials eigener Typen
+        form.save_m2m()  # Multiple choice: more SSH keys and credentials of custom types
         record(
             "template.create" if is_new else "template.update",
             actor=request.user,
@@ -221,8 +222,8 @@ def template_delete(request, slug, pk):
 @login_required
 @require_GET
 def template_roles(request, slug):
-    """Auswahlwerte aus dem gewählten Repository (Playbooks, Rollen, Task-Dateien, Tags) und Gruppen/Hosts
-    des gewählten Inventories (htmx). Lädt automatisch, sobald Repository oder Inventory wechseln"""
+    """Choices from the chosen repository (playbooks, roles, task files, tags) and groups/hosts of the chosen inventory
+    (htmx). Loads automatically as soon as repository or inventory changes"""
     project = get_project_or_404(request.user, slug, "edit")
     if not request.GET.get("repository"):
         return render(request, "playbooks/_roles.html", {"project": project})
@@ -231,14 +232,14 @@ def template_roles(request, slug):
     except ValueError:
         raise Http404 from None
     repo = get_object_or_404(Repository, pk=repo_id, project=project)
-    values = _repo_values(project, repo, request.GET.get("inventory", ""), refresh=request.GET.get("neu") == "1")
+    values = _repo_values(project, repo, request.GET.get("inventory", ""), refresh=request.GET.get("reload") == "1")
     return render(request, "playbooks/_roles.html", {"project": project, **values})
 
 
 @login_required
 @require_POST
 def template_callback(request, slug, pk):
-    """Provisioning-Callback einschalten, neuen Schlüssel erzeugen oder ausschalten"""
+    """Switch the provisioning callback on, create a new key or switch it off"""
     project = get_project_or_404(request.user, slug, "edit")
     t = get_object_or_404(Template, pk=pk, project=project)
     action = request.POST.get("action")

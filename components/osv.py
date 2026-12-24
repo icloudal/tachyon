@@ -1,8 +1,7 @@
-"""Installierte Python-Pakete gegen OSV.dev (Schwachstellen) und PyPI (neueste Version) prüfen
+"""Check installed Python packages against OSV.dev (vulnerabilities) and PyPI (latest version)
 
-OSV.dev bündelt u. a. die GitHub Advisory Database und die PyPA Advisory Database. Es werden nur Paketnamen und
-Versionen gesendet, keine Daten aus Tachyon. Nur HTTPS zu den beiden offiziellen Hosts, mit Zeitlimit und Größenlimit
-"""
+OSV.dev combines the GitHub Advisory Database, the PyPA Advisory Database and others. Only package names and
+versions are sent, no data from Tachyon. HTTPS only, to the two official hosts, with time and size limits"""
 
 import json
 import re
@@ -37,40 +36,40 @@ class SourceError(Exception):
 def _check_url(url: str) -> None:
     parts = urllib.parse.urlsplit(url)
     if parts.scheme != "https" or parts.hostname not in ALLOWED_HOSTS:
-        raise SourceError(_("Nicht erlaubte Quelle: %(url)s") % {"url": url})
+        raise SourceError(_("Source not allowed: %(url)s") % {"url": url})
 
 
 def _request(req: urllib.request.Request) -> dict:
     _check_url(req.full_url)
     ctx = ssl.create_default_context()
     try:
-        # Schema und Host sind vorher geprüft (_check_url): nur https zu api.osv.dev und pypi.org
+        # Scheme and host were checked before (_check_url): only https to api.osv.dev and pypi.org
         with urllib.request.urlopen(req, timeout=TIMEOUT, context=ctx) as resp:  # noqa: S310  # nosec B310
             raw = resp.read(MAX_BYTES + 1)
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
         raise SourceError(
-            _("%(host)s nicht erreichbar: %(error)s")
+            _("%(host)s not reachable: %(error)s")
             % {"host": urllib.parse.urlsplit(req.full_url).hostname, "error": exc}
         ) from exc
     if len(raw) > MAX_BYTES:
-        raise SourceError(_("Antwort zu gross"))
+        raise SourceError(_("Response too large"))
     try:
         return json.loads(raw)
     except ValueError as exc:
-        raise SourceError(_("Antwort nicht lesbar")) from exc
+        raise SourceError(_("Response could not be read")) from exc
 
 
 def _get_json(url: str) -> dict:
     _check_url(url)
     headers = {"Accept": "application/json", "User-Agent": "Tachyon"}
-    return _request(urllib.request.Request(url, headers=headers))  # noqa: S310 (nur https zu erlaubten Hosts)
+    return _request(urllib.request.Request(url, headers=headers))  # noqa: S310 (only https to allowed hosts)
 
 
 def _post_json(url: str, body: dict) -> dict:
     data = json.dumps(body).encode()
     headers = {"Content-Type": "application/json", "Accept": "application/json", "User-Agent": "Tachyon"}
     _check_url(url)
-    return _request(urllib.request.Request(url, data=data, headers=headers, method="POST"))  # noqa: S310 (geprüft)
+    return _request(urllib.request.Request(url, data=data, headers=headers, method="POST"))  # noqa: S310 (checked)
 
 
 def _normalize(name: str) -> str:
@@ -107,7 +106,7 @@ def _severity(vuln: dict) -> tuple[str, float | None]:
 
 
 def _fixed(vuln: dict, name: str, current: Version | None) -> str | None:
-    """Kleinste Version mit Fix oberhalb der installierten Version"""
+    """Smallest version with a fix above the installed version"""
     candidates = []
     for aff in vuln.get("affected") or []:
         pkg = aff.get("package") or {}
@@ -136,7 +135,7 @@ def _latest(name: str, current: Version | None) -> tuple[str | None, str | None]
 
 
 def _merge_same_cve(vulns: list[dict]) -> list[dict]:
-    """GitHub und PyPA melden oft dieselbe CVE: einmal zeigen, mit der höchsten Bewertung"""
+    """GitHub and PyPA often report the same CVE: show it once, with the highest rating"""
     by_key: dict[str, dict] = {}
     for v in sorted(vulns, key=lambda x: (RANK.get(x["level"], 0), x["score"] or 0), reverse=True):
         key = v["cve"] or v["id"]
@@ -202,6 +201,6 @@ def scan() -> dict:
             {"name": name, "version": version, "latest": latest, "latest_patch": patch, "worst": worst, "vulns": vulns}
         )
     if pypi_failed:
-        warnings.append(_("PyPI: neueste Version für %(n)s Paket(e) nicht abrufbar") % {"n": pypi_failed})
+        warnings.append(_("PyPI: latest version could not be retrieved for %(n)s package(s)") % {"n": pypi_failed})
     components.sort(key=lambda c: (-RANK.get(c["worst"], 0), c["name"]))
     return {"components": components, "counts": counts, "warnings": warnings}

@@ -34,12 +34,12 @@ class InventoryForm(forms.ModelForm):
         }
         help_texts = {
             "content": _(
-                "Statisch: INI oder YAML ohne Plugins und Skripte. Dynamisch: Konfiguration des Plugins, ohne "
-                "Zugangsdaten"
+                "Static: INI or YAML without plugins and scripts. Dynamic: configuration of the plugin, without "
+                "credentials"
             ),
-            "path": _("Zum Beispiel inventories/prod.ini"),
+            "path": _("For example inventories/prod.ini"),
             "ssh_known_hosts": (
-                _("Zeilen im Format von known_hosts. Ohne passenden Eintrag verweigert Ansible die Verbindung")
+                _("Lines in known_hosts format. Without a matching entry, Ansible refuses the connection")
             ),
         }
 
@@ -49,20 +49,20 @@ class InventoryForm(forms.ModelForm):
         self.project = project
         self.tree = None
         self.fields["repository"].queryset = Repository.objects.filter(project=project)
-        self.fields["repository"].empty_label = _("Bitte wählen")
+        self.fields["repository"].empty_label = _("Please choose")
         self.fields["fmt"].required = False
         from credentials.models import Credential
 
         self.fields["credential"].queryset = Credential.objects.filter(project=project, kind__in=["proxmox", "azure"])
-        self.fields["credential"].empty_label = _("Bitte wählen")
-        self.fields["source"].choices = [("", _("Bitte wählen")), *Inventory.Source.choices]
+        self.fields["credential"].empty_label = _("Please choose")
+        self.fields["source"].choices = [("", _("Please choose")), *Inventory.Source.choices]
         sources = Inventory.objects.filter(project=project, kind__in=[Inventory.Kind.STATIC, Inventory.Kind.PLUGIN])
         if self.instance.pk:
             sources = sources.exclude(pk=self.instance.pk)
         self.fields["sources"].queryset = sources
         self.fields["sources"].widget = forms.CheckboxSelectMultiple(attrs={"data-inv-kind": "combined"})
         self.fields["sources"].widget.choices = self.fields["sources"].choices
-        self.fields["sources"].help_text = _("Statische und dynamische Inventories dieses Projekts")
+        self.fields["sources"].help_text = _("Static and dynamic inventories of this project")
         self.fields["pattern"].widget.attrs.update({"spellcheck": "false", "placeholder": "webserver:&prod"})
 
     def clean_name(self):
@@ -71,7 +71,7 @@ class InventoryForm(forms.ModelForm):
         if self.instance.pk:
             qs = qs.exclude(pk=self.instance.pk)
         if qs.exists():
-            raise ValidationError(_("Name ist in diesem Projekt schon vergeben"))
+            raise ValidationError(_("Name is already used in this project"))
         return name
 
     def clean_content(self):
@@ -92,7 +92,7 @@ class InventoryForm(forms.ModelForm):
             data["repository"], data["path"] = None, ""
         elif data.get("kind") == Inventory.Kind.REPO:
             if not data.get("repository"):
-                self.add_error("repository", _("Bitte ein Repository wählen"))
+                self.add_error("repository", _("Please choose a repository"))
             try:
                 validate_repo_path(data.get("path", ""))
             except ValidationError as exc:
@@ -102,7 +102,7 @@ class InventoryForm(forms.ModelForm):
             from playbooks.models import validate_limit
 
             if not data.get("sources"):
-                self.add_error("sources", _("Bitte mindestens eine Quelle wählen"))
+                self.add_error("sources", _("Please select at least one source"))
             if data.get("pattern"):
                 try:
                     validate_limit(data["pattern"])
@@ -116,7 +116,7 @@ class InventoryForm(forms.ModelForm):
 
             source = data.get("source")
             if source not in SOURCES:
-                self.add_error("source", _("Bitte eine Quelle wählen"))
+                self.add_error("source", _("Please choose a source"))
             else:
                 try:
                     validate_config(source, data.get("content", ""))
@@ -126,7 +126,7 @@ class InventoryForm(forms.ModelForm):
                 if not cred or cred.kind != SOURCES[source]["credential"]:
                     self.add_error(
                         "credential",
-                        _("Bitte ein Credential der Art «%(k)s» wählen")
+                        _("Please choose a credential of the kind “%(k)s”")
                         % {"k": dict(Inventory.Source.choices)[source]},
                     )
             data["repository"], data["path"] = None, ""
@@ -142,7 +142,7 @@ class InventoryForm(forms.ModelForm):
         if obj.kind == Inventory.Kind.STATIC:
             obj.host_names = sorted(self.tree.hosts) if self.tree else []
         elif obj.kind != Inventory.Kind.REPO or {"kind", "repository", "path"} & set(self.changed_data):
-            obj.host_names = None  # andere Quelle: neu lesen
+            obj.host_names = None  # different source: read again
         if obj.kind == Inventory.Kind.COMBINED:
             obj.host_count = 0
         if obj.kind == Inventory.Kind.REPO:

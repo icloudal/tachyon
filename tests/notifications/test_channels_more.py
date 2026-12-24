@@ -1,4 +1,4 @@
-"""Slack, Mattermost, eigener Webhook; Ereignisse Start und Freigabe"""
+"""Slack, Mattermost, own webhook; events start and approval"""
 
 import pytest
 from django.urls import reverse
@@ -9,7 +9,7 @@ from notifications.models import Channel
 from .conftest import PW
 from .test_notifications import make_run, posted, setup, smtp  # noqa: F401
 
-SLACK = "https://hooks.slack.com/services/T000/B000/GEHEIM"
+SLACK = "https://hooks.slack.com/services/T000/B000/SECRET"
 MM = "https://chat.example.ch/hooks/abc123"
 HOOK = "https://siem.example.ch/tachyon"
 
@@ -36,7 +36,7 @@ def test_slack_payload(setup, project, posted):  # noqa: F811
     assert payload["text"] == f"Tachyon: Job #{run.pk} Firewall failed"
     att = payload["attachments"][0]
     assert att["color"] == "#c42b1c"
-    assert att["title_link"].endswith(f"/laeufe/{run.pk}/")
+    assert att["title_link"].endswith(f"/jobs/{run.pk}/")
     assert {"title": "Project", "value": "Web", "short": True} in att["fields"]
 
 
@@ -62,16 +62,16 @@ def test_generic_webhook_payload(setup, project, posted):  # noqa: F811
         "mode": "run",
         "hosts": {k: run.host_summary()[k] for k in ("ok", "changed", "failed", "unreachable")},
     }
-    assert payload["url"].endswith(f"/laeufe/{run.pk}/")
+    assert payload["url"].endswith(f"/jobs/{run.pk}/")
 
 
 def test_start_event(setup, project, posted, monkeypatch):  # noqa: F811
     _, t = setup
     channel(project, "slack", SLACK, name="start", on_start=True, on_failure=False)
-    channel(project, "slack", SLACK, name="ohne-start")
+    channel(project, "slack", SLACK, name="without-start")
     run = make_run(t, status="running")
     assert service.notify_started(run) == 1
-    assert "started" in posted[0][1]["text"] or "gestartet" in posted[0][1]["text"]
+    assert "started" in posted[0][1]["text"] or "started" in posted[0][1]["text"]
 
 
 def test_execute_run_queues_start(setup, monkeypatch):  # noqa: F811
@@ -96,7 +96,7 @@ def test_approval_event(setup, project, posted, django_capture_on_commit_callbac
 
     user, _t = setup
     channel(project, "webhook", HOOK, on_approval=True, on_failure=False)
-    wf = Workflow.objects.create(project=project, name="Freigabe")
+    wf = Workflow.objects.create(project=project, name="Share")
     Step.objects.create(workflow=wf, position=1, kind=Step.Kind.APPROVAL)
     with django_capture_on_commit_callbacks(execute=True):
         wrun = engine.start(wf, user)
@@ -113,8 +113,8 @@ def test_form_kinds_and_events(client, setup, project, monkeypatch):  # noqa: F8
     c = Channel.objects.get(name="S")
     assert c.reveal_url() == SLACK and c.on_start and not c.recipients
     r = client.post(url, {"name": "M", "kind": "mattermost", "on_failure": "on", "language": "de"})
-    assert r.status_code == 200 and "Webhook-URL angeben" in r.content.decode()
+    assert r.status_code == 200 and "Enter the webhook URL" in r.content.decode()
     r = client.post(
         url, {"name": "X", "kind": "webhook", "webhook_url": "https://evil.org/x", "on_failure": "on", "language": "de"}
     )
-    assert r.status_code == 200 and "nicht erlaubt" in r.content.decode()
+    assert r.status_code == 200 and "not allowed" in r.content.decode()

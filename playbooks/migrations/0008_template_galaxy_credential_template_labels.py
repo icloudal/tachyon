@@ -18,7 +18,7 @@ class Migration(migrations.Migration):
             name="galaxy_credential",
             field=models.ForeignKey(
                 blank=True,
-                help_text="Token für requirements.yml aus Automation Hub oder einem eigenen Galaxy-Server",
+                help_text="Token for requirements.yml from Automation Hub or your own Galaxy server",
                 null=True,
                 on_delete=django.db.models.deletion.PROTECT,
                 related_name="+",
@@ -31,7 +31,7 @@ class Migration(migrations.Migration):
             name="labels",
             field=models.CharField(
                 blank=True,
-                help_text="Zum Filtern in der Liste, durch Komma getrennt, z. B. linux, wartung",
+                help_text="For filtering the list, separated by commas, e.g. linux, maintenance",
                 max_length=330,
                 validators=[playbooks.models.validate_labels],
                 verbose_name="Labels",

@@ -11,7 +11,7 @@ ICONS = {
     "smtp": "send", "oidc": "key", "ldap": "users", "jobs": "play", "backups": "archive", "monitoring": "monitor",
     "targets": "shield",
 }  # fmt: skip
-# Ohne diesen Wert ist die ganze Gruppe ausgeschaltet. Bei den übrigen gelten sonst Standardwerte
+# Without this value the whole group is switched off. For the others, default values apply otherwise
 SWITCH = {
     "smtp": "TACHYON_SMTP_HOST", "oidc": "TACHYON_OIDC_ISSUER", "ldap": "TACHYON_LDAP_URL",
     "monitoring": "TACHYON_METRICS_TOKEN",
@@ -20,8 +20,8 @@ PEM_BEGIN = "-----BEGIN CERTIFICATE-----"
 
 
 class GroupForm(forms.Form):
-    """Felder einer Gruppe. Auf dem Server gesetzte Werte sind gesperrt, Geheimnisse werden nie angezeigt:
-    leer lassen = unverändert, «Entfernen» löscht den gespeicherten Wert"""
+    """Fields of a group. Values set on the server are locked, secrets are never shown: leaving it empty = unchanged,
+    "Remove" deletes the stored value"""
 
     def __init__(self, group, *args, editable=True, **kwargs):
         kwargs.setdefault("label_suffix", "")
@@ -34,8 +34,8 @@ class GroupForm(forms.Form):
         for item in self.items:
             self.fields[item.key] = self._field(item)
             if item.kind == "secret" and item.key in self.stored and item.key not in self.locked:
-                self.fields[f"clear_{item.key}"] = forms.BooleanField(label=_("Entfernen"), required=False)
-        if not editable:  # Anmeldung zu alt: nichts eintippen lassen, was sich nicht speichern lässt
+                self.fields[f"clear_{item.key}"] = forms.BooleanField(label=_("Remove"), required=False)
+        if not editable:  # Sign-in too old: do not let people type what cannot be saved
             for f in self.fields.values():
                 f.disabled = True
 
@@ -46,11 +46,7 @@ class GroupForm(forms.Form):
         attrs = {"placeholder": item.placeholder} if item.placeholder else {}
         if item.kind == "secret":
             attrs["placeholder"] = (
-                _("vom Server gesetzt")
-                if locked
-                else _("gespeichert, leer lassen = unverändert")
-                if item.key in self.stored
-                else ""
+                _("set on the server") if locked else _("saved, leave empty to keep") if item.key in self.stored else ""
             )
             return forms.CharField(
                 widget=forms.PasswordInput(attrs={**attrs, "autocomplete": "new-password"}), **common
@@ -58,10 +54,10 @@ class GroupForm(forms.Form):
         if item.kind == "bool":
             default = getattr(settings, item.key, None)
             standard = _("Standard")
-            if isinstance(default, bool):  # zeigen, was ohne eigene Wahl gilt
-                standard = format_lazy("{} ({})", standard, _("Ja") if default else _("Nein"))
+            if isinstance(default, bool):  # show what applies without an own choice
+                standard = format_lazy("{} ({})", standard, _("Yes") if default else _("No"))
             return forms.ChoiceField(
-                choices=[("", standard), ("true", _("Ja")), ("false", _("Nein"))], initial=current, **common
+                choices=[("", standard), ("true", _("Yes")), ("false", _("No"))], initial=current, **common
             )
         if item.kind == "choice":
             return forms.ChoiceField(
@@ -70,7 +66,7 @@ class GroupForm(forms.Form):
         if item.kind == "int":
             return forms.IntegerField(min_value=1, max_value=65535, initial=current or None, **common)
         if item.kind == "time":
-            # Ein Zeitfeld zeigt keinen Platzhalter: den Standard als Wert vorbelegen
+            # A time field shows no placeholder: prefill the default as the value
             return forms.CharField(
                 max_length=5,
                 initial=current or item.placeholder,
@@ -91,7 +87,7 @@ class GroupForm(forms.Form):
 
     @property
     def state(self) -> str:
-        """on: eingerichtet, off: ausgeschaltet, default: es gelten die Standardwerte"""
+        """on: set up, off: switched off, default: the default values apply"""
         have = {k for source in (self.stored, self.locked) for k, v in source.items() if v}
         if self.group in SWITCH:
             return "on" if SWITCH[self.group] in have else "off"
@@ -101,7 +97,7 @@ class GroupForm(forms.Form):
         return key in self.locked
 
     def new_values(self) -> dict:
-        """Alle gespeicherten Werte nach dieser Änderung (nur diese Gruppe ändert sich)"""
+        """All stored values after this change (only this group changes)"""
         values = dict(self.stored)
         for item in self.items:
             if item.key in self.locked:
@@ -124,9 +120,9 @@ class GroupForm(forms.Form):
         for item in self.items:
             v = (data.get(item.key) or "") if item.kind in ("text", "pem", "list") else ""
             if any(c in str(v) for c in "\r\0") and item.kind != "pem":
-                self.add_error(item.key, _("Ungültige Zeichen"))
+                self.add_error(item.key, _("Invalid characters"))
             if item.kind == "pem" and v.strip() and not v.strip().startswith(PEM_BEGIN):
-                self.add_error(item.key, _("Erwartet ein Zertifikat im PEM-Format (-----BEGIN CERTIFICATE-----)"))
+                self.add_error(item.key, _("Expects a certificate in PEM format (-----BEGIN CERTIFICATE-----)"))
         if not self.errors:
             from django.conf import settings
 

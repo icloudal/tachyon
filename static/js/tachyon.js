@@ -1,23 +1,23 @@
-// Tachyon: Navigation ein-/ausblenden (Strg+B) und Live-Ausgabe der Läufe (Mitlaufen, Filter, Suche)
+// Tachyon: show/hide the navigation (Ctrl+B) and live output of the runs (follow, filter, search)
 (function () {
   "use strict";
-  // Grosse Bildschirme: alles gleichmässig grösser. Es zählt das Fenster auf dem Bildschirm (outerWidth), nicht die Breite der
-  // Seite. So wirkt der Zoom des Browsers wie überall: hinein wird grösser, hinaus kleiner
+  // Large screens: everything evenly larger. The window on the screen counts (outerWidth), not the width of the
+  // page. That way the zoom of the browser works as everywhere: in makes it larger, out smaller
   function screenScale() {
     var wide = window.outerWidth || window.innerWidth, z = wide >= 3800 ? 2 : wide >= 3300 ? 1.75 : wide >= 2700 ? 1.5 : wide >= 2200 ? 1.25 : 1;
-    // Stark hineingezoomt bleibt sonst zu wenig Breite für die Anordnung mit Navigation
+    // When zoomed in a lot, too little width would otherwise be left for the layout with navigation
     z = Math.max(1, Math.min(z, window.innerWidth / 1100));
     var now = String(Math.round(z * 100) / 100), root = document.documentElement;
     if (root.style.getPropertyValue("--z") !== now) { root.style.setProperty("--z", now); }
   }
   screenScale();
   window.addEventListener("resize", screenScale);
-  // Übersetzte Texte kommen vom Server (templates/ui/_js_strings.html), Deutsch als Rückfall
+  // Translated texts come from the server (templates/ui/_js_strings.html), English as a fallback
   function t(key, fallback) {
     var el = document.getElementById("i18n");
     return (el && el.getAttribute("data-" + key)) || fallback;
   }
-  // Zustand als Cookie, damit der Server die Seite gleich richtig rendert (kein Springen beim Laden)
+  // State as a cookie, so that the server renders the page correctly right away (no jumping when loading)
   function write(mini) {
     var secure = window.location.protocol === "https:" ? "; Secure" : "";
     document.cookie = "tachyon_nav=" + (mini ? "mini" : "full") + "; Path=/; Max-Age=31536000; SameSite=Lax" + secure;
@@ -27,8 +27,8 @@
     var btn = document.getElementById("nav-toggle");
     if (btn) { btn.setAttribute("aria-expanded", collapsed ? "false" : "true"); }
   }
-  // Ein Startknopf pro Job-Template: das Fenster fragt nach dem Modus, Check-Mode ist vorgewählt. Ohne JavaScript führt der
-  // Knopf auf die Startseite mit derselben Wahl
+  // One start button per job template: the dialog asks for the mode, check mode is preselected. Without JavaScript
+  // the button leads to the start page with the same choice
   function setupStart() {
     var dlg = document.getElementById("start-dialog");
     if (!dlg) { return; }
@@ -49,7 +49,7 @@
     });
     dlg.querySelector("[data-close]").addEventListener("click", function () { dlg.close(); });
   }
-  // Knopf mit data-dialog öffnet zuerst den Dialog. Ohne JavaScript sendet er sein Formular
+  // A button with data-dialog opens the dialog first. Without JavaScript it submits its form
   document.addEventListener("click", function (e) {
     var btn = e.target.closest && e.target.closest("[data-dialog]"), dlg = btn && document.getElementById(btn.getAttribute("data-dialog"));
     if (!dlg || !dlg.showModal) { return; }
@@ -57,7 +57,7 @@
     dlg.querySelector("[data-close]").onclick = function () { dlg.close(); };
     dlg.showModal();
   });
-  // In anderes Projekt kopieren: «Alle» pro Gruppe, und die Vorschau folgt der Wahl
+  // Copy to another project: "All" per group, and the preview follows the choice
   document.addEventListener("change", function (e) {
     var el = e.target;
     if (el.matches(".copy-pick input[type=checkbox]")) {
@@ -66,11 +66,11 @@
       else if (all) { all.checked = boxes.every(function (b) { return b.checked; }); }
     } else if (el.matches("select[data-preview]")) {
       var show = document.createElement("input");
-      show.type = "hidden"; show.name = "zeigen"; show.value = "1";
+      show.type = "hidden"; show.name = "show"; show.value = "1";
       el.form.appendChild(show); el.form.submit();
     }
   });
-  // Projektsymbol: eigenes Bild im Browser auf 128 × 128 Pixel verkleinern und als PNG mitschicken
+  // Project icon: reduce an own picture to 128 × 128 pixels in the browser and send it along as PNG
   function setupProjectIcon() {
     var box = document.querySelector(".icon-pick");
     if (!box) { return; }
@@ -102,7 +102,7 @@
       reader.readAsDataURL(file.files[0]);
     });
   }
-  // Neues Projekt: der Kurzname folgt dem Namen, bis man ihn selbst ändert
+  // New project: the short name follows the name until someone changes it
   function setupSlug() {
     document.querySelectorAll("[data-slug-from]").forEach(function (slug) {
       var name = slug.form.elements[slug.getAttribute("data-slug-from")], own = slug.value !== "";
@@ -114,7 +114,7 @@
       });
     });
   }
-  // Handy: Navigation als Menü über dem Inhalt. Schliesst mit ×, Esc, Tippen daneben oder Wischen nach links
+  // Phone: navigation as a menu above the content. Closes with ×, Esc, tapping next to it or swiping left
   var phone = window.matchMedia("(max-width: 860px)");
   function drawer(open) {
     var nav = document.querySelector(".nav"), btn = document.getElementById("nav-toggle");
@@ -126,7 +126,7 @@
   function setupDrawer() {
     var nav = document.querySelector(".nav"), back = document.getElementById("nav-back"), x0 = null, y0 = 0;
     if (!nav || !back) { return; }
-    // Die Mini-Ansicht gibt es nur auf grossen Bildschirmen
+    // The mini view only exists on large screens
     var mini = document.body.classList.contains("nav-collapsed");
     function size() {
       if (phone.matches) { apply(false); document.getElementById("nav-toggle").setAttribute("aria-expanded", "false"); } else { if (document.body.classList.contains("nav-open")) { drawer(false); } apply(mini); }
@@ -150,7 +150,8 @@
     var c = !document.body.classList.contains("nav-collapsed"); apply(c); write(c);
   }
 
-  // Design: hell/dunkel umschalten; ohne Wahl folgt Tachyon dem System. Cookie, damit der Server richtig rendert
+  // Design: switch light/dark; without a choice Tachyon follows the system. Cookie, so that the server renders
+  // correctly
   function setupTheme() {
     var btn = document.getElementById("theme-toggle");
     if (!btn) { return; }
@@ -165,9 +166,9 @@
     });
   }
 
-  // Hinweise (data-tip): ein einziges Feld für die ganze App, darum schneidet sie nichts ab. In Diagrammen folgt es der Maus
-  // und zeigt Name und Wert in Spalten, sonst steht es über oder unter dem Element. Auch title-Texte erscheinen so statt
-  // im Kästchen des Browsers
+  // Hints (data-tip): a single box for the whole app, so nothing cuts them off. In charts it follows the mouse and
+  // shows name and value in columns, otherwise it is above or below the element. title texts also appear this way
+  // instead of in the box of the browser
   function setupTips() {
     var box = document.createElement("div"), shown = null, timer = 0;
     box.setAttribute("role", "tooltip"); box.hidden = true;
@@ -196,7 +197,7 @@
           if (cut > 0) { var b = document.createElement("b"); b.textContent = text.slice(cut + 2); row.appendChild(b); }
           box.appendChild(row);
         });
-        // Farben des Widgets übernehmen
+        // Take over the colors of the widget
         var widget = el.closest(".dash-widget"), board = widget && widget.parentNode.closest("[class*=col-]");
         var own = widget && /(?:^| )(col-\w+)(?: |$)/.exec(widget.className);
         var base = board && /(?:^| )(col-\d+)(?: |$)/.exec(board.className);
@@ -231,12 +232,12 @@
       if (chart) {
         if (el === shown) { follow(e.clientX, e.clientY); } else { window.clearTimeout(timer); open(el, true, e.clientX, e.clientY); }
       } else if (el !== shown) {
-        // Kurz warten, damit beim Überfahren nichts flackert
+        // Wait briefly, so that nothing flickers on hover
         hide(); shown = el;
         timer = window.setTimeout(function () { open(el, false); }, 280);
       }
     });
-    // Finger: nur die Hilfe-Knöpfe zeigen beim Antippen etwas
+    // Finger: only the help buttons show something when tapped
     document.addEventListener("click", function (e) {
       var el = target(e);
       if (el && el.classList.contains("info-tip") && box.hidden) { open(el, false); } else { hide(); }
@@ -253,7 +254,7 @@
     document.addEventListener("dash-shown", hide);
   }
 
-  // Globale Suche: Taste «/» springt ins Suchfeld (nicht in Eingabefeldern)
+  // Global search: the key "/" jumps into the search field (not in input fields)
   function setupSearchKey() {
     var input = document.getElementById("global-search");
     if (!input) { return; }
@@ -266,7 +267,7 @@
     });
   }
 
-  // Wiederherstellungscodes: «Weiter» erst nach Herunterladen oder Drucken
+  // Recovery codes: "Continue" only after downloading or printing
   function setupCodes() {
     var next = document.getElementById("codes-continue");
     if (!next) { return; }
@@ -280,15 +281,15 @@
     }
   }
 
-  // Inventar: nur die Felder zeigen, die zur gewählten Art passen
+  // Inventory: show only the fields that fit the chosen kind
   function setupCredentialKind() {
     var kind = document.getElementById("id_kind");
     if (kind) {
       kind.addEventListener("change", function () {
-        var own = /^typ-(\d+)$/.exec(kind.value);
+        var own = /^type-(\d+)$/.exec(kind.value);
         if (!own && !kind.hasAttribute("data-own-type")) { return; }
-        // Name und Beschreibung mitnehmen, Geheimnisse nie: sie stünden sonst in der Adresse
-        var to = new URLSearchParams({ typ: own ? own[1] : kind.value });
+        // Take name and description along, never secrets: they would be in the address otherwise
+        var to = new URLSearchParams({ type: own ? own[1] : kind.value });
         ["name", "description"].forEach(function (n) { var x = document.getElementById("id_" + n); if (x && x.value) { to.set(n, x.value); } });
         document.dispatchEvent(new Event("form-leave"));
         window.location.search = "?" + to;
@@ -329,7 +330,7 @@
         if (row) { row.hidden = visible.indexOf(id) < 0; }
       });
     }
-    // Dynamisch: bei leerer Konfiguration ein Beispiel für die gewählte Quelle einsetzen
+    // Dynamic: with an empty configuration, insert an example for the chosen source
     var source = document.getElementById("id_source");
     var examplesEl = document.getElementById("plugin-examples");
     if (source && examplesEl) {
@@ -344,13 +345,13 @@
     update();
   }
 
-  // Job-Template: Playbook oder «Rolle ausführen», nur die passenden Felder zeigen
+  // Job template: playbook or "Run role", show only the matching fields
   function setupTemplateKind() {
     var kind = document.getElementById("id_kind");
     var role = document.getElementById("id_role_path");
     if (!kind || !role) { return; }
     var groups = { "playbook": ["id_playbook"], "role": ["id_role_path", "id_role_tasks", "role-loader"] };
-    // «Rollen laden» direkt unter die Felder der Rolle setzen
+    // Put "Load roles" directly below the fields of the role
     var loader = document.getElementById("role-loader");
     var tasksRow = document.getElementById("id_role_tasks");
     tasksRow = tasksRow && (tasksRow.closest(".fld") || tasksRow.parentElement);
@@ -368,7 +369,7 @@
     update();
   }
 
-  // Backup-Ziel: nur die Felder zeigen, die zur gewählten Art passen (data-kinds am Feld)
+  // Backup target: show only the fields that fit the chosen kind (data-kinds on the field)
   function setupFieldKinds() {
     var radios = document.querySelectorAll(".bk-kinds input[name=kind]"), fields = document.querySelectorAll("[data-kinds]");
     if (!radios.length) { return; }
@@ -380,7 +381,7 @@
       });
       if (!kind) { return; }
       document.querySelectorAll("[data-guide]").forEach(function (el) { el.hidden = el.getAttribute("data-guide") !== kind.value; });
-      // Name, Hilfe und Beispiel des Felds passend zur Art: «Passwort» bei SMB, «Secret Access Key» bei S3
+      // Name, help and example of the field matching the kind: "Password" for SMB, "Secret access key" for S3
       document.querySelectorAll("[data-label-" + kind.value + "]").forEach(function (el) {
         var label = document.querySelector('label[for="' + el.id + '"]'), row = label && label.parentNode, tip = row && row.querySelector(".info-tip");
         var help = el.getAttribute("data-help-" + kind.value);
@@ -395,7 +396,7 @@
     update();
   }
 
-  // Gewähltes Playbook (oder Rolle mit Task-Datei) und was es laut Repository benutzt, siehe repos/targets.py
+  // Chosen playbook (or role with task file) and what it uses according to the repository, see repos/targets.py
   function chosenTarget() {
     var kind = document.getElementById("id_kind"), role = kind && kind.value === "role";
     var input = document.getElementById(role ? "id_role_path" : "id_playbook"), tasks = document.getElementById("id_role_tasks");
@@ -407,7 +408,8 @@
     function list(name) { return (hit.getAttribute(name) || "").split(",").filter(Boolean); }
     return { name: path.split("/").pop(), tags: list("data-tags"), never: list("data-never"), serial: hit.getAttribute("data-serial"), open: hit.hasAttribute("data-open") };
   }
-  // In Worten, was mit diesen Tags läuft: ein Tag mit «never» allein lässt alles andere weg, das übersieht man leicht
+  // In words what runs with these tags: a single tag with "never" leaves out everything else, which is easily
+  // overlooked
   function tagPlan(out, words, target, chosen, skip) {
     out.hidden = !target || target.open || !!skip || (!target.never.length && !chosen.length);
     if (out.hidden) { return; }
@@ -416,7 +418,7 @@
     var kind = asked.length && !all ? "only" : extra.length ? "with" : rest.length ? "except" : "all";
     out.textContent = words.getAttribute("data-" + kind).replace("{t}", (kind === "only" ? asked : kind === "with" ? extra : rest).join(", "));
   }
-  // Passt ein Playbook oder eine Rolle nicht zum gewählten Zielsystem? Unbekanntes passt immer
+  // Does a playbook or a role not fit the chosen target system? Unknown ones always fit
   function otherSystem(path) {
     var select = document.getElementById("id_platform"), own = select ? select.value : "";
     var hit = Array.prototype.find.call(document.querySelectorAll("#repo-systems span"), function (s) { return s.getAttribute("data-path") === path; });
@@ -424,7 +426,7 @@
     return system === "unix" ? own === "windows" : system === "windows" && own !== "" && own !== "windows";
   }
 
-  // Zielsystem: nur passende Felder zeigen und warnen, wenn Playbook oder Rolle für ein anderes System geschrieben ist
+  // Target system: show only matching fields and warn if playbook or role is written for another system
   function setupPlatform() {
     var select = document.getElementById("id_platform");
     if (!select) { return; }
@@ -433,18 +435,18 @@
         var row = el.closest(".is-check, .fld");
         if (row) { row.hidden = el.getAttribute("data-not-for").split(" ").indexOf(select.value) >= 0; }
       });
-      // Benutzer und Passwort für become nur, wenn become an ist (oder schon etwas eingetragen)
+      // User and password for become only if become is on (or something is already entered)
       var become = document.getElementById("id_become");
       ["id_become_user", "id_become_credential"].forEach(function (id) {
         var x = document.getElementById(id), line = x && x.closest(".fld");
         if (line && become && !become.checked && !x.value) { line.hidden = true; }
       });
       document.querySelectorAll(".role-pick-list li").forEach(function (li) { li.hidden = otherSystem(li.getAttribute("data-path")); });
-      // Der Haupt-Key steht nicht noch einmal unter «Weitere SSH-Keys»
+      // The main key is not listed again under "More SSH keys"
       var key = document.getElementById("id_ssh_credential");
       document.querySelectorAll("input[name=extra_ssh_credentials]").forEach(function (c) {
         c.closest("label").parentElement.hidden = !!key && c.value === key.value;
-        // Ohne Haupt-Key gibt es auch keine weiteren
+        // Without a main key there are no others either
         var row = c.closest(".fld");
         if (row) { row.hidden = !!key && !key.value; }
       });
@@ -469,7 +471,7 @@
     fields();
   }
 
-  // Ad-hoc: nur Module, die auf dem gewählten Zielsystem laufen, und ein passendes Beispiel
+  // Ad hoc: only modules that run on the chosen target system, and a matching example
   function setupAdhoc() {
     var system = document.getElementById("id_platform"), module = document.getElementById("id_module"), args = document.getElementById("id_args");
     if (!system || !module || !args) { return; }
@@ -486,28 +488,28 @@
     fit();
   }
 
-  // Zugeklappte Abschnitte (details.form-fold): bei ungültigen Feldern öffnen
+  // Collapsed sections (details.form-fold): open them for invalid fields
   function setupFolds() {
-    // Ein ungültiges Feld in einem zugeklappten Abschnitt würde das Speichern sonst ohne Meldung verhindern
+    // An invalid field in a collapsed section would otherwise prevent saving without a message
     document.addEventListener("invalid", function (e) {
       var fold = e.target.closest && e.target.closest("details.form-fold");
       if (fold) { fold.open = true; }
     }, true);
   }
 
-  // Benachrichtigung: Teams (Webhook-URL) oder E-Mail (Empfänger)
+  // Notification: Teams (webhook URL) or email (recipients)
   function setupChannelKind() {
     var kind = document.getElementById("id_kind");
     var hook = document.getElementById("id_webhook_url");
     if (!kind || !hook) { return; }
-    // Alle Arten ausser E-Mail senden an eine Webhook-URL
+    // All kinds except email send to a webhook URL
     var groups = { "url": ["id_webhook_url", "channel-url-note"], "email": ["id_recipients"] };
-    // Beispiel-Adresse je nach Art, damit klar ist, welche URL gemeint ist
+    // Example address by kind, so that it is clear which URL is meant
     var examples = {
       teams: "https://….logic.azure.com/workflows/…",
       slack: "https://hooks.slack.com/services/…",
-      mattermost: "https://chat.firma.ch/hooks/…",
-      webhook: "https://siem.firma.ch/tachyon"
+      mattermost: "https://chat.example.com/hooks/…",
+      webhook: "https://siem.example.com/tachyon"
     };
     function update() {
       var active = kind.value === "email" ? "email" : "url";
@@ -524,7 +526,7 @@
     update();
   }
 
-  // Secret-Store: Felder je nach Art und Anmeldung; Credential: Referenz nur bei externem Tresor
+  // Secret store: fields by kind and sign-in; credential: reference only with an external vault
   function setupStoreKind() {
     var kind = document.getElementById("id_kind");
     var auth = document.getElementById("id_auth");
@@ -538,7 +540,7 @@
       };
       kind.addEventListener("change", update); auth.addEventListener("change", update); update();
     }
-    // Zeitfenster: Felder je nach Wiederholung
+    // Time window: fields by repetition
     var repeat = document.getElementById("id_repeat");
     if (repeat && document.getElementById("id_starts_at")) {
       var repeatRows = function () {
@@ -573,7 +575,7 @@
     var userScrolled = false;
     var max = parseInt(log.getAttribute("data-max") || "0", 10);
     var more = document.getElementById("log-more");
-    // Bei sehr langen Ausgaben nur die letzten Zeilen im Browser halten, der Rest steht in der Textdatei
+    // With very long output keep only the last lines in the browser, the rest is in the text file
     function trim() {
       if (!max) { return; }
       var extra = log.children.length - max;
@@ -593,7 +595,7 @@
       var two = function (n) { return (n < 10 ? "0" : "") + n; };
       return h ? h + ":" + two(m % 60) + ":" + two(s % 60) : m + ":" + two(s % 60);
     }
-    // Ausgabe nach Tasks gliedern: Überschriften klappen ihren Abschnitt zu und zeigen Dauer und Ergebnis
+    // Structure the output by task: headings collapse their section and show duration and result
     function group() {
       queued = false;
       var head = null, tasks = 0, folded = 0, changed = 0, failed = 0, bad = 0;
@@ -618,7 +620,7 @@
             el.setAttribute("role", "button"); el.setAttribute("tabindex", "0"); el.setAttribute("aria-expanded", "true");
             var m = /^(.*?)(\s*\*{3,}\s*)$/.exec(el.textContent);
             if (m) {
-              // Sternchen nur ausblenden: Kopieren und Suchen sehen die ganze Zeile
+              // Only hide the asterisks: copying and searching see the whole line
               var stars = document.createElement("span");
               stars.className = "stars"; stars.textContent = m[2];
               el.textContent = m[1]; el.appendChild(stars);
@@ -645,7 +647,7 @@
       if (errorBtn) {
         var n = failures().length;
         errorBtn.hidden = !n;
-        errorBtn.lastElementChild.textContent = t("next-error", "Nächster Fehler") + " (" + n + ")";
+        errorBtn.lastElementChild.textContent = t("next-error", "Next error") + " (" + n + ")";
       }
     }
     function later() { if (!queued) { queued = true; window.requestAnimationFrame(group); } }
@@ -653,7 +655,7 @@
       head.classList.toggle("is-folded", on);
       head.setAttribute("aria-expanded", on ? "false" : "true");
     }
-    // Zeilen mit einem Fehler, ohne solche, die das Playbook ignoriert
+    // Lines with an error, without those the playbook ignores
     function failures() {
       return Array.prototype.filter.call(log.querySelectorAll(".ln.l-failed"), function (el) {
         if (!FAILED.test(el.textContent)) { return false; }
@@ -675,7 +677,8 @@
           if (data.running !== null && data.running !== undefined) { startedAt = Date.now() - data.running * 1000; }
         }).catch(function () {});
     }
-    // Lange Tasks (z. B. Windows-Updates) schweigen bis zum Schluss: zeigen, wie lange und auf welche Hosts gewartet wird
+    // Long tasks (e.g. Windows updates) are silent until the end: show how long and which hosts are being waited
+    // for
     var startedAt = Date.now(), waitBox = document.getElementById("log-wait"), waitTask = null, waitDone = false;
     var RESULT = /^(ok|changed|skipping|fatal|failed|included): \[([^\]]+)\]/, GONE = /^(fatal|failed): /;
     function clock(ms) {
@@ -687,7 +690,7 @@
       for (var el = head && head.nextElementSibling; el && !el.classList.contains("l-task") && !el.classList.contains("l-play"); el = el.nextElementSibling) {
         var m = RESULT.exec(el.textContent);
         if (!m) { continue; }
-        // «ok: [host] => (item=…)» ist erst ein Teil: bei einer Schleife weiss man nicht, wann der Host fertig ist
+        // "ok: [host] => (item=…)" is only a part: with a loop it is not known when the host is finished
         if (/\(item=/.test(el.textContent)) { items = true; }
         var ignored = el.nextElementSibling && el.nextElementSibling.textContent.trim() === "...ignoring";
         seen[m[2].split(" ")[0]] = !GONE.test(el.textContent) || !!ignored;
@@ -703,7 +706,7 @@
       waitBox.hidden = ms < 10000;
       if (waitBox.hidden) { return; }
       var now = answered(head), names = [], text = waitBox.getAttribute("data-since").replace("{t}", clock(ms));
-      // Der Task davor im selben Play zeigt, welche Hosts mitmachen
+      // The task before in the same play shows which hosts take part
       for (var i = heads.length - 2; i >= 0 && !names.length && !now.items; i--) {
         var before = answered(heads[i]);
         if (before.items) { continue; }
@@ -721,7 +724,7 @@
     document.body.addEventListener("run-finished", function () { waitDone = true; waiting(); });
     log.addEventListener("click", function (e) {
       var head = e.target.closest(".l-task");
-      // Beim Markieren von Text nicht zuklappen
+      // Do not collapse while selecting text
       if (!head || String(window.getSelection())) { return; }
       setFold(head, !head.classList.contains("is-folded")); group();
     });
@@ -744,7 +747,7 @@
         show(list[errorPos]);
       });
     }
-    // Zeile im Output zeigen und markieren, dafür ihren Task aufklappen
+    // Show and mark a line in the output, unfold its task for that
     function show(hit) {
       var head = hit;
       while (head && !head.classList.contains("l-task")) { head = head.previousElementSibling; }
@@ -755,12 +758,13 @@
       log.scrollTop += (head || hit).getBoundingClientRect().top - log.getBoundingClientRect().top - 8;
       if (hit.getBoundingClientRect().bottom > log.getBoundingClientRect().bottom) { hit.scrollIntoView({ block: hit.offsetHeight > log.clientHeight ? "start" : "center" }); }
     }
-    // Karte «Was ist schiefgelaufen»: Klick auf einen Eintrag springt zur Zeile (die Karte kommt evtl. erst per htmx)
+    // Card "What went wrong": a click on an entry jumps to the line (the card may only arrive through htmx)
     document.addEventListener("click", function (e) {
       var entry = e.target.closest("[data-log-line]");
       if (!entry || e.target.closest("a, .fail-more") || String(window.getSelection())) { return; }
       var find = function (name) { return log.querySelector('.ln[data-n="' + entry.getAttribute(name) + '"]'); };
-      // Bei langen Ausgaben fehlt der Anfang: dann die letzte gleiche Meldung, sonst den Hinweis auf die Textdatei zeigen
+      // With long output the beginning is missing: then show the last equal message, otherwise the hint to the text
+      // file
       var hit = find("data-log-line") || find("data-log-last");
       if (!hit) {
         if (more && !more.hidden) { more.scrollIntoView({ block: "center" }); more.classList.add("is-hit"); }
@@ -791,7 +795,7 @@
       if (atBottom) { userScrolled = false; }
     });
     if (follow) { follow.addEventListener("change", function () { userScrolled = false; toBottom(); }); }
-    // Nur ein Bildlauf von Hand schaltet Auto-Scroll aus. Neue Zeilen oder eine geänderte Fenstergrösse lösen auch «scroll» aus
+    // Only scrolling by hand switches auto-scroll off. New lines or a changed window size also trigger "scroll"
     ["wheel", "touchmove", "pointerdown", "keydown"].forEach(function (name) { log.addEventListener(name, function () { byHand = Date.now(); }, { passive: true }); });
     window.addEventListener("resize", function () { if (follow && follow.checked) { toBottom(); } });
     if (important) { important.addEventListener("change", function () { log.classList.toggle("important", important.checked); }); }
@@ -801,7 +805,7 @@
     startLive(log, function () { filter(); toBottom(); });
   }
 
-  // Lange Fehlermeldungen auf sechs Zeilen kürzen, mit Knopf für den Rest
+  // Shorten long error messages to six lines, with a button for the rest
   function setupFailures() {
     if (!document.getElementById("run-failures")) { return; }
     function measure() {
@@ -825,7 +829,7 @@
     measure();
   }
 
-  // Live-Ausgabe: zuerst WebSocket, sonst (oder nach einem Abbruch) Polling über htmx wie bisher
+  // Live output: WebSocket first, otherwise (or after a break) polling with htmx
   function startLive(log, afterAppend) {
     var poller = document.getElementById("poller");
     if (!poller || !poller.hasAttribute("data-live")) { return; }
@@ -833,7 +837,7 @@
     var done = false;
     function poll() {
       if (done || poller.hasAttribute("hx-get") || !window.htmx) { return; }
-      poller.setAttribute("hx-get", poller.getAttribute("data-lines-url") + "?nach=" + last);
+      poller.setAttribute("hx-get", poller.getAttribute("data-lines-url") + "?after=" + last);
       poller.setAttribute("hx-trigger", "every 1s");
       poller.setAttribute("hx-target", "#log");
       poller.setAttribute("hx-swap", "beforeend");
@@ -842,7 +846,7 @@
     if (!("WebSocket" in window)) { poll(); return; }
     var proto = window.location.protocol === "https:" ? "wss://" : "ws://";
     var ws;
-    try { ws = new WebSocket(proto + window.location.host + poller.getAttribute("data-ws") + "?nach=" + last); }
+    try { ws = new WebSocket(proto + window.location.host + poller.getAttribute("data-ws") + "?after=" + last); }
     catch (err) { poll(); return; }
     ws.onmessage = function (ev) {
       var msg;
@@ -868,18 +872,18 @@
     ws.onclose = function () { if (!done) { poll(); } };
   }
 
-  // Bei mehreren Einträgen steht im Dialog, welche betroffen sind
+  // With several entries the dialog says which ones are affected
   function listNames(list, names) {
     list.hidden = !names.length;
     list.replaceChildren();
-    names.slice(0, 8).concat(names.length > 8 ? [t(names.length === 9 ? "more-one" : "more-many", "{n} weitere").replace("{n}", names.length - 8)] : []).forEach(function (name) {
+    names.slice(0, 8).concat(names.length > 8 ? [t(names.length === 9 ? "more-one" : "more-many", "{n} more").replace("{n}", names.length - 8)] : []).forEach(function (name) {
       var li = document.createElement("li");
       li.textContent = name;
       list.appendChild(li);
     });
   }
 
-  // Kritische Aktionen (Apply, Löschen, Stoppen …): erst nach Bestätigung im eigenen Dialog absenden
+  // Critical actions (Apply, delete, stop …): submit only after confirmation in our own dialog
   document.addEventListener("submit", function (e) {
     var form = e.target;
     var src = (e.submitter && e.submitter.hasAttribute("data-confirm")) ? e.submitter : form;
@@ -894,21 +898,21 @@
       return;
     }
     var ok = document.getElementById("confirm-ok");
-    // Ohne eigene Beschriftung das Verb aus der Frage nehmen: «… löschen?» -> Löschen
-    var verb = document.documentElement.lang !== "de" ? null : (msg.match(/\b(löschen|entfernen|zurücksetzen|sperren|deaktivieren)\b/i) || [])[1];
-    verb = verb ? verb.charAt(0).toUpperCase() + verb.slice(1).toLowerCase() : "";
-    document.getElementById("confirm-title").textContent = src.getAttribute("data-confirm-title") || verb || t("confirm", "Bestätigen");
+    // Without an own label take that of the button: "Delete", or "Delete: name"
+    var verb = e.submitter ? (e.submitter.getAttribute("aria-label") || e.submitter.textContent).split(":")[0].trim() : "";
+    if (verb.length > 24) { verb = ""; }
+    document.getElementById("confirm-title").textContent = src.getAttribute("data-confirm-title") || verb || t("confirm", "Confirm");
     document.getElementById("confirm-text").textContent = msg;
     listNames(document.getElementById("confirm-list"), JSON.parse(src.getAttribute("data-confirm-list") || "[]"));
-    ok.textContent = src.getAttribute("data-confirm-ok") || verb || t("confirm", "Bestätigen");
+    ok.textContent = src.getAttribute("data-confirm-ok") || verb || t("confirm", "Confirm");
     ok.className = "btn " + (src.getAttribute("data-confirm-tone") === "primary" ? "btn-primary" : "btn-danger-solid");
     var submitter = e.submitter || undefined;
     dlg.returnValue = "";
     dlg.addEventListener("close", function onClose() {
       dlg.removeEventListener("close", onClose);
       if (dlg.returnValue !== "ok") { return; }
-      // Auf der Job-Seite ersetzt die Aktualisierung den Bereich mit dem Knopf, während der Dialog offen ist.
-      // Das alte Formular hängt dann nicht mehr in der Seite und würde nichts senden: das neue nehmen
+      // On the job page the refresh replaces the area with the button while the dialog is open. The old form is
+      // then no longer part of the page and would send nothing: take the new one
       if (!form.isConnected) {
         var action = form.getAttribute("action"), same = Array.prototype.filter.call(document.querySelectorAll("form"), function (f) {
           return f.getAttribute("action") === action && f.getAttribute("data-confirm-title") === form.getAttribute("data-confirm-title");
@@ -921,7 +925,7 @@
     dlg.showModal();
   }, true);
 
-  // Security-Keys (FIDO2/WebAuthn): Optionen holen, Key fragen, Antwort an den Server
+  // Security keys (FIDO2/WebAuthn): fetch options, ask the key, answer to the server
   function b64urlToBuf(s) {
     s = s.replace(/-/g, "+").replace(/_/g, "/");
     while (s.length % 4) { s += "="; }
@@ -942,23 +946,23 @@
       body: JSON.stringify(body || {})
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (data) {
-        if (!r.ok) { throw new Error(data.error || t("request-failed", "Anfrage fehlgeschlagen") + " (" + r.status + ")"); }
+        if (!r.ok) { throw new Error(data.error || t("request-failed", "Request failed") + " (" + r.status + ")"); }
         return data;
       });
     });
   }
   function keyError(err) {
-    if (err && err.name === "NotAllowedError") { return t("wa-cancelled", "Abgebrochen, Zeit abgelaufen oder Key nicht registriert. Erneut versuchen"); }
-    if (err && err.name === "InvalidStateError") { return t("wa-registered", "Dieser Security-Key ist bereits registriert"); }
+    if (err && err.name === "NotAllowedError") { return t("wa-cancelled", "Canceled, timed out or key not registered. Try again"); }
+    if (err && err.name === "InvalidStateError") { return t("wa-registered", "This security key is already registered"); }
     if (err && err.name === "SecurityError") {
-      // Browser erlauben Security-Keys nur unter einem Namen, nie unter einer IP-Adresse (WebAuthn-Spezifikation)
+      // Browsers allow security keys only under a name, never under an IP address (WebAuthn specification)
       var host = window.location.hostname;
       if (/^[0-9.]+$/.test(host) || host.indexOf(":") >= 0) {
-        return t("wa-ip", "Security-Keys funktionieren nicht mit einer IP-Adresse. Tachyon über den Namen öffnen, lokal: http://localhost:8000");
+        return t("wa-ip", "Security keys don’t work with an IP address. Open Tachyon by its name, locally: http://localhost:8000");
       }
-      return t("wa-origin", "Adresse passt nicht zur Konfiguration (TACHYON_WEBAUTHN_ORIGINS)") + ": " + window.location.origin;
+      return t("wa-origin", "Address does not match the configuration (TACHYON_WEBAUTHN_ORIGINS)") + ": " + window.location.origin;
     }
-    return (err && err.message) || t("wa-rejected", "Security-Key nicht akzeptiert");
+    return (err && err.message) || t("wa-rejected", "Security key not accepted");
   }
   function credentialJson(cred) {
     var r = cred.response, out = {
@@ -983,7 +987,7 @@
       var token = form.querySelector("input[name=csrfmiddlewaretoken]").value;
       var button = el.tagName === "FORM" ? el.querySelector("button[type=submit]") : el;
       var register = el.dataset.webauthn === "register";
-      // Zustand für die Anzeige auf der Anmeldeseite: wait (berühren), check (prüfen), ok, error
+      // State for the display on the sign-in page: wait (touch), check (checking), ok, error
       var box = status ? status.closest(".auth-key") : null;
       function show(text, isError, state) {
         if (!status) { return; }
@@ -993,13 +997,13 @@
       }
       if (!window.PublicKeyCredential || !navigator.credentials) {
         button.disabled = true;
-        show(t("wa-unsupported", "Dieser Browser unterstützt keine Security-Keys. Nutze einen aktuellen Browser über https oder localhost"), true);
+        show(t("wa-unsupported", "This browser does not support security keys. Use a current browser via https or localhost"), true);
         return;
       }
       function start(ev) {
         if (ev) { ev.preventDefault(); }
         button.disabled = true;
-        show(register ? t("wa-insert", "Key einstecken und berühren, wenn er blinkt") : t("wa-touch", "Key berühren, wenn er blinkt"));
+        show(register ? t("wa-insert", "Insert the key and touch it when it blinks") : t("wa-touch", "Touch the key when it blinks"));
         post(el.dataset.options, token).then(function (o) {
           o.challenge = b64urlToBuf(o.challenge);
           (o.excludeCredentials || o.allowCredentials || []).forEach(function (c) { c.id = b64urlToBuf(c.id); });
@@ -1011,11 +1015,11 @@
         }).then(function (cred) {
           var body = { credential: credentialJson(cred) };
           if (register) { body.name = form.querySelector("input[name=name]").value; }
-          show(t("checking", "Prüfe …"), false, "check");
+          show(t("checking", "Checking …"), false, "check");
           return post(el.dataset.submit, token, body);
         }).then(function (data) {
-          show(t("wa-ok", "Bestätigt"), false, "ok");
-          // Bestätigung kurz stehen lassen, dann weiter (nur auf der Anmeldeseite mit Statusfeld)
+          show(t("wa-ok", "Confirmed"), false, "ok");
+          // Keep the confirmation for a moment, then continue (only on the sign-in page with a status field)
           window.setTimeout(function () { window.location.assign(data.redirect); }, box ? 1200 : 0);
         }).catch(function (err) {
           button.disabled = false;
@@ -1027,8 +1031,8 @@
   }
 
 
-  // Wenige feste Werte: alle Möglichkeiten sichtbar statt einer Liste. data-choice="color" zeigt Farbfelder, "dash" und
-  // "width" eine Linie, sonst Text. Das echte <select> bleibt im Formular
+  // A few fixed values: all options visible instead of a list. data-choice="color" shows color fields, "dash" and
+  // "width" a line, otherwise text. The real <select> stays in the form
   function setupChoices() {
     document.querySelectorAll("select[data-choice]").forEach(function (sel) {
       if (sel.dataset.enhanced) { return; }
@@ -1072,8 +1076,8 @@
     });
   }
 
-  // Auswahlfelder: eigene Liste nach WAI-ARIA «Select-only Combobox», in allen Browsern gleich.
-  // Das echte <select> bleibt im Formular (Absenden, Pflichtfeld, change-Ereignisse), nur unsichtbar
+  // Select fields: own list according to WAI-ARIA "Select-only Combobox", the same in all browsers. The real
+  // <select> stays in the form (submitting, required field, change events), only invisible
   var ddCount = 0;
   function setupSelects() {
     document.querySelectorAll("form select:not([multiple]):not([data-native]):not([data-choice])").forEach(function (sel) {
@@ -1101,8 +1105,8 @@
         search = document.createElement("input");
         search.type = "search";
         search.className = "dd-search";
-        search.placeholder = t("search", "Suchen");
-        search.setAttribute("aria-label", t("search", "Suchen"));
+        search.placeholder = t("search", "Search");
+        search.setAttribute("aria-label", t("search", "Search"));
         search.setAttribute("aria-controls", "dd-list-" + n);
         pop.appendChild(search);
       }
@@ -1171,11 +1175,11 @@
         place();
         if (search) { search.value = ""; filter(""); search.focus(); }
         setActive(sel.selectedIndex >= 0 ? sel.selectedIndex : 0);
-        // Erst danach, das Öffnen selbst kann die Seite noch rollen
+        // Only afterwards, opening itself can still scroll the page
         window.requestAnimationFrame(function () { if (!pop.hidden) { place(); document.addEventListener("scroll", away, true); window.addEventListener("resize", away); } });
       }
-      // Fest am Fenster ausgerichtet: so schneidet kein Dialog und keine Karte die Liste ab. Sie öffnet dorthin, wo mehr
-      // Platz ist, und wird so hoch, wie es geht
+      // Fixed to the window: that way no dialog and no card cuts the list off. It opens to where there is more
+      // space and becomes as high as possible
       function place() {
         var z = parseFloat(window.getComputedStyle(document.documentElement).zoom) || 1, r = btn.getBoundingClientRect();
         pop.style.cssText = "position:fixed;left:0;top:0;right:auto;bottom:auto;width:" + r.width / z + "px";
@@ -1271,7 +1275,7 @@
     });
   }
 
-  // Eckdaten stehen immer auf einer Zeile; passt ein Wert nicht, zeigt der Hinweis ihn ganz
+  // Key data always stays on one row; if a value does not fit, the hint shows it completely
   function factTips() {
     document.querySelectorAll(".facts-strip > div > b").forEach(function (b) {
       var cell = b.parentElement;
@@ -1282,7 +1286,7 @@
   window.addEventListener("resize", factTips);
   document.addEventListener("htmx:afterSettle", factTips);
 
-  // Rückmeldung nach dem Speichern: verschwindet nach sechs Sekunden, ausser man zeigt gerade darauf
+  // Feedback after saving: disappears after six seconds, unless someone is pointing at it
   document.querySelectorAll(".toasts > li").forEach(function (li) {
     var timer = 0;
     function gone() { li.classList.add("is-gone"); window.setTimeout(function () { li.remove(); }, 260); }
@@ -1294,40 +1298,41 @@
     wait();
   });
 
-  // Erklärungen: zugeklappt bleibt zugeklappt (nur in diesem Browser)
+  // Explanations: collapsed stays collapsed (only in this browser)
   document.querySelectorAll("details[data-remember]").forEach(function (d) {
     var key = "tachyon-closed-" + d.getAttribute("data-remember");
     try {
       if (window.localStorage.getItem(key) === "1") { d.open = false; }
-      // Einmal gelesen genügt: beim nächsten Besuch ist die Erklärung zu
+      // Reading once is enough: on the next visit the explanation is closed
       else if (d.hasAttribute("data-once")) { window.localStorage.setItem(key, "1"); }
-    } catch (e) { /* privat */ }
+    } catch (e) { /* private */ }
     d.addEventListener("toggle", function () {
-      try { if (d.open) { window.localStorage.removeItem(key); } else { window.localStorage.setItem(key, "1"); } } catch (e) { /* privat oder voll */ }
+      try { if (d.open) { window.localStorage.removeItem(key); } else { window.localStorage.setItem(key, "1"); } } catch (e) { /* private or full */ }
     });
   });
 
-  // Umgekehrt: zu, bis jemand öffnet. Danach bleibt es offen. Der Inhalt kann auch erst später nachgeladen werden
+  // The other way round: closed until someone opens it. After that it stays open. The content can also be loaded
+  // later
   function keepOpen() {
     document.querySelectorAll("details[data-keep-open]:not([data-kept])").forEach(function (d) {
       var key = "tachyon-open-" + d.getAttribute("data-keep-open");
       d.setAttribute("data-kept", "");
-      try { if (window.localStorage.getItem(key) === "1") { d.open = true; } } catch (e) { /* privat */ }
+      try { if (window.localStorage.getItem(key) === "1") { d.open = true; } } catch (e) { /* private */ }
       d.addEventListener("toggle", function () {
-        try { if (d.open) { window.localStorage.setItem(key, "1"); } else { window.localStorage.removeItem(key); } } catch (e) { /* privat oder voll */ }
+        try { if (d.open) { window.localStorage.setItem(key, "1"); } else { window.localStorage.removeItem(key); } } catch (e) { /* private or full */ }
       });
     });
   }
   keepOpen();
   document.body.addEventListener("htmx:afterSettle", keepOpen);
 
-  // Datei laden: gleich nach der Wahl. Leeren, damit dieselbe Datei nach «Zurück» noch einmal geht
+  // Load a file: right after the choice. Empty it, so that the same file works again after "Back"
   document.addEventListener("change", function (e) {
     if (!e.target.matches("[data-submit-on-change]") || !e.target.files.length) { return; }
     e.target.form.requestSubmit();
   });
 
-  // Suchfeld über einer Liste: blendet aus, was nicht passt
+  // Search field above a list: hides what does not match
   document.querySelectorAll("input[data-filter]").forEach(function (input) {
     function run() {
       var words = input.value.toLowerCase().split(/\s+/).filter(Boolean), shown = 0;
@@ -1342,7 +1347,7 @@
     if (input.value) { run(); }
   });
 
-  // Navigation: Seiten anheften, auf dem Server gespeichert, gilt also auf jedem Gerät
+  // Navigation: pin pages, stored on the server, so it applies on every device
   (function () {
     var nav = document.querySelector(".nav"), area = document.querySelector(".area");
     if (!nav) { return; }
@@ -1364,9 +1369,9 @@
             if (on) { list.appendChild(area.querySelector("template").content.cloneNode(true)); }
           }
           pins.hidden = !list.children.length;
-        }).catch(function () { /* offline: nichts ändern */ });
+        }).catch(function () { /* offline: change nothing */ });
     });
-    // Schmaler Bildschirm: der aktuelle Reiter ist zu sehen
+    // Narrow screen: the current tab is visible
     var tabs = area && area.querySelector(".area-tabs"), here = tabs && tabs.querySelector("[aria-current]");
     if (here && tabs.scrollWidth > tabs.clientWidth) { var r = here.getBoundingClientRect(), t = tabs.getBoundingClientRect(); tabs.scrollLeft += r.left + r.width / 2 - t.left - t.width / 2; }
     function ends() {
@@ -1382,7 +1387,7 @@
     tabs.addEventListener("scroll", ends, { passive: true }); window.addEventListener("resize", ends);
   })();
 
-  // Mini-Navigation: Beschriftung als festes Feld neben dem Symbol (wird von der scrollbaren Leiste nicht abgeschnitten)
+  // Mini navigation: label as a fixed box next to the icon (not cut off by the scrollable bar)
   (function () {
     var nav = document.querySelector(".nav");
     if (!nav) { return; }
@@ -1391,7 +1396,7 @@
       if (!document.body.classList.contains("nav-collapsed")) { return; }
       if (!tip) { tip = document.createElement("div"); tip.className = "nav-tip"; tip.setAttribute("aria-hidden", "true"); document.body.appendChild(tip); }
       var r = a.getBoundingClientRect();
-      // Auf grossen Bildschirmen ist die Seite per CSS-zoom vergrössert: Koordinaten zurückrechnen
+      // On large screens the page is enlarged with CSS zoom: calculate the coordinates back
       var z = parseFloat(window.getComputedStyle(document.documentElement).zoom) || 1;
       tip.textContent = a.getAttribute("data-label") || "";
       tip.style.left = ((r.right + 10) / z) + "px";
@@ -1406,20 +1411,20 @@
     nav.addEventListener("scroll", hide, { passive: true });
   })();
 
-  // Kopieren-Knöpfe: Wert aus data-copy, kurze Bestätigung im Tooltip
+  // Copy buttons: value from data-copy, short confirmation in the tooltip
   document.addEventListener("click", function (e) {
     var btn = e.target.closest("[data-copy], [data-copy-from]");
     if (!btn) { return; }
     var text = btn.getAttribute("data-copy");
     var from = btn.getAttribute("data-copy-from");
     if (from) {
-      // Ganzer Job-Output, auch Zeilen, die der Filter gerade ausblendet
+      // Whole job output, also lines that the filter currently hides
       var src = document.querySelector(from);
       text = src ? Array.prototype.map.call(src.querySelectorAll(".ln"), function (ln) { return ln.textContent; }).join("\n") : "";
     }
     var tip = btn.getAttribute("data-tip");
     function done(ok) {
-      btn.setAttribute("data-tip", ok ? t("copied", "Kopiert") : t("copy-failed", "Kopieren nicht möglich, bitte markieren"));
+      btn.setAttribute("data-tip", ok ? t("copied", "Copied") : t("copy-failed", "Copying not possible, please select the text"));
       btn.classList.add("copied");
       setTimeout(function () { btn.setAttribute("data-tip", tip); btn.classList.remove("copied"); }, 1600);
     }
@@ -1428,7 +1433,7 @@
     } else { done(false); }
   });
 
-  // Zeitraum-Auswahl: Klappliste schließt bei Klick daneben und mit Esc
+  // Choice of the period: the dropdown closes with a click next to it and with Esc
   document.addEventListener("click", function (e) {
     document.querySelectorAll("details.range-pick[open]").forEach(function (d) { if (!d.contains(e.target)) { d.open = false; } });
   });
@@ -1437,8 +1442,8 @@
     document.querySelectorAll("details.range-pick[open]").forEach(function (d) { d.open = false; d.querySelector("summary").focus(); });
   });
 
-  // Rückmeldung beim Absenden: Spinner im Knopf, Warte-Mauszeiger, kein doppeltes Absenden.
-  // Läuft nach der Bestätigung (Bubble-Phase): abgebrochene Bestätigungen setzen nichts
+  // Feedback when submitting: spinner in the button, wait cursor, no double submit. Runs after the confirmation
+  // (bubble phase): canceled confirmations set nothing
   document.addEventListener("submit", function (e) {
     var form = e.target;
     if (e.defaultPrevented || (form.method || "").toLowerCase() !== "post" || form.hasAttribute("hx-post")) { return; }
@@ -1471,7 +1476,7 @@
     });
   });
 
-  // Dateivorschau zu einem Befund: die markierte Zeile ins Bild holen
+  // File preview for a finding: bring the marked line into view
   document.addEventListener("htmx:afterSettle", function (e) {
     var hit = e.target.id === "file-view" && e.target.querySelector(".fl.is-hit"), code = hit && hit.closest(".file-code");
     if (!hit) { return; }
@@ -1479,7 +1484,7 @@
     e.target.scrollIntoView({ block: "nearest" });
   });
 
-  // YAML-Felder: Prüfung während der Eingabe, gleiche Regeln wie beim Speichern
+  // YAML fields: check while typing, same rules as when saving
   function setupYamlCheck() {
     var url = document.body.getAttribute("data-yaml-check");
     if (!url || !window.fetch) { return; }
@@ -1510,7 +1515,7 @@
         var problems = data.problems || [];
         if (!problems.length) {
           box.className = "yaml-status is-ok";
-          box.textContent = t("yaml-ok", "YAML gültig");
+          box.textContent = t("yaml-ok", "Valid YAML");
           return;
         }
         box.className = "yaml-status";
@@ -1537,7 +1542,7 @@
         }).then(function (r) { return r.json(); }).then(function (data) {
           if (mine === seq) { show(data); }
         }).catch(function () {
-          if (mine === seq) { box.className = "yaml-status"; box.textContent = t("yaml-unreachable", "Prüfung nicht erreichbar"); }
+          if (mine === seq) { box.className = "yaml-status"; box.textContent = t("yaml-unreachable", "Check not reachable"); }
         });
       }
       function later() { clearTimeout(timer); timer = setTimeout(run, 500); }
@@ -1547,7 +1552,7 @@
     });
   }
 
-  // Rollen-Liste: Klick auf eine Task-Datei füllt Rolle und Task-Datei aus
+  // List of roles: a click on a task file fills in role and task file
   function setupRolePick() {
     function mark() {
       var role = document.getElementById("id_role_path"), tasks = document.getElementById("id_role_tasks");
@@ -1570,8 +1575,8 @@
     document.body.addEventListener("htmx:afterSwap", mark);
   }
 
-  // Job-Template: Auswahlwerte aus dem Repository (htmx-Antwort) an die passenden Felder setzen.
-  // Elemente mit data-for kommen unter das Feld mit dieser id; ältere Fassungen werden ersetzt
+  // Job template: put the choices from the repository (htmx answer) at the matching fields. Elements with data-for
+  // go below the field with this id; older versions are replaced
   function setupRepoOptions() {
     var box = document.getElementById("repo-options");
     if (!box) { return; }
@@ -1599,7 +1604,7 @@
       note.textContent = note.getAttribute("data-msg");
       input.classList.toggle("is-unknown", !note.hidden);
     }
-    // Nur zeigen, was für das gewählte Playbook wirklich gilt: seine Tags und wie viele Hosts gleichzeitig laufen
+    // Show only what really applies to the chosen playbook: its tags and how many hosts run at the same time
     function scope() {
       var target = chosenTarget(), tags = document.getElementById("id_tags"), note = document.querySelector(".pick-check[data-for='id_tags']");
       document.querySelectorAll(".pick-open-wrap[data-title-own]").forEach(function (w) {
@@ -1637,7 +1642,7 @@
         if (el.classList.contains("pick-slot-fill")) { target.replaceChildren(el); return; }
         rowOf(target).appendChild(el);
       });
-      // Felder ohne neue Werte: alte Vorschläge entfernen (z. B. anderes Inventory ohne Gruppen)
+      // Fields without new values: remove old suggestions (e.g. another inventory without groups)
       ["id_tags", "id_skip_tags", "id_limit"].forEach(function (id) {
         var all = document.querySelectorAll(".pick-chips[data-for='" + id + "']");
         if (all.length > 1) { for (var i = 0; i < all.length - 1; i++) { all[i].remove(); } }
@@ -1648,7 +1653,7 @@
     }
     document.body.addEventListener("htmx:beforeSwap", function (e) {
       if (e.detail.target !== box) { return; }
-      // Vorschläge der vorigen Antwort weg, die neue Antwort bringt die aktuellen
+      // Remove the suggestions of the previous answer, the new answer brings the current ones
       document.querySelectorAll(".repo-read, .pick-chips, .pick-check, .os-warn, .pick-open-wrap, .batch-note").forEach(function (el) { el.remove(); });
     });
     document.body.addEventListener("htmx:afterSwap", function (e) {
@@ -1684,8 +1689,8 @@
     document.addEventListener("change", function (e) { if (["id_kind", "id_playbook", "id_role_path", "id_role_tasks"].indexOf(e.target.id) >= 0) { scope(); } });
   }
 
-  // Tabellen: Spalten ohne jeden Inhalt ausblenden (z. B. «Beschreibung», wenn keine Zeile eine hat).
-  // Erste und letzte Spalte bleiben immer
+  // Tables: hide columns without any content (e.g. "Description" if no row has one). The first and last column
+  // always stay
   function tidyTables(root) {
     (root || document).querySelectorAll("table.table").forEach(function (table) {
       var head = table.tHead && table.tHead.rows[0];
@@ -1698,12 +1703,12 @@
           var c = r.cells[i];
           return !c.textContent.trim() && !c.querySelector("img, svg, input, button, select, a");
         });
-        // Zeilen mit anderer Spaltenzahl (z. B. «keine Einträge») zählen nicht
+        // Rows with another number of columns (e.g. "no entries") do not count
         if (rows.every(function (r) { return r.cells.length !== n; })) { empty = false; }
         head.cells[i].classList.toggle("col-empty", empty);
         rows.forEach(function (r) { if (r.cells.length === n) { r.cells[i].classList.toggle("col-empty", empty); } });
       }
-      // Beschriftung für die Kartenansicht
+      // Label for the card view
       rows.forEach(function (r) {
         if (r.cells.length !== n) { return; }
         for (var j = 1; j < n; j++) { r.cells[j].setAttribute("data-label", head.cells[j].textContent.trim()); }
@@ -1716,8 +1721,8 @@
     });
   }
 
-  // Passt eine Tabelle auch mit umbrochenem Text nicht in die Breite (schmales Fenster, Browser-Zoom),
-  // wird jede Zeile zu einer Karte mit Beschriftung. Kein waagrechtes Scrollen, nichts abgeschnitten
+  // If a table does not fit the width even with wrapped text (narrow window, browser zoom), every row becomes a
+  // card with labels. No horizontal scrolling, nothing cut off
   function fitTable(table) {
     var box = table.parentElement;
     if (!box || !box.clientWidth) { return; }
@@ -1726,7 +1731,7 @@
     function wide() {
       var before = table.style.width;
       table.style.width = "min-content";
-      var need = table.offsetWidth; // nicht getBoundingClientRect: das rechnet den Zoom der Fläche mit
+      var need = table.offsetWidth; // not getBoundingClientRect: that includes the zoom of the area
       table.style.width = before;
       return need > avail + 1;
     }
@@ -1735,14 +1740,14 @@
     table.classList.toggle("table-stack", wide());
   }
 
-  // Im Dashboard ist die Höhe fest: statt Karten fallen Spalten weg, zuerst die unwichtigen (opt), dann die
-  // mittleren von rechts, zuletzt die letzte. Der Name und ein Symbol davor bleiben
+  // In the dashboard the height is fixed: instead of cards, columns are dropped, first the unimportant ones (opt),
+  // then the middle ones from the right, the last one at the end. The name and an icon before it stay
   function dropColumns(table, head, wide) {
     function show(i, on) {
       Array.prototype.forEach.call(table.rows, function (r) { if (r.cells.length === head.cells.length) { r.cells[i].classList.toggle("col-cut", !on); } });
     }
     var opt = [], rest = [], name = 0;
-    // Der Name ist die erste Spalte mit Text, davor kann ein Symbol stehen (Status, Modus)
+    // The name is the first column with text, an icon may be before it (status, mode)
     while (name < head.cells.length - 1 && /(^| )c( |$)/.test(head.cells[name].className)) { name++; }
     for (var i = head.cells.length - 1; i > name; i--) {
       show(i, true);
@@ -1752,13 +1757,13 @@
     while (order.length && wide()) { show(order.shift(), false); }
   }
 
-  // Browser ohne «field-sizing: content» (z. B. Firefox): Textfelder per Skript mitwachsen lassen,
-  // die Grenze setzt max-height im CSS
+  // Browsers without "field-sizing: content" (e.g. Firefox): let text areas grow by script, max-height in the CSS
+  // sets the limit
   function setupAutoGrow() {
     if (window.CSS && CSS.supports && CSS.supports("field-sizing", "content")) { return; }
     function grow(a) { a.style.height = "auto"; a.style.height = (a.scrollHeight + 2) + "px"; }
     document.querySelectorAll(".form textarea").forEach(grow);
-    // In einem zugeklappten Abschnitt ist die Höhe 0: beim Öffnen neu messen
+    // In a collapsed section the height is 0: measure again when opening
     document.addEventListener("toggle", function (e) {
       if (e.target.open && e.target.matches("details.form-fold")) { e.target.querySelectorAll("textarea").forEach(grow); }
     }, true);
@@ -1767,13 +1772,13 @@
     });
   }
 
-  // Auswahlliste unter einem Textfeld (data-suggest = id einer datalist): öffnet beim Klick ins Feld, filtert
-  // beim Tippen, Pfeiltasten und Enter wählen, Escape schliesst. Eigene Werte bleiben möglich
+  // Dropdown below a text field (data-suggest = id of a datalist): opens with a click into the field, filters while
+  // typing, arrow keys and Enter choose, Escape closes. Own values stay possible
   function setupSuggest() {
     var box = null, input = null, active = -1;
     function options(inp) {
       var list = document.getElementById(inp.getAttribute("data-suggest"));
-      // Task-Dateien: nur die der gewählten Rolle
+      // Task files: only those of the chosen role
       if (inp.id === "id_role_tasks") {
         var role = document.getElementById("id_role_path");
         var v = role ? role.value.trim().replace(/\/+$/, "") : "";
@@ -1782,7 +1787,7 @@
       }
       var all = list ? Array.prototype.map.call(list.options, function (o) { return o.value; }) : [];
       if (inp.id !== "id_playbook" && inp.id !== "id_role_path") { return all; }
-      // Zum Zielsystem Passendes zuerst, dann was sich nicht zuordnen lässt. Was sicher nicht passt, fehlt
+      // First what fits the target system, then what cannot be assigned. What certainly does not fit is missing
       var own = {};
       document.querySelectorAll("#repo-systems span").forEach(function (x) { own[x.getAttribute("data-path")] = true; });
       var fits = all.filter(function (v) { return !otherSystem(v); });
@@ -1841,7 +1846,7 @@
       if (!shown.length) {
         var none = document.createElement("div");
         none.className = "suggest-none";
-        none.textContent = t("suggest-none", "Kein Treffer");
+        none.textContent = t("suggest-none", "No match");
         box.appendChild(none);
       }
       active = -1;
@@ -1864,12 +1869,12 @@
       else if (e.key === "Enter" && active >= 0) { pick(box.querySelectorAll(".suggest-item")[active].getAttribute("data-value")); e.preventDefault(); }
       else if (e.key === "Escape") { close(); }
     });
-    // Neue Werte aus dem Repository: offene Liste aktualisieren
+    // New values from the repository: update the open list
     document.body.addEventListener("htmx:afterSwap", function () { if (input && document.activeElement === input) { open(input); } });
   }
 
-  // Auswahlfenster für Tags, Skip-Tags und Limit. Gruppen lassen sich aufklappen; ist eine Gruppe gewählt, sind ihre Hosts
-  // schon dabei. Eigene Werte im Feld (z. B. «web:!web-03») bleiben erhalten
+  // Selection dialog for tags, skip tags and limit. Groups can be unfolded; if a group is chosen, its hosts are
+  // already included. Own values in the field (e.g. "web:!web-03") are kept
   function setupPickDialog() {
     var dlg = document.getElementById("pick-dialog");
     if (!dlg) { return; }
@@ -1911,7 +1916,7 @@
         var btn = el("button", "pick-toggle");
         btn.type = "button"; btn.disabled = !g.hosts.length;
         btn.setAttribute("aria-expanded", open ? "true" : "false");
-        btn.setAttribute("aria-label", t("group-open", "Hosts der Gruppe anzeigen") + ": " + g.name);
+        btn.setAttribute("aria-label", t("group-open", "Show the hosts of the group") + ": " + g.name);
         btn.setAttribute("data-toggle", g.name);
         head.append(btn, row(g.name), el("span", "pick-node-count", g.hosts.length));
         node.appendChild(head);
@@ -1923,13 +1928,13 @@
         if (groups.length) { frag.appendChild(el("div", "pick-group-title", rest)); }
         frag.appendChild(rows(free));
       }
-      if (!frag.childNodes.length) { frag.appendChild(el("p", "suggest-none", offered.length ? t("suggest-none", "Kein Treffer") : list.getAttribute("data-none"))); }
+      if (!frag.childNodes.length) { frag.appendChild(el("p", "suggest-none", offered.length ? t("suggest-none", "No match") : list.getAttribute("data-none"))); }
       if (hints.open) { frag.appendChild(el("p", "pick-more", hints.open)); }
       list.replaceChildren(frag);
       list.scrollTop = top;
       updateCount();
     }
-    // Tags: zuerst nur die des gewählten Playbooks, auf Wunsch alle des Repositorys
+    // Tags: first only those of the chosen playbook, on request all of the repository
     function own(wrap) {
       var target = wrap.hasAttribute("data-title-own") ? chosenTarget() : null;
       scopeRow.hidden = !target;
@@ -1959,17 +1964,17 @@
       var played = wrap.hasAttribute("data-title-own") ? chosenTarget() : null;
       if (played) {
         played.never.forEach(function (v) { hints[v] = list.getAttribute("data-never"); });
-        // Ein Tag, der nur auf Wunsch läuft, schliesst alles andere aus. «all» dazu heisst: beides
+        // A tag that only runs on request excludes everything else. "all" in addition means: both
         if (played.never.length && input.id === "id_tags") { loose = ["all"].concat(loose.filter(function (v) { return v !== "all"; })); hints.all = list.getAttribute("data-all"); }
         offered = loose.slice();
       }
       var have = tokens(input, current.sep);
       offered.forEach(function (v) { if (have.indexOf(v) >= 0) { chosen[v] = true; } });
-      // Gruppen mit einzeln gewählten Hosts gleich zeigen
+      // Show groups with individually chosen hosts right away
       groups.forEach(function (g) { opened[g.name] = g.hosts.some(function (h) { return chosen[h]; }); });
       filter.value = "";
       list.scrollTop = 0;
-      // Wenige Einträge brauchen weder Filter noch grosses Fenster
+      // A few entries need neither a filter nor a large dialog
       dlg.classList.toggle("is-short", !groups.length && offered.length <= 10);
       dlg.classList.toggle("is-tags", !groups.length);
       render();
@@ -1977,7 +1982,7 @@
     }
     function apply() {
       if (!current) { return; }
-      // Werte, die nicht aus der Liste stammen, behalten (Muster wie web-0* oder !web-03)
+      // Keep values that do not come from the list (patterns such as web-0* or !web-03)
       var own = tokens(current.input, current.sep).filter(function (v) { return offered.indexOf(v) < 0; });
       var picked = offered.filter(function (v) { return chosen[v]; });
       current.input.value = own.concat(picked).join(current.sep === "," ? ", " : current.sep);
@@ -2022,8 +2027,8 @@
     dlg.querySelector(".pick-apply").addEventListener("click", apply);
   }
 
-  // Ungespeicherte Formulare: vor dem Verlassen der Seite fragt der Browser nach. Verglichen wird mit dem Stand vor der
-  // ersten Eingabe, wer alles zurücknimmt, wird also nicht gefragt
+  // Unsaved forms: the browser asks before leaving the page. It is compared with the state before the first input,
+  // so whoever undoes everything is not asked
   function setupUnsaved() {
     var forms = Array.prototype.filter.call(document.querySelectorAll("form.form"), function (f) { return f.method === "post"; });
     if (!forms.length) { return; }
@@ -2033,7 +2038,7 @@
       new FormData(form).forEach(function (v, k) { if (k !== "csrfmiddlewaretoken") { out.push([k, typeof v === "string" ? v : v.name + v.size]); } });
       return JSON.stringify(out);
     }
-    // Nach einem Fehler beim Speichern sind die gezeigten Werte noch nicht gespeichert
+    // After an error when saving, the values shown are not saved yet
     function first() { if (!before) { before = forms.map(function (f) { return f.querySelector(".errorlist, .alert[role=alert]") ? "" : state(f); }); } }
     document.addEventListener("pointerdown", first, true);
     document.addEventListener("focusin", first, true);
@@ -2058,8 +2063,8 @@
     window.addEventListener("pageshow", function (e) { if (e.persisted) { leaving = false; } });
   }
 
-  // Links in Tachyon fragen im eigenen Dialog nach. Das Fenster des Browsers lässt sich nicht gestalten, es bleibt nur
-  // beim Schliessen und Neuladen. Wer etwas Ungespeichertes hat, meldet sich mit preventDefault auf «leave-check»
+  // Links in Tachyon ask in our own dialog. The dialog of the browser cannot be styled, it only remains for closing
+  // and reloading. Whoever has something unsaved reports with preventDefault on "leave-check"
   function setupLeave() {
     document.addEventListener("click", function (e) {
       var a = e.target.closest && e.target.closest("a[href]"), dlg = document.getElementById("confirm-dialog");
@@ -2068,10 +2073,10 @@
       if (document.dispatchEvent(new Event("leave-check", { cancelable: true }))) { return; }
       e.preventDefault();
       var ok = document.getElementById("confirm-ok");
-      document.getElementById("confirm-title").textContent = t("leave-title", "Änderungen verwerfen");
-      document.getElementById("confirm-text").textContent = t("leave", "Nicht gespeicherte Änderungen gehen verloren");
+      document.getElementById("confirm-title").textContent = t("leave-title", "Discard changes");
+      document.getElementById("confirm-text").textContent = t("leave", "Unsaved changes will be lost");
       document.getElementById("confirm-list").hidden = true;
-      ok.textContent = t("leave-ok", "Verwerfen");
+      ok.textContent = t("leave-ok", "Discard");
       ok.className = "btn btn-danger-solid";
       dlg.returnValue = "";
       dlg.addEventListener("close", function () {
@@ -2083,7 +2088,8 @@
     });
   }
 
-  // Sprachwahl und Konto: ein <details>, das ohne JavaScript geht. Hier nur Pfeiltasten, Escape und Klick daneben
+  // Language choice and account: a <details> that works without JavaScript. Here only arrow keys, Escape and a
+  // click next to it
   function setupLanguage() {
     document.querySelectorAll(".lang-menu, .user-menu").forEach(function (menu) {
       var items = Array.prototype.slice.call(menu.querySelectorAll("button, a")), head = menu.querySelector("summary");
@@ -2104,7 +2110,7 @@
     });
   }
 
-  // Mehrere Zeilen auswählen: Leiste unten an der Tabelle, Umschalt+Klick wählt den Bereich dazwischen
+  // Select several rows: bar at the bottom of the table, Shift+click selects the range in between
   function setupBulk() {
     var bar = document.getElementById("bulk"), last = null;
     if (!bar) { return; }
@@ -2115,7 +2121,7 @@
       bar.hidden = !on.length;
       all.checked = on.length === list.length;
       all.indeterminate = !all.checked;
-      text.textContent = t("picked", "{n} ausgewählt").replace("{n}", on.length);
+      text.textContent = t("picked", "{n} selected").replace("{n}", on.length);
       bar.querySelectorAll("button[name=action]").forEach(function (btn) {
         var fit = on.filter(function (b) { return b.getAttribute("data-kind") === btn.value; });
         btn.disabled = !fit.length;
@@ -2127,7 +2133,7 @@
     }
     document.addEventListener("click", function (e) {
       var box = e.target.closest && e.target.closest(".row-pick");
-      // Die ganze Zelle zählt, das Kästchen allein ist für Finger zu klein
+      // The whole cell counts, the checkbox alone is too small for fingers
       if (!box && e.target.matches && e.target.matches("td") && e.target.querySelector(":scope > .row-pick")) { box = e.target.querySelector(".row-pick"); box.checked = !box.checked; }
       if (!box) { return; }
       var list = boxes(), a = list.indexOf(last), b = list.indexOf(box);
@@ -2136,7 +2142,7 @@
       update();
     });
     all.addEventListener("change", function () { boxes().forEach(function (b) { b.checked = all.checked; }); update(); });
-    // Nur senden, wofür die Aktion gilt: laufende Jobs lassen sich nicht neu starten, beendete nicht stoppen
+    // Send only what the action applies to: running jobs cannot be restarted, finished ones cannot be stopped
     bar.addEventListener("submit", function (e) {
       if (e.defaultPrevented || !e.submitter) { return; }
       boxes().forEach(function (b) { if (b.getAttribute("data-kind") !== e.submitter.value) { b.checked = false; } });
@@ -2145,7 +2151,8 @@
     update();
   }
 
-  // Suche oben: Treffer schon beim Tippen, mit den Pfeiltasten wählen. Ein Job-Template öffnet gleich das Start-Formular
+  // Search at the top: matches while typing, choose with the arrow keys. A job template opens the start form right
+  // away
   function setupQuick() {
     var input = document.getElementById("global-search"), box = document.getElementById("quick");
     if (!input || !box) { return; }
@@ -2164,7 +2171,7 @@
     function load() {
       var q = input.value.trim(), mine = ++no;
       if (q.length < 2) { show(false); return; }
-      fetch(input.form.action + "?kurz=1&q=" + encodeURIComponent(q), { credentials: "same-origin" })
+      fetch(input.form.action + "?short=1&q=" + encodeURIComponent(q), { credentials: "same-origin" })
         .then(function (r) { return r.ok && !r.redirected ? r.text() : ""; })
         .then(function (html) {
           if (mine !== no || document.activeElement !== input) { return; }
@@ -2187,22 +2194,22 @@
     });
   }
 
-  // Job fertig: Zeichen im Titel des Tabs und, wenn eingeschaltet, eine Meldung des Browsers. Die Seite des Jobs muss
-  // offen sein, darf aber im Hintergrund liegen. Meldungen gibt es nur über https oder localhost
+  // Job finished: mark in the title of the tab and, if switched on, a message of the browser. The page of the job
+  // must be open but may be in the background. Messages only exist over https or localhost
   function setupJobDone() {
     var state = document.getElementById("run-state"), btn = document.getElementById("job-notify");
     if (!state || state.hasAttribute("data-final") || !btn) { return; }
     var able = "Notification" in window && window.isSecureContext, KEY = "tachyon-notify";
     function wanted() { try { return able && window.localStorage.getItem(KEY) === "1" && Notification.permission === "granted"; } catch (e) { return false; } }
     function draw() { btn.setAttribute("aria-pressed", wanted() ? "true" : "false"); }
-    function store(on) { try { window.localStorage.setItem(KEY, on ? "1" : "0"); } catch (e) { /* privat */ } draw(); }
+    function store(on) { try { window.localStorage.setItem(KEY, on ? "1" : "0"); } catch (e) { /* private */ } draw(); }
     btn.hidden = !able;
     draw();
     btn.addEventListener("click", function () {
       if (wanted()) { store(false); return; }
       Notification.requestPermission().then(function (answer) {
         store(answer === "granted");
-        if (answer !== "granted") { window.alert(t("notify-denied", "Meldungen sind im Browser gesperrt. Erlaube sie in den Einstellungen der Seite")); }
+        if (answer !== "granted") { window.alert(t("notify-denied", "Notifications are blocked in the browser. Allow them in the site settings")); }
       });
     });
     document.body.addEventListener("htmx:afterSettle", function once() {
@@ -2218,7 +2225,7 @@
     });
   }
 
-  // Job-Output über das ganze Fenster: Knopf oder Esc schaltet zurück
+  // Job output over the whole window: button or Esc switches back
   function setupLogMax() {
     var btn = document.getElementById("log-max");
     var card = btn && btn.closest(".card.live");
@@ -2246,7 +2253,7 @@
     setupSuggest();
     setupAutoGrow();
     document.body.addEventListener("htmx:afterSettle", function (e) { tidyTables(e.target && e.target.closest ? (e.target.closest("table") || e.target).parentNode : null); });
-    try { window.localStorage.removeItem("tachyon.nav.collapsed"); } catch (e) { /* alter Speicherort */ }
+    try { window.localStorage.removeItem("tachyon.nav.collapsed"); } catch (e) { /* old storage location */ }
     setupDrawer();
     setupSlug();
     setupFieldKinds();
@@ -2279,13 +2286,13 @@
     setupTips();
     setupUnsaved(); setupLeave();
     setupLanguage();
-    // Sprache: Auswahl sendet sofort, der Knopf ist nur ohne JavaScript nötig
+    // Language: the choice submits immediately, the button is only needed without JavaScript
     document.querySelectorAll("select[data-autosubmit]").forEach(function (sel) {
       var b = sel.form && sel.form.querySelector(".js-hide");
       if (b) { b.hidden = true; }
       sel.addEventListener("change", function () { sel.form.submit(); });
     });
-    // Werte aus dem Repository waren schon in der Seite: gleich einsetzen, noch vor dem ersten Bild
+    // Values from the repository were already in the page: insert them right away, before the first paint
     var ready = document.querySelector("#repo-options[data-ready]");
     if (ready) { ready.dispatchEvent(new CustomEvent("htmx:afterSwap", { bubbles: true, detail: { target: ready, elt: ready } })); }
   });

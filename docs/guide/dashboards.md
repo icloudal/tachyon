@@ -12,6 +12,11 @@
 Every project has its own start page under **Project › Overview**: its size, jobs, failures, drift, approvals, next schedules and open
 cards. A new project shows the steps up to the first job there instead.
 
+- **Overview ▾** at the top switches the view: ready-made ones for errors, hosts, duration and control, or any of your
+  dashboards. They show this project; a widget with its own project keeps it, and Tachyon remembers your choice.
+- The sliders button customizes the overview with the same editor as a dashboard. It applies to you only. The reset button
+  in the editor brings the original back.
+
 ## Create one
 
 Click **+** next to the tabs. Choose a template, for example **Errors** or **Wall screen**, start with an empty one or load a
@@ -63,7 +68,7 @@ The full screen button hides everything but the widgets. The play button shows y
 one you decide under **In the slideshow** how long it stays, or whether it is left out. Moving the mouse holds the current
 dashboard for a moment. Keys: arrow keys to switch, space to pause, Esc to leave.
 
-To start directly in this view, add `?tv=slides` to the address, and `&sek=20` for 20 seconds each.
+To start directly in this view, add `?tv=slides` to the address, and `&sec=20` for 20 seconds each.
 
 ## Alerts
 

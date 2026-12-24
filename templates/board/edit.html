@@ -1,27 +1,27 @@
 {% extends "base.html" %}{% load static ui board i18n %}
-{% block title %}{% translate "Karte" %}{% endblock %}
+{% block title %}{% translate "Card" %}{% endblock %}
 {% block scripts %}<script src="{% static 'js/board.js' %}" defer blocking="render"></script>{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div class="page-title"><a class="crumb" href="{% url 'board:board' project.slug %}">Kanban</a><span class="sep">›</span><h1>{% if card %}{{ card.title }}{% else %}{% translate "Neue Karte" %}{% endif %}</h1></div>
-  {% if card %}<form method="post" action="{% url 'board:delete' project.slug card.pk %}" data-confirm="{% blocktranslate with title=card.title %}Karte «{{ title }}» löschen?{% endblocktranslate %}">{% csrf_token %}<button type="submit" class="btn btn-danger btn-act" aria-label="{% translate "Löschen" %}" data-tip="{% translate "Löschen" %}">{% icon "trash" %}</button></form>{% endif %}
+  <div class="page-title"><a class="crumb" href="{% url 'board:board' project.slug %}">Kanban</a><span class="sep">›</span><h1>{% if card %}{{ card.title }}{% else %}{% translate "New card" %}{% endif %}</h1></div>
+  {% if card %}<form method="post" action="{% url 'board:delete' project.slug card.pk %}" data-confirm="{% blocktranslate with title=card.title %}Delete card “{{ title }}”?{% endblocktranslate %}">{% csrf_token %}<button type="submit" class="btn btn-danger btn-act" aria-label="{% translate "Delete" %}" data-tip="{% translate "Delete" %}">{% icon "trash" %}</button></form>{% endif %}
 </div>
 <form method="post" class="form kb-edit" id="kb-form" autocomplete="off">{% csrf_token %}{{ form.non_field_errors }}
   <section class="card kb-main">
     <div>{{ form.title.as_field_group }}</div>
     <div>{{ form.text.as_field_group }}</div>
-    <fieldset class="kb-check"><legend>{% translate "Checkliste" %}</legend>
-      <ul id="kb-steps">{% for s in steps %}<li><input type="checkbox" name="step_done" value="{{ forloop.counter0 }}"{% if s.done %} checked{% endif %} aria-label="{% translate "Erledigt" %}"><input type="text" name="step" maxlength="200" value="{{ s.text }}" aria-label="{% translate "Schritt" %}"></li>{% endfor %}<li><input type="checkbox" name="step_done" value="{{ steps|length }}" aria-label="{% translate "Erledigt" %}"><input type="text" name="step" maxlength="200" placeholder="{% translate "Schritt hinzufügen" %}" aria-label="{% translate "Schritt" %}"></li></ul>
+    <fieldset class="kb-check"><legend>{% translate "Checklist" %}</legend>
+      <ul id="kb-steps">{% for s in steps %}<li><input type="checkbox" name="step_done" value="{{ forloop.counter0 }}"{% if s.done %} checked{% endif %} aria-label="{% translate "Done" %}"><input type="text" name="step" maxlength="200" value="{{ s.text }}" aria-label="{% translate "Step" %}"></li>{% endfor %}<li><input type="checkbox" name="step_done" value="{{ steps|length }}" aria-label="{% translate "Done" %}"><input type="text" name="step" maxlength="200" placeholder="{% translate "Add a step" %}" aria-label="{% translate "Step" %}"></li></ul>
     </fieldset>
   </section>
   <section class="card kb-side">{% for f in form %}{% if f.name != "title" and f.name != "text" %}<div>{{ f.as_field_group }}</div>{% endif %}{% endfor %}
-    {% if run %}<p class="kb-from">{% translate "Aus Job" %} <a href="{% url 'runs:detail' project.slug run.pk %}">#{{ run.pk }}</a></p>{% endif %}
-    {% if card %}<p class="kb-from">{% translate "Erstellt" %} {{ card.created_at|date:"d.m.Y H:i" }}{% if card.created_by %}, {{ card.created_by }}{% endif %}</p>{% endif %}
-    <div class="actions"><a class="btn btn-act" href="{% url 'board:board' project.slug %}" aria-label="{% translate "Abbrechen" %}" data-tip="{% translate "Abbrechen" %}">{% icon "x" %}</a><button type="submit" class="btn btn-act btn-primary" aria-label="{% translate "Speichern" %}" data-tip="{% translate "Speichern" %}">{% icon "save" %}</button></div>
+    {% if run %}<p class="kb-from">{% translate "From job" %} <a href="{% url 'runs:detail' project.slug run.pk %}">#{{ run.pk }}</a></p>{% endif %}
+    {% if card %}<p class="kb-from">{% translate "Created" %} {{ card.created_at|date:"d.m.Y H:i" }}{% if card.created_by %}, {{ card.created_by }}{% endif %}</p>{% endif %}
+    <div class="actions"><a class="btn btn-act" href="{% url 'board:board' project.slug %}" aria-label="{% translate "Cancel" %}" data-tip="{% translate "Cancel" %}">{% icon "x" %}</a><button type="submit" class="btn btn-act btn-primary" aria-label="{% translate "Save" %}" data-tip="{% translate "Save" %}">{% icon "save" %}</button></div>
   </section>
 </form>
-{% if card %}<section class="card kb-talk" id="kommentare"><div class="card-head"><h2>{% translate "Kommentare" %}</h2></div>
-  {% if comments %}<ul>{% for c in comments %}<li><span class="kb-who hue-{{ c.author_id|hue }}">{{ c.author|initials }}</span><div><p class="kb-by"><b>{{ c.author|default:"–" }}</b> <time>{{ c.created_at|date:"d.m.Y H:i" }}</time></p><p class="kb-said">{{ c.text }}</p></div>{% if c.author_id == request.user.pk %}<form method="post" action="{% url 'board:comment_delete' project.slug card.pk c.pk %}" data-confirm="{% translate "Kommentar löschen?" %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-icon" aria-label="{% translate "Löschen" %}" data-tip="{% translate "Löschen" %}">{% icon "trash" %}</button></form>{% endif %}</li>{% endfor %}</ul>{% endif %}
-  <form method="post" class="kb-say" action="{% url 'board:comment' project.slug card.pk %}" autocomplete="off">{% csrf_token %}<textarea name="text" rows="2" maxlength="2000" required placeholder="{% translate "Kommentar schreiben" %}" aria-label="{% translate "Kommentar schreiben" %}"></textarea><button type="submit" class="btn btn-act btn-primary" aria-label="{% translate "Senden" %}" data-tip="{% translate "Senden" %}">{% icon "send" %}</button></form>
+{% if card %}<section class="card kb-talk" id="comments"><div class="card-head"><h2>{% translate "Comments" %}</h2></div>
+  {% if comments %}<ul>{% for c in comments %}<li><span class="kb-who hue-{{ c.author_id|hue }}">{{ c.author|initials }}</span><div><p class="kb-by"><b>{{ c.author|default:"–" }}</b> <time>{{ c.created_at|date:"d.m.Y H:i" }}</time></p><p class="kb-said">{{ c.text }}</p></div>{% if c.author_id == request.user.pk %}<form method="post" action="{% url 'board:comment_delete' project.slug card.pk c.pk %}" data-confirm="{% translate "Delete comment?" %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-icon" aria-label="{% translate "Delete" %}" data-tip="{% translate "Delete" %}">{% icon "trash" %}</button></form>{% endif %}</li>{% endfor %}</ul>{% endif %}
+  <form method="post" class="kb-say" action="{% url 'board:comment' project.slug card.pk %}" autocomplete="off">{% csrf_token %}<textarea name="text" rows="2" maxlength="2000" required placeholder="{% translate "Write a comment" %}" aria-label="{% translate "Write a comment" %}"></textarea><button type="submit" class="btn btn-act btn-primary" aria-label="{% translate "Send" %}" data-tip="{% translate "Send" %}">{% icon "send" %}</button></form>
 </section>{% endif %}
 {% endblock %}

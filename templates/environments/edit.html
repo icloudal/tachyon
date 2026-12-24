@@ -1,11 +1,11 @@
 {% extends "base.html" %}{% load ui i18n %}
 {% block title %}{% translate "Environment" %}{% endblock %}
 {% block content %}
-<div class="page-title"><a class="crumb" href="{% url 'environments:list' project.slug %}">{% translate "Environments" %}</a><span class="sep">›</span><h1>{% if form.instance.pk %}{{ form.instance.name }}{% else %}{% translate "Neu" %}{% endif %}</h1></div>
-<p class="lead">{% blocktranslate with name=project.name %}Projekt {{ name }}{% endblocktranslate %}</p>
+<div class="page-title"><a class="crumb" href="{% url 'environments:list' project.slug %}">{% translate "Environments" %}</a><span class="sep">›</span><h1>{% if form.instance.pk %}{{ form.instance.name }}{% else %}{% translate "New" %}{% endif %}</h1></div>
+<p class="lead">{% blocktranslate with name=project.name %}Project {{ name }}{% endblocktranslate %}</p>
 <section class="card form-card">
   <form method="post" class="form" autocomplete="off">{% csrf_token %}{{ form.as_div }}
-    <div class="actions"><a class="btn btn-act" href="{% url 'environments:list' project.slug %}" aria-label="{% translate "Abbrechen" %}" data-tip="{% translate "Abbrechen" %}">{% icon "x" %}</a><button type="submit" class="btn btn-act btn-primary" aria-label="{% translate "Speichern" %}" data-tip="{% translate "Speichern" %}">{% icon "save" %}</button></div>
+    <div class="actions"><a class="btn btn-act" href="{% url 'environments:list' project.slug %}" aria-label="{% translate "Cancel" %}" data-tip="{% translate "Cancel" %}">{% icon "x" %}</a><button type="submit" class="btn btn-act btn-primary" aria-label="{% translate "Save" %}" data-tip="{% translate "Save" %}">{% icon "save" %}</button></div>
   </form>
 </section>
 {% endblock %}

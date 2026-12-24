@@ -1,4 +1,4 @@
-"""Aufbewahrung: alten Job-Output und alte Jobs löschen (Einstellungen › Jobs, Standard: nie)"""
+"""Retention: delete old job output and old jobs (Settings › Jobs, default: never)"""
 
 from datetime import timedelta
 
@@ -23,7 +23,7 @@ def _older_than(days: int, now):
 
 
 def _latest_per_template() -> list[int]:
-    """Letzter abgeschlossener Job je Template und Modus: Drift und «Zuerst beheben» brauchen ihn"""
+    """Last finished job per template and mode: drift and "Fix first" need it"""
     return list(
         Run.objects.filter(status__in=Run.FINAL, template__isnull=False)
         .order_by("template_id", "mode", "-created_at", "-id")
@@ -37,7 +37,7 @@ def cleanup(now=None) -> dict:
     rt = runtime.get()
     outputs = jobs = 0
     if rt.job_keep_days:
-        # Jobs eines noch laufenden Workflows (z. B. wartende Freigabe) bleiben
+        # Jobs of a workflow that is still running (e.g. waiting for approval) stay
         old = (
             _older_than(rt.job_keep_days, now)
             .exclude(pk__in=_latest_per_template())

@@ -1,17 +1,17 @@
 {% extends "base.html" %}{% load ui i18n %}
-{% block title %}{% translate "Authenticator registrieren" %}{% endblock %}
+{% block title %}{% translate "Register authenticator" %}{% endblock %}
 {% block content %}
-<div class="page-title"><a class="crumb" href="{% url 'mfa:setup' %}">{% translate "Sicherheit" %}</a><span class="sep">›</span><h1>{% translate "Authenticator registrieren" %}</h1></div>
-<p class="lead">{% translate "Scanne den QR-Code mit deinem Authenticator und gib den TOTP-Code ein. Erst danach ist die Registrierung aktiv" %}</p>
+<div class="page-title"><a class="crumb" href="{% url 'mfa:setup' %}">{% translate "Security" %}</a><span class="sep">›</span><h1>{% translate "Register authenticator" %}</h1></div>
+<p class="lead">{% translate "Scan the QR code with your authenticator and enter the TOTP code. Only then is the registration active" %}</p>
 <section class="card totp-setup">
-  <div class="qr" aria-label="{% translate "QR-Code für den Authenticator" %}">{{ qr|safe }}</div>
+  <div class="qr" aria-label="{% translate "QR code for the authenticator" %}">{{ qr|safe }}</div>
   <div>
-    <p class="note">{% translate "Scannen geht nicht? Secret manuell eintragen: TOTP, SHA-1, 6 Stellen, 30 Sekunden" %}</p>
+    <p class="note">{% translate "Cannot scan? Enter the secret manually: TOTP, SHA-1, 6 digits, 30 seconds" %}</p>
     <p class="secret mono">{{ secret }}</p>
     <form method="post" action="{% url 'mfa:totp_confirm' %}" class="form one-col" autocomplete="off">{% csrf_token %}
-      <div><label for="id_code">{% translate "TOTP-Code" %}</label><input type="text" name="code" id="id_code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required autofocus>
+      <div><label for="id_code">{% translate "TOTP code" %}</label><input type="text" name="code" id="id_code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required autofocus>
       {% if error %}<ul class="errorlist"><li>{{ error }}</li></ul>{% endif %}</div>
-      <div class="actions"><a class="btn btn-act" href="{% url 'mfa:setup' %}" aria-label="{% translate "Abbrechen" %}" data-tip="{% translate "Abbrechen" %}">{% icon "x" %}</a><button type="submit" class="btn btn-primary">{% icon "check" %}{% translate "Bestätigen" %}</button></div>
+      <div class="actions"><a class="btn btn-act" href="{% url 'mfa:setup' %}" aria-label="{% translate "Cancel" %}" data-tip="{% translate "Cancel" %}">{% icon "x" %}</a><button type="submit" class="btn btn-primary">{% icon "check" %}{% translate "Confirm" %}</button></div>
     </form>
   </div>
 </section>

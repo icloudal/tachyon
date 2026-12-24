@@ -1,8 +1,8 @@
-"""Repository mit ansible-lint prüfen
+"""Check a repository with ansible-lint
 
-ansible-lint lädt Plugins und Einstellungen aus dem Repository. Deshalb läuft es wie jeder Job isoliert im Runner,
-ohne Zugang zu Hosts: kein Inventory, keine SSH-Keys, kein Vault-Passwort. Die Befunde stehen danach im Repository
-"""
+ansible-lint loads plugins and settings from the repository. Therefore it runs isolated in the runner like every
+job, without access to hosts: no inventory, no SSH keys, no vault password. The findings are stored with the
+repository afterwards"""
 
 import json
 
@@ -56,14 +56,14 @@ def lint_view(request, slug, pk):
 
     project = get_project_or_404(request.user, slug, "run")
     repo = get_object_or_404(Repository, pk=pk, project=project)
-    # Schon eine Prüfung unterwegs: dorthin statt eine zweite starten
+    # A check is already on its way: go there instead of starting a second one
     active = project.runs.filter(status__in=[Run.Status.QUEUED, Run.Status.RUNNING], adhoc__lint=repo.pk).first()
     run = active or start_lint(project, repo, request.user, request=request, enqueue_fn=lambda r: views.enqueue(r))
     return redirect("runs:detail", slug=slug, pk=run.pk)
 
 
 def add_finding(run: Run, state: dict, text: str) -> None:
-    """Ein Befund vom Runner. Code aus dem Repository könnte eigene Zeilen schreiben: Form und Länge prüfen"""
+    """A finding from the runner. Code from the repository could write lines of its own: check form and length"""
     if not run.lint_repo:
         return
     state["lint_total"] = state.get("lint_total", 0) + 1
@@ -101,7 +101,7 @@ def store_result(run: Run, state: dict) -> None:
 
 
 def result_of(run: Run) -> dict | None:
-    """Befunde für die Seite dieses Jobs; nur solange keine neuere Prüfung das Ergebnis ersetzt hat"""
+    """Findings for the page of this job; only as long as no newer check has replaced the result"""
     if not run.lint_repo or run.status != Run.Status.SUCCESS:
         return None
     repo = Repository.objects.filter(pk=run.lint_repo, project_id=run.project_id).first()
@@ -109,7 +109,7 @@ def result_of(run: Run) -> dict | None:
 
 
 def grouped(repo) -> dict | None:
-    """Letztes Ergebnis für die Ansicht: Befunde pro Regel, schwerste zuerst"""
+    """Last result for the view: findings per rule, the most severe first"""
     from django.utils.dateparse import parse_datetime
 
     res = repo.lint_result

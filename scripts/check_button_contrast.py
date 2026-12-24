@@ -1,10 +1,10 @@
-"""Prüft den Kontrast aller Knopfarten (normal und beim Überfahren, im Seiteninhalt und im Bestätigungsdialog,
-helles und dunkles Design) gegen WCAG AA (4.5:1). Braucht einen laufenden Server und Playwright.
+"""Checks the contrast of all kinds of buttons (normal and on hover, in the page content and in the confirmation
+dialog, light and dark design) against WCAG AA (4.5:1). Needs a running server and Playwright.
 
-    TACHYON_URL=http://127.0.0.1:8000 TACHYON_USER=demo TACHYON_PASSWORD=... TACHYON_TOTP_SECRET=... \
+    TACHYON_URL=http://127.0.0.1:8000 TACHYON_USER=demo TACHYON_PASSWORD=... TACHYON_TOTP_SECRET=... \\
         python scripts/check_button_contrast.py
 
-Rückgabewert 1, wenn eine Kombination zu wenig Kontrast hat"""
+Exit code 1 if a combination has too little contrast"""
 
 import os
 import sys
@@ -50,7 +50,7 @@ PROBE = """([cls, where]) => {
   const btn = document.createElement("button");
   btn.id = "probe";
   btn.className = ("btn " + cls).trim();
-  btn.textContent = "Bestätigen";
+  btn.textContent = "Confirm";
   if (where === "dialog") {
     const d = document.getElementById("confirm-dialog");
     if (!d.open) d.showModal();
@@ -62,7 +62,7 @@ PROBE = """([cls, where]) => {
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROME") or None)
     pg = b.new_context(viewport={"width": 1200, "height": 800}).new_page()
-    pg.goto(B + "/anmelden")
+    pg.goto(B + "/login")
     pg.fill("#id_username", os.environ["TACHYON_USER"])
     pg.fill("#id_password", os.environ["TACHYON_PASSWORD"])
     pg.click(".auth-submit")
@@ -70,7 +70,7 @@ with sync_playwright() as p:
     if pg.locator("[data-way=app]").is_visible():
         pg.click("[data-way=app]")
     pg.locator("input[name=code]").fill(pyotp.TOTP(os.environ["TACHYON_TOTP_SECRET"]).now())
-    pg.wait_for_url(lambda u: "anmelden" not in u, timeout=15000)
+    pg.wait_for_url(lambda u: "login" not in u, timeout=15000)
     bad = []
     for theme in ["light", "dark"]:
         pg.evaluate(f"document.documentElement.setAttribute('data-theme','{theme}')")
@@ -82,7 +82,7 @@ with sync_playwright() as p:
                 pg.wait_for_timeout(250)
                 hover = pg.evaluate(JS, cls)
                 pg.mouse.move(0, 0)
-                flag = "" if min(normal, hover) >= 4.5 else "  <-- zu wenig Kontrast"
+                flag = "" if min(normal, hover) >= 4.5 else "  <-- too little contrast"
                 if flag:
                     bad.append((theme, where, cls, normal, hover))
                 print(f"{theme:5} {where:6} {cls or 'btn':20} normal {normal:5} hover {hover:5}{flag}")
@@ -90,5 +90,5 @@ with sync_playwright() as p:
                 "document.getElementById('confirm-dialog').open && document.getElementById('confirm-dialog').close()"
             )
     b.close()
-print("Zu wenig Kontrast:", bad or "keine")
+print("Too little contrast:", bad or "none")
 sys.exit(1 if bad else 0)

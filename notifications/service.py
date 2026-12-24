@@ -1,8 +1,7 @@
-"""Meldungen zu abgeschlossenen Jobs versenden: E-Mail (SMTP) und Microsoft Teams (Workflows-Webhook)
+"""Send messages about finished jobs: email (SMTP) and Microsoft Teams (Workflows webhook)
 
-Teams: Workflow «Post to a channel when a webhook request is received», Nutzlast mit Adaptive Card
-(https://learn.microsoft.com/microsoftteams/platform/webhooks-and-connectors/how-to/add-incoming-webhook)
-"""
+Teams: workflow "Post to a channel when a webhook request is received", payload with an Adaptive Card
+(https://learn.microsoft.com/microsoftteams/platform/webhooks-and-connectors/how-to/add-incoming-webhook)"""
 
 import json
 import logging
@@ -49,7 +48,7 @@ class Message:
     url: str = ""
     color: str = "default"  # Adaptive Card: good, warning, attention
     event: str = "test"
-    data: dict = field(default_factory=dict)  # maschinenlesbar, nur für eigene Webhooks
+    data: dict = field(default_factory=dict)  # machine-readable, only for own webhooks
 
     def plain(self) -> str:
         lines = [self.title, ""] + [f"{k}: {v}" for k, v in self.facts]
@@ -68,34 +67,34 @@ def run_url(run: Run) -> str:
 def build_message(run: Run, events: set[str]) -> Message:
     hosts = run.drift_hosts()
     if "failed" in events:
-        title, color = _("Job #%(n)s %(name)s fehlgeschlagen") % {"n": run.pk, "name": run.template_name}, "attention"
+        title, color = _("Job #%(n)s %(name)s failed") % {"n": run.pk, "name": run.template_name}, "attention"
     elif "drift" in events:
         title = ngettext(
-            "Drift: %(name)s weicht auf %(count)s Host ab",
-            "Drift: %(name)s weicht auf %(count)s Hosts ab",
+            "Drift: %(name)s differs on %(count)s host",
+            "Drift: %(name)s differs on %(count)s hosts",
             len(hosts),
         ) % {"name": run.template_name, "count": len(hosts)}
         color = "warning"
     else:
-        title, color = _("Job #%(n)s %(name)s erfolgreich") % {"n": run.pk, "name": run.template_name}, "good"
+        title, color = _("Job #%(n)s %(name)s succeeded") % {"n": run.pk, "name": run.template_name}, "good"
     s = run.host_summary()
     if run.created_by:
         starter = run.created_by.get_username()
     elif run.schedule_id:
-        starter = _("Zeitplan")
+        starter = _("Schedule")
     else:
         starter = "–"
     facts = [
-        (_("Projekt"), run.project.name),
+        (_("Project"), run.project.name),
         (_("Job"), f"#{run.pk}"),
-        (_("Modus"), str(run.get_mode_display())),
+        (_("Mode"), str(run.get_mode_display())),
         (_("Status"), str(run.get_status_display())),
         (_("Inventory"), run.inventory_name + (f" ({run.limit})" if run.limit else "")),
         (_("Hosts"), f"ok {s['ok']} · changed {s['changed']} · failed {s['failed']} · unreachable {s['unreachable']}"),
-        (_("Gestartet von"), starter),
+        (_("Started by"), starter),
     ]
     if hosts:
-        facts.append((_("Hosts mit Abweichung"), ", ".join(hosts[:30]) + (" …" if len(hosts) > 30 else "")))
+        facts.append((_("Hosts with deviation"), ", ".join(hosts[:30]) + (" …" if len(hosts) > 30 else "")))
     text = run.error[:500] if run.error else ""
     event = "failed" if "failed" in events else "drift" if "drift" in events else "success"
     return Message(
@@ -124,15 +123,15 @@ def run_data(run: Run) -> dict:
 
 
 def build_start_message(run: Run) -> Message:
-    starter = run.created_by.get_username() if run.created_by else (_("Zeitplan") if run.schedule_id else "–")
+    starter = run.created_by.get_username() if run.created_by else (_("Schedule") if run.schedule_id else "–")
     facts = [
-        (_("Projekt"), run.project.name),
+        (_("Project"), run.project.name),
         (_("Job"), f"#{run.pk}"),
-        (_("Modus"), str(run.get_mode_display())),
+        (_("Mode"), str(run.get_mode_display())),
         (_("Inventory"), run.inventory_name + (f" ({run.limit})" if run.limit else "")),
-        (_("Gestartet von"), starter),
+        (_("Started by"), starter),
     ]
-    title = _("Job #%(n)s %(name)s gestartet") % {"n": run.pk, "name": run.template_name}
+    title = _("Job #%(n)s %(name)s started") % {"n": run.pk, "name": run.template_name}
     return Message(title=f"Tachyon: {title}", facts=facts, url=run_url(run), event="start", data=run_data(run))
 
 
@@ -140,12 +139,12 @@ def build_approval_message(step) -> Message:
     wrun = step.wrun
     base = settings.TACHYON_BASE_URL
     url = f"{base}{reverse('workflows:run', args=[wrun.project.slug, wrun.pk])}" if base else ""
-    title = _("Freigabe nötig: Workflow «%(name)s», Schritt %(n)s") % {"name": wrun.workflow_name, "n": step.position}
-    facts = [(_("Projekt"), wrun.project.name), (_("Workflow"), wrun.workflow_name)]
+    title = _("Approval needed: workflow “%(name)s”, step %(n)s") % {"name": wrun.workflow_name, "n": step.position}
+    facts = [(_("Project"), wrun.project.name), (_("Workflow"), wrun.workflow_name)]
     if step.name:
-        facts.append((_("Schritt"), step.name))
+        facts.append((_("Step"), step.name))
     if step.timeout_hours:
-        facts.append((_("Frist in Stunden"), str(step.timeout_hours)))
+        facts.append((_("Deadline in hours"), str(step.timeout_hours)))
     data = {"workflow_run": {"id": wrun.pk, "project": wrun.project.slug, "workflow": wrun.workflow_name}}
     return Message(title=f"Tachyon: {title}", facts=facts, url=url, color="warning", event="approval", data=data)
 
@@ -154,7 +153,7 @@ SLACK_COLORS = {"good": "#0f7b0f", "warning": "#9d5d00", "attention": "#c42b1c",
 
 
 def slack_payload(msg: Message) -> dict:
-    """Format für Slack-Incoming-Webhooks; Mattermost versteht dasselbe"""
+    """Format for Slack incoming webhooks; Mattermost understands the same"""
     attachment = {
         "fallback": msg.title,
         "color": SLACK_COLORS.get(msg.color, SLACK_COLORS["default"]),
@@ -163,7 +162,7 @@ def slack_payload(msg: Message) -> dict:
     if msg.text:
         attachment["text"] = msg.text
     if msg.url:
-        attachment["title"] = str(_("In Tachyon öffnen"))
+        attachment["title"] = str(_("Open in Tachyon"))
         attachment["title_link"] = msg.url
     return {"text": msg.title, "attachments": [attachment]}
 
@@ -201,7 +200,7 @@ def teams_payload(msg: Message) -> dict:
         "body": body,
     }
     if msg.url:
-        card["actions"] = [{"type": "Action.OpenUrl", "title": _("In Tachyon öffnen"), "url": msg.url}]
+        card["actions"] = [{"type": "Action.OpenUrl", "title": _("Open in Tachyon"), "url": msg.url}]
     return {
         "type": "message",
         "attachments": [
@@ -218,9 +217,9 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 def post_json(url: str, payload: dict) -> int:
     from notifications.models import validate_webhook_url
 
-    validate_webhook_url(url)  # erneut prüfen, falls TACHYON_NOTIFY_ALLOWED_HOSTS enger wurde
+    validate_webhook_url(url)  # check again in case TACHYON_NOTIFY_ALLOWED_HOSTS became stricter
     data = json.dumps(payload).encode()
-    req = urllib.request.Request(  # noqa: S310 (nur https, Host geprüft)
+    req = urllib.request.Request(  # noqa: S310 (only https, host checked)
         url, data=data, method="POST", headers={"Content-Type": "application/json"}
     )
     opener = urllib.request.build_opener(_NoRedirect)
@@ -237,7 +236,7 @@ def send(channel: Channel, msg: Message) -> None:
     if channel.kind == Channel.Kind.EMAIL:
         smtp = runtime.get().smtp
         if not smtp["host"] and "locmem" not in settings.EMAIL_BACKEND:
-            raise SendError(_("SMTP ist nicht eingerichtet (Administration › Einstellungen)"))
+            raise SendError(_("SMTP is not set up (Administration › Settings)"))
         try:
             send_mail(
                 msg.title,
@@ -259,7 +258,7 @@ def send(channel: Channel, msg: Message) -> None:
 def deliver(channel: Channel, msg: Message) -> bool:
     try:
         send(channel, msg)
-    except Exception as exc:  # noqa: BLE001 (eine kaputte Meldung darf nichts anderes stören)
+    except Exception as exc:  # noqa: BLE001 (a broken message must not disturb anything else)
         Channel.objects.filter(pk=channel.pk).update(last_error=str(exc)[:500])
         log.warning("Notification %s failed: %s", channel.pk, exc)
         return False
@@ -268,7 +267,7 @@ def deliver(channel: Channel, msg: Message) -> bool:
 
 
 def notify_run(run: Run) -> int:
-    """Meldet einen abgeschlossenen Job an alle passenden Kanäle des Projekts, gibt die Zahl der Erfolge zurück"""
+    """Reports a finished job to all matching channels of the project, returns the number of successes"""
     events = events_for(run)
     if not events:
         return 0
@@ -300,7 +299,7 @@ def notify_approval(step) -> int:
 
 
 def notify_backup(title, text: str) -> int:
-    """Fehler beim Backup, an alle Kanäle mit diesem Ereignis. title wird erst in der Sprache des Kanals übersetzt"""
+    """Error in a backup, to all channels with this event. title is only translated in the language of the channel"""
     sent = 0
     base = settings.TACHYON_BASE_URL
     for channel in Channel.objects.filter(enabled=True, on_backup=True):
@@ -319,16 +318,16 @@ def notify_backup(title, text: str) -> int:
 def test_message(channel: Channel) -> Message:
     with translation.override(channel.language):
         return Message(
-            title=_("Tachyon: Testnachricht"),
-            facts=[(_("Projekt"), channel.project.name), (_("Kanal"), channel.name)],
-            text=_("Diese Benachrichtigung ist richtig eingerichtet"),
+            title=_("Tachyon: test message"),
+            facts=[(_("Project"), channel.project.name), (_("Channel"), channel.name)],
+            text=_("This notification is set up correctly"),
             url=settings.TACHYON_BASE_URL,
             color="good",
         )
 
 
 def smtp_connection(smtp: dict):
-    """Verbindung mit den aktuell gültigen Werten (Oberfläche oder Server), nicht nur denen beim Start"""
+    """Connection with the currently valid values (web interface or server), not only those from startup"""
     return get_connection(
         host=smtp["host"],
         port=smtp["port"],

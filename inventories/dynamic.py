@@ -1,7 +1,7 @@
-"""Dynamische Inventories: ein Ansible-Inventory-Plugin fragt die Hosts bei jedem Job neu ab.
+"""Dynamic inventories: an Ansible inventory plugin queries the hosts anew for every job.
 
-Erlaubt sind nur die Plugins in SOURCES. Zugangsdaten stehen nie in der Konfiguration, sondern kommen aus einem
-Credential und werden dem Job als Umgebungsvariablen übergeben (so wie es die Plugins vorsehen)."""
+Only the plugins in SOURCES are allowed. Credentials are never in the configuration, they come from a credential and
+are passed to the job as environment variables (the way the plugins intend it)."""
 
 import re
 
@@ -11,7 +11,7 @@ from django.utils.translation import gettext as _
 
 from tachyon import safeyaml
 
-# Quelle -> Plugin, Dateiname (das Plugin erkennt seine Datei an der Endung), Credential-Art, verbotene Schlüssel
+# Source -> plugin, file name (the plugin recognizes its file by the ending), credential kind, forbidden keys
 SOURCES = {
     "proxmox": {
         "plugin": "community.proxmox.proxmox",
@@ -43,46 +43,46 @@ EXAMPLES = {
         "plugin: azure.azcollection.azure_rm\n"
         "auth_source: env\n"
         "include_vm_resource_groups:\n"
-        "  - rg-produktion\n"
+        "  - rg-production\n"
         "plain_host_names: true\n"
         "keyed_groups:\n"
         "  - prefix: tag\n"
         "    key: tags\n"
     ),
 }
-# Lookups könnten Dateien oder Umgebungsvariablen (also die Zugangsdaten) in Host-Variablen schreiben
+# Lookups could write files or environment variables (that is, the credentials) into host variables
 LOOKUP = re.compile(r"\b(lookup|query|q)\s*\(")
 MAX_CONFIG = 20_000
 
 
 def validate_config(source: str, content: str) -> dict:
     if source not in SOURCES:
-        raise ValidationError(_("Unbekannte Quelle"))
+        raise ValidationError(_("Unknown source"))
     meta = SOURCES[source]
     if len(content) > MAX_CONFIG:
-        raise ValidationError(_("Konfiguration zu lang"))
+        raise ValidationError(_("Configuration too long"))
     try:
         data = safeyaml.safe_load(content)
     except yaml.YAMLError as exc:
-        raise ValidationError(_("Kein gültiges YAML: %(e)s") % {"e": str(exc).splitlines()[0]}) from exc
+        raise ValidationError(_("Not valid YAML: %(e)s") % {"e": str(exc).splitlines()[0]}) from exc
     if not isinstance(data, dict):
-        raise ValidationError(_("Die Konfiguration muss ein YAML-Objekt sein"))
+        raise ValidationError(_("The configuration must be a YAML mapping"))
     if data.get("plugin") != meta["plugin"]:
-        raise ValidationError(_("Bei «plugin:» muss %(p)s stehen") % {"p": meta["plugin"]})
+        raise ValidationError(_("“plugin:” must be %(p)s") % {"p": meta["plugin"]})
     found = sorted(meta["forbidden"] & set(data))
     if found:
         raise ValidationError(
-            _("Zugangsdaten gehören ins Credential, nicht in die Konfiguration: %(k)s") % {"k": ", ".join(found)}
+            _("Credentials belong in the credential, not in the configuration: %(k)s") % {"k": ", ".join(found)}
         )
     if source == "azure" and data.get("auth_source", "env") not in ("env", "auto"):
-        raise ValidationError(_("auth_source muss «env» sein: die Anmeldung kommt aus dem Credential"))
+        raise ValidationError(_("auth_source must be “env”: the login comes from the credential"))
     if LOOKUP.search(content):
-        raise ValidationError(_("Lookups sind in der Konfiguration nicht erlaubt"))
+        raise ValidationError(_("Lookups are not allowed in the configuration"))
     return data
 
 
 def credential_env(source: str, credential) -> tuple[dict, list[str]]:
-    """Umgebungsvariablen für das Plugin und die Werte, die in der Ausgabe maskiert werden"""
+    """Environment variables for the plugin and the values that are masked in the output"""
     secret = credential.reveal()
     p = credential.params or {}
     if source == "proxmox":

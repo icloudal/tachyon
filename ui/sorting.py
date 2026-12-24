@@ -1,6 +1,7 @@
-"""Sortieren langer Listen auf dem Server, per Klick auf die Spaltenüberschrift (?sort=dauer oder ?sort=-dauer).
+"""Sort long lists on the server by clicking the column title (?sort=duration or ?sort=-duration).
 
-Kurze, vollständig geladene Tabellen sortiert static/js/tables.js im Browser, mit gleicher Optik und gleichen Regeln."""
+Short, completely loaded tables are sorted by static/js/tables.js in the browser, with the same look and the same
+rules."""
 
 import re
 import unicodedata
@@ -11,7 +12,7 @@ from django.db.models.functions import Collate, LPad, NullIf
 
 MIN_ROWS = 3
 DIGITS = 20
-# Probleme zuerst; dieselbe Reihenfolge gilt im Browser (Filter status_rank)
+# Problems first; the same order applies in the browser (filter status_rank)
 STATUS_ORDER = (
     "failed", "error", "unreachable", "denied", "expired", "invalid", "locked", "waiting", "queued", "running",
     "pending", "changed", "canceled", "skipped", "ignored", "success", "approved", "started", "active", "ok",
@@ -19,11 +20,11 @@ STATUS_ORDER = (
 
 
 def natural(expression):
-    """Text wie im Browser: web2 vor web10, Umlaute richtig eingereiht; leerer Text gilt als NULL"""
+    """Text as in the browser: web2 before web10, umlauts in the right place; empty text counts as NULL"""
     text = F(expression) if isinstance(expression, str) else expression
     pad = Func(text, Value(r"(\d+)"), Value("0" * DIGITS + r"\1"), Value("g"), function="REGEXP_REPLACE")
     cut = Func(pad, Value(rf"\d*(\d{{{DIGITS}}})"), Value(r"\1"), Value("g"), function="REGEXP_REPLACE")
-    # Die Ersetzung ist teuer, darum nur für Texte mit Ziffern (das Prüfprotokoll kann sehr lang sein)
+    # The replacement is expensive, so only for texts with digits (the audit log can be very long)
     padded = Case(
         When(_matches(text, rf"^\d{{1,{DIGITS}}}$"), then=LPad(text, DIGITS, Value("0"))),
         When(_matches(text, r"\d"), then=cut),
@@ -43,16 +44,16 @@ def status(field: str = "status"):
 
 
 def natural_key(text: str) -> tuple:
-    """Dasselbe wie natural() für Listen in Python"""
+    """The same as natural() for lists in Python"""
     plain = "".join(c for c in unicodedata.normalize("NFKD", text.casefold()) if not unicodedata.combining(c))
     return tuple(int(p) if n % 2 else p for n, p in enumerate(re.split(r"(\d+)", plain)))
 
 
 class Sorting:
-    """Sortierung einer Liste.
+    """Sorting of a list.
 
-    columns: Name in der Adresse → (Ausdruck für die Datenbank oder Funktion für Python-Zeilen, zuerst absteigend?)
-    base: übrige Parameter der Links; ohne Angabe alle der Adresse"""
+    columns: name in the address → (expression for the database or function for Python rows, descending first?)
+    base: other parameters of the links; without a value all those of the address"""
 
     def __init__(self, columns: dict, params, base: str | None = None):
         self.columns = columns
@@ -74,7 +75,7 @@ class Sorting:
         return self.value.startswith("-")
 
     def order(self, qs):
-        """NULL ans Ende, bei Gleichstand das Neueste zuerst"""
+        """NULL at the end, in a tie the newest first"""
         if not self.value:
             return qs
         by = self.columns[self.name][0]
@@ -82,7 +83,7 @@ class Sorting:
         return qs.order_by(by.desc(nulls_last=True) if self.descending else by.asc(nulls_last=True), "-pk")
 
     def order_rows(self, rows: list) -> list:
-        """Wie order() für eine Liste; bei Gleichstand bleibt deren Reihenfolge"""
+        """Like order() for a list; in a tie its order stays"""
         if not self.value:
             return rows
         key = self.columns[self.name][0]
@@ -91,7 +92,7 @@ class Sorting:
         return sorted(filled, key=key, reverse=self.descending) + empty
 
     def shown(self, rows) -> "Sorting":
-        """Unter drei Zeilen gibt es nichts zu sortieren"""
+        """Below three rows there is nothing to sort"""
         self.enabled = len(rows) >= MIN_ROWS
         return self
 
@@ -99,7 +100,7 @@ class Sorting:
         return self.columns[name][1]
 
     def link(self, name: str) -> str:
-        """Ziel des nächsten Klicks: erste Richtung, umgekehrt, ursprüngliche Reihenfolge"""
+        """Target of the next click: first direction, reversed, original order"""
         first, second = (f"-{name}", name) if self.first_descending(name) else (name, f"-{name}")
         following = {first: second, second: ""}.get(self.value, first)
         parts = [self.base, urlencode({"sort": following}) if following else ""]
@@ -107,5 +108,5 @@ class Sorting:
 
 
 def valid(columns: dict, value: str) -> str:
-    """Nur erlaubte Spalten, sonst leer"""
+    """Allowed columns only, otherwise empty"""
     return value if value.removeprefix("-") in columns else ""

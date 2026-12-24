@@ -1,6 +1,6 @@
-"""Prüfprotokoll: ansehen, filtern, als CSV oder JSON Lines exportieren.
+"""Audit log: view, filter, export as CSV or JSON Lines.
 
-Administratoren sehen alles, Owner das Protokoll ihres Projekts. Der Export wird selbst protokolliert."""
+Administrators see everything, owners see the log of their project. The export itself is logged."""
 
 import csv
 import io
@@ -26,11 +26,11 @@ PAGE = 200
 EXPORT_MAX = 100_000
 _project_slug = Subquery(Project.objects.filter(pk=OuterRef("project_id")).values("slug")[:1])
 COLUMNS = {
-    "zeitpunkt": ("created_at", True),
-    "benutzer": (sorting.natural("actor_name"), False),
-    "aktion": (sorting.natural("action"), False),
-    "projekt": (sorting.natural(_project_slug), False),
-    "ziel": (sorting.natural("target"), False),
+    "time": ("created_at", True),
+    "user": (sorting.natural("actor_name"), False),
+    "action": (sorting.natural("action"), False),
+    "project": (sorting.natural(_project_slug), False),
+    "target": (sorting.natural("target"), False),
     "ip": ("ip", False),
 }
 
@@ -40,26 +40,26 @@ PERIODS = {"24h": timedelta(hours=24), "7d": timedelta(days=7), "30d": timedelta
 
 def _filtered(request, project=None):
     qs = AuditEvent.objects.all()
-    f = {k: request.GET.get(k, "").strip()[:100] for k in ("aktion", "benutzer", "projekt", "zeitraum")}
+    f = {k: request.GET.get(k, "").strip()[:100] for k in ("action", "user", "project", "period")}
     if project is not None:
         qs = qs.filter(project_id=project.pk)
-        f["projekt"] = project.slug
-    elif f["projekt"]:
-        p = find(f["projekt"])
+        f["project"] = project.slug
+    elif f["project"]:
+        p = find(f["project"])
         qs = qs.filter(project_id=p.pk if p else -1)
-    if f["aktion"]:
-        qs = qs.filter(action__startswith=f["aktion"])
-    if f["benutzer"]:
-        qs = qs.filter(actor_name__iexact=f["benutzer"])
-    if f["zeitraum"] not in PERIODS:
-        f["zeitraum"] = ""
-    if f["zeitraum"]:
-        qs = qs.filter(created_at__gte=timezone.now() - PERIODS[f["zeitraum"]])
+    if f["action"]:
+        qs = qs.filter(action__startswith=f["action"])
+    if f["user"]:
+        qs = qs.filter(actor_name__iexact=f["user"])
+    if f["period"] not in PERIODS:
+        f["period"] = ""
+    if f["period"]:
+        qs = qs.filter(created_at__gte=timezone.now() - PERIODS[f["period"]])
     return qs, f
 
 
 def _choices(project=None) -> dict:
-    """Auswahl für die Filter: nur Personen, die im sichtbaren Teil des Protokolls vorkommen"""
+    """Choices for the filters: only people who appear in the visible part of the log"""
     qs = AuditEvent.objects.order_by()
     if project is not None:
         qs = qs.filter(project_id=project.pk)
@@ -71,7 +71,7 @@ def _choices(project=None) -> dict:
 
 
 def _cell(value) -> str:
-    """Keine Formeln in Excel: Zellen, die mit = + - @ beginnen, bekommen ein Apostroph davor"""
+    """No formulas in Excel: cells that start with = + - @ get an apostrophe in front"""
     text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, sort_keys=True)
     return "'" + text if text[:1] in ("=", "+", "-", "@", "\t", "\r") else text
 
@@ -103,7 +103,7 @@ def _export(request, qs, fmt, project=None):
     name = f"tachyon-audit-{project.slug + '-' if project else ''}{stamp}"
     if fmt == "csv":
         buf = io.StringIO()
-        buf.write("\ufeff")  # BOM, damit Excel UTF-8 erkennt
+        buf.write("\ufeff")  # BOM, so that Excel recognizes UTF-8
         w = csv.DictWriter(buf, fieldnames=["created_at", "actor", "action", "project", "target", "ip", "data"])
         w.writeheader()
         for row in _rows(qs, projects):
@@ -123,12 +123,12 @@ def _view(request, project=None):
     if fmt in ("csv", "jsonl"):
         return _export(request, qs, fmt, project)
     projects = dict(Project.objects.values_list("pk", "slug"))
-    columns = {k: v for k, v in COLUMNS.items() if not (project and k == "projekt")}
+    columns = {k: v for k, v in COLUMNS.items() if not (project and k == "project")}
     order = sorting.Sorting(columns, request.GET)
     events = list(order.order(qs)[:PAGE])
     for e in events:
         e.project_slug = projects.get(e.project_id, "")
-    query = "&".join(f"{k}={v}" for k, v in f.items() if v and not (project and k == "projekt"))
+    query = "&".join(f"{k}={v}" for k, v in f.items() if v and not (project and k == "project"))
     return render(
         request,
         "audit/list.html",
@@ -140,13 +140,13 @@ def _view(request, project=None):
             "sorting": order.shown(events),
             "page_size": PAGE,
             **_choices(project),
-            "title": _("Prüfprotokoll"),
+            "title": _("Audit log"),
             "periods": [
-                ("", _("Alle")),
+                ("", _("All")),
                 ("24h", _("24 h")),
-                ("7d", _("7 Tage")),
-                ("30d", _("30 Tage")),
-                ("90d", _("90 Tage")),
+                ("7d", _("7 days")),
+                ("30d", _("30 days")),
+                ("90d", _("90 days")),
             ],
         },
     )

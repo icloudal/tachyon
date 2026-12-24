@@ -1,16 +1,16 @@
 {% extends "base.html" %}{% load ui i18n %}
-{% block title %}{% translate "Backup wiederherstellen" %}{% endblock %}
+{% block title %}{% translate "Restore backup" %}{% endblock %}
 {% block content %}
-<div class="page-title"><a class="crumb" href="{% url 'backups:list' %}">{% translate "Backups" %}</a><span class="sep">›</span><h1>{% translate "Wiederherstellen" %}</h1></div>
+<div class="page-title"><a class="crumb" href="{% url 'backups:list' %}">{% translate "Backups" %}</a><span class="sep">›</span><h1>{% translate "Restore" %}</h1></div>
 <section class="card form-card">
   <div class="danger-box">
-    {% blocktranslate with name=b.name date=b.created_at|date:"d.m.Y H:i" %}<b>{{ name }}</b> vom {{ date }} ersetzt den kompletten aktuellen Stand der Datenbank. Vorher wird automatisch ein Sicherheits-Backup erstellt. Danach melden sich alle neu an{% endblocktranslate %}
+    {% blocktranslate with name=b.name date=b.created_at|date:"d.m.Y H:i" %}<b>{{ name }}</b> from {{ date }} replaces the entire current database. A safety backup is created automatically first. Afterwards everyone signs in again{% endblocktranslate %}
   </div>
   <form method="post" class="form single" autocomplete="off">{% csrf_token %}
     {% if error %}<p class="result result-fail" role="alert">{{ error }}</p>{% endif %}
-    <div><label for="id_password">{% translate "Dein Passwort" %}</label><input type="password" name="password" id="id_password" autocomplete="current-password" required></div>
-    <div><label for="id_confirm">{% blocktranslate %}Zur Bestätigung <span class="mono">{{ confirm_word }}</span> eingeben{% endblocktranslate %}</label><input type="text" name="confirm" id="id_confirm" autocomplete="off" spellcheck="false" required></div>
-    <div class="actions"><a class="btn btn-act" href="{% url 'backups:list' %}" aria-label="{% translate "Abbrechen" %}" data-tip="{% translate "Abbrechen" %}">{% icon "x" %}</a><button type="submit" class="btn btn-danger-solid" data-busy="{% translate "Wird wiederhergestellt …" %}">{% icon "rotate" %}{% translate "Wiederherstellen" %}</button></div>
+    <div><label for="id_password">{% translate "Your password" %}</label><input type="password" name="password" id="id_password" autocomplete="current-password" required></div>
+    <div><label for="id_confirm">{% blocktranslate %}Type <span class="mono">{{ confirm_word }}</span> to confirm{% endblocktranslate %}</label><input type="text" name="confirm" id="id_confirm" autocomplete="off" spellcheck="false" required></div>
+    <div class="actions"><a class="btn btn-act" href="{% url 'backups:list' %}" aria-label="{% translate "Cancel" %}" data-tip="{% translate "Cancel" %}">{% icon "x" %}</a><button type="submit" class="btn btn-danger-solid" data-busy="{% translate "Restoring …" %}">{% icon "rotate" %}{% translate "Restore" %}</button></div>
   </form>
 </section>
 {% endblock %}

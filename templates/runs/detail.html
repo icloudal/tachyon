@@ -12,39 +12,39 @@
   {% endif %}
   {% if run.limit %}<div class="is-long"><small>{% translate "Limit" %}</small><b>{{ run.limit|truncatechars:400 }}</b></div>{% endif %}
   {% if run.environment_name %}<div class="is-long"><small>{% translate "Environment" %}</small><b>{{ run.environment_name }}</b></div>{% endif %}
-  {% if not run.lint_repo %}<div><small>{% translate "Modus" %}</small><b>{{ run.get_mode_display }}</b></div>{% endif %}
-  <div><small>Commit</small><b id="run-commit" class="mono">{% if run.commit %}{{ run.commit|slice:":8" }}{% elif run.is_final %}{% translate "nicht geklont" %}{% else %}{% translate "wird geklont" %}{% endif %}</b></div>
-  <div class="is-long"><small>{% translate "Gestartet von" %}</small><b>{% if run.created_by %}{{ run.created_by.get_username }}{% elif run.schedule_id %}{% translate "Zeitplan" %}{% else %}–{% endif %}</b></div>
-  <div><small>{% translate "Gestartet" %}</small><b>{{ run.created_at|date:"d.m.Y H:i" }}<span class="secs">{{ run.created_at|date:":s" }}</span></b></div>
-  <div><small>{% translate "Dauer" %}</small>{% include "runs/_summary.html" %}</div>
+  {% if not run.lint_repo %}<div><small>{% translate "Mode" %}</small><b>{{ run.get_mode_display }}</b></div>{% endif %}
+  <div><small>Commit</small><b id="run-commit" class="mono">{% if run.commit %}{{ run.commit|slice:":8" }}{% elif run.is_final %}{% translate "not cloned" %}{% else %}{% translate "cloning" %}{% endif %}</b></div>
+  <div class="is-long"><small>{% translate "Started by" %}</small><b>{% if run.created_by %}{{ run.created_by.get_username }}{% elif run.schedule_id %}{% translate "Schedule" %}{% else %}–{% endif %}</b></div>
+  <div><small>{% translate "Started" %}</small><b>{{ run.created_at|date:"d.m.Y H:i" }}<span class="secs">{{ run.created_at|date:":s" }}</span></b></div>
+  <div><small>{% translate "Duration" %}</small>{% include "runs/_summary.html" %}</div>
 </section>
 {% include "runs/_failures.html" %}
 {% include "runs/_lint.html" %}
-{% if run.rerun_of_id or reruns %}<p class="history">{% if run.rerun_of_id %}<a href="{% url 'runs:detail' project.slug run.rerun_of_id %}">{% blocktranslate with n=run.rerun_of_id %}Rerun von Job #{{ n }}{% endblocktranslate %}</a>{% endif %}{% if reruns %}{% if run.rerun_of_id %}. {% endif %}{% translate "Reruns:" %} {% for r in reruns %}<a href="{% url 'runs:detail' project.slug r.pk %}">{% blocktranslate with n=r.pk %}Job #{{ n }}{% endblocktranslate %}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}</p>{% endif %}
-{% with ws=run.workflow_step %}{% if ws %}<p class="history"><a href="{% url 'workflows:run' project.slug ws.wrun_id %}">{% blocktranslate with n=ws.position w=ws.wrun.workflow_name %}Schritt {{ n }} von Workflow «{{ w }}»{% endblocktranslate %}</a></p>{% endif %}{% endwith %}
+{% if run.rerun_of_id or reruns %}<p class="history">{% if run.rerun_of_id %}<a href="{% url 'runs:detail' project.slug run.rerun_of_id %}">{% blocktranslate with n=run.rerun_of_id %}Rerun of job #{{ n }}{% endblocktranslate %}</a>{% endif %}{% if reruns %}{% if run.rerun_of_id %}. {% endif %}{% translate "Reruns:" %} {% for r in reruns %}<a href="{% url 'runs:detail' project.slug r.pk %}">{% blocktranslate with n=r.pk %}Job #{{ n }}{% endblocktranslate %}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}</p>{% endif %}
+{% with ws=run.workflow_step %}{% if ws %}<p class="history"><a href="{% url 'workflows:run' project.slug ws.wrun_id %}">{% blocktranslate with n=ws.position w=ws.wrun.workflow_name %}Step {{ n }} of workflow “{{ w }}”{% endblocktranslate %}</a></p>{% endif %}{% endwith %}
 {% include "runs/_hints.html" %}
 {% include "runs/_hosts.html" %}
 <section class="card live">
   <div class="card-head live-head">
-    <h2>{% translate "Job-Output" %}</h2>
+    <h2>{% translate "Job output" %}</h2>
     <div class="live-tools">
-      <label class="search-box">{% icon "search" %}<input type="search" id="log-search" placeholder="{% translate "Output durchsuchen" %}" aria-label="{% translate "Output durchsuchen" %}"></label>
+      <label class="search-box">{% icon "search" %}<input type="search" id="log-search" placeholder="{% translate "Search output" %}" aria-label="{% translate "Search output" %}"></label>
       <button type="button" class="btn btn-small" id="log-error" hidden>{% icon "alert" %}<span></span></button>
-      <button type="button" class="btn btn-small" id="log-fold" aria-pressed="false" data-fold="{% translate "Tasks zuklappen" %}" data-unfold="{% translate "Tasks aufklappen" %}" hidden>{% translate "Tasks zuklappen" %}</button>
-      <label class="toggle"><input type="checkbox" id="log-important"> {% translate "Nur changed und failed" %}</label>
-      <label class="toggle"><input type="checkbox" id="log-follow" checked> {% translate "Auto-Scroll" %}</label>
-      {% if not run.is_final %}<button type="button" class="btn btn-small btn-icon" id="job-notify" aria-pressed="false" data-title="#{{ run.pk }} {{ run.template_name }}" data-tip="{% translate "Im Browser melden, wenn ein Job fertig ist" %}" aria-label="{% translate "Im Browser melden, wenn ein Job fertig ist" %}" hidden>{% icon "bell" %}</button>{% endif %}
-      <button type="button" class="btn btn-small btn-icon" data-copy-from="#log" data-tip="{% translate "Ganzen Output kopieren" %}" aria-label="{% translate "Ganzen Output kopieren" %}">{% icon "copy" %}</button>
-      <button type="button" class="btn btn-small btn-icon" id="log-max" aria-pressed="false" data-tip="{% translate "Vergrössern (Esc schliesst)" %}" aria-label="{% translate "Output vergrössern" %}">{% icon "maximize" %}</button>
-      <a class="btn btn-small btn-icon" href="{% url 'runs:download' project.slug run.pk %}" data-tip="{% translate "Output als Textdatei herunterladen" %}" aria-label="{% translate "Output als Textdatei herunterladen" %}">{% icon "download" %}</a>
+      <button type="button" class="btn btn-small" id="log-fold" aria-pressed="false" data-fold="{% translate "Collapse tasks" %}" data-unfold="{% translate "Expand tasks" %}" hidden>{% translate "Collapse tasks" %}</button>
+      <label class="toggle"><input type="checkbox" id="log-important"> {% translate "Only changed and failed" %}</label>
+      <label class="toggle"><input type="checkbox" id="log-follow" checked> {% translate "Auto-scroll" %}</label>
+      {% if not run.is_final %}<button type="button" class="btn btn-small btn-icon" id="job-notify" aria-pressed="false" data-title="#{{ run.pk }} {{ run.template_name }}" data-tip="{% translate "Notify in the browser when a job is done" %}" aria-label="{% translate "Notify in the browser when a job is done" %}" hidden>{% icon "bell" %}</button>{% endif %}
+      <button type="button" class="btn btn-small btn-icon" data-copy-from="#log" data-tip="{% translate "Copy entire output" %}" aria-label="{% translate "Copy entire output" %}">{% icon "copy" %}</button>
+      <button type="button" class="btn btn-small btn-icon" id="log-max" aria-pressed="false" data-tip="{% translate "Enlarge (Esc closes)" %}" aria-label="{% translate "Enlarge output" %}">{% icon "maximize" %}</button>
+      <a class="btn btn-small btn-icon" href="{% url 'runs:download' project.slug run.pk %}" data-tip="{% translate "Download output as text file" %}" aria-label="{% translate "Download output as text file" %}">{% icon "download" %}</a>
     </div>
   </div>
-  <p id="log-more" class="log-more" data-hidden="{{ hidden_lines }}"{% if not hidden_lines %} hidden{% endif %}>{% blocktranslate with n=max_lines %}Gezeigt werden die letzten {{ n }} Zeilen.{% endblocktranslate %} <a href="{% url 'runs:download' project.slug run.pk %}">{% translate "Ganzen Output herunterladen" %}</a></p>
+  <p id="log-more" class="log-more" data-hidden="{{ hidden_lines }}"{% if not hidden_lines %} hidden{% endif %}>{% blocktranslate with n=max_lines %}Showing the last {{ n }} lines.{% endblocktranslate %} <a href="{% url 'runs:download' project.slug run.pk %}">{% translate "Download full output" %}</a></p>
   <div id="log" class="log" data-max="{{ max_lines }}" data-tasks-url="{% url 'runs:tasks' project.slug run.pk %}" role="log" aria-live="polite">{% for n, text, cls in lines %}<div class="ln {{ cls }}" data-n="{{ n }}">{{ text }}</div>{% endfor %}</div>
-  {% if not run.is_final %}<p id="log-wait" class="log-wait" data-since="{% translate "läuft seit {t}" %}" data-hosts="{% translate "wartet auf {h}" %}" data-more="{% translate "und {n} weitere" %}" hidden><i class="spin" aria-hidden="true"></i><b></b> <span></span></p>{% endif %}
-  <p class="log-empty">{% if run.output_deleted %}{% translate "Der Output wurde nach Ablauf der Aufbewahrungsfrist gelöscht" %}{% elif run.is_final %}{% translate "Dieser Job hat keinen Output" %}{% else %}{% translate "Warte auf Output" %}{% endif %}</p>
-  {# Live-Ausgabe per WebSocket; das Skript schaltet bei Bedarf auf Polling (htmx) zurück #}
-  <div id="poller"{% if not run.is_final or last < run.line_count %} data-live data-ws="/ws/projekte/{{ project.slug }}/laeufe/{{ run.pk }}/" data-lines-url="{% url 'runs:lines' project.slug run.pk %}" data-last="{{ last }}"{% endif %}></div>
+  {% if not run.is_final %}<p id="log-wait" class="log-wait" data-since="{% translate "running for {t}" %}" data-hosts="{% translate "waiting for {h}" %}" data-more="{% translate "and {n} more" %}" hidden><i class="spin" aria-hidden="true"></i><b></b> <span></span></p>{% endif %}
+  <p class="log-empty">{% if run.output_deleted %}{% translate "The output was deleted after the retention period" %}{% elif run.is_final %}{% translate "This job has no output" %}{% else %}{% translate "Waiting for output" %}{% endif %}</p>
+  {# Live output over WebSocket; the script falls back to polling (htmx) if needed #}
+  <div id="poller"{% if not run.is_final or last < run.line_count %} data-live data-ws="/ws/projects/{{ project.slug }}/jobs/{{ run.pk }}/" data-lines-url="{% url 'runs:lines' project.slug run.pk %}" data-last="{{ last }}"{% endif %}></div>
 </section>
 {% if run.error and not failure %}<div class="alert" role="alert">{{ run.error }}</div>{% endif %}
 {% endblock %}

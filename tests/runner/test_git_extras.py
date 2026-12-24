@@ -1,4 +1,4 @@
-"""Submodule, Git LFS, mehrere SSH-Keys und das Git-Token nur für den eigenen Server"""
+"""Submodules, Git LFS, several SSH keys and the Git token only for the own server"""
 
 import os
 import shutil
@@ -14,14 +14,14 @@ from .test_job import execute, lines, make_repo, spec
 
 @pytest.fixture(autouse=True)
 def german():
-    """Der Runner merkt sich die Sprache des letzten Jobs"""
+    """The runner remembers the language of the last job"""
     yield
     set_lang("de")
 
 
 GIT = ["git", "-c", "user.email=t@t", "-c", "user.name=t", "-c", "protocol.file.allow=always"]
-SITE = "- hosts: all\n  gather_facts: false\n  roles: [gemeinsam]\n"
-TASK = "- ansible.builtin.debug:\n    msg: aus dem Submodul\n"
+SITE = "- hosts: all\n  gather_facts: false\n  roles: [shared]\n"
+TASK = "- ansible.builtin.debug:\n    msg: from the submodule\n"
 
 
 def git(cwd, *args):
@@ -35,9 +35,9 @@ def with_submodule(tmp_path, url=None):
     sub = make_repo(tmp_path / "sub", {"tasks/main.yml": TASK})
     bare = make_repo(tmp_path / "main", {"site.yml": SITE})
     work = tmp_path / "main" / "work"
-    git(work, "submodule", "add", "-q", "-b", "main", sub.as_uri(), "roles/gemeinsam")
+    git(work, "submodule", "add", "-q", "-b", "main", sub.as_uri(), "roles/shared")
     if url:
-        git(work, "config", "-f", ".gitmodules", "submodule.roles/gemeinsam.url", url)
+        git(work, "config", "-f", ".gitmodules", "submodule.roles/shared.url", url)
         git(work, "add", ".gitmodules")
     git(work, "commit", "-qm", "sub")
     git(work, "push", "-q", str(bare), "main")
@@ -47,22 +47,22 @@ def with_submodule(tmp_path, url=None):
 def test_submodule_loaded_only_when_enabled(tmp_path):
     bare = with_submodule(tmp_path)
     s = spec(bare, tmp_path / "x")
-    _rc, events = execute(s)  # Ansible nimmt den leeren Ordner still als Rolle ohne Tasks hin
-    assert "aus dem Submodul" not in "\n".join(lines(events, "L"))
+    _rc, events = execute(s)  # Ansible silently accepts the empty folder as a role without tasks
+    assert "from the submodule" not in "\n".join(lines(events, "L"))
     s["repo"]["submodules"] = True
     rc, events = execute(s)
     assert rc == 0, events
-    assert "aus dem Submodul" in "\n".join(lines(events, "L"))
+    assert "from the submodule" in "\n".join(lines(events, "L"))
 
 
 def test_submodule_on_other_server_refused(tmp_path):
-    bare = with_submodule(tmp_path, "https://boese.example.org/x.git")
+    bare = with_submodule(tmp_path, "https://evil.example.org/x.git")
     s = spec(bare, tmp_path / "x")
     s["repo"]["submodules"] = True
     s["lang"] = "en"
     rc, events = execute(s)
     assert rc == job.RUNNER_ERROR
-    assert lines(events, "E") == ["Submodule roles/gemeinsam is on a different Git server and is not loaded"]
+    assert lines(events, "E") == ["Submodule roles/shared is on a different Git server and is not loaded"]
 
 
 @pytest.mark.parametrize(
@@ -71,8 +71,8 @@ def test_submodule_on_other_server_refused(tmp_path):
         ("https://git.example.org/a.git", "https://git.example.org/g/b.git", True),
         ("https://tachyon@git.example.org/a.git", "https://git.example.org/b.git", True),
         ("https://git.example.org:8443/a.git", "https://git.example.org/b.git", False),
-        ("https://git.example.org.boese.ch/a.git", "https://git.example.org/b.git", False),
-        ("https://git.example.org@boese.ch/a.git", "https://git.example.org/b.git", False),
+        ("https://git.example.org.evil.ch/a.git", "https://git.example.org/b.git", False),
+        ("https://git.example.org@evil.ch/a.git", "https://git.example.org/b.git", False),
         ("http://git.example.org/a.git", "https://git.example.org/b.git", False),
         ("git@git.example.org:a.git", "ssh://git@git.example.org/b.git", True),
         ("ext::sh -c id", "https://git.example.org/b.git", False),
@@ -88,8 +88,8 @@ def test_same_server(url, main, ok):
         ("Password for 'https://tachyon@git.example.org': ", True),
         ('Password for "https://tachyon@git.example.org/g/b.git"', True),
         ("Password for 'https://git.example.org:8443': ", False),
-        ("Password for 'https://git.example.org@boese.ch': ", False),
-        ("Password for 'https://boese.ch/git.example.org': ", False),
+        ("Password for 'https://git.example.org@evil.ch': ", False),
+        ("Password for 'https://evil.ch/git.example.org': ", False),
         ("Password: ", False),
     ],
 )
@@ -97,32 +97,32 @@ def test_askpass_answers_only_for_own_server(tmp_path, prompt, ok):
     script = tmp_path / "askpass.sh"
     script.write_text(job.ASKPASS)
     script.chmod(0o700)
-    env = {"PATH": os.environ["PATH"], "TACHYON_GIT_TOKEN": "geheim", "TACHYON_GIT_HOST": "git.example.org"}
+    env = {"PATH": os.environ["PATH"], "TACHYON_GIT_TOKEN": "secret", "TACHYON_GIT_HOST": "git.example.org"}
     out = subprocess.run([str(script), prompt], capture_output=True, text=True, env=env)
-    assert (out.stdout == "geheim\n") is ok
-    assert "geheim" not in out.stderr
+    assert (out.stdout == "secret\n") is ok
+    assert "secret" not in out.stderr
 
 
-@pytest.mark.skipif(not shutil.which("git-lfs"), reason="git-lfs nicht installiert")
+@pytest.mark.skipif(not shutil.which("git-lfs"), reason="git-lfs not installed")
 def test_lfs_files_are_fetched(tmp_path):
     bare = make_repo(tmp_path, {"site.yml": "- hosts: all\n  gather_facts: false\n  tasks: []\n"})
     work = tmp_path / "work"
     git(work, "lfs", "install", "--local")
     git(work, "lfs", "track", "*.bin")
-    (work / "paket.bin").write_text("echter Inhalt " * 50)
+    (work / "package.bin").write_text("real content " * 50)
     git(work, "add", ".")
     git(work, "commit", "-qm", "lfs")
     git(work, "remote", "add", "origin", bare.as_uri())
     git(work, "lfs", "push", "origin", "main")
     git(work, "push", "-q", "origin", "main")
-    for lfs, expected in ((False, "version https://git-lfs"), (True, "echter Inhalt")):
+    for lfs, expected in ((False, "version https://git-lfs"), (True, "real content")):
         run_dir = tmp_path / f"run{lfs}"
         run_dir.mkdir()
         s = spec(bare, tmp_path / "x")
         s["repo"]["lfs"] = lfs
         dest, _commit = job.clone(s, run_dir, str)
-        assert (dest / "paket.bin").read_text().startswith(expected)
-    (work / ".lfsconfig").write_text("[lfs]\n\turl = https://boese.example.org/lfs\n")
+        assert (dest / "package.bin").read_text().startswith(expected)
+    (work / ".lfsconfig").write_text("[lfs]\n\turl = https://evil.example.org/lfs\n")
     git(work, "add", ".")
     git(work, "commit", "-qm", "cfg")
     git(work, "push", "-q", "--no-verify", "origin", "main")

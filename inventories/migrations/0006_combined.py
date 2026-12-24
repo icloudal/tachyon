@@ -15,7 +15,7 @@ class Migration(migrations.Migration):
             name="pattern",
             field=models.CharField(
                 blank=True,
-                help_text="Ansible-Muster, z. B. «webserver:&prod» oder «all:!test». Leer: alle Hosts der Quellen",
+                help_text="Ansible pattern, e.g. “webserver:&prod” or “all:!test”. Empty: all hosts of the sources",
                 max_length=500,
                 verbose_name="Filter",
             ),
@@ -27,7 +27,7 @@ class Migration(migrations.Migration):
                 blank=True,
                 related_name="used_in",
                 to="inventories.inventory",
-                verbose_name="Quellen",
+                verbose_name="Sources",
             ),
         ),
         migrations.AlterField(
@@ -35,14 +35,14 @@ class Migration(migrations.Migration):
             name="kind",
             field=models.CharField(
                 choices=[
-                    ("static", "Statisch (hier gepflegt)"),
-                    ("repo", "Datei im Repository"),
-                    ("plugin", "Dynamisch (Proxmox VE, Azure)"),
-                    ("combined", "Kombiniert (mehrere Inventories)"),
+                    ("static", "Static (maintained here)"),
+                    ("repo", "File in the repository"),
+                    ("plugin", "Dynamic (Proxmox VE, Azure)"),
+                    ("combined", "Combined (several inventories)"),
                 ],
                 default="static",
                 max_length=10,
-                verbose_name="Art",
+                verbose_name="Type",
             ),
         ),
     ]

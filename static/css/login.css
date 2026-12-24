@@ -1,6 +1,6 @@
-/* Anmeldung und zweiter Faktor. Hell oder dunkel: was in diesem Browser zuletzt in Tachyon gewählt wurde (Cookie),
-   sonst wie das System. Den Hintergrund zeichnet login.js mit denselben Farben, ohne JavaScript steht das Fenster auf
-   ruhigem Grund. tachyon.css liefert .sr-only und .lang-menu */
+/* Sign-in and second factor. Light or dark: what was chosen last in Tachyon in this browser (cookie), otherwise
+   like the system. login.js draws the background with the same colors, without JavaScript the window is on a calm
+   background. tachyon.css provides .sr-only and .lang-menu */
 .auth-body {
   color-scheme: light;
   --ink: #14252b; --mute: #4c6067; --dim: #5d7279; --edge: #7b9098; --edge-2: #4f666e; --well: #ffffff;
@@ -52,7 +52,7 @@ html[data-theme="dark"] .auth-body {
 .auth-art .tag { fill: var(--tag); }
 .auth-art .run { fill: none; stroke-linecap: round; }
 
-/* Fenster: in jedem Schritt gleich gross, mit hellen Ecken */
+/* Window: the same size in every step, with light corners */
 .auth-window { position: relative; display: flex; flex-direction: column; align-items: center; box-sizing: border-box; width: min(620px, 100%); min-height: 494px; padding: 44px 24px 48px; background: var(--pane); border: 1px solid var(--pane-line); }
 .auth-window.has-sso { min-height: 552px; }
 .auth-window::before { content: ""; position: absolute; inset: -1px; pointer-events: none;
@@ -72,7 +72,7 @@ html[data-theme="dark"] .auth-body {
 .auth .lang-menu > summary:hover, .auth .lang-menu[open] > summary { border-color: var(--edge); }
 .auth .lang-menu > form { top: calc(100% + 6px); bottom: auto; left: auto; right: 0; box-shadow: 0 16px 40px var(--shade); }
 
-/* Formular */
+/* Form */
 .auth-form { flex: 1; display: flex; flex-direction: column; margin: 0; }
 .auth-form label { margin-bottom: 7px; font-size: 14px; font-weight: 600; }
 .auth-field { position: relative; margin-bottom: 16px; }
@@ -95,13 +95,13 @@ html[data-theme="dark"] .auth-body {
 .auth-second:hover { border-color: var(--edge-2); text-decoration: none; }
 .auth :is(.auth-submit, .auth-second, .auth-back, .auth-eye, .auth-tabs button, summary):focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; }
 
-/* Meldungen: der Platz ist reserviert, nichts springt */
+/* Messages: the space is reserved, nothing jumps */
 .auth-note { margin: 0 0 8px; font-size: 14px; color: var(--mute); } .auth-note:empty { display: none; }
 .auth-alert { display: flex; align-items: flex-start; gap: 8px; margin: -4px 0 10px; color: var(--bad); font-size: 14px; font-weight: 600; line-height: 20px; }
 .auth-alert[hidden] { display: none; } .auth-alert .i { flex: none; width: 16px; height: 16px; margin-top: 2px; }
 .auth-form:has(.auth-alert:not([hidden])) input:not([type=hidden]) { border-color: var(--bad); }
 
-/* Zweiter Faktor */
+/* Second factor */
 .auth-tabs { display: flex; margin-bottom: 18px; border: 1px solid var(--pane-line); border-radius: 4px; background: var(--well); } .auth-tabs[hidden] { display: none; }
 .auth-tabs button { flex: 1 1 auto; min-height: 40px; padding: 4px 8px; border: 0; border-radius: 3px; background: none; color: var(--mute); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .auth-tabs button:hover { color: var(--over-ink); } .auth-tabs button[aria-pressed=true] { background: var(--pick); color: var(--over-ink); box-shadow: inset 0 -2px 0 var(--mark); }

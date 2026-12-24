@@ -1,4 +1,4 @@
-"""Django-Einstellungen von Tachyon (Werte kommen aus tachyon.config)"""
+"""Django settings of Tachyon (values come from tachyon.config)"""
 
 import os
 from pathlib import Path
@@ -100,10 +100,10 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
-# Sprache der Quelltexte. Wer keine der Sprachen spricht (Browser, API), bekommt FALLBACK_LANGUAGE
-LANGUAGE_CODE = "de"
+# English is the language of the source texts, the others come from locale/<code>/LC_MESSAGES/django.po
+LANGUAGE_CODE = "en"
+# For people whose browser asks for none of the languages, and for the API
 FALLBACK_LANGUAGE = "en"
-# Deutsch ist die Ausgangssprache, die anderen kommen aus locale/<code>/LC_MESSAGES/django.po
 LANGUAGES = [
     ("de", "Deutsch"),
     ("en", "English"),
@@ -127,13 +127,13 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "static_collected"
 try:
-    STATIC_ROOT.mkdir(exist_ok=True)  # im Image bereits vorhanden (collectstatic)
+    STATIC_ROOT.mkdir(exist_ok=True)  # already present in the image (collectstatic)
 except OSError:
     pass
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-    # In Produktion mit Prüfsummen im Dateinamen (collectstatic im Image), sonst einfach
+    # In production with checksums in the file name (collectstatic in the image), otherwise simple
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"
         if globals()["TACHYON_ENV"] == "prod"
@@ -142,7 +142,7 @@ STORAGES = {
 }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# Logs: Konsole und, wenn ein Ordner konfiguriert ist, rotierende Datei (10 MB, höchstens 10 alte Dateien)
+# Logs: console and, if a folder is configured, a rotating file (10 MB, at most 10 old files)
 LOG_FILE_BYTES = 10 * 1024 * 1024
 LOG_FILE_COUNT = 10
 LOGGING = {
@@ -151,11 +151,12 @@ LOGGING = {
     "formatters": {"plain": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"}},
     "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "plain"}},
     "root": {"handlers": ["console"], "level": "INFO"},
-    # Diese Bibliotheken melden jeden Verbindungsschritt. Fehler zeigt Tachyon selbst, als kurze Meldung am Ziel
+    # These libraries report every step of a connection. Tachyon shows errors itself, as a short message at the
+    # target
     "loggers": {n: {"level": "CRITICAL"} for n in ("paramiko", "smbprotocol", "smbclient", "spnego", "botocore")},
 }
 if globals().get("TACHYON_LOG_DIR"):
-    os.makedirs(TACHYON_LOG_DIR, mode=0o700, exist_ok=True)  # noqa: F821 (aus config.load)
+    os.makedirs(TACHYON_LOG_DIR, mode=0o700, exist_ok=True)  # noqa: F821 (from config.load)
     LOGGING["handlers"]["file"] = {
         "class": "logging.handlers.RotatingFileHandler",
         "filename": os.path.join(TACHYON_LOG_DIR, "tachyon.log"),  # noqa: F821
@@ -166,7 +167,7 @@ if globals().get("TACHYON_LOG_DIR"):
     }
     LOGGING["root"]["handlers"].append("file")
 
-# Content-Security-Policy: nur eigene Dateien, kein Inline-Code, keine fremden Hosts
+# Content Security Policy: only own files, no inline code, no foreign hosts
 from csp.constants import NONE, SELF  # noqa: E402
 
 CONTENT_SECURITY_POLICY = {
@@ -184,41 +185,41 @@ CONTENT_SECURITY_POLICY = {
     }
 }
 
-# Anmeldung: lokale Konten, optional zusätzlich LDAP/Active Directory (beide mit Tachyon-MFA)
-# Das LDAP-Backend ist immer eingetragen und tut nichts, solange LDAP nicht eingerichtet ist (Einstellungen)
+# Sign-in: local accounts, optionally also LDAP/Active Directory (both with Tachyon MFA). The LDAP backend is always
+# registered and does nothing as long as LDAP is not set up (settings)
 AUTHENTICATION_BACKENDS = ["django.contrib.auth.backends.ModelBackend", "sso.ldap.LdapBackend"]
 
-# Warteschlange (Celery über Redis) und Ausführung der Läufe
+# Queue (Celery with Redis) and running of the runs
 CELERY_BROKER_URL = globals()["TACHYON_REDIS_URL"] or "memory://"
 CELERY_TASK_ACKS_LATE = True
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_TASK_SERIALIZER = "json"
 CELERY_ACCEPT_CONTENT = ["json"]
-# Automatisches Backup täglich um 02:17 (Celery Beat, im Worker mit -B oder als eigener Prozess)
+# Automatic daily backup (Celery Beat, in the worker with -B or as its own process)
 from celery.schedules import crontab  # noqa: E402
 
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_BEAT_SCHEDULE = {
-    # Zeitpläne der Job-Templates: jede Minute prüfen, was fällig ist
-    "zeitplaene-jede-minute": {"task": "schedules.tick", "schedule": crontab(), "options": {"expires": 50}},
-    # Freigaben in Workflows nach Ablauf der Frist ablehnen
-    "freigaben-jede-minute": {"task": "workflows.expire", "schedule": crontab(), "options": {"expires": 50}},
-    # Jobs ohne Lebenszeichen beenden, verlorene Einträge neu einreihen
-    "verlorene-jobs-jede-minute": {"task": "runs.reap", "schedule": crontab(), "options": {"expires": 50}},
-    "alarme-alle-5-minuten": {
+    # Schedules of the job templates: check every minute what is due
+    "schedules-every-minute": {"task": "schedules.tick", "schedule": crontab(), "options": {"expires": 50}},
+    # Reject approvals in workflows after the deadline
+    "approvals-every-minute": {"task": "workflows.expire", "schedule": crontab(), "options": {"expires": 50}},
+    # End jobs without a heartbeat, queue lost entries again
+    "lost-jobs-every-minute": {"task": "runs.reap", "schedule": crontab(), "options": {"expires": 50}},
+    "alerts-every-5-minutes": {
         "task": "dashboards.alerts",
         "schedule": crontab(minute="*/5"),
         "options": {"expires": 240},
     },
-    # Alte Jobs und Outputs löschen (Einstellungen › Jobs, Standard: nie)
-    "alte-jobs-taeglich": {"task": "runs.cleanup", "schedule": crontab(hour=3, minute=37)},
-    # Hosts der Inventories aus Repositories nachführen
+    # Delete old jobs and output (Settings › Jobs, default: never)
+    "old-jobs-daily": {"task": "runs.cleanup", "schedule": crontab(hour=3, minute=37)},
+    # Update the hosts of the inventories from repositories
     "inventory-hosts": {"task": "inventories.hosts", "schedule": crontab(minute="11,41"), "options": {"expires": 900}},
-    "komponenten-taeglich": {"task": "components.scan", "schedule": crontab(hour=6, minute=41)},
+    "components-daily": {"task": "components.scan", "schedule": crontab(hour=6, minute=41)},
 }
-# Ob das tägliche Backup läuft, entscheidet der Task selbst (Einstellung «Tägliches Backup»)
-# Prüft alle 15 Minuten, ob die eingestellte Uhrzeit erreicht ist (Einstellungen › Backups)
-CELERY_BEAT_SCHEDULE["backup-taeglich"] = {
+# The task itself decides whether the daily backup runs (setting "Daily backup"). Checks every 15 minutes whether
+# the configured time has been reached (Settings › Backups)
+CELERY_BEAT_SCHEDULE["backup-daily"] = {
     "task": "backups.scheduled",
     "schedule": crontab(minute="*/15"),
     "options": {"expires": 600},

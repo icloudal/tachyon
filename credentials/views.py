@@ -32,7 +32,7 @@ def credential_list(request, slug):
 def credential_edit(request, slug, pk=None):
     project = get_project_or_404(request.user, slug, "edit")
     instance = get_object_or_404(Credential, pk=pk, project=project) if pk else None
-    type_id = request.GET.get("typ", "")
+    type_id = request.GET.get("type", "")
     if (instance and instance.kind == Kind.CUSTOM) or (instance is None and type_id.isdigit()):
         return _custom_edit(request, project, instance, type_id)
     start = None if instance else {"kind": type_id, **_typed(request)}
@@ -68,7 +68,7 @@ def credential_edit(request, slug, pk=None):
 
 
 def _typed(request) -> dict:
-    """Name und Beschreibung bleiben, wenn jemand beim Anlegen den Typ wechselt"""
+    """Name and description stay when someone switches the type while creating"""
     return {k: request.GET[k][:500] for k in ("name", "description") if request.GET.get(k)}
 
 
@@ -98,14 +98,14 @@ def credential_delete(request, slug, pk):
     obj = get_object_or_404(Credential, pk=pk, project=project)
     name = obj.name
     try:
-        # Mehrfachauswahl im Template (weitere SSH-Keys, eigene Typen): die Datenbank würde sie still entfernen
+        # Multiple choice in the template (more SSH keys, custom types): the database would silently remove it
         used = Template.objects.filter(Q(extra_ssh_credentials=obj) | Q(extra_credentials=obj))
         if used.exists():
             raise ProtectedError("in use", set(used[:5]))
         obj.delete()
     except ProtectedError:
         messages.error(
-            request, _("Credential «%(name)s» wird noch verwendet (Job-Template oder Repository)") % {"name": name}
+            request, _("Credential “%(name)s” is still in use (job template or repository)") % {"name": name}
         )
         return redirect("credentials:list", slug=slug)
     record("credential.delete", actor=request.user, project=project, target=name, request=request)
@@ -151,7 +151,7 @@ def type_delete(request, pk):
     try:
         obj.delete()
     except ProtectedError:
-        messages.error(request, _("Typ «%(name)s» wird noch von Credentials verwendet") % {"name": obj.name})
+        messages.error(request, _("Type “%(name)s” is still used by credentials") % {"name": obj.name})
         return redirect("credtypes:list")
     record("credential_type.delete", actor=request.user, target=obj.name, request=request)
     return redirect("credtypes:list")

@@ -1,10 +1,9 @@
-"""Anmeldung gegen LDAP oder Active Directory (python-ldap auf OpenLDAP-Basis, nur über TLS)
+"""Sign-in against LDAP or Active Directory (python-ldap based on OpenLDAP, only over TLS)
 
-Ablauf: mit dem Dienstkonto den Benutzer suchen (genau ein Treffer, optional Mitglied einer Gruppe), dann mit
-seinem DN und Passwort binden. Danach verlangt Tachyon wie bei lokalen Konten den zweiten Faktor.
-Konten werden beim ersten Login angelegt und über eine stabile ID (objectGUID bzw. entryUUID) verknüpft;
-ein bestehendes lokales Konto mit gleichem Namen wird nie übernommen
-"""
+Procedure: search for the user with the service account (exactly one match, optionally member of a group), then bind
+with their DN and password. After that Tachyon asks for the second factor as with local accounts. Accounts are
+created at the first sign-in and linked through a stable ID (objectGUID or entryUUID); an existing local account
+with the same name is never taken over"""
 
 import logging
 import uuid
@@ -34,7 +33,7 @@ def config() -> dict | None:
 
 
 def _open():
-    """Neue Verbindung mit Zertifikatsprüfung (python-ldap/OpenLDAP), noch nicht gebunden"""
+    """New connection with certificate check (python-ldap/OpenLDAP), not bound yet"""
     import ldap
 
     cfg = config()
@@ -46,18 +45,18 @@ def _open():
     conn.set_option(ldap.OPT_X_TLS_REQUIRE_CERT, ldap.OPT_X_TLS_DEMAND)
     if cfg["ca_file"]:
         conn.set_option(ldap.OPT_X_TLS_CACERTFILE, cfg["ca_file"])
-    conn.set_option(ldap.OPT_X_TLS_NEWCTX, 0)  # muss die letzte TLS-Option sein
+    conn.set_option(ldap.OPT_X_TLS_NEWCTX, 0)  # must be the last TLS option
     if cfg["starttls"]:
         conn.start_tls_s()
     return conn
 
 
 def _connect(user: str, password: str):
-    """Gebundene Verbindung oder None bei falschen Zugangsdaten. LdapUnavailable bei Netzwerk- oder TLS-Fehlern"""
+    """Bound connection or None for wrong credentials. LdapUnavailable for network or TLS errors"""
     import ldap
 
     if not password:
-        return None  # sonst «unauthenticated bind», den viele Server als Erfolg melden
+        return None  # otherwise an "unauthenticated bind", which many servers report as a success
     try:
         conn = _open()
         conn.simple_bind_s(user, password)
@@ -92,20 +91,20 @@ def _text(value: bytes | None) -> str:
 def _stable_id(attrs: dict, name: str, dn: str) -> str:
     value = _first(attrs, name)
     if value is not None and len(value) == 16:
-        return str(uuid.UUID(bytes_le=value))  # objectGUID (AD) ist binär, little endian
+        return str(uuid.UUID(bytes_le=value))  # objectGUID (AD) is binary, little endian
     if value:
         return _text(value).strip("{}").lower()
     return dn.lower()
 
 
 def find_user(username: str) -> dict | None:
-    """Sucht mit dem Dienstkonto genau einen Benutzer. None, wenn keiner (oder mehrere) passt"""
+    """Searches for exactly one user with the service account. None if none (or several) match"""
     import ldap
 
     cfg = config()
     conn = _connect(cfg["bind_dn"], cfg["bind_password"])
     if conn is None:
-        raise LdapUnavailable("Dienstkonto abgelehnt (TACHYON_LDAP_BIND_DN)")
+        raise LdapUnavailable("Service account rejected (TACHYON_LDAP_BIND_DN)")
     try:
         attrlist = [cfg["username_attr"], cfg["id_attr"], "mail", "displayName", "memberOf"]
         result = conn.search_ext_s(cfg["user_base"], ldap.SCOPE_SUBTREE, _filter(username), attrlist, sizelimit=2)
@@ -115,7 +114,7 @@ def find_user(username: str) -> dict | None:
         raise LdapUnavailable(f"{type(exc).__name__}: {exc}") from exc
     finally:
         conn.unbind_s()
-    entries = [(dn, attrs) for dn, attrs in result if dn]  # ohne Referrals
+    entries = [(dn, attrs) for dn, attrs in result if dn]  # without referrals
     if len(entries) != 1:
         return None
     dn, attrs = entries[0]
@@ -125,7 +124,7 @@ def find_user(username: str) -> dict | None:
         "id": _stable_id(attrs, cfg["id_attr"], dn),
         "email": _text(_first(attrs, "mail")),
         "name": _text(_first(attrs, "displayName")),
-        # Direkte Gruppen (DN), für den Abgleich der Teams
+        # Direct groups (DN), for synchronizing the teams
         "groups": [_text(g) for g in attrs.get("memberOf", [])],
     }
 
@@ -169,11 +168,11 @@ def user_for_entry(info: dict):
 
 
 class LdapBackend(ModelBackend):
-    """Prüft Benutzername und Passwort im Verzeichnis; Sperre und zweiter Faktor wie bei lokalen Konten"""
+    """Checks username and password in the directory; lockout and second factor as with local accounts"""
 
     def authenticate(self, request, username=None, password=None, **kwargs):
         if config() is None or not username or not password:
-            # Leeres Passwort wäre bei vielen Servern ein «unauthenticated bind» und gälte als Erfolg
+            # An empty password would be an "unauthenticated bind" on many servers and would count as a success
             return None
         try:
             info = find_user(username.strip())

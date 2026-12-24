@@ -1,9 +1,9 @@
-// Wird von check_ui_clipping.py im Browser ausgeführt
+// Run in the browser by check_ui_clipping.py
 (() => {
   const out = {cut: []};
   const vw = innerWidth, vh = innerHeight;
   document.querySelectorAll('body *').forEach(el => {
-    if (vw <= 760 && el.closest('.nav')) return; // auf dem Handy nur Symbole
+    if (vw <= 760 && el.closest('.nav')) return; // only icons on a phone
     if (el.closest('[hidden],dialog:not([open]),template,.sr-only,svg,select,option,.log,pre,textarea,input')) return;
     const shut = el.closest('details:not([open])'); if (shut && !el.closest('summary')) return;
     const cs = getComputedStyle(el); const r = el.getBoundingClientRect();
@@ -16,13 +16,13 @@
     const overY = el.scrollHeight > el.clientHeight + 2 && cs.overflowY !== 'auto' && cs.overflowY!=='scroll';
     if ((overX || overY) && !el.title && !el.closest('[title]')) out.cut.push(el.tagName.toLowerCase()+'.'+String(el.className).split(' ').slice(0,2).join('.')+' "'+(el.innerText||'').trim().slice(0,40)+'"'+(overX?' X':'')+(overY?' Y':''));
   });
-  // Seitlich scrollen soll man nirgends, innerhalb von Widgets gar nicht
-  if (document.documentElement.scrollWidth > vw + 1) out.cut.push('Seite scrollt seitlich');
+  // There should be no sideways scrolling anywhere, and no scrolling at all inside widgets
+  if (document.documentElement.scrollWidth > vw + 1) out.cut.push('page scrolls sideways');
   document.querySelectorAll('.content *').forEach(el => {
     if (!el.offsetParent || el.matches('pre,code,textarea,.log')) return;
     const cs = getComputedStyle(el), can = v => v === 'auto' || v === 'scroll';
-    if (can(cs.overflowX) && !cs.scrollSnapType.startsWith('x') && el.scrollWidth > el.clientWidth + 1) out.cut.push(`scrollt seitlich: ${el.className}`);
-    if (el.matches('.dash-body') && !el.closest('.is-scroll') && can(cs.overflowY) && el.scrollHeight > el.clientHeight + 1) out.cut.push(`Widget scrollt: ${el.parentElement.className}`);
+    if (can(cs.overflowX) && !cs.scrollSnapType.startsWith('x') && el.scrollWidth > el.clientWidth + 1) out.cut.push(`scrolls sideways: ${el.className}`);
+    if (el.matches('.dash-body') && !el.closest('.is-scroll') && can(cs.overflowY) && el.scrollHeight > el.clientHeight + 1) out.cut.push(`Widget scrolls: ${el.parentElement.className}`);
   });
   return out;
 })

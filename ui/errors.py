@@ -1,4 +1,4 @@
-"""Fehlerseiten im Aussehen der App. Sie brauchen weder Datenbank noch Anmeldung und erscheinen auch bei Störungen"""
+"""Error pages in the look of the app. They need neither database nor sign-in and also appear during outages"""
 
 from django.http import HttpResponse, JsonResponse
 from django.template.loader import render_to_string
@@ -15,32 +15,28 @@ def _page(request, status: int, title: str, text: str, retry: str = "") -> HttpR
 
 
 def bad_request(request, exception=None):
-    return _page(request, 400, _("Ungültige Anfrage"), _("Der Browser hat etwas geschickt, das Tachyon nicht versteht"))
+    return _page(request, 400, _("Invalid request"), _("The browser sent something Tachyon does not understand"))
 
 
 def forbidden(request, exception=None):
     return _page(
         request,
         403,
-        _("Kein Zugriff"),
-        _("Dein Konto darf das nicht. Frage eine Person mit Admin-Rechten oder den Owner"),
+        _("No access"),
+        _("Your account is not allowed to do this. Ask an administrator or the owner"),
     )
 
 
 def not_found(request, exception=None):
-    text = _("Die Seite gibt es nicht mehr, oder du bist nicht Mitglied des Projekts")
-    return _page(request, 404, _("Nicht gefunden"), text)
+    text = _("This page no longer exists, or you are not a member of the project")
+    return _page(request, 404, _("Not found"), text)
 
 
 def server_error(request):
-    text = _("Tachyon hat einen Fehler gemacht. Einzelheiten stehen im Log des Servers")
-    return _page(
-        request, 500, _("Etwas ist schiefgelaufen"), text, retry=request.path if request.method == "GET" else ""
-    )
+    text = _("Tachyon ran into an error. Details are in the log of the server")
+    return _page(request, 500, _("Something went wrong"), text, retry=request.path if request.method == "GET" else "")
 
 
 def csrf_failure(request, reason=""):
-    text = _(
-        "Das Formular war zu lange offen, oder du hast dich in einem anderen Tab neu angemeldet. Lade die Seite neu"
-    )
-    return _page(request, 403, _("Seite abgelaufen"), text, retry=request.path)
+    text = _("The form was open for too long, or you signed in again in another tab. Reload the page")
+    return _page(request, 403, _("Page expired"), text, retry=request.path)

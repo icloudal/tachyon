@@ -1,7 +1,7 @@
-"""Dynamische Inventories im Runner: Datei für das Plugin, Zugangsdaten nur als Umgebungsvariablen.
+"""Dynamic inventories in the runner: file for the plugin, credentials only as environment variables.
 
-Der End-to-End-Test fragt mit dem echten Plugin community.proxmox.proxmox einen Proxmox-Stub ab. Er läuft nur,
-wenn die Collection installiert ist (im Runner-Image immer, lokal optional)."""
+The end-to-end test queries a Proxmox stub with the real plugin community.proxmox.proxmox. It only runs if the
+collection is installed (always in the runner image, optional locally)."""
 
 import io
 import json
@@ -18,7 +18,7 @@ from runner.job import RUNNER_ERROR, RunnerError, build_command, plugin_inventor
 
 PVE = "plugin: community.proxmox.proxmox\nurl: http://127.0.0.1:{port}\nvalidate_certs: false\n"
 DEFAULT = PVE.format(port=1)
-ENV = {"PROXMOX_USER": "ansible@pve", "PROXMOX_TOKEN_ID": "tachyon", "PROXMOX_TOKEN_SECRET": "3f1c-geheim-77"}
+ENV = {"PROXMOX_USER": "ansible@pve", "PROXMOX_TOKEN_ID": "tachyon", "PROXMOX_TOKEN_SECRET": "3f1c-secret-77"}
 
 
 def inv(content=DEFAULT, env=None, plugin="community.proxmox.proxmox"):
@@ -35,17 +35,17 @@ def test_writes_file_with_plugin_extension(tmp_path):
     path, env = plugin_inventory(inv(), tmp_path)
     assert path.name == "tachyon.proxmox.yml" and "community.proxmox.proxmox" in path.read_text()
     assert env == ENV
-    assert "3f1c-geheim-77" not in path.read_text()
+    assert "3f1c-secret-77" not in path.read_text()
 
 
 @pytest.mark.parametrize(
     ("kw", "msg"),
     [
-        ({"plugin": "community.general.script"}, "nicht erlaubt"),
-        ({"content": "plugin: azure.azcollection.azure_rm\n"}, "passt nicht"),
-        ({"content": "plugin: community.proxmox.proxmox\nplugin: x\n"}, "passt nicht"),
-        ({"env": {"LD_PRELOAD": "x.so"}}, "Zugangsdaten"),
-        ({"env": {"PROXMOX_USER": "a\nb"}}, "Ungültiger Wert"),
+        ({"plugin": "community.general.script"}, "not allowed"),
+        ({"content": "plugin: azure.azcollection.azure_rm\n"}, "does not match"),
+        ({"content": "plugin: community.proxmox.proxmox\nplugin: x\n"}, "does not match"),
+        ({"env": {"LD_PRELOAD": "x.so"}}, "credentials"),
+        ({"env": {"PROXMOX_USER": "a\nb"}}, "Invalid value"),
     ],
 )
 def test_rejects(tmp_path, kw, msg):
@@ -59,7 +59,7 @@ def test_build_command_uses_plugin_env_and_system_collections(tmp_path):
     (tmp_path / "repo" / "site.yml").write_text("- hosts: all\n")
     cmd, env = build_command(spec, tmp_path, tmp_path / "repo")
     assert cmd[cmd.index("-i") + 1].endswith("tachyon.proxmox.yml")
-    assert env["PROXMOX_USER"] == "ansible@pve"  # Credential gewinnt gegen das Environment
+    assert env["PROXMOX_USER"] == "ansible@pve"  # The credential wins over the environment
     assert env["ANSIBLE_COLLECTIONS_PATH"].endswith("/usr/share/ansible/collections")
 
 
@@ -100,7 +100,7 @@ def _has_proxmox() -> bool:
     return "community.proxmox.proxmox" in out.stdout
 
 
-@pytest.mark.skipif(not _has_proxmox(), reason="Collection community.proxmox nicht installiert")
+@pytest.mark.skipif(not _has_proxmox(), reason="Collection community.proxmox not installed")
 def test_real_proxmox_plugin_against_stub(tmp_path):
     server = ThreadingHTTPServer(("127.0.0.1", 0), Stub)
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -122,14 +122,14 @@ def test_real_proxmox_plugin_against_stub(tmp_path):
         assert {"web01", "db01"} <= set(hosts)
         assert "pve01" in data["proxmox_nodes"]["hosts"]
         assert "web01" in data["proxmox_all_running"]["hosts"]
-        assert "PVEAPIToken=ansible@pve!tachyon=3f1c-geheim-77" in Stub.auth
+        assert "PVEAPIToken=ansible@pve!tachyon=3f1c-secret-77" in Stub.auth
     finally:
         server.shutdown()
 
 
-@pytest.mark.skipif(not _has_proxmox(), reason="Collection community.proxmox nicht installiert")
+@pytest.mark.skipif(not _has_proxmox(), reason="Collection community.proxmox not installed")
 def test_full_run_masks_token_and_reaches_hosts(tmp_path):
-    """Ganzer Runner-Lauf (Ad-hoc ping, ohne Repository): Hosts kommen aus Proxmox, das Token erscheint nie"""
+    """Whole runner run (ad hoc ping, without a repository): hosts come from Proxmox, the token never appears"""
     server = ThreadingHTTPServer(("127.0.0.1", 0), Stub)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
@@ -151,14 +151,14 @@ def test_full_run_masks_token_and_reaches_hosts(tmp_path):
         text = out.getvalue()
         assert code == 0, text[-3000:]
         assert "web01 | SUCCESS" in text
-        assert "3f1c-geheim-77" not in text
+        assert "3f1c-secret-77" not in text
     finally:
         server.shutdown()
 
 
-@pytest.mark.skipif(not _has_proxmox(), reason="Collection community.proxmox nicht installiert")
+@pytest.mark.skipif(not _has_proxmox(), reason="Collection community.proxmox not installed")
 def test_unreachable_source_fails_the_job(tmp_path):
-    """Proxmox nicht erreichbar: der Job darf nicht ohne Hosts als erfolgreich enden"""
+    """Proxmox unreachable: the job must not end as successful without hosts"""
     spec = {
         "repo": None,
         "inventory": inv(content=PVE.format(port=9)),
@@ -167,7 +167,7 @@ def test_unreachable_source_fails_the_job(tmp_path):
     }
     out = io.StringIO()
     assert run(spec, out) != 0
-    assert "3f1c-geheim-77" not in out.getvalue()
+    assert "3f1c-secret-77" not in out.getvalue()
 
 
 def test_unknown_plugin_is_runner_error(tmp_path):
@@ -178,4 +178,4 @@ def test_unknown_plugin_is_runner_error(tmp_path):
         "adhoc": {"module": "ping", "pattern": "all", "args": "", "allowed_modules": ["ping"]},
     }
     assert run(spec, out) == RUNNER_ERROR
-    assert "nicht erlaubt" in out.getvalue()
+    assert "not allowed" in out.getvalue()

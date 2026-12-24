@@ -34,7 +34,7 @@ class Migration(migrations.Migration):
                 (
                     "mode",
                     models.CharField(
-                        choices=[("check", "Testlauf"), ("run", "Echter Lauf")],
+                        choices=[("check", "Test run"), ("run", "Real run")],
                         max_length=10,
                     ),
                 ),
@@ -42,12 +42,12 @@ class Migration(migrations.Migration):
                     "status",
                     models.CharField(
                         choices=[
-                            ("queued", "Wartet"),
-                            ("running", "Läuft"),
-                            ("success", "Erfolgreich"),
-                            ("failed", "Fehlgeschlagen"),
-                            ("canceled", "Abgebrochen"),
-                            ("error", "Fehler im Runner"),
+                            ("queued", "Queued"),
+                            ("running", "Running"),
+                            ("success", "Successful"),
+                            ("failed", "Failed"),
+                            ("canceled", "Canceled"),
+                            ("error", "Runner error"),
                         ],
                         db_index=True,
                         default="queued",

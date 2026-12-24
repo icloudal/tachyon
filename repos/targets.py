@@ -1,9 +1,8 @@
-"""Was ein Playbook oder eine Rolle wirklich benutzt: Tags, Module und wie viele Hosts gleichzeitig
+"""What a playbook or role really uses: tags, modules and how many hosts at the same time
 
-Verfolgt werden die Verweise selbst (import_playbook, roles, include_role, import_tasks, Abhängigkeiten in
-meta/main.yml), nie Ordnernamen. So stimmt das Ergebnis bei jedem Aufbau eines Repositorys. Ausgeführt wird nichts.
-Steht ein Name erst beim Job fest (Jinja), zählen alle passenden Dateien. Das Ergebnis gilt dann als unvollständig
-"""
+The references themselves are followed (import_playbook, roles, include_role, import_tasks, dependencies in
+meta/main.yml), never folder names. That way the result is right for any repository layout. Nothing is run. If a
+name is only known by the job (Jinja), all matching files count. The result is then marked as incomplete"""
 
 from __future__ import annotations
 
@@ -24,14 +23,14 @@ _JINJA = re.compile(r"\{\{.*?\}\}|\{%.*?%\}")
 
 @dataclass
 class Unit:
-    """Eine Datei: eigene Tags und Module und worauf sie verweist"""
+    """One file: own tags and modules and what it refers to"""
 
     tags: set = field(default_factory=set)
     modules: set = field(default_factory=set)
     links: list = field(default_factory=list)
-    serial: list = field(default_factory=list)  # pro Play: Liste der Gruppen oder None
-    never: set = field(default_factory=set)  # Tags, deren Tasks nur auf Wunsch laufen
-    open: bool = False  # verweist auf etwas, das hier nicht zu sehen ist
+    serial: list = field(default_factory=list)  # per play: list of the batches or None
+    never: set = field(default_factory=set)  # Tags whose tasks only run on request
+    open: bool = False  # refers to something that is not visible here
 
 
 @dataclass
@@ -58,7 +57,7 @@ class Graph:
         self.paths = {p for p, _s in snap["files"]}
         self.roles = list(analysis.roles)
         self.find_role = analysis.find_role
-        # Rollen in Collections, die im Repository liegen: ns.name.rolle
+        # Roles in collections that are in the repository: ns.name.role
         self.col_roles = {}
         for c in analysis.collections:
             head = c["path"] + "/roles/"
@@ -68,7 +67,7 @@ class Graph:
                     self.col_roles[f"{c['name']}.{role}"] = head + role
         self.units: dict[str, Unit] = {}
 
-    # --- Verweise auflösen ---
+    # --- Resolve references ---
 
     def _file(self, base: str) -> str | None:
         return next((base + e for e in EXT if base + e in self.paths), None)
@@ -81,7 +80,7 @@ class Graph:
             unit.open = True
             return
         wanted = _pattern(name)
-        # Wie Ansible: neben der Datei, dann tasks/ der Rolle, dann weiter oben bis zum Hauptordner
+        # Like Ansible: next to the file, then tasks/ of the role, then further up to the main folder
         bases = [posixpath.dirname(here)]
         if role:
             bases += [f"{role}/tasks", role]
@@ -91,7 +90,7 @@ class Graph:
             bases.append(up)
         if wanted != name.strip():
             unit.open = True
-            # Ganz unbekannt («{{ item }}»): nichts raten
+            # Completely unknown ("{{ item }}"): do not guess
             if not wanted.replace("*", "").replace("/", "").replace(".yml", "").replace(".yaml", ""):
                 return
         for base in dict.fromkeys(bases):
@@ -128,11 +127,11 @@ class Graph:
             beside = posixpath.normpath(posixpath.join(posixpath.dirname(role), name))
             path = beside if any(p.startswith(beside + "/") for p in self.paths) else None
         if path is None:
-            unit.open = True  # aus requirements.yml, aus dem Image oder nicht vorhanden
+            unit.open = True  # from requirements.yml, from the image or not present
         else:
             unit.links.append(("role", path, files))
 
-    # --- Dateien lesen ---
+    # --- Read files ---
 
     def _tags(self, unit: Unit, value) -> None:
         values = [str(v).strip() for v in (value if isinstance(value, list) else str(value).split(","))]
@@ -192,7 +191,7 @@ class Graph:
                 if target in self.texts:
                     unit.links.append(("playbook", target, None))
                 else:
-                    unit.open = True  # aus einer Collection oder mit Jinja im Namen
+                    unit.open = True  # from a collection or with Jinja in the name
                 continue
             serial = play.get("serial")
             unit.serial.append(None if serial is None else serial if isinstance(serial, list) else [serial])
@@ -237,12 +236,12 @@ class Graph:
             elif kind == "role":
                 self.units[key] = self._role_unit(path, extra)
             else:
-                unit = Unit(open=path not in self.texts)  # zu gross oder kein Text
+                unit = Unit(open=path not in self.texts)  # too large or not text
                 self._tasks(unit, path, extra, _load(self.texts.get(path, "")))
                 self.units[key] = unit
         return self.units[key]
 
-    # --- Ergebnis ---
+    # --- Result ---
 
     def _walk(self, *start) -> Target:
         seen, todo = set(), [start]
@@ -273,7 +272,8 @@ class Graph:
 
 
 def batches(serial: list) -> str:
-    """Wie viele Hosts gleichzeitig: «one» (nacheinander), «1, 10%» (Gruppen), «?» (erst beim Job bekannt) oder leer"""
+    """How many hosts at the same time: "one" (one after the other), "1, 10%" (batches), "?" (only known by the job) or
+    empty"""
     if not serial or all(s is None for s in serial):
         return ""
     if all(s is not None and all(str(x).strip() == "1" for x in s) for s in serial):
@@ -281,5 +281,5 @@ def batches(serial: list) -> str:
     if any(s is not None and any("{" in str(x) for x in s) for s in serial):
         return "?"
     found = list(dict.fromkeys(tuple(str(x) for x in s) for s in serial if s is not None))
-    # Plays mit unterschiedlichen oder teils ohne Gruppen: keine einfache Aussage möglich
+    # Plays with different batches or partly without: no simple statement possible
     return ", ".join(found[0]) if len(found) == 1 and None not in serial else "?"

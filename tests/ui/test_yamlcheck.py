@@ -10,7 +10,7 @@ from inventories.parse import InventoryError, parse_static
 from playbooks.models import connection_var_problems, validate_extra_vars
 from ui import yamlcheck
 
-PW = "Sehr-sicheres-Passwort-42"
+PW = "Very-secure-password-42"
 
 
 @pytest.fixture
@@ -26,11 +26,11 @@ def post(client, kind, text, fmt=""):
     )
 
 
-# Prüfung selbst
+# Check itself
 
 
 def test_valid_yaml_has_no_problems():
-    assert yamlcheck.check("extra_vars", "version: 2\nnamen: [a, b]\n") == []
+    assert yamlcheck.check("extra_vars", "version: 2\nnames: [a, b]\n") == []
 
 
 def test_empty_is_ok():
@@ -42,19 +42,19 @@ def test_syntax_error_reports_line_and_column():
     assert len(problems) == 1
     assert problems[0]["line"] == 3
     assert problems[0]["column"] >= 1
-    assert "Zeile 3" in problems[0]["message"]
+    assert "Line 3" in problems[0]["message"]
 
 
 def test_tab_indentation_explained():
     problems = yamlcheck.check("extra_vars", "a:\n\tb: 1\n")
     assert problems[0]["line"] == 2
-    assert "Tabulator" in problems[0]["message"]
+    assert "tab" in problems[0]["message"]
 
 
 def test_duplicate_key_reported():
     problems = yamlcheck.check("extra_vars", "a: 1\nb: 2\na: 3\n")
     assert problems[0]["line"] == 3
-    assert "doppelt" in problems[0]["message"]
+    assert "twice" in problems[0]["message"]
     assert problems[0]["level"] == "warning"
 
 
@@ -64,17 +64,17 @@ def test_extra_vars_must_be_mapping():
 
 
 def test_plaintext_secret_reported():
-    problems = yamlcheck.check("variables", "db_password: geheim\n")
+    problems = yamlcheck.check("variables", "db_password: secret\n")
     assert "db_password" in problems[0]["message"]
 
 
 def test_survey_checked():
-    assert yamlcheck.check("survey", "- var: ziel\n  label: Ziel\n  type: text\n") == []
+    assert yamlcheck.check("survey", "- var: target\n  label: Target\n  type: text\n") == []
     assert yamlcheck.check("survey", "- var: ansible_user\n  label: X\n  type: text\n")
 
 
 def test_inventory_yaml_checked_without_running_ansible(settings):
-    settings.TACHYON_INVENTORY_BINARY = "/nicht/vorhanden"
+    settings.TACHYON_INVENTORY_BINARY = "/not/there"
     assert yamlcheck.check("inventory", "all:\n  hosts:\n    web1:\n", fmt="yaml") == []
     assert yamlcheck.check("inventory", "plugin: aws_ec2\n", fmt="yaml")
     assert yamlcheck.check("inventory", "all:\n  vars:\n    ansible_host_key_checking: false\n", fmt="yaml")
@@ -89,7 +89,7 @@ def test_unknown_kind():
         yamlcheck.check("nope", "a: 1")
 
 
-# Verbindungs-Variablen, die die Host-Key-Prüfung aushebeln
+# Connection variables that bypass the host key check
 
 
 @pytest.mark.parametrize(
@@ -130,7 +130,7 @@ def test_static_inventory_rejects_host_key_bypass():
         parse_static("[web]\nweb1\n[web:vars]\nansible_host_key_checking=False\n", "ini")
 
 
-# Endpunkt
+# Endpoint
 
 
 def test_endpoint_requires_login(client, db):
@@ -153,7 +153,7 @@ def test_endpoint_rejects_bad_requests(client, user):
     client.login(username="ana", password=PW)
     assert post(client, "nope", "a: 1").status_code == 400
     assert client.get(reverse("yaml_check")).status_code == 405
-    assert client.post(reverse("yaml_check"), data="kein json", content_type="application/json").status_code == 400
+    assert client.post(reverse("yaml_check"), data="not json", content_type="application/json").status_code == 400
     assert post(client, "extra_vars", "a: " + "x" * 300_000).status_code == 413
 
 

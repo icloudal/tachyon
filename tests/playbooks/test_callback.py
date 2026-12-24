@@ -1,4 +1,4 @@
-"""Provisioning-Callback: ein neuer Host startet sein Job-Template selbst"""
+"""Provisioning callback: a new host starts its job template itself"""
 
 import pytest
 from django.urls import reverse
@@ -50,7 +50,7 @@ def test_host_by_name_ip(client, tpl, key):
 
 
 def test_wrong_key_and_unknown_host(client, tpl, key):
-    assert call(client, tpl, "falsch").status_code == 403
+    assert call(client, tpl, "wrong").status_code == 403
     assert call(client, tpl, key, ip="10.9.9.9").status_code == 400
     assert not Run.objects.exists()
 
@@ -99,7 +99,7 @@ def test_too_many_wrong_keys_blocked(client, tpl, key, monkeypatch):
     cache.clear()
     monkeypatch.setattr(throttle, "MAX_KEY_FAILURES", 3)
     for _ in range(3):
-        assert call(client, tpl, "falsch", ip="10.0.0.50").status_code == 403
+        assert call(client, tpl, "wrong", ip="10.0.0.50").status_code == 403
     assert call(client, tpl, key, ip="10.0.0.50").status_code == 429
-    assert call(client, tpl, key).status_code == 201  # andere IP nicht betroffen
+    assert call(client, tpl, key).status_code == 201  # another IP is not affected
     cache.clear()

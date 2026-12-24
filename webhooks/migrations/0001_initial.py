@@ -11,7 +11,7 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ("playbooks", "0009_role_files_to_role_mode"),
-        ("projects", "0003_begriffe"),
+        ("projects", "0003_terms"),
         ("runs", "0007_run_adhoc"),
         ("workflows", "0001_initial"),
     ]
@@ -43,36 +43,36 @@ class Migration(migrations.Migration):
                         ],
                         default="gitlab",
                         max_length=20,
-                        verbose_name="Quelle",
+                        verbose_name="Source",
                     ),
                 ),
                 (
                     "mode",
                     models.CharField(
-                        choices=[("check", "Check-Mode"), ("run", "Apply")],
+                        choices=[("check", "Check mode"), ("run", "Apply")],
                         default="run",
                         max_length=10,
-                        verbose_name="Modus",
+                        verbose_name="Mode",
                     ),
                 ),
                 (
                     "branch",
                     models.CharField(
                         blank=True,
-                        help_text="Leer = jeder Branch",
+                        help_text="Empty = any branch",
                         max_length=200,
                         verbose_name="Branch",
                     ),
                 ),
-                ("on_push", models.BooleanField(default=True, verbose_name="Bei Push")),
+                ("on_push", models.BooleanField(default=True, verbose_name="On push")),
                 (
                     "on_merge",
                     models.BooleanField(
                         default=False,
-                        verbose_name="Bei Merge eines Merge/Pull Requests",
+                        verbose_name="On merge of a merge/pull request",
                     ),
                 ),
-                ("enabled", models.BooleanField(default=True, verbose_name="Aktiv")),
+                ("enabled", models.BooleanField(default=True, verbose_name="Active")),
                 ("secret_hash", models.CharField(max_length=64)),
                 ("created_at", models.DateTimeField(auto_now_add=True)),
                 (
@@ -128,11 +128,11 @@ class Migration(migrations.Migration):
                     "result",
                     models.CharField(
                         choices=[
-                            ("started", "Gestartet"),
-                            ("ignored", "Ignoriert"),
-                            ("denied", "Abgelehnt"),
-                            ("invalid", "Ungültig"),
-                            ("failed", "Fehler beim Start"),
+                            ("started", "Started"),
+                            ("ignored", "Ignored"),
+                            ("denied", "Denied"),
+                            ("invalid", "Invalid"),
+                            ("failed", "Start failed"),
                         ],
                         max_length=10,
                     ),

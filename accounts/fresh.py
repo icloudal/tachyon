@@ -1,5 +1,5 @@
-"""Heikle Aktionen nur kurz nach der Anmeldung: an einem offenen PC soll niemand Zugänge anlegen, den zweiten Faktor
-ändern oder Backups mitnehmen können"""
+"""Sensitive actions only shortly after signing in: at an unlocked PC nobody should be able to create access, change
+the second factor or take backups away"""
 
 import time
 from functools import wraps
@@ -18,12 +18,14 @@ def recent_login(request) -> bool:
 
 
 def message() -> str:
-    return _("Bitte zuerst neu anmelden: das geht nur bis %(n)s Minuten nach der Anmeldung") % {"n": RECENT_LOGIN // 60}
+    return _("Please sign in again first: this only works up to %(n)s minutes after signing in") % {
+        "n": RECENT_LOGIN // 60
+    }
 
 
 def fresh_login(back: str = "", *, always: bool = False, keep: tuple = ()):
-    """Lehnt die Aktion ab, wenn die Anmeldung zu alt ist, und geht auf die Seite back zurück (keep: Werte aus der
-    Adresse, die sie braucht). Die Seite selbst (GET) bleibt sichtbar, ausser mit always. Ohne back: Antwort als JSON"""
+    """Rejects the action if the sign-in is too old and returns to the page back (keep: values from the address it
+    needs). The page itself (GET) stays visible, except with always. Without back: answers with JSON"""
 
     def decorate(view):
         @wraps(view)
@@ -41,7 +43,7 @@ def fresh_login(back: str = "", *, always: bool = False, keep: tuple = ()):
 
 
 def lock(request, *forms) -> None:
-    """Nichts eintippen lassen, was sich nicht speichern lässt"""
+    """Do not let people type what cannot be saved"""
     if not recent_login(request):
         for form in forms:
             for field in form.fields.values():

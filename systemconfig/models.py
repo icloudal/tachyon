@@ -5,7 +5,7 @@ from credentials import crypto
 
 
 class ConfigValue(models.Model):
-    """Ein in der Oberfläche gesetzter Wert. Geheime Werte nur verschlüsselt (AES-256-GCM, wie Credentials)"""
+    """A value set in the web interface. Secret values only encrypted (AES-256-GCM, like credentials)"""
 
     key = models.CharField(max_length=64, primary_key=True)
     value = models.TextField(blank=True)

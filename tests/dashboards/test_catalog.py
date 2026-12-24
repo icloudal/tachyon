@@ -1,4 +1,4 @@
-"""Katalog nach Themen und Vorlagen für neue Dashboards"""
+"""Catalog by topic and templates for new dashboards"""
 
 import pytest
 from django.urls import reverse
@@ -19,7 +19,7 @@ def test_every_widget_and_preset_has_a_topic_and_a_text():
 
 
 def test_catalog_options_survive_the_check():
-    """clean_opts darf keine Voreinstellung umbiegen, sonst passt der Titel nicht zum Diagramm"""
+    """clean_opts must not change any preset, otherwise the title does not match the chart"""
     for p in catalog.PRESETS:
         assert catalog.query.clean_opts(p.opts) == p.opts, p.title
 
@@ -50,10 +50,10 @@ def test_choose_then_edit(client, tpl):  # noqa: F811
     client.login(username="owner", password=PW)
     url = reverse("dashboards:create")
     html = client.get(url).content.decode()
-    assert all(f'href="?vorlage={k}"' in html for k in catalog.TEMPLATES) and 'id="dash-form"' not in html
-    assert 'id="dash-form"' not in client.get(url + "?vorlage=gibtsnicht").content.decode()
+    assert all(f'href="?template={k}"' in html for k in catalog.TEMPLATES) and 'id="dash-form"' not in html
+    assert 'id="dash-form"' not in client.get(url + "?template=gibtsnicht").content.decode()
     for key in catalog.TEMPLATES:
-        html = client.get(url + f"?vorlage={key}").content.decode()
+        html = client.get(url + f"?template={key}").content.decode()
         grid = html.split('id="dash-grid"')[1]
         assert grid.count("data-min-w=") == len(catalog.template_layout(key)), key
     assert 'data-topic="errors"' in html and 'data-dash="fill"' in html

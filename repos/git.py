@@ -1,11 +1,10 @@
-"""Git-Aufrufe für Tachyon
+"""Git calls for Tachyon
 
-- Kein Shell-Aufruf, Argumente als Liste, «--» vor der Adresse
-- Eigene, leere Umgebung: keine Geheimnisse der App (SECRET_KEY, DB-Passwort, Schlüssel) gelangen an git
-- Token nur über GIT_ASKPASS und eine Umgebungsvariable, nie in Adresse oder Argumenten
-- SSH immer mit StrictHostKeyChecking=yes und den hinterlegten Host-Schlüsseln
-- Nur die Protokolle https und ssh (GIT_ALLOW_PROTOCOL), Zeitlimit mit Abbruch der ganzen Prozessgruppe
-"""
+- No shell call, arguments as a list, "--" before the address
+- Own, empty environment: no secrets of the app (SECRET_KEY, DB password, keys) reach git
+- Token only through GIT_ASKPASS and an environment variable, never in address or arguments
+- SSH always with StrictHostKeyChecking=yes and the stored host keys
+- Only the protocols https and ssh (GIT_ALLOW_PROTOCOL), time limit that stops the whole process group"""
 
 import os
 import shutil
@@ -55,7 +54,7 @@ def _write(path: Path, content: str, mode: int) -> None:
 
 @contextmanager
 def git_env(repo):
-    """Liefert (Umgebung, Arbeitsordner, Geheimnisse zum Maskieren); alles wird danach gelöscht"""
+    """Returns (environment, working folder, secrets to mask); everything is deleted afterwards"""
     with tempfile.TemporaryDirectory(prefix="tachyon-git-") as tmp:
         work = Path(tmp)
         env = {
@@ -102,8 +101,8 @@ def run_git(args: list[str], env: dict, cwd: Path, secrets: list[str], timeout: 
     binary = getattr(settings, "TACHYON_GIT_BINARY", "git")
     resolved = shutil.which(binary, path=env.get("PATH"))
     if resolved is None:
-        raise GitError(_("%(name)s nicht gefunden, ist git installiert?") % {"name": binary})
-    proc = subprocess.Popen(  # noqa: S603 (feste Argumente, keine Shell)
+        raise GitError(_("%(name)s not found, is git installed?") % {"name": binary})
+    proc = subprocess.Popen(  # noqa: S603 (fixed arguments, no shell)
         [resolved, *args],
         env=env,
         cwd=cwd,
@@ -117,10 +116,10 @@ def run_git(args: list[str], env: dict, cwd: Path, secrets: list[str], timeout: 
     except subprocess.TimeoutExpired as exc:
         os.killpg(proc.pid, signal.SIGKILL)
         proc.communicate()
-        raise GitError(_("Zeitüberschreitung nach %(n)s Sekunden") % {"n": timeout}) from exc
+        raise GitError(_("Timeout after %(n)s seconds") % {"n": timeout}) from exc
     if proc.returncode != 0:
         msg = _mask((err or out or "").strip(), secrets)[-500:]
-        raise GitError(msg or _("git beendet mit Code %(code)s") % {"code": proc.returncode})
+        raise GitError(msg or _("git exited with code %(code)s") % {"code": proc.returncode})
     return out
 
 
@@ -137,8 +136,8 @@ def ls_remote(repo) -> list[str]:
 
 
 SNAPSHOT_MAX_FILES = 5000
-SNAPSHOT_TEXT_MAX = 256 * 1024  # einzelne Datei
-SNAPSHOT_TEXT_TOTAL = 6 * 1024 * 1024  # alle Texte zusammen
+SNAPSHOT_TEXT_MAX = 256 * 1024  # single file
+SNAPSHOT_TEXT_TOTAL = 6 * 1024 * 1024  # all texts together
 TEXT_SUFFIXES = (
     ".yml", ".yaml", ".cfg", ".ini", ".j2", ".json", ".md", ".txt", ".py", ".sh", ".ps1", ".conf", ".toml",
     ".rst", ".service", ".xml", ".csv", ".tmpl", ".env.example",
@@ -162,8 +161,8 @@ def _is_text_name(path: str) -> bool:
 
 
 def snapshot(repo) -> dict:
-    """Stand des Branches zum Anschauen: Commit, alle Dateien mit Grösse und die Inhalte kleiner Textdateien.
-    Nur lesen (clone ohne checkout, ls-tree, cat-file): nichts aus dem Repository wird ausgeführt"""
+    """State of the branch for viewing: commit, all files with size and the content of small text files. Read only
+    (clone without checkout, ls-tree, cat-file): nothing from the repository is run"""
     _check_url(repo.url)
     timeout = int(getattr(settings, "TACHYON_GIT_CLONE_TIMEOUT", 120))
     with git_env(repo) as (env, work, secrets):
@@ -203,7 +202,7 @@ def snapshot(repo) -> dict:
         texts: dict[str, str] = {}
         if wanted:
             binary = shutil.which(getattr(settings, "TACHYON_GIT_BINARY", "git"), path=env.get("PATH")) or "git"
-            proc = subprocess.run(  # noqa: S603 (feste Argumente, Objekt-IDs aus ls-tree)
+            proc = subprocess.run(  # noqa: S603 (fixed arguments, object IDs from ls-tree)
                 [binary, "-C", str(dest), "cat-file", "--batch"],
                 input="".join(f"{oid}\n" for oid, _p in wanted).encode(),
                 capture_output=True, env=env, cwd=work, timeout=timeout, check=False,

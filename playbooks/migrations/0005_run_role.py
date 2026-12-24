@@ -16,12 +16,12 @@ class Migration(migrations.Migration):
             name="kind",
             field=models.CharField(
                 choices=[
-                    ("playbook", "Playbook ausführen"),
-                    ("role", "Rolle ausführen"),
+                    ("playbook", "Run a playbook"),
+                    ("role", "Run a role"),
                 ],
                 default="playbook",
                 max_length=10,
-                verbose_name="Art",
+                verbose_name="Type",
             ),
         ),
         migrations.AddField(
@@ -31,7 +31,7 @@ class Migration(migrations.Migration):
                 blank=True,
                 max_length=300,
                 validators=[playbooks.models.validate_role_path],
-                verbose_name="Rolle",
+                verbose_name="Role",
             ),
         ),
         migrations.AddField(
@@ -41,7 +41,7 @@ class Migration(migrations.Migration):
                 blank=True,
                 max_length=100,
                 validators=[playbooks.models.validate_role_tasks],
-                verbose_name="Task-Datei der Rolle",
+                verbose_name="Task file of the role",
             ),
         ),
         migrations.AlterField(

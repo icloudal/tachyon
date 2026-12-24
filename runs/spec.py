@@ -1,4 +1,4 @@
-"""Baut die Spezifikation für runner/job.py; hier werden Zugangsdaten entschlüsselt, nur für die Laufzeit"""
+"""Builds the specification for runner/job.py; credentials are decrypted here, only for the time of the run"""
 
 from django.conf import settings
 from django.utils.translation import gettext as _
@@ -15,9 +15,7 @@ def _inventory_spec(inv) -> dict:
         from inventories.dynamic import SOURCES, credential_env
 
         if inv.credential is None:
-            raise ValueError(
-                _("Dynamisches Inventory %(name)s: kein Credential für die Quelle gewählt") % {"name": inv.name}
-            )
+            raise ValueError(_("Dynamic inventory %(name)s: no credential chosen for the source") % {"name": inv.name})
         env, secrets = credential_env(inv.source, inv.credential)
         return {
             "kind": "plugin",
@@ -34,7 +32,7 @@ def _inventory_spec(inv) -> dict:
 
 
 def known_hosts_of(inv) -> str:
-    """Kombiniert: eigene Host-Keys plus die aller Quellen"""
+    """Combined: own host keys plus those of all sources"""
     if inv.kind != Inventory.Kind.COMBINED:
         return inv.ssh_known_hosts
     parts = [inv.ssh_known_hosts, *(src.ssh_known_hosts for src in inv.sources.order_by("name"))]
@@ -51,7 +49,7 @@ def _repo_spec(repo) -> dict:
 
 
 def build_adhoc_spec(run) -> dict:
-    """Ad-hoc-Befehl: kein Playbook; ein Repository nur, wenn das Inventory dort liegt"""
+    """Ad hoc command: no playbook; a repository only if the inventory is there"""
     from credentials.models import Credential
 
     a = run.adhoc
@@ -59,7 +57,7 @@ def build_adhoc_spec(run) -> dict:
         return build_lint_spec(run)
     inv = run.inventory
     if inv is None:
-        raise ValueError(_("Inventory des Ad-hoc-Befehls wurde gelöscht"))
+        raise ValueError(_("The inventory of the ad hoc command was deleted"))
     creds = Credential.objects.filter(project_id=run.project_id)
     spec = {
         "repo": _repo_spec(inv.repository) if inv.kind == Inventory.Kind.REPO and inv.repository_id else None,
@@ -87,20 +85,20 @@ def build_adhoc_spec(run) -> dict:
     if a.get("login_credential"):
         _custom_credentials(creds.filter(pk=a["login_credential"]), spec)
         if "credential_vars" not in spec:
-            raise ValueError(_("Das Credential für die Anmeldung wurde gelöscht"))
+            raise ValueError(_("The credential for signing in was deleted"))
     if settings.TACHYON_ENV == "test" and getattr(settings, "TACHYON_GIT_TEST_ALLOW_FILE", False):
         spec["allow_file_repo"] = True
     return spec
 
 
 def build_lint_spec(run) -> dict:
-    """ansible-lint: nur das Repository, keine Hosts und keine weiteren Zugangsdaten"""
+    """ansible-lint: only the repository, no hosts and no other credentials"""
     from repos.models import Repository
     from runs.lint import TIMEOUT
 
     repo = Repository.objects.filter(pk=run.adhoc["lint"], project_id=run.project_id).first()
     if repo is None:
-        raise ValueError(_("Das Repository wurde gelöscht"))
+        raise ValueError(_("The repository was deleted"))
     spec = {"repo": _repo_spec(repo), "lint": True, "inventory": {"kind": "static", "content": ""}, "timeout": TIMEOUT}
     if settings.TACHYON_ENV == "test" and getattr(settings, "TACHYON_GIT_TEST_ALLOW_FILE", False):
         spec["allow_file_repo"] = True
@@ -108,7 +106,7 @@ def build_lint_spec(run) -> dict:
 
 
 def run_language(run) -> str:
-    """Sprache der Meldungen eines Jobs: die des Benutzers, der ihn gestartet hat, sonst die Standardsprache"""
+    """Language of the messages of a job: that of the user who started it, else the default language"""
     from django.conf import settings
 
     lang = getattr(run.created_by, "language", "") if run.created_by_id else ""
@@ -126,12 +124,12 @@ def _build_spec(run) -> dict:
         return build_adhoc_spec(run)
     t = run.template
     repo = t.repository
-    # Werte des Jobs (Start-Formular, API, Rerun); ältere Jobs ohne diese Felder nutzen das Template
+    # Values of the job (start form, API, rerun); older jobs without these fields use the template
     inv = run.inventory if run.launched and run.inventory_id else t.inventory
     opts = run.options or {}
     environment = t.environment
     if opts.get("check_run") and t.updated_at > run.created_at:
-        raise ValueError(_("Das Template wurde nach dem Start geändert; Apply bitte nach einem neuen Check-Mode-Lauf"))
+        raise ValueError(_("The template was changed after the start; please apply after a new check mode run"))
     if "environment" in opts:
         from environments.models import Environment
 
@@ -140,11 +138,11 @@ def _build_spec(run) -> dict:
         "repo": _repo_spec(repo),
         "inventory": _inventory_spec(inv),
         "known_hosts": known_hosts_of(inv),
-        # Environment zuerst, das Job-Template überschreibt gleichnamige Variablen
+        # Environment first, the job template overrides variables with the same name
         "extra_vars": {
             **(environment.variables_dict() if environment else {}),
             **t.extra_vars_dict(),
-            # ansible_* beim Start kommt nur von Bearbeitern (survey.resolve), als normale Variable
+            # ansible_* at the start only comes from editors (survey.resolve), as a normal variable
             **{k: v for k, v in (opts.get("extra_vars") or {}).items() if str(k).lower().startswith("ansible_")},
         },
         "env": environment.env_vars_dict() if environment else {},
@@ -161,8 +159,8 @@ def _build_spec(run) -> dict:
         "install_requirements": t.install_requirements,
         "store_facts": t.store_facts,
     }
-    # Survey-Antworten zuletzt (gewinnen), als «unsafe»: Ansible wertet kein Jinja darin aus
-    # Startvariablen ebenfalls «unsafe»: Daten, kein Jinja (sonst Code auf dem Runner, z. B. lookup('pipe'))
+    # Survey answers last (they win), as "unsafe": Ansible evaluates no Jinja in them. Start variables are "unsafe"
+    # too: data, no Jinja (otherwise code on the runner, e.g. lookup('pipe'))
     launch_extra = {
         k: v for k, v in (opts.get("extra_vars") or {}).items() if not str(k).lower().startswith("ansible_")
     }
@@ -200,20 +198,21 @@ def _build_spec(run) -> dict:
 
 
 def _custom_credentials(chosen, spec) -> None:
-    """Werte der Credentials eigener Typen: Umgebungsvariablen, Variablen (als unsafe, ohne Jinja), Maskierung"""
+    """Values of the credentials of custom types: environment variables, variables (as unsafe, without Jinja),
+    masking"""
     from credentials import custom
 
     for cred in chosen.filter(kind=Kind.CUSTOM).select_related("credential_type").order_by("name"):
         env, extra, secrets = custom.inject(cred.credential_type, cred.custom_values())
         spec["env"] = {**spec.get("env", {}), **env}
-        # Eigene Datei vor den Survey-Antworten (eine Antwort kann sie bewusst überschreiben); hier ist ansible_*
-        # erlaubt, z. B. ansible_user, weil nur Bearbeiter Credential-Typen anlegen
+        # Own file before the survey answers (an answer can deliberately override it); ansible_* is allowed here,
+        # e.g. ansible_user, because only editors create credential types
         spec["credential_vars"] = {**spec.get("credential_vars", {}), **extra}
         spec["secrets"] = [*spec.get("secrets", []), *secrets]
 
 
 def requirements_cache_spec(run, directory: str) -> dict | None:
-    """Cache-Angaben für den Runner: Ordner des Projekts und die Einträge, denen Tachyon vertraut"""
+    """Cache details for the runner: folder of the project and the entries that Tachyon trusts"""
     from datetime import timedelta
 
     from django.utils import timezone

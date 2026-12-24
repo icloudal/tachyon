@@ -3,12 +3,12 @@
 {% block content %}
 <div class="page-head">
   <div class="page-title"><span class="crumb">{% translate "Administration" %}</span><span class="sep">›</span><h1>{% translate "Teams" %}</h1></div>
-  <a class="btn btn-primary" href="{% url 'teams:create' %}">{% icon "plus" %}{% translate "Neues Team" %}</a>
+  <a class="btn btn-primary" href="{% url 'teams:create' %}">{% icon "plus" %}{% translate "New team" %}</a>
 </div>
 <section class="card">
   {% if teams %}
   <table class="table">
-    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Gruppe im Identity Provider" %}</th><th class="c">{% translate "Mitglieder" %}</th><th>{% translate "Projekte" %}</th></tr></thead>
+    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Group in the identity provider" %}</th><th class="c">{% translate "Members" %}</th><th>{% translate "Projects" %}</th></tr></thead>
     <tbody>{% for t in teams %}<tr>
       <td data-sort="{{ t.name }}"><a href="{% url 'teams:edit' t.pk %}"><b>{{ t.name }}</b></a>{% if t.description %}<div class="muted">{{ t.description }}</div>{% endif %}</td>
       <td class="mono">{{ t.sso_group|default:"–" }}</td>
@@ -16,6 +16,6 @@
       <td>{% for g in t.grants.all %}<span class="label-chip">{{ g.project.name }}: {{ g.get_role_display }}</span> {% empty %}–{% endfor %}</td>
     </tr>{% endfor %}</tbody>
   </table>
-  {% else %}{% url 'teams:create' as empty_url %}{% include "ui/_empty.html" with icon="users" title=_("Noch keine Teams") text=_("Ein Team gibt allen Mitgliedern eine Rolle in Projekten. Mitglieder von Hand eintragen oder bei der Anmeldung aus einer Gruppe in Entra ID, Keycloak oder Active Directory übernehmen") url=empty_url label=_("Neues Team") only %}{% endif %}
+  {% else %}{% url 'teams:create' as empty_url %}{% include "ui/_empty.html" with icon="users" title=_("No teams yet") text=_("A team gives all its members a role in projects. Add members by hand or take them from a group in Entra ID, Keycloak or Active Directory at sign-in") url=empty_url label=_("New team") only %}{% endif %}
 </section>
 {% endblock %}

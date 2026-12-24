@@ -1,8 +1,7 @@
-"""Ausführung von Läufen
+"""Running of runs
 
-LocalExecutor: startet runner/job.py als Subprozess. Nur für Entwicklung und Tests, nicht isoliert.
-KubernetesExecutor: siehe runs/kubernetes.py (je Lauf ein Job)
-"""
+LocalExecutor: starts runner/job.py as a subprocess. Only for development and tests, not isolated.
+KubernetesExecutor: see runs/kubernetes.py (one job per run)"""
 
 import json
 import os
@@ -32,7 +31,7 @@ HEARTBEAT_SECONDS = 15
 
 
 class Heartbeat:
-    """Lebenszeichen für laufende Jobs, höchstens alle 15 Sekunden ein Schreibzugriff"""
+    """Heartbeat for running jobs, at most one write every 15 seconds"""
 
     def __init__(self, run: Run):
         self.pk = run.pk
@@ -50,7 +49,7 @@ TIMELINE_SECONDS = 5
 
 
 class LineSink:
-    """Schreibt Ausgabezeilen gebündelt in die Datenbank"""
+    """Writes output lines to the database in batches"""
 
     def __init__(self, run: Run):
         self.run = run
@@ -101,8 +100,8 @@ def store_cache_digest(run: Run, text: str) -> None:
 
 
 def handle_event(run: Run, sink: LineSink, kind: str, text: str, state: dict) -> None:
-    """Nach «P» läuft Code aus dem Repository mit derselben Benutzerkennung wie der Runner und kann eigene
-    Zeilen schreiben. Commit und Cache-Digests gelten deshalb nur davor; Digests werden erst bei «P» gespeichert"""
+    """After "P", code from the repository runs with the same user as the runner and can write lines of its own. Commit
+    and cache digests therefore only count before it; digests are only saved at "P" """
     if kind == "L":
         sink.add(text)
     elif kind == "P":
@@ -135,7 +134,7 @@ def handle_event(run: Run, sink: LineSink, kind: str, text: str, state: dict) ->
         add_finding(run, state, text)
     elif kind == "E":
         state["error"] = text[:2000]
-        label = pgettext("job output", "Fehler")
+        label = pgettext("job output", "Error")
         sink.add(f"[Tachyon] {label}: {text}")
     elif kind == "X":
         try:
@@ -143,20 +142,20 @@ def handle_event(run: Run, sink: LineSink, kind: str, text: str, state: dict) ->
         except ValueError:
             state["exit"] = RUNNER_ERROR
     else:
-        # Keine Protokollzeile (z. B. ein Python-Fehler des Runners): merken, damit der Lauf nicht ohne Grund
-        # als Fehler endet. Nicht in die Ausgabe, dort stünden sonst auch harmlose Warnungen
+        # Not a protocol line (e.g. a Python error of the runner): remember it, so that the run does not end as an
+        # error without a reason. Not into the output, otherwise harmless warnings would be there too
         stray = state.setdefault("stray", [])
         stray.append(f"{kind}|{text}" if text else kind)
         del stray[:-20]
 
 
 def stray_error(state: dict, returncode: int | None) -> None:
-    """Runner ohne Ergebnis (X) beendet: Grund aus seinen letzten Zeilen in die Fehlermeldung"""
+    """Runner ended without a result (X): put the reason from its last lines into the error message"""
     if "exit" in state or state.get("error") or state.get("canceled"):
         return
     lines = [ln for ln in state.get("stray", []) if ln.strip()]
     detail = lines[-1] if lines else ""
-    msg = _("Der Runner wurde ohne Ergebnis beendet (Exit-Code %(code)s).") % {"code": returncode}
+    msg = _("The runner ended without a result (exit code %(code)s).") % {"code": returncode}
     state["error"] = f"{msg} {detail}".strip()[:2000]
 
 
@@ -164,7 +163,7 @@ class LocalExecutor:
     def __init__(self):
         if settings.TACHYON_ENV == "prod":
             raise ImproperlyConfigured(
-                "Der lokale Executor ist in Produktion nicht erlaubt, bitte TACHYON_EXECUTOR=kubernetes"
+                "The local executor is not allowed in production, please use TACHYON_EXECUTOR=kubernetes"
             )
 
     def execute(self, run: Run) -> dict:
@@ -172,13 +171,13 @@ class LocalExecutor:
         if cache := requirements_cache_spec(run, getattr(settings, "TACHYON_REQUIREMENTS_CACHE_DIR", "")):
             spec["requirements_cache"] = cache
         env = {
-            # ansible-playbook liegt neben dem Interpreter (venv), auch wenn der Worker es nicht aktiviert hat
+            # ansible-playbook is next to the interpreter (venv), even if the worker did not activate it
             "PATH": os.pathsep.join([os.path.dirname(sys.executable), os.environ.get("PATH", "/usr/bin:/bin")]),
             "LANG": "C.UTF-8",
             "PYTHONUNBUFFERED": "1",
             "HOME": tempfile.gettempdir(),
         }
-        proc = subprocess.Popen(  # noqa: S603 (feste Argumente, Spezifikation über stdin)
+        proc = subprocess.Popen(  # noqa: S603 (fixed arguments, specification through stdin)
             [sys.executable, "-m", "runner.job"],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,

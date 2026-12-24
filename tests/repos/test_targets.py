@@ -1,4 +1,4 @@
-"""Tags, System und Ablauf pro Playbook und Rolle: über die Verweise, bei jedem Aufbau des Repositorys"""
+"""Tags, system and batches per playbook and role: through the references, with every layout of the repository"""
 
 import pytest
 
@@ -16,11 +16,15 @@ def _targets(files, **more):
 
 
 LAYOUTS = {
-    "nach System": ("playbooks/windows/updates.yml", "roles/windows_updates", "[defaults]\nroles_path = roles\n"),
-    "alles im Hauptordner": ("win.yml", "roles/windows_updates", ""),
-    "Rollen neben dem Playbook": ("server/win.yml", "server/roles/windows_updates", ""),
-    "eigener Rollenordner": ("play/win.yml", "bausteine/windows_updates", "[defaults]\nroles_path = bausteine\n"),
-    "Rollen im Unterordner": ("play/win.yml", "roles/ms/windows_updates", "[defaults]\nroles_path = roles/ms\n"),
+    "by system": ("playbooks/windows/updates.yml", "roles/windows_updates", "[defaults]\nroles_path = roles\n"),
+    "everything in the main folder": ("win.yml", "roles/windows_updates", ""),
+    "roles next to the playbook": ("server/win.yml", "server/roles/windows_updates", ""),
+    "own_roler Rollenordner": (
+        "play/win.yml",
+        "building_blocks/windows_updates",
+        "[defaults]\nroles_path = building_blocks\n",
+    ),
+    "roles in a subfolder": ("play/win.yml", "roles/ms/windows_updates", "[defaults]\nroles_path = roles/ms\n"),
 }
 
 
@@ -65,7 +69,7 @@ def test_follows_every_kind_of_reference():
     assert site["tags"].split(",") == [
         "a", "applied", "b", "block", "common", "debian", "deep", "dep", "play", "pre"
     ]  # fmt: skip
-    assert site["open"] is True  # der Dateiname mit Jinja steht erst beim Job fest
+    assert site["open"] is True  # the file name with Jinja is only known by the job
     assert found["plays/db.yml", ""]["open"] is False
     assert found["roles/web", "main"]["tags"] == "unused" and "unused" not in site["tags"]
 
@@ -76,7 +80,7 @@ def test_circles_and_missing_parts_do_no_harm():
         "b.yml": "- import_playbook: a.yml\n",
         "roles/r/tasks/main.yml": "- include_tasks: main.yml\n- include_role: {name: r}\n- include_tasks:\n- 5\n",
         "roles/r/meta/main.yml": "dependencies: [r]\n",
-        "c.yml": "- hosts: x\n  tasks:\n    - include_tasks: ../../weg.yml\n    - include_role: {name: '{{ item }}'}\n",
+        "c.yml": "- hosts: x\n  tasks:\n    - include_tasks: ../../gone.yml\n    - include_role: {name: '{{ item }}'}\n",
     }
     found, _ = _targets(files)
     assert found["a.yml", ""]["open"] is True and found["c.yml", ""]["open"] is True

@@ -11,12 +11,12 @@ from credentials.models import Credential, Kind
 from repos import git
 from repos.models import Repository
 
-TOKEN = "glpat-SEHRGEHEIM-123456"
+TOKEN = "glpat-VERYSECRET-123456"
 
 
 @pytest.fixture
 def fake_git(tmp_path):
-    """Ein Ersatz für git, der Argumente und Umgebung protokolliert"""
+    """A replacement for git that logs arguments and environment"""
     log = tmp_path / "log.json"
     script = tmp_path / "fakegit"
     script.write_text(
@@ -83,7 +83,7 @@ def test_error_masks_token(fake_git, https_repo):
 
 def test_timeout(fake_git, https_repo):
     (fake_git.parent / "mode").write_text("sleep")
-    with override_settings(TACHYON_GIT_TIMEOUT=1), pytest.raises(git.GitError, match="Zeitüberschreitung"):
+    with override_settings(TACHYON_GIT_TIMEOUT=1), pytest.raises(git.GitError, match="Timeout"):
         git.ls_remote(https_repo)
 
 
@@ -134,18 +134,18 @@ def test_real_git_against_local_bare_repo(tmp_path, project, settings):
     ):
         subprocess.run(["git", "-C", str(work), *cmd], check=True)
     settings.TACHYON_GIT_TEST_ALLOW_FILE = True
-    repo = Repository(project=project, name="lokal", url=bare.as_uri(), branch="main")
+    repo = Repository(project=project, name="local", url=bare.as_uri(), branch="main")
     assert git.ls_remote(repo) == ["main"]
 
 
 def test_file_protocol_blocked_outside_tests(project, settings):
     settings.TACHYON_GIT_TEST_ALLOW_FILE = False
-    repo = Repository(project=project, name="lokal", url="file:///etc", branch="main")
+    repo = Repository(project=project, name="local", url="file:///etc", branch="main")
     with pytest.raises(git.GitError):
         git.ls_remote(repo)
 
 
 def test_missing_git_is_git_error(https_repo, settings):
-    settings.TACHYON_GIT_BINARY = "/nicht/vorhanden/git"
-    with pytest.raises(git.GitError, match="nicht gefunden"):
+    settings.TACHYON_GIT_BINARY = "/not/there/git"
+    with pytest.raises(git.GitError, match="not found"):
         git.ls_remote(https_repo)

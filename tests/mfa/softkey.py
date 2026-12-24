@@ -1,4 +1,4 @@
-"""Software-Authenticator für Tests: verhält sich wie ein FIDO2-Key (ES256, Attestation «none»)"""
+"""Software authenticator for tests: behaves like a FIDO2 key (ES256, attestation "none")"""
 
 import base64
 import hashlib

@@ -15,12 +15,12 @@ def execute_run(run_id: int) -> str:
         if blocking_run(run, lock=True):
             transaction.on_commit(lambda: _retry_later(run.pk))
             return Run.Status.QUEUED
-        # Ohne Template (gelöscht) nicht starten; Ad-hoc-Jobs haben absichtlich keins
+        # Do not start without a template (deleted); ad hoc jobs deliberately have none
         if run.cancel_requested or (run.template is None and not run.adhoc):
             Run.objects.filter(pk=run.pk).update(status=Run.Status.CANCELED, finished_at=timezone.now())
             canceled = True
         elif reason := _blocked_by_window(run):
-            # Beim Einreihen noch erlaubt, inzwischen gesperrt (z. B. lange auf einen anderen Job gewartet)
+            # Still allowed when queued, blocked in the meantime (e.g. waited long for another job)
             Run.objects.filter(pk=run.pk).update(
                 status=Run.Status.CANCELED, finished_at=timezone.now(), error=reason[:2000]
             )
@@ -43,7 +43,7 @@ def execute_run(run_id: int) -> str:
     try:
         with translation.override(run_language(run)):
             state = get_executor().execute(run)
-    except Exception as exc:  # noqa: BLE001 (jeder Fehler muss den Lauf sauber beenden)
+    except Exception as exc:  # noqa: BLE001 (every error must end the run cleanly)
         state = {"error": f"{type(exc).__name__}: {exc}"[:2000]}
     return _finish(run, state)
 
@@ -59,7 +59,7 @@ def _blocked_by_window(run: Run) -> str:
 
 
 def stop_without_worker(run_id: int) -> bool:
-    """Der Worker lebt nicht mehr und kann den Abbruch nicht sehen: den Job hier beenden"""
+    """The worker is no longer alive and cannot see the cancellation: end the job here"""
     from datetime import timedelta
 
     old = timezone.now() - timedelta(seconds=STOP_SECONDS)
@@ -88,24 +88,24 @@ def _finish(run: Run, state: dict) -> str:
 
 
 def _workflow_next(run: Run) -> None:
-    """Gehört der Job zu einem Workflow, den nächsten Schritt starten"""
+    """If the job belongs to a workflow, start the next step"""
     from workflows.engine import run_finished
 
     run_finished(run)
 
 
 LOST_SECONDS = 180
-# So lange ohne Lebenszeichen, dann wirkt «Stop» ohne den Worker: er meldet sich sonst alle 15 Sekunden
+# This long without a heartbeat, then "Stop" works without the worker: otherwise it reports every 15 seconds
 STOP_SECONDS = 45
 QUEUE_LOST_SECONDS = 300
 
 
 def reap() -> dict:
-    """Verlorene Jobs aufräumen, jede Minute (Celery Beat):
+    """Clean up lost jobs, every minute (Celery Beat):
 
-    - «Läuft» ohne Lebenszeichen: der Worker ist abgestürzt oder wurde hart beendet. Der Job endet als Fehler, sonst
-      bliebe er für immer stehen und würde Templates ohne gleichzeitige Jobs blockieren
-    - «Wartend», aber nicht mehr in der Warteschlange (z. B. Redis ohne Speicher neu gestartet): neu einreihen"""
+    - "Running" without a heartbeat: the worker crashed or was killed. The job ends as an error, otherwise it would
+      stay forever and block templates without simultaneous jobs
+    - "Queued" but no longer in the queue (e.g. Redis restarted without storage): queue it again"""
     from datetime import timedelta
 
     from django.core.cache import cache
@@ -126,7 +126,7 @@ def reap() -> dict:
     for pk in lost:
         run = Run.objects.select_related("project", "created_by").get(pk=pk)
         with override(run_language(run)):
-            message = gettext("Der Worker hat sich während des Jobs beendet. Bitte den Zustand der Hosts prüfen")
+            message = gettext("The worker stopped during the job. Please check the state of the hosts")
         _delete_pod(run)
         _finish(run, {"error": message})
     requeued = 0
@@ -140,25 +140,25 @@ def reap() -> dict:
 
 
 def _queue_length() -> int:
-    """Einträge in der Warteschlange; -1, wenn sie nicht abgefragt werden kann"""
+    """Entries in the queue; -1 if it cannot be queried"""
     from celery import current_app
 
     try:
         with current_app.connection_for_read() as conn:
             return conn.default_channel.queue_declare("celery", passive=True).message_count
-    except Exception:  # noqa: BLE001 (Queue noch nicht angelegt oder Redis nicht erreichbar)
+    except Exception:  # noqa: BLE001 (queue not created yet or Redis unreachable)
         return -1
 
 
 def _delete_pod(run: Run) -> None:
-    """In Kubernetes läuft der Pod ohne Worker weiter: beenden, damit nichts unbeobachtet weiterläuft"""
+    """In Kubernetes the pod keeps running without the worker: end it, so that nothing goes on unwatched"""
     from django.conf import settings
 
     if getattr(settings, "TACHYON_EXECUTOR", "local") != "kubernetes":
         return
     try:
         get_executor().delete(run)
-    except Exception:  # noqa: BLE001, S110 (API nicht erreichbar: der Pod endet spätestens am Zeitlimit)
+    except Exception:  # noqa: BLE001, S110 (API unreachable: the pod ends at the time limit at the latest)
         pass
 
 
@@ -178,13 +178,13 @@ RETRY_SECONDS = 15
 
 
 def blocking_run(run: Run, lock: bool = False):
-    """Laufender Job desselben Templates, wenn gleichzeitige Jobs nicht erlaubt sind"""
+    """Running job of the same template if simultaneous jobs are not allowed"""
     from playbooks.models import Template
 
     if run.template_id is None or run.template is None or run.template.allow_concurrent or run.adhoc:
         return None
     if lock:
-        # Template sperren: zwei wartende Jobs dürfen nicht gleichzeitig loslaufen
+        # Lock the template: two waiting jobs must not start at the same time
         Template.objects.select_for_update().filter(pk=run.template_id).first()
     return (
         Run.objects.filter(template_id=run.template_id, status=Run.Status.RUNNING)

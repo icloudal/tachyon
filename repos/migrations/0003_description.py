@@ -6,15 +6,15 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("inventories", "0003_begriffe"),
+        ("repos", "0002_terms"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name="inventory",
+            model_name="repository",
             name="description",
             field=models.TextField(
-                blank=True, max_length=500, verbose_name="Beschreibung"
+                blank=True, max_length=500, verbose_name="Description"
             ),
         ),
     ]

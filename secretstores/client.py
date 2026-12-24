@@ -1,11 +1,10 @@
-"""Secrets aus externen Tresoren lesen (nur zur Laufzeit eines Jobs, nie gespeichert oder angezeigt)
+"""Read secrets from external vaults (only while a job runs, never stored or shown)
 
-- HashiCorp Vault / OpenBao, KV-Engine Version 2: GET /v1/<mount>/data/<pfad>, Anmeldung per Token oder AppRole
+- HashiCorp Vault / OpenBao, KV engine version 2: GET /v1/<mount>/data/<path>, sign-in with token or AppRole
   (https://openbao.org/api-docs/secret/kv/kv-v2/)
-- Azure Key Vault: GET https://NAME.vault.azure.net/secrets/<name>[/<version>]?api-version=7.4 mit einem Token aus
-  dem Client-Credentials-Flow von Microsoft Entra ID
-  (https://learn.microsoft.com/rest/api/keyvault/secrets/get-secret/get-secret)
-"""
+- Azure Key Vault: GET https://NAME.vault.azure.net/secrets/<name>[/<version>]?api-version=7.4 with a token from the
+  client credentials flow of Microsoft Entra ID
+  (https://learn.microsoft.com/rest/api/keyvault/secrets/get-secret/get-secret)"""
 
 import re
 
@@ -24,7 +23,7 @@ AZURE_NAME = re.compile(r"^[0-9A-Za-z-]{1,127}(/[0-9a-f]{32})?$")
 
 
 class SecretStoreError(Exception):
-    """Lesen fehlgeschlagen. Die Meldung enthält nie einen geheimen Wert"""
+    """Reading failed. The message never contains a secret value"""
 
 
 def validate_ref(kind: str, ref: str) -> None:
@@ -32,15 +31,15 @@ def validate_ref(kind: str, ref: str) -> None:
     if kind == SecretStore.Kind.VAULT:
         path, sep, key = ref.partition("#")
         if not sep or not key or not VAULT_PATH.match(path) or ".." in path.split("/"):
-            raise SecretStoreError(_("Format: pfad/zum/secret#schlüssel, z. B. tachyon/web/ssh#private_key"))
+            raise SecretStoreError(_("Format: path/to/secret#key, e.g. tachyon/web/ssh#private_key"))
     elif not AZURE_NAME.match(ref):
-        raise SecretStoreError(_("Format: Name des Secrets, optional /Version, z. B. web-ssh-key"))
+        raise SecretStoreError(_("Format: name of the secret, optionally /version, e.g. web-ssh-key"))
 
 
 def _session() -> requests.Session:
     s = requests.Session()
     s.verify = settings.TACHYON_SECRET_STORE_CA_FILE or True
-    s.trust_env = False  # keine Proxy-Variablen der Umgebung, kein .netrc
+    s.trust_env = False  # no proxy variables of the environment, no .netrc
     return s
 
 
@@ -50,17 +49,15 @@ def _call(session, method: str, url: str, what: str, **kw) -> dict:
     except requests.RequestException as exc:
         raise SecretStoreError(f"{what}: {type(exc).__name__}") from exc
     if r.status_code in (401, 403):
-        raise SecretStoreError(
-            _("%(what)s: keine Berechtigung (HTTP %(code)s)") % {"what": what, "code": r.status_code}
-        )
+        raise SecretStoreError(_("%(what)s: permission denied (HTTP %(code)s)") % {"what": what, "code": r.status_code})
     if r.status_code == 404:
-        raise SecretStoreError(_("%(what)s: nicht gefunden") % {"what": what})
+        raise SecretStoreError(_("%(what)s: not found") % {"what": what})
     if r.status_code >= 300:
         raise SecretStoreError(f"{what}: HTTP {r.status_code}")
     try:
         return r.json() if r.content else {}
     except ValueError as exc:
-        raise SecretStoreError(_("%(what)s: keine gültige JSON-Antwort") % {"what": what}) from exc
+        raise SecretStoreError(_("%(what)s: no valid JSON response") % {"what": what}) from exc
 
 
 # --- Vault / OpenBao -------------------------------------------------------------------------------------------
@@ -76,7 +73,7 @@ def _vault_headers(store: SecretStore, token: str = "") -> dict:
 
 
 def _vault_login(session, store: SecretStore) -> tuple[str, bool]:
-    """Token und ob es danach widerrufen werden soll (nur bei AppRole)"""
+    """Token and whether it should be revoked afterwards (AppRole only)"""
     if store.auth == SecretStore.Auth.TOKEN:
         return store.reveal_secret(), False
     data = _call(
@@ -89,7 +86,7 @@ def _vault_login(session, store: SecretStore) -> tuple[str, bool]:
     )
     token = (data.get("auth") or {}).get("client_token")
     if not token:
-        raise SecretStoreError(_("%(what)s: kein Token erhalten") % {"what": "Vault"})
+        raise SecretStoreError(_("%(what)s: no token received") % {"what": "Vault"})
     return token, True
 
 
@@ -102,7 +99,7 @@ def _vault_revoke(session, store: SecretStore, token: str) -> None:
             allow_redirects=False,
         )
     except requests.RequestException:
-        pass  # läuft ohnehin nach seiner TTL ab
+        pass  # expires after its TTL anyway
 
 
 def _vault_read(store: SecretStore, ref: str) -> str:
@@ -119,7 +116,7 @@ def _vault_read(store: SecretStore, ref: str) -> str:
                 _vault_revoke(s, store, token)
     values = ((data.get("data") or {}).get("data")) or {}
     if key not in values or values[key] is None:
-        raise SecretStoreError(_("Schlüssel %(key)s fehlt in %(path)s") % {"key": key, "path": path})
+        raise SecretStoreError(_("Key %(key)s is missing in %(path)s") % {"key": key, "path": path})
     return str(values[key])
 
 
@@ -151,7 +148,7 @@ def _azure_token(session, store: SecretStore) -> str:
     )
     token = data.get("access_token")
     if not token:
-        raise SecretStoreError(_("%(what)s: kein Token erhalten") % {"what": "Entra ID"})
+        raise SecretStoreError(_("%(what)s: no token received") % {"what": "Entra ID"})
     return token
 
 
@@ -167,7 +164,7 @@ def _azure_read(store: SecretStore, ref: str) -> str:
             headers={"Authorization": f"Bearer {token}"},
         )
     if data.get("value") is None:
-        raise SecretStoreError(_("Secret %(name)s hat keinen Wert") % {"name": ref})
+        raise SecretStoreError(_("Secret %(name)s has no value") % {"name": ref})
     return str(data["value"])
 
 
@@ -176,7 +173,7 @@ def _azure_check(store: SecretStore) -> None:
         _azure_token(s, store)
 
 
-# --- öffentlich ------------------------------------------------------------------------------------------------
+# --- public ----------------------------------------------------------------------------------------------------
 
 
 def read(store: SecretStore, ref: str) -> str:
@@ -187,7 +184,7 @@ def read(store: SecretStore, ref: str) -> str:
 
 
 def check(store: SecretStore) -> bool:
-    """Testet die Anmeldung und merkt sich das Ergebnis"""
+    """Tests the sign-in and remembers the result"""
     try:
         (_vault_check if store.kind == SecretStore.Kind.VAULT else _azure_check)(store)
         error = ""

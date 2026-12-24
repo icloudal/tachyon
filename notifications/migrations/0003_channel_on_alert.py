@@ -13,6 +13,6 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name="channel",
             name="on_alert",
-            field=models.BooleanField(default=True, verbose_name="Alarm ausgelöst"),
+            field=models.BooleanField(default=True, verbose_name="Alert triggered"),
         ),
     ]

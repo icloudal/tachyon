@@ -1,4 +1,4 @@
-"""Erste Schritte für neue Konten: Checkliste auf der Übersicht, erkennt erledigte Schritte selbst"""
+"""First steps for new accounts: checklist on the overview, recognizes finished steps itself"""
 
 from dataclasses import dataclass
 
@@ -30,12 +30,12 @@ def _parts() -> dict:
 
 
 def _project_for(user):
-    """Projekt, das die Person einrichten darf; sonst das erste sichtbare"""
+    """Project that the person may set up; otherwise the first visible one"""
     have = {f"has_{name}": Exists(model.objects.filter(project=OuterRef("pk"))) for name, model in _parts().items()}
     projects = list(visible_projects(user).annotate(**have).order_by("-created_at")[:20])
     editable = [p for p in projects if can(user, p, "edit")]
     if editable:
-        # Das am weitesten eingerichtete Projekt; bei Gleichstand das neueste
+        # The project that is set up the furthest; the newest one in a tie
         def progress(p):
             return sum(getattr(p, name) for name in have)
 
@@ -44,56 +44,56 @@ def _project_for(user):
 
 
 def _setup(project) -> list[Step]:
-    """Was ein Projekt braucht, bis der erste Job läuft"""
+    """What a project needs until the first job runs"""
     s = project.slug
     return [
         Step(
             "repo",
-            _("Repository verbinden"),
-            _("Git-Repository mit deinen Playbooks (GitLab, GitHub, Azure DevOps)"),
+            _("Connect a repository"),
+            _("Git repository with your playbooks (GitLab, GitHub, Azure DevOps)"),
             project.repositories.exists(),
             reverse("repos:create", args=[s]),
-            _("Repository verbinden"),
+            _("Connect a repository"),
         ),
         Step(
             "credential",
-            _("Credential anlegen"),
-            _("SSH-Key oder Passwort, mit dem sich Ansible an den Hosts anmeldet; wird verschlüsselt gespeichert"),
+            _("Create a credential"),
+            _("SSH key or password Ansible uses to sign in to the hosts; stored encrypted"),
             project.credentials.exists(),
             reverse("credentials:create", args=[s]),
-            _("Credential anlegen"),
+            _("Create a credential"),
         ),
         Step(
             "inventory",
-            _("Inventory anlegen"),
-            _("Liste der Hosts und Gruppen, direkt eingetragen, aus dem Repository oder aus Proxmox/Azure"),
+            _("Create an inventory"),
+            _("List of hosts and groups, entered directly, from the repository or from Proxmox/Azure"),
             project.inventories.exists(),
             reverse("inventories:create", args=[s]),
-            _("Inventory anlegen"),
+            _("Create an inventory"),
         ),
         Step(
             "template",
-            _("Job-Template anlegen"),
-            _("Verbindet Playbook, Inventory und Credential zu einem startbaren Job"),
+            _("Create a job template"),
+            _("Combines playbook, inventory and credential into a job you can launch"),
             project.templates.exists(),
             reverse("playbooks:create", args=[s]),
-            _("Job-Template anlegen"),
+            _("Create a job template"),
         ),
         Step(
             "run",
-            _("Ersten Job starten"),
-            _("Zuerst im Check-Mode: zeigt, was sich ändern würde, ohne etwas zu ändern"),
+            _("Start your first job"),
+            _("Check mode first: shows what would change without changing anything"),
             project.runs.exists(),
             reverse("playbooks:list", args=[s]),
-            _("Zu den Job-Templates"),
+            _("Go to job templates"),
         ),
         Step(
             "notify",
-            _("Benachrichtigung einrichten"),
-            _("Bei Fehlern eine Meldung per E-Mail, Teams, Slack oder Mattermost"),
+            _("Set up a notification"),
+            _("A message by e-mail, Teams, Slack or Mattermost on failures"),
             project.channels.exists(),
             reverse("notifications:create", args=[s]),
-            _("Einrichten"),
+            _("Set up"),
         ),
     ]
 
@@ -110,21 +110,21 @@ def steps(user) -> list[Step]:
     out = [
         Step(
             "mfa",
-            _("Konto absichern"),
-            _("Zweiten Faktor einrichten: Authenticator-App oder Security-Key"),
+            _("Secure your account"),
+            _("Set up a second factor: authenticator app or security key"),
             mfa,
             reverse("mfa:setup"),
-            _("Einrichten"),
+            _("Set up"),
         ),
         Step(
             "project",
-            _("Projekt anlegen"),
-            _("Ein Projekt bündelt Repositories, Inventories, Credentials und Jobs eines Teams")
+            _("Create a project"),
+            _("A project groups a team's repositories, inventories, credentials and jobs")
             if may_create
-            else _("Bitte eine Person mit Admin-Rechten, dich zu einem Projekt hinzuzufügen"),
+            else _("Ask an administrator to add you to a project"),
             project is not None,
             reverse("projects:create") if may_create else "",
-            _("Projekt anlegen") if may_create else "",
+            _("Create a project") if may_create else "",
         ),
     ]
     if project is None or not may_edit:
@@ -132,11 +132,11 @@ def steps(user) -> list[Step]:
             out.append(
                 Step(
                     "run",
-                    _("Ersten Job starten"),
-                    _("Unter Job-Templates einen Job im Check-Mode starten: zeigt Änderungen, ändert nichts"),
+                    _("Start your first job"),
+                    _("Start a job in check mode under job templates: shows changes, changes nothing"),
                     project.runs.exists(),
                     reverse("playbooks:list", args=[project.slug]),
-                    _("Zu den Job-Templates"),
+                    _("Go to job templates"),
                 )
             )
         return out
@@ -152,12 +152,12 @@ def _progress(items) -> dict | None:
 
 
 def for_project(project) -> dict | None:
-    """Die Schritte dieses Projekts, ohne Konto und ohne Benachrichtigung"""
+    """The steps of this project, without account and without notification"""
     return _progress([s for s in _setup(project) if s.key != "notify"])
 
 
 def context(user) -> dict | None:
-    """None, wenn ausgeblendet oder alles erledigt"""
+    """None if hidden or everything is done"""
     if getattr(user, "onboarding_hidden", False):
         return None
     return _progress(steps(user))

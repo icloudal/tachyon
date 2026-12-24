@@ -1,4 +1,4 @@
-"""Ad-hoc-Befehle"""
+"""Ad hoc commands"""
 
 import pytest
 from django.urls import reverse
@@ -111,7 +111,7 @@ def test_windows_signs_in_with_user_and_password(client, setup, windows):
     mgr, inv, pw, _ = setup
     client.login(username="mgr", password=PW)
     page = client.get(reverse("runs:adhoc", args=["web"])).content.decode()
-    assert '<option value="windows" selected>' in page  # nur ein Windows-Login im Projekt, kein SSH-Key
+    assert '<option value="windows" selected>' in page  # only a Windows sign-in in the project, no SSH key
     data = {"platform": "windows", "module": "win_shell", "args": "Get-Service", "login_credential": windows.pk}
     assert post(client, inventory=inv.pk, become="on", become_credential=pw.pk, **data).status_code == 302
     spec = build_spec(Run.objects.get())
@@ -125,7 +125,7 @@ def test_module_must_fit_the_system(client, setup, system, module):
     mgr, inv, pw, _ = setup
     client.login(username="mgr", password=PW)
     r = post(client, inventory=inv.pk, platform=system, module=module, args="")
-    assert "läuft nicht auf dem gewählten Zielsystem" in r.content.decode() and not Run.objects.exists()
+    assert "does not run on the chosen target system" in r.content.decode() and not Run.objects.exists()
 
 
 def test_deleted_login_stops_the_job(client, setup, windows):
@@ -133,7 +133,7 @@ def test_deleted_login_stops_the_job(client, setup, windows):
     client.login(username="mgr", password=PW)
     post(client, inventory=inv.pk, platform="windows", module="win_ping", args="", login_credential=windows.pk)
     windows.delete()
-    with pytest.raises(ValueError, match="gelöscht"):
+    with pytest.raises(ValueError, match="deleted"):
         build_spec(Run.objects.get())
 
 

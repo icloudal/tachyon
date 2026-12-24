@@ -1,4 +1,4 @@
-"""Farben im Diff der Job-Ausgabe"""
+"""Colors in the diff of the job output"""
 
 from django.urls import reverse
 
@@ -13,10 +13,10 @@ DIFF = [
     "--- before: /etc/x",
     "+++ after: /etc/x",
     "@@ -1,2 +1,3 @@",
-    " bleibt",
+    " stays",
     "-alt",
-    "- eintrag einer Liste",
-    "+neu",
+    "- entry of a list",
+    "+new",
     "",
     "\\ No newline at end of file",
     "changed: [web01]",
@@ -37,7 +37,7 @@ def test_page_and_live_output_use_the_same_classes(client, tpl):  # noqa: F811
     RunLine.objects.bulk_create([RunLine(run=run, n=i, text=t) for i, t in enumerate(DIFF, 1)])
     page = client.get(reverse("runs:detail", args=[tpl.project.slug, run.pk])).content.decode()
     assert 'class="ln l-add" data-n="8"' in page and 'class="ln l-text" data-n="12"' in page
-    # Nachgeladen ab Zeile 5, mitten im Diff
-    part = client.get(reverse("runs:lines", args=[tpl.project.slug, run.pk]) + "?nach=5").content.decode()
+    # Loaded later from line 5 on, in the middle of the diff
+    part = client.get(reverse("runs:lines", args=[tpl.project.slug, run.pk]) + "?after=5").content.decode()
     assert 'class="ln l-del" data-n="6"' in part and 'class="ln l-del" data-n="7"' in part
     assert 'class="ln l-text" data-n="12"' in part

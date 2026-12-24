@@ -14,7 +14,7 @@ class Migration(migrations.Migration):
             model_name="template",
             name="ask_environment",
             field=models.BooleanField(
-                default=False, verbose_name="Environment beim Start abfragen"
+                default=False, verbose_name="Prompt for environment on launch"
             ),
         ),
         migrations.AddField(
@@ -22,8 +22,8 @@ class Migration(migrations.Migration):
             name="ask_options",
             field=models.BooleanField(
                 default=False,
-                help_text="Verbosity, Forks, Diff, become und Zeitlimit pro Job ändern",
-                verbose_name="Ausführungsoptionen beim Start abfragen",
+                help_text="Change verbosity, forks, diff, become and time limit per job",
+                verbose_name="Prompt for execution options on launch",
             ),
         ),
         migrations.AddField(
@@ -31,8 +31,8 @@ class Migration(migrations.Migration):
             name="ask_variables",
             field=models.BooleanField(
                 default=False,
-                help_text="Zusätzliche Variablen (YAML) beim Start eingeben, sie überschreiben die des Templates",
-                verbose_name="Variablen beim Start abfragen",
+                help_text="Enter extra variables (YAML) on launch; they override those of the template",
+                verbose_name="Prompt for variables on launch",
             ),
         ),
     ]

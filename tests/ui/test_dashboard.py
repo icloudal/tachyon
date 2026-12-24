@@ -15,20 +15,20 @@ from repos.models import Repository
 from runs.models import Run, RunLine
 from ui import dashboard, timerange
 
-PW = "Sehr-sicheres-Passwort-42"
+PW = "Very-secure-password-42"
 S = Run.Status
 
 
 @pytest.fixture
 def env(client, db):
     u = get_user_model().objects.create_user(username="ana", password=PW)
-    p = Project.objects.create(name="Webserver", slug="web")
+    p = Project.objects.create(name="Web server", slug="web")
     Membership.objects.create(project=p, user=u, role=Role.RUNNER)
     repo = Repository.objects.create(project=p, name="r", url="https://git.example.org/a.git", branch="main")
     inv = Inventory.objects.create(project=p, name="i", kind=Inventory.Kind.STATIC, content="h1\n")
     a = Template.objects.create(project=p, name="A", repository=repo, playbook="a.yml", inventory=inv)
     b = Template.objects.create(project=p, name="B", repository=repo, playbook="b.yml", inventory=inv)
-    # Startseite mit den Widgets, die hier geprüft werden
+    # Home page with the widgets that are checked here
     layout = [clean_widget({"type": t}) for t in ("overview", "trend", "fix")]
     HomeDashboard.objects.create(user=u, board=Dashboard.objects.create(user=u, name="Start", layout=layout))
     client.login(username="ana", password=PW)
@@ -53,7 +53,7 @@ def run(env, status, tpl="a", ago=timedelta(hours=1), stats=None):
 
 def build(env, days=30):
     now = timezone.now()
-    rng, _ = timerange.resolve({"zeitraum": str(days)}, now)
+    rng, _ = timerange.resolve({"period": str(days)}, now)
     return dashboard.build(Run.objects.filter(project=env["project"]), rng)
 
 
@@ -96,7 +96,7 @@ def test_fixed_and_fix_first(env):
     d = build(env)
     assert d["fixed"] == 1
     assert [r.pk for r in d["fix_first"]] == [failed_b.pk]
-    assert "SSH-Host-Key" in d["fix_first"][0].hint
+    assert "SSH host key" in d["fix_first"][0].hint
 
 
 def test_trend_line_skips_empty_days(env):
@@ -109,15 +109,15 @@ def test_trend_line_skips_empty_days(env):
     assert t["points"][-1]["last"] and not t["points"][0]["last"]
     assert t["points"][0]["tone"] == "warn"
     assert t["line"].startswith("M") and " C" in t["line"] and t["area"].endswith("Z")
-    assert sum(1 for c in t["cols"] if c["axis"]) <= 12 and t["cols"][-1]["axis"] == "Heute"
-    assert "50% von 2 Jobs" in t["cols"][-4]["tip"] and "keine Jobs" in t["cols"][0]["tip"]
+    assert sum(1 for c in t["cols"] if c["axis"]) <= 12 and t["cols"][-1]["axis"] == "Today"
+    assert "50% of 2 jobs" in t["cols"][-4]["tip"] and "no jobs" in t["cols"][0]["tip"]
 
 
 def test_trend_24h_is_hourly(env):
     run(env, S.SUCCESS, ago=timedelta(minutes=5))
     t = build(env, "24h")["trend"]
     assert len(t["cols"]) == 24 and len(t["points"]) == 1 and t["area"] == ""
-    assert t["cols"][-1]["axis"] == "Jetzt"
+    assert t["cols"][-1]["axis"] == "Now"
 
 
 def test_trend_without_jobs_is_empty(env):
@@ -133,37 +133,37 @@ def test_hosts_affected(env):
 
 
 def test_home_shows_dashboard_only_for_visible_projects(client, env):
-    other = Project.objects.create(name="Geheim", slug="geheim")
-    Run.objects.create(project=other, template_name="Fremd", mode="run", status=S.FAILED)
+    other = Project.objects.create(name="Secret", slug="secret")
+    Run.objects.create(project=other, template_name="Foreign", mode="run", status=S.FAILED)
     run(env, S.SUCCESS)
     run(env, S.FAILED, "b")
     html = client.get(reverse("home")).content.decode()
-    assert "Erfolgsquote" in html and "50%" in html
-    assert "Zuerst beheben" in html and "Fremd" not in html
+    assert "Success rate" in html and "50%" in html
+    assert "Fix first" in html and "Foreign" not in html
     assert 'class="donut"' in html
 
 
 def test_home_period_param(client, env):
     run(env, S.FAILED, ago=timedelta(days=20))
-    assert "Noch keine abgeschlossenen Jobs" in client.get(reverse("home") + "?zeitraum=7").content.decode()
-    assert "Noch keine abgeschlossenen Jobs" not in client.get(reverse("home") + "?zeitraum=30").content.decode()
-    assert client.get(reverse("home") + "?zeitraum=evil").status_code == 200
+    assert "No finished jobs yet" in client.get(reverse("home") + "?period=7").content.decode()
+    assert "No finished jobs yet" not in client.get(reverse("home") + "?period=30").content.decode()
+    assert client.get(reverse("home") + "?period=evil").status_code == 200
 
 
 def test_home_custom_range_and_memory(client, env):
     run(env, S.FAILED, ago=timedelta(days=20))
     day = (timezone.localtime() - timedelta(days=20)).date().isoformat()
-    html = client.get(reverse("home") + f"?zeitraum=eigen&von={day}&bis={day}").content.decode()
-    assert "Noch keine abgeschlossenen Jobs" not in html and 'name="von"' in html
-    # ohne Parameter bleibt der gewählte Zeitraum erhalten
-    assert "Noch keine abgeschlossenen Jobs" not in client.get(reverse("home")).content.decode()
-    bad = client.get(reverse("home") + "?zeitraum=eigen&von=2026-12-10&bis=2026-12-01").content.decode()
-    assert "Startdatum liegt nach dem Enddatum" in bad
+    html = client.get(reverse("home") + f"?period=custom&from={day}&to={day}").content.decode()
+    assert "No finished jobs yet" not in html and 'name="from"' in html
+    # without parameters the chosen period is kept
+    assert "No finished jobs yet" not in client.get(reverse("home")).content.decode()
+    bad = client.get(reverse("home") + "?period=custom&from=2026-12-10&to=2026-12-01").content.decode()
+    assert "start date is after the end date" in bad
 
 
 def test_home_without_jobs(client, env):
     html = client.get(reverse("home")).content.decode()
-    assert "Noch keine abgeschlossenen Jobs" in html
+    assert "No finished jobs yet" in html
 
 
 def test_svg_coordinates_not_localized(client, env):
@@ -181,11 +181,11 @@ def test_svg_coordinates_not_localized(client, env):
 @pytest.mark.parametrize(
     "delta,text",
     [
-        (timedelta(seconds=20), "gerade eben"),
-        (timedelta(minutes=5), "vor 5 Min."),
-        (timedelta(hours=4, minutes=19), "vor 4 Std."),
-        (timedelta(days=1, hours=3), "vor 1 Tag"),
-        (timedelta(days=3), "vor 3 Tagen"),
+        (timedelta(seconds=20), "just now"),
+        (timedelta(minutes=5), "5 min. ago"),
+        (timedelta(hours=4, minutes=19), "4 h ago"),
+        (timedelta(days=1, hours=3), "1 day ago"),
+        (timedelta(days=3), "3 days ago"),
     ],
 )
 def test_ago_short(delta, text):
@@ -197,13 +197,13 @@ def test_ago_short(delta, text):
 def test_single_day_shows_hint_and_hourly_link(client, env):
     run(env, S.SUCCESS, ago=timedelta(minutes=5))
     run(env, S.FAILED, ago=timedelta(minutes=4))
-    html = client.get(reverse("home") + "?zeitraum=30").content.decode()
-    assert "Nur an einem Tag Jobs" in html and 'href="?zeitraum=24h"' in html
+    html = client.get(reverse("home") + "?period=30").content.decode()
+    assert "Jobs on only one day" in html and 'href="?period=24h"' in html
     assert len(build(env, 30)["trend"]["grid"]) == 3
 
 
 def test_trend_dots_are_round_circles():
-    """Punkte als Kreise mit Prozent-Koordinaten, nicht als Linien mit Länge 0 (verzerrt in Firefox und mit Zoom)"""
+    """Points as circles with percent coordinates, not as lines with length 0 (distorted in Firefox and with zoom)"""
     from pathlib import Path
 
     html = (Path(__file__).resolve().parents[2] / "templates/dashboards/w/trend.html").read_text(encoding="utf-8")
@@ -222,9 +222,9 @@ def test_trend_curve_hits_points_and_never_overshoots():
 
 
 def test_list_widgets_have_project_column(client, env):
-    """Listen in Widgets sind Tabellen mit Spaltentiteln, damit klar ist, was «Webserver» neben einem Host bedeutet"""
+    """Lists in widgets are tables with column titles, so that it is clear what "Web servers" next to a host means"""
     run(env, S.FAILED, stats={"web2": {"failed": 1}})
     for kind in ("hosts", "fix", "recent"):
         html = client.post(reverse("dashboards:widget"), {"type": kind, "period": "7"}).content.decode()
-        assert "<table" in html and ">Projekt</th>" in html, kind
-        assert "Webserver" in html, kind
+        assert "<table" in html and ">Project</th>" in html, kind
+        assert "Web server" in html, kind

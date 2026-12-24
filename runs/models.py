@@ -18,16 +18,16 @@ def launch_fingerprint(inventory_id, environment_name, limit, tags, skip_tags, v
 
 class Run(models.Model):
     class Mode(models.TextChoices):
-        CHECK = "check", _("Check-Mode")
+        CHECK = "check", _("Check mode")
         RUN = "run", _("Apply")
 
     class Status(models.TextChoices):
-        QUEUED = "queued", _("Wartet")
-        RUNNING = "running", _("Läuft")
-        SUCCESS = "success", _("Erfolgreich")
-        FAILED = "failed", _("Fehlgeschlagen")
-        CANCELED = "canceled", _("Abgebrochen")
-        ERROR = "error", _("Runner-Fehler")
+        QUEUED = "queued", _("Queued")
+        RUNNING = "running", _("Running")
+        SUCCESS = "success", _("Successful")
+        FAILED = "failed", _("Failed")
+        CANCELED = "canceled", _("Canceled")
+        ERROR = "error", _("Runner error")
 
     FINAL = {Status.SUCCESS, Status.FAILED, Status.CANCELED, Status.ERROR}
 
@@ -44,34 +44,35 @@ class Run(models.Model):
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     started_at = models.DateTimeField(null=True, blank=True)
     finished_at = models.DateTimeField(null=True, blank=True)
-    # Lebenszeichen des Workers, solange der Job läuft; fehlt es, gilt der Job als verloren (runs.tasks.reap)
+    # Heartbeat of the worker as long as the job runs; if it is missing, the job counts as lost (runs.tasks.reap)
     heartbeat_at = models.DateTimeField(null=True, blank=True, editable=False)
     exit_code = models.IntegerField(null=True, blank=True)
     stats = models.JSONField(default=dict, blank=True)
     error = models.TextField(blank=True)
     line_count = models.PositiveIntegerField(default=0)
-    # Beginn jeder Überschrift im Output (PLAY, TASK): [[Zeile, Unix-Zeit], …], daraus die Dauer pro Task
+    # Start of every heading in the output (PLAY, TASK): [[line, Unix time], …], from it the duration per task
     timeline = models.JSONField(default=list, blank=True, editable=False)
     output_deleted = models.BooleanField(default=False, editable=False)
     cancel_requested = models.BooleanField(default=False)
-    # Wiederholung: neuer Lauf mit denselben Einstellungen, der alte bleibt im Verlauf
+    # Rerun: new run with the same settings, the old one stays in the history
     rerun_of = models.ForeignKey("self", null=True, blank=True, on_delete=models.SET_NULL, related_name="reruns")
-    # Werte dieses Jobs (beim Start festgehalten, auch für Reruns): Tags, Inventory und Survey-Antworten
+    # Values of this job (recorded at the start, also for reruns): tags, inventory and survey answers
     tags = models.CharField(max_length=500, blank=True)
     skip_tags = models.CharField(max_length=500, blank=True)
     inventory = models.ForeignKey(
         "inventories.Inventory", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
     launch_vars = models.JSONField(default=dict, blank=True)
-    # Passwort-Antworten verschlüsselt (AES-256-GCM), nie angezeigt
+    # Password answers encrypted (AES-256-GCM), never shown
     launch_secret = models.BinaryField(default=b"", blank=True)
     launch_secret_key = models.CharField(max_length=40, blank=True)
     launched = models.BooleanField(default=False)
-    # Beim Start geänderte Optionen (verbosity, forks, diff, become, timeout_seconds, environment, extra_vars)
+    # Options changed at the start (verbosity, forks, diff, become, timeout_seconds, environment, extra_vars)
     options = models.JSONField(default=dict, blank=True)
-    # Ad-hoc-Befehl statt Playbook: module, args, pattern, credential, become, become_credential, forks, verbosity
+    # Ad hoc command instead of a playbook: module, args, pattern, credential, become, become_credential, forks,
+    # verbosity
     adhoc = models.JSONField(default=dict, blank=True)
-    # Gestartet von einem Zeitplan (sonst von einer Person oder per API)
+    # Started by a schedule (otherwise by a person or through the API)
     schedule = models.ForeignKey(
         "schedules.Schedule", null=True, blank=True, on_delete=models.SET_NULL, related_name="runs"
     )
@@ -94,18 +95,18 @@ class Run(models.Model):
 
     @property
     def lint_repo(self) -> int | None:
-        """Repository-ID, wenn der Job ein Repository mit ansible-lint prüft"""
+        """Repository ID if the job checks a repository with ansible-lint"""
         return (self.adhoc or {}).get("lint")
 
     def task_seconds(self) -> dict[int, float]:
-        """Dauer pro Überschrift (Zeilennummer → Sekunden); die letzte offene nur, wenn der Job beendet ist"""
+        """Duration per heading (line number → seconds); the last open one only if the job has ended"""
         marks = [(int(n), float(t)) for n, t in self.timeline or []]
         if self.finished_at:
             marks.append((0, self.finished_at.timestamp()))
         return {a[0]: round(max(0.0, b[1] - a[1]), 1) for a, b in zip(marks, marks[1:], strict=False)}
 
     def host_summary(self) -> dict:
-        """Anzahl Hosts pro Zustand (nicht Tasks)"""
+        """Number of hosts per state (not tasks)"""
         total = {"ok": 0, "changed": 0, "failed": 0, "unreachable": 0}
         for _host, state in self.host_states():
             total[state] += 1
@@ -127,7 +128,7 @@ class Run(models.Model):
             self.launch_secret_key, self.launch_secret = "", b""
 
     def fingerprint(self) -> str:
-        """Startwerte, die ein Check-Mode-Lauf für Apply freigibt"""
+        """Start values that a check mode run releases for Apply"""
         opts = {k: v for k, v in (self.options or {}).items() if k not in ("check_run", "check_commit")}
         return launch_fingerprint(
             self.inventory_id,
@@ -150,7 +151,7 @@ class Run(models.Model):
         return json.loads(raw)
 
     def drift_hosts(self) -> list[str]:
-        """Hosts mit «changed» in einem abgeschlossenen Check-Mode-Lauf: Ist-Zustand weicht vom Playbook ab"""
+        """Hosts with "changed" in a finished check mode run: the actual state differs from the playbook"""
         if self.mode != self.Mode.CHECK or not self.is_final or self.status == self.Status.CANCELED:
             return []
         return sorted(h for h, s in (self.stats or {}).items() if int(s.get("changed", 0)))
@@ -158,7 +159,7 @@ class Run(models.Model):
     HOST_ROWS = 500
 
     def host_page(self) -> dict:
-        """Ergebnisse für die Job-Seite: Probleme zuerst, höchstens 500 Zeilen (grosse Inventories)"""
+        """Results for the job page: problems first, at most 500 rows (large inventories)"""
         order = {"unreachable": 0, "failed": 0, "changed": 1}
         rows = sorted(self.host_results.all(), key=lambda r: (order.get(r.state, 2), r.host))
         found = Counter(r.state for r in rows)
@@ -166,7 +167,7 @@ class Run(models.Model):
         return {"rows": rows[: self.HOST_ROWS], "total": len(rows), "states": states}
 
     def host_states(self) -> list[tuple[str, str]]:
-        """(Host, Zustand) mit Zustand unreachable > failed > changed > ok"""
+        """(host, state) with state unreachable > failed > changed > ok"""
         out = []
         for host, s in sorted((self.stats or {}).items()):
             if s.get("unreachable"):
@@ -195,7 +196,7 @@ class RunLine(models.Model):
 
 
 class FailedSeen(models.Model):
-    """Bis wann eine Person die fehlgeschlagenen Jobs eines Projekts gesehen hat (Zähler in der Navigation)"""
+    """Until when a person has seen the failed jobs of a project (counter in the navigation)"""
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="+")
@@ -209,7 +210,7 @@ class FailedSeen(models.Model):
 
 
 class SavedFilter(models.Model):
-    """Gespeicherter Filter der Jobliste, pro Person und Projekt"""
+    """Saved filter of the job list, per person and project"""
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="+")
@@ -225,11 +226,10 @@ class SavedFilter(models.Model):
 
 
 class RequirementsCache(models.Model):
-    """Prüfsumme eines Cache-Eintrags für requirements.yml, gemeldet vom Runner nach einer frischen Installation.
+    """Checksum of a cache entry for requirements.yml, reported by the runner after a fresh installation.
 
-    Der Runner verwendet einen Eintrag nur, wenn die Kopie genau diese Prüfsumme hat. So kann ein Job einen
-    Eintrag nicht unbemerkt verändern, auch nicht den eines anderen Projekts
-    """
+    The runner uses an entry only if the copy has exactly this checksum. So a job cannot change an entry unnoticed,
+    not even that of another project"""
 
     project = models.ForeignKey("projects.Project", on_delete=models.CASCADE, related_name="+")
     key = models.CharField(max_length=64)

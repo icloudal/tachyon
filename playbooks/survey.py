@@ -1,9 +1,9 @@
-"""Survey und «Prompt on launch»: Fragen beim Start eines Jobs
+"""Survey and "Prompt on launch": questions when starting a job
 
-Die Fragen stehen als YAML im Job-Template, zum Beispiel:
+The questions are YAML in the job template, for example:
 
-    - var: zielumgebung
-      label: Umgebung
+    - var: target_env
+      label: Environment
       type: choice
       choices: [test, prod]
       default: test
@@ -11,9 +11,8 @@ Die Fragen stehen als YAML im Job-Template, zum Beispiel:
     - var: db_password
       type: password
 
-Antworten werden zu Variablen des Jobs. Sie gelten als «unsafe»: Ansible wertet Jinja darin nicht aus, damit niemand
-über ein Eingabefeld Code im Runner ausführt
-"""
+Answers become variables of the job. They count as "unsafe": Ansible does not evaluate Jinja in them, so nobody can
+run code in the runner through an input field"""
 
 import re
 from dataclasses import dataclass, field
@@ -35,39 +34,35 @@ KEYS = {"var", "label", "help", "type", "required", "default", "choices", "min",
 
 
 def parse_survey(text: str) -> list[dict]:
-    """Prüft das YAML und gibt die Fragen normalisiert zurück. ValidationError mit verständlicher Meldung"""
+    """Checks the YAML and returns the questions in normalized form. ValidationError with an understandable message"""
     if not (text or "").strip():
         return []
     try:
         data = safeyaml.safe_load(text)
     except yaml.YAMLError as exc:
-        raise ValidationError(_("Survey: ungültiges YAML (%(err)s)") % {"err": str(exc).splitlines()[0]}) from exc
+        raise ValidationError(_("Survey: invalid YAML (%(err)s)") % {"err": str(exc).splitlines()[0]}) from exc
     if not isinstance(data, list):
-        raise ValidationError(_("Survey: eine Liste von Fragen erwartet"))
+        raise ValidationError(_("Survey: a list of questions is expected"))
     if len(data) > MAX_QUESTIONS:
-        raise ValidationError(_("Survey: höchstens %(n)s Fragen") % {"n": MAX_QUESTIONS})
+        raise ValidationError(_("Survey: at most %(n)s questions") % {"n": MAX_QUESTIONS})
     out, seen = [], set()
     for i, q in enumerate(data, 1):
         if not isinstance(q, dict):
-            raise ValidationError(_("Survey: Frage %(i)s ist kein Objekt") % {"i": i})
+            raise ValidationError(_("Survey: question %(i)s is not an object") % {"i": i})
         unknown = set(q) - KEYS
         if unknown:
             raise ValidationError(
-                _("Survey: Frage %(i)s hat unbekannte Felder: %(f)s") % {"i": i, "f": ", ".join(sorted(unknown))}
+                _("Survey: question %(i)s has unknown fields: %(f)s") % {"i": i, "f": ", ".join(sorted(unknown))}
             )
         var = str(q.get("var", ""))
         if not VAR.match(var) or var.lower().startswith("ansible_"):
-            raise ValidationError(
-                _("Survey: Frage %(i)s braucht einen gültigen Variablennamen (nicht ansible_…)") % {"i": i}
-            )
+            raise ValidationError(_("Survey: question %(i)s needs a valid variable name (not ansible_…)") % {"i": i})
         if var in seen:
-            raise ValidationError(_("Survey: Variable %(v)s doppelt") % {"v": var})
+            raise ValidationError(_("Survey: variable %(v)s is duplicated") % {"v": var})
         seen.add(var)
         kind = q.get("type", "text")
         if kind not in TYPES:
-            raise ValidationError(
-                _("Survey: Typ von %(v)s muss einer von %(t)s sein") % {"v": var, "t": ", ".join(TYPES)}
-            )
+            raise ValidationError(_("Survey: type of %(v)s must be one of %(t)s") % {"v": var, "t": ", ".join(TYPES)})
         choices = q.get("choices") or []
         if kind in ("choice", "multichoice"):
             if (
@@ -75,7 +70,7 @@ def parse_survey(text: str) -> list[dict]:
                 or not choices
                 or not all(isinstance(c, (str, int, float)) for c in choices)
             ):
-                raise ValidationError(_("Survey: %(v)s braucht eine Liste «choices»") % {"v": var})
+                raise ValidationError(_("Survey: %(v)s needs a “choices” list") % {"v": var})
             choices = [str(c) for c in choices]
         item = {
             "var": var,
@@ -89,13 +84,13 @@ def parse_survey(text: str) -> list[dict]:
             "default": q.get("default"),
         }
         if kind == "password" and item["default"] not in (None, ""):
-            raise ValidationError(_("Survey: Passwort-Fragen dürfen keinen Standardwert haben (%(v)s)") % {"v": var})
+            raise ValidationError(_("Survey: password questions must not have a default (%(v)s)") % {"v": var})
         if item["default"] is not None:
             try:
                 _clean_value(item, item["default"])
             except ValidationError as exc:
                 raise ValidationError(
-                    _("Survey: Standardwert von %(v)s: %(e)s") % {"v": var, "e": " ".join(exc.messages)}
+                    _("Survey: default of %(v)s: %(e)s") % {"v": var, "e": " ".join(exc.messages)}
                 ) from exc
         out.append(item)
     return out
@@ -103,8 +98,8 @@ def parse_survey(text: str) -> list[dict]:
 
 def _no_jinja(value: str) -> str:
     if any(d in value for d in ("{{", "{%", "{#")):
-        # Zur Sicherheit doppelt: Werte sind ohnehin «unsafe», Jinja-Klammern sind trotzdem fast immer ein Versehen
-        raise ValidationError(_("Jinja-Ausdrücke ({{ … }}) sind in Antworten nicht erlaubt"))
+        # Double safety: values are "unsafe" anyway, Jinja brackets are still almost always a mistake
+        raise ValidationError(_("Jinja expressions ({{ … }}) are not allowed in answers"))
     return value
 
 
@@ -113,40 +108,40 @@ def _clean_value(q: dict, value):
     if kind == "boolean":
         if isinstance(value, bool):
             return value
-        if str(value).lower() in ("true", "1", "on", "yes", "ja"):
+        if str(value).lower() in ("true", "1", "on", "yes"):
             return True
-        if str(value).lower() in ("false", "0", "off", "no", "nein", ""):
+        if str(value).lower() in ("false", "0", "off", "no", ""):
             return False
-        raise ValidationError(_("Ja oder Nein erwartet"))
+        raise ValidationError(_("Yes or no expected"))
     if kind in ("integer", "float"):
         try:
             num = int(value) if kind == "integer" else float(value)
         except (TypeError, ValueError) as exc:
-            raise ValidationError(_("Zahl erwartet")) from exc
+            raise ValidationError(_("Number expected")) from exc
         if isinstance(value, bool):
-            raise ValidationError(_("Zahl erwartet"))
+            raise ValidationError(_("Number expected"))
         if q.get("min") is not None and num < q["min"]:
-            raise ValidationError(_("Mindestens %(n)s") % {"n": q["min"]})
+            raise ValidationError(_("At least %(n)s") % {"n": q["min"]})
         if q.get("max") is not None and num > q["max"]:
-            raise ValidationError(_("Höchstens %(n)s") % {"n": q["max"]})
+            raise ValidationError(_("At most %(n)s") % {"n": q["max"]})
         return num
     if kind == "multichoice":
         values = value if isinstance(value, list) else [value]
         values = [str(v) for v in values]
         bad = [v for v in values if v not in q["choices"]]
         if bad:
-            raise ValidationError(_("Ungültige Auswahl: %(v)s") % {"v": ", ".join(bad)})
+            raise ValidationError(_("Invalid choice: %(v)s") % {"v": ", ".join(bad)})
         return values
     text = "" if value is None else str(value)
     if len(text) > MAX_TEXT:
-        raise ValidationError(_("Höchstens %(n)s Zeichen") % {"n": MAX_TEXT})
+        raise ValidationError(_("At most %(n)s characters") % {"n": MAX_TEXT})
     if kind == "choice" and text not in q["choices"]:
-        raise ValidationError(_("Ungültige Auswahl: %(v)s") % {"v": text})
+        raise ValidationError(_("Invalid choice: %(v)s") % {"v": text})
     if kind != "password":
         _no_jinja(text)
     for bound, fn, msg in (
-        ("min", lambda: len(text) < q["min"], _("Mindestens %(n)s Zeichen")),
-        ("max", lambda: len(text) > q["max"], _("Höchstens %(n)s Zeichen")),
+        ("min", lambda: len(text) < q["min"], _("At least %(n)s characters")),
+        ("max", lambda: len(text) > q["max"], _("At most %(n)s characters")),
     ):
         if kind in ("text", "textarea", "password") and isinstance(q.get(bound), int) and fn():
             raise ValidationError(msg % {"n": q[bound]})
@@ -159,7 +154,7 @@ def _empty(value) -> bool:
 
 @dataclass
 class Launch:
-    """Werte für einen Job: Überschreibungen aus dem Start-Formular oder der API"""
+    """Values for a job: overrides from the start form or the API"""
 
     limit: str
     tags: str
@@ -168,7 +163,7 @@ class Launch:
     vars: dict = field(default_factory=dict)
     secret_vars: dict = field(default_factory=dict)
     environment: object = None
-    # Nur geänderte Werte: verbosity, forks, diff, become, timeout_seconds, environment (ID), extra_vars
+    # Changed values only: verbosity, forks, diff, become, timeout_seconds, environment (ID), extra_vars
     options: dict = field(default_factory=dict)
 
     def audit(self) -> dict:
@@ -178,7 +173,7 @@ class Launch:
             if self.options.get("extra_vars"):
                 data["extra_vars"] = sorted(self.options["extra_vars"])
         if self.secret_vars:
-            data["hidden_vars"] = sorted(self.secret_vars)  # nur die Namen (Schlüssel ohne «secret», sonst maskiert)
+            data["hidden_vars"] = sorted(self.secret_vars)  # only the names (key without "secret", otherwise masked)
         return data
 
 
@@ -193,27 +188,25 @@ def _int_option(name, value, errors):
     except (TypeError, ValueError):
         number = None
     if number is None or isinstance(value, bool) or not lo <= number <= hi:
-        errors.append(_("%(name)s: Zahl von %(lo)s bis %(hi)s") % {"name": name, "lo": lo, "hi": hi})
+        errors.append(_("%(name)s: number from %(lo)s to %(hi)s") % {"name": name, "lo": lo, "hi": hi})
         return None
     return number
 
 
 def _launch_var_names(data: dict) -> None:
-    """Ohne Bearbeiterrechte: nur gewöhnliche Variablennamen, keine Verbindungs- oder Ansible-Variablen"""
+    """Without edit permission: only ordinary variable names, no connection or Ansible variables"""
     import re
 
     for key in data:
         name = str(key)
         if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,63}", name):
-            raise ValidationError(_("Ungültiger Variablenname: %(n)s") % {"n": name[:64]})
+            raise ValidationError(_("Invalid variable name: %(n)s") % {"n": name[:64]})
         if name.lower().startswith("ansible_"):
-            raise ValidationError(
-                _("Variablen «ansible_…» dürfen beim Start nur Bearbeiter setzen: %(n)s") % {"n": name}
-            )
+            raise ValidationError(_("Only editors may set “ansible_…” variables at launch: %(n)s") % {"n": name})
 
 
 def _resolve_options(template, answers: dict, allowed: dict, launch, errors, full: bool = False) -> None:
-    """Ausführungsoptionen, Environment und freie Variablen; nur was erlaubt ist und vom Template abweicht"""
+    """Run options, environment and free variables; only what is allowed and differs from the template"""
     import json
 
     from playbooks.models import check_vars, parse_extra_vars
@@ -237,10 +230,10 @@ def _resolve_options(template, answers: dict, allowed: dict, launch, errors, ful
         elif str(raw).isdigit():
             env = template.project.environments.filter(pk=int(raw)).first()
             if env is None:
-                errors.append(_("Environment nicht gefunden"))
+                errors.append(_("Environment not found"))
         else:
             env, raw = None, "?"
-            errors.append(_("Environment nicht gefunden"))
+            errors.append(_("Environment not found"))
         if raw != "?" and env != template.environment:
             launch.environment = env
             launch.options["environment"] = env.pk if env else None
@@ -249,9 +242,9 @@ def _resolve_options(template, answers: dict, allowed: dict, launch, errors, ful
         try:
             data = parse_extra_vars(raw) if isinstance(raw, str) else raw
             if not isinstance(data, dict):
-                raise ValidationError(_("Zusätzliche Variablen müssen eine YAML-Zuordnung sein, z. B. «version: 2»"))
+                raise ValidationError(_("Extra variables must be a YAML mapping, e.g. “version: 2”"))
             if len(json.dumps(data, default=str)) > EXTRA_VARS_MAX:
-                raise ValidationError(_("Zusätzliche Variablen: höchstens 64 KB"))
+                raise ValidationError(_("Extra variables: at most 64 KB"))
             check_vars(data)
             if not full:
                 _launch_var_names(data)
@@ -262,10 +255,10 @@ def _resolve_options(template, answers: dict, allowed: dict, launch, errors, ful
 
 
 def resolve(template, answers: dict | None = None, *, replay: bool = False, full: bool = False) -> Launch:
-    """Antworten prüfen und mit den Vorgaben des Templates zusammenführen. Ohne Antworten gelten die Standardwerte
-    (z. B. für Zeitpläne). Fehlt eine Pflichtantwort, gibt es einen ValidationError.
-    replay: Rerun mit den Werten eines alten Jobs, dann gelten Limit, Tags und Inventory auch ohne «beim Start
-    abfragen». full: Bearbeiter dürfen alles ändern, auch was das Template nicht abfragt"""
+    """Check answers and merge them with the defaults of the template. Without answers the default values apply (e.g.
+    for schedules). A missing required answer raises a ValidationError. replay: rerun with the values of an old job,
+    then limit, tags and inventory also apply without "ask at start". full: editors may change everything, including
+    what the template does not ask for"""
     answers = answers or {}
     errors = []
     launch = Launch(
@@ -305,12 +298,12 @@ def resolve(template, answers: dict | None = None, *, replay: bool = False, full
             else None
         )
         if inv is None:
-            errors.append(_("Inventory nicht gefunden"))
+            errors.append(_("Inventory not found"))
         else:
             launch.inventory = inv
     given = answers.get("vars") or {}
     if not isinstance(given, dict):
-        errors.append(_("vars muss ein Objekt sein"))
+        errors.append(_("vars must be an object"))
         given = {}
     for q in template.survey():
         raw = given.get(q["var"])
@@ -318,7 +311,7 @@ def resolve(template, answers: dict | None = None, *, replay: bool = False, full
             raw = q["default"]
         if _empty(raw):
             if q["required"]:
-                errors.append(_("«%(l)s» ist Pflicht") % {"l": q["label"]})
+                errors.append(_("“%(l)s” is required") % {"l": q["label"]})
             continue
         try:
             value = _clean_value(q, raw)
@@ -332,14 +325,14 @@ def resolve(template, answers: dict | None = None, *, replay: bool = False, full
 
 
 class LaunchForm(forms.Form):
-    """Start-Formular: abgefragte Felder des Templates und die Survey-Fragen"""
+    """Start form: fields the template asks for and the survey questions"""
 
-    # Abschnitte des Formulars, damit lange Formulare übersichtlich bleiben
+    # Sections of the form, so that long forms stay clear
     SECTIONS = (
-        ("target", gettext_lazy("Ziel"), ("inventory", "limit")),
+        ("target", gettext_lazy("Target"), ("inventory", "limit")),
         ("tags", gettext_lazy("Tags"), ("tags", "skip_tags")),
-        ("vars", gettext_lazy("Variablen"), ("environment", "extra_vars")),
-        ("options", gettext_lazy("Ausführung"), ("verbosity", "forks", "timeout_seconds", "diff", "become")),
+        ("vars", gettext_lazy("Variables"), ("environment", "extra_vars")),
+        ("options", gettext_lazy("Execution"), ("verbosity", "forks", "timeout_seconds", "diff", "become")),
     )
 
     def __init__(self, *args, template, full=False, **kwargs):
@@ -367,12 +360,12 @@ class LaunchForm(forms.Form):
                 label=gettext_lazy("Limit"),
                 required=False,
                 initial=template.limit,
-                help_text=gettext_lazy("Hosts oder Gruppen, z. B. web01 oder webserver:!web03"),
+                help_text=gettext_lazy("Hosts or groups, e.g. web01 or webserver:!web03"),
             )
         if ask["tags"]:
             self.fields["tags"] = forms.CharField(label=gettext_lazy("Tags"), required=False, initial=template.tags)
             self.fields["skip_tags"] = forms.CharField(
-                label=gettext_lazy("Skip-Tags"), required=False, initial=template.skip_tags
+                label=gettext_lazy("Skip tags"), required=False, initial=template.skip_tags
             )
         if ask["environment"]:
             self.fields["environment"] = forms.ModelChoiceField(
@@ -380,14 +373,14 @@ class LaunchForm(forms.Form):
                 queryset=template.project.environments.order_by("name"),
                 initial=template.environment_id,
                 required=False,
-                empty_label=gettext_lazy("Ohne Environment"),
+                empty_label=gettext_lazy("No environment"),
             )
         if ask["variables"]:
             self.fields["extra_vars"] = forms.CharField(
-                label=gettext_lazy("Zusätzliche Variablen (YAML)"),
+                label=gettext_lazy("Extra variables (YAML)"),
                 required=False,
                 widget=forms.Textarea(attrs={"rows": 5, "spellcheck": "false", "data-yaml": "extra_vars"}),
-                help_text=gettext_lazy("Nur für diesen Job; überschreiben gleichnamige Variablen des Templates"),
+                help_text=gettext_lazy("Only for this job; they override template variables with the same name"),
             )
         if ask["options"]:
             self.fields["verbosity"] = forms.TypedChoiceField(
@@ -400,7 +393,7 @@ class LaunchForm(forms.Form):
                 label=gettext_lazy("Forks"), min_value=1, max_value=100, initial=template.forks
             )
             self.fields["timeout_seconds"] = forms.IntegerField(
-                label=gettext_lazy("Zeitlimit in Sekunden"),
+                label=gettext_lazy("Time limit in seconds"),
                 min_value=60,
                 max_value=86400,
                 initial=template.timeout_seconds,
@@ -413,8 +406,8 @@ class LaunchForm(forms.Form):
             self.fields["v_" + q["var"]] = _field(q)
 
     def sections(self):
-        """[(Schlüssel, Titel, [BoundField])] für die Vorlage; die Survey-Fragen kommen als eigener Abschnitt"""
-        # Was das Template nicht abfragt, sehen nur Bearbeiter, zugeklappt mit «wie im Template»
+        """[(key, title, [BoundField])] for the page template; the survey questions are a separate section"""
+        # What the template does not ask for is only shown to editors, collapsed with "as in the template"
         t = self.template
         asked = {
             "target": t.ask_inventory or t.ask_limit,
@@ -429,12 +422,12 @@ class LaunchForm(forms.Form):
                 continue
             if self.full and not asked[key]:
                 collapsed = not any(f.errors for f in fields)
-                out.append((key, title, "", fields, str(gettext_lazy("Wie im Template")), collapsed))
+                out.append((key, title, "", fields, str(gettext_lazy("As in the template")), collapsed))
             else:
                 out.append((key, title, "", fields, "", False))
         survey = [self[n] for n in self.fields if n.startswith("v_")]
         if survey:
-            out.append(("survey", gettext_lazy("Fragen"), "", survey, "", False))
+            out.append(("survey", gettext_lazy("Questions"), "", survey, "", False))
         return out
 
     def answers(self) -> dict:

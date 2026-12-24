@@ -1,18 +1,18 @@
 {% extends "base.html" %}{% load ui i18n %}
-{% block title %}{% translate "Recovery-Codes" %}{% endblock %}
+{% block title %}{% translate "Recovery codes" %}{% endblock %}
 {% block content %}
-<div class="page-title no-print"><a class="crumb" href="{% url 'mfa:setup' %}">{% translate "Sicherheit" %}</a><span class="sep">›</span><h1>{{ title }}</h1></div>
-<p class="lead no-print">{% translate "Lade die Codes herunter oder drucke sie aus, erst dann geht es weiter. Sie werden nur jetzt angezeigt, jeder Code gilt einmal" %}</p>
+<div class="page-title no-print"><a class="crumb" href="{% url 'mfa:setup' %}">{% translate "Security" %}</a><span class="sep">›</span><h1>{{ title }}</h1></div>
+<p class="lead no-print">{% translate "Download or print the codes, only then can you continue. They are shown only now, each code works once" %}</p>
 <section class="card codes-card">
-  <div class="card-head"><h2 class="print-only">{% blocktranslate with user=request.user.username %}{{ APP_NAME }} Recovery-Codes für {{ user }}{% endblocktranslate %}</h2><h2 class="no-print">{% translate "10 Codes" %}</h2><span class="muted">{% translate "Erstellt" %} {% now "d.m.Y H:i" %}</span></div>
+  <div class="card-head"><h2 class="print-only">{% blocktranslate with user=request.user.username %}{{ APP_NAME }} recovery codes for {{ user }}{% endblocktranslate %}</h2><h2 class="no-print">{% translate "10 codes" %}</h2><span class="muted">{% translate "Created" %} {% now "d.m.Y H:i" %}</span></div>
   <ol class="codes mono">{% for c in codes %}<li><span class="code">{{ c }}</span></li>{% endfor %}</ol>
-  <p class="note print-only">{% translate "Jeder Code gilt einmal. Sicher aufbewahren, nicht zusammen mit dem Handy" %}</p>
+  <p class="note print-only">{% translate "Each code works once. Keep them safe, not together with your phone" %}</p>
   <div class="card-actions no-print">
-    <a class="btn" href="{% url 'mfa:recovery_download' %}" download data-codes-saved>{% icon "download" %}{% translate "Herunterladen" %}</a>
-    <button type="button" class="btn" data-print data-codes-saved>{% icon "printer" %}{% translate "Drucken" %}</button>
+    <a class="btn" href="{% url 'mfa:recovery_download' %}" download data-codes-saved>{% icon "download" %}{% translate "Download" %}</a>
+    <button type="button" class="btn" data-print data-codes-saved>{% icon "printer" %}{% translate "Print" %}</button>
     <form method="post" action="{% url 'mfa:recovery_ack' %}">{% csrf_token %}
       <input type="hidden" name="printed" value="" id="codes-printed">
-      <button type="submit" class="btn btn-primary" id="codes-continue" {% if not saved %}disabled{% endif %}>{% icon "check" %}{% translate "Gespeichert, weiter" %}</button>
+      <button type="submit" class="btn btn-primary" id="codes-continue" {% if not saved %}disabled{% endif %}>{% icon "check" %}{% translate "Saved, continue" %}</button>
     </form>
   </div>
 </section>

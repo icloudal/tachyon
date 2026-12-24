@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load ui i18n static %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block scripts %}<script src="{% static 'js/dashboard.js' %}" defer blocking="render"></script>{% endblock %}
+{% block content %}
+<div class="page-head dash-head"><div class="page-title"><a class="crumb" href="{{ home.cancel }}">{{ project.name }}</a><span class="sep">›</span><h1>{% translate "Customize overview" %}</h1>{% info _("Applies to you only. Other members see their own overview") %}</div></div>
+{% include "dashboards/_editor.html" %}
+<div id="dash-grid" class="dash-grid col-{{ color }} is-editing" data-colors="{{ auto_colors }}">{% for w in widgets %}{% include "dashboards/_widget.html" %}{% empty %}<p class="empty dash-empty">{% translate "No widgets yet" %}</p>{% endfor %}</div>
+{% endblock %}

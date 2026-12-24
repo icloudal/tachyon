@@ -1,4 +1,4 @@
-"""Fällige Zeitpläne starten. Celery Beat ruft «schedules.tick» jede Minute auf"""
+"""Start due schedules. Celery Beat calls "schedules.tick" every minute"""
 
 import logging
 
@@ -15,11 +15,10 @@ log = logging.getLogger(__name__)
 
 
 def tick() -> int:
-    """Startet alle fälligen Zeitpläne und gibt die Zahl der gestarteten Jobs zurück
+    """Starts all due schedules and returns the number of jobs started
 
-    Ein Zeitplan startet nicht erneut, solange sein letzter Job noch wartet oder läuft.
-    Verpasste Termine (z. B. Worker aus) werden nicht nachgeholt: es gibt höchstens einen Start
-    """
+    A schedule does not start again as long as its last job is still waiting or running. Missed dates (e.g. worker
+    switched off) are not made up for: there is at most one start"""
     now = timezone.now()
     started = 0
     due = Schedule.objects.filter(enabled=True, next_run_at__lte=now).values_list("pk", flat=True)
@@ -35,7 +34,7 @@ def tick() -> int:
                 continue
             busy = s.last_run is not None and not s.last_run.is_final
             if busy:
-                # Nächster Versuch beim nächsten Termin, nicht in jeder Minute erneut
+                # Next attempt at the next date, not every minute again
                 s.next_run_at = s.compute_next(now)
                 s.save(update_fields=["next_run_at"])
                 continue

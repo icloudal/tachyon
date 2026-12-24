@@ -5,7 +5,7 @@ from components import views
 app_name = "components"
 
 urlpatterns = [
-    path("komponenten/", views.component_list, name="list"),
-    path("komponenten/pruefen", views.component_check, name="check"),
-    path("komponenten/gelesen", views.component_seen, name="seen"),
+    path("components/", views.component_list, name="list"),
+    path("components/check", views.component_check, name="check"),
+    path("components/read", views.component_seen, name="seen"),
 ]

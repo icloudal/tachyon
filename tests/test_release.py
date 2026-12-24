@@ -1,4 +1,4 @@
-"""Versionsnummer: überall dieselbe, und das Skript für eine neue Version ändert alle Stellen"""
+"""Version number: the same everywhere, and the script for a new version changes all places"""
 
 import shutil
 from datetime import date
@@ -7,7 +7,7 @@ import pytest
 
 from scripts import release
 
-LOG = "# Changelog\n\nText\n\n## [Unreleased]\n\n### Added\n\n- Etwas Neues\n"
+LOG = "# Changelog\n\nText\n\n## [Unreleased]\n\n### Added\n\n- Something new\n"
 
 
 @pytest.fixture
@@ -30,15 +30,15 @@ def test_prepare_and_next_version(root):
     text = (root / "CHANGELOG.md").read_text(encoding="utf-8")
     assert "## [Unreleased]\n\n## [7.0.0] - 2030-01-02\n\n### Added" in text
     assert "[7.0.0]: https://github.com/icloudal/tachyon/releases/tag/v7.0.0" in text
-    assert release.notes(root, "7.0.0") == "### Added\n\n- Etwas Neues"
+    assert release.notes(root, "7.0.0") == "### Added\n\n- Something new"
 
-    text = text.replace("## [Unreleased]\n", "## [Unreleased]\n\n### Fixed\n\n- Ein Fehler\n", 1)
+    text = text.replace("## [Unreleased]\n", "## [Unreleased]\n\n### Fixed\n\n- An error\n", 1)
     (root / "CHANGELOG.md").write_text(text, encoding="utf-8")
     release.prepare(root, "7.1.0", date(2030, 2, 3))
     text = (root / "CHANGELOG.md").read_text(encoding="utf-8")
     assert text.count("[Unreleased]: ") == 1 and "compare/v7.1.0...HEAD" in text
     assert "[7.1.0]: https://github.com/icloudal/tachyon/compare/v7.0.0...v7.1.0" in text
-    assert release.notes(root, "7.1.0") == "### Fixed\n\n- Ein Fehler"
+    assert release.notes(root, "7.1.0") == "### Fixed\n\n- An error"
 
 
 @pytest.mark.parametrize("version", ["1.2", "v7.0.0", "7.0.0-rc1", ""])

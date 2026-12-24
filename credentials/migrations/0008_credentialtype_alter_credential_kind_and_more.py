@@ -30,11 +30,11 @@ class Migration(migrations.Migration):
                 (
                     "description",
                     models.TextField(
-                        blank=True, max_length=500, verbose_name="Beschreibung"
+                        blank=True, max_length=500, verbose_name="Description"
                     ),
                 ),
-                ("fields_yaml", models.TextField(verbose_name="Felder (YAML)")),
-                ("injectors_yaml", models.TextField(verbose_name="Injektoren (YAML)")),
+                ("fields_yaml", models.TextField(verbose_name="Fields (YAML)")),
+                ("injectors_yaml", models.TextField(verbose_name="Injectors (YAML)")),
                 ("fields", models.JSONField(default=list, editable=False)),
                 ("injectors", models.JSONField(default=dict, editable=False)),
                 ("created_at", models.DateTimeField(auto_now_add=True)),
@@ -49,17 +49,17 @@ class Migration(migrations.Migration):
             name="kind",
             field=models.CharField(
                 choices=[
-                    ("ssh_key", "SSH-Key"),
-                    ("password", "Passwort"),
-                    ("token", "Access-Token"),
-                    ("vault_password", "Vault-Passwort"),
-                    ("proxmox", "Proxmox-API-Token"),
-                    ("azure", "Azure Service Principal"),
-                    ("galaxy", "Galaxy / Automation Hub-Token"),
-                    ("custom", "Eigener Typ"),
+                    ("ssh_key", "SSH key"),
+                    ("password", "Password"),
+                    ("token", "Access token"),
+                    ("vault_password", "Vault password"),
+                    ("proxmox", "Proxmox API token"),
+                    ("azure", "Azure service principal"),
+                    ("galaxy", "Galaxy / Automation Hub token"),
+                    ("custom", "Custom type"),
                 ],
                 max_length=20,
-                verbose_name="Art",
+                verbose_name="Type",
             ),
         ),
         migrations.AddField(

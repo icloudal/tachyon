@@ -1,9 +1,8 @@
-/* Vollständig geladene Tabellen per Klick auf die Spaltenüberschrift sortieren.
-   Erster Klick aufsteigend (Zahlen, Dauer und Datum absteigend), zweiter umgekehrt, dritter ursprüngliche Reihenfolge.
-   Abgeschnittene Listen sortiert der Server (ui/sorting.py), sie haben schon fertige Links in den Überschriften.
-
-   data-nosort an table oder th: nicht sortieren. data-sort an td (oder darin): Wert statt des sichtbaren Textes,
-   leer heisst «ans Ende». data-sort-as="text" an th: nie als Zahl lesen (Versionen) */
+/* Sort completely loaded tables by clicking the column title. First click ascending (numbers, duration and date
+   descending), second one reversed, third one original order. Shortened lists are sorted by the server
+   (ui/sorting.py), they already have finished links in the headings.
+   
+      data-nosort on table or th: do not sort. data-sort on td (or inside): value instead of the visible text, empty means "at the end". data-sort-as="text" on th: never read as a number (versions) */
 (function () {
   "use strict";
 
@@ -17,11 +16,11 @@
   var collator = makeCollator();
 
   function makeCollator() {
-    try { return new Intl.Collator(document.documentElement.lang || "de", { numeric: true }); }
-    catch (e) { return new Intl.Collator("de", { numeric: true }); }
+    try { return new Intl.Collator(document.documentElement.lang || "en", { numeric: true }); }
+    catch (e) { return new Intl.Collator("en", { numeric: true }); }
   }
 
-  // Art und Zahlenwert eines Textes; null, wenn es nur Text ist
+  // Kind and numeric value of a text; null if it is only text
   function parse(text) {
     var m = NUMBER.exec(text);
     if (m) {
@@ -43,7 +42,7 @@
     return /^[–—-]$/.test(text) ? "" : text;
   }
 
-  // Werte einer Spalte: Zahlen nur, wenn alle Zellen dieselbe Art haben, sonst Text. Leer ist null
+  // Values of a column: numbers only if all cells have the same kind, otherwise text. Empty is null
   function readColumn(rows, i, asText) {
     var texts = rows.map(function (r) { return textOf(r.cells[i]); });
     var parsed = texts.map(function (t) { return t && !asText ? parse(t) : null; });
@@ -60,7 +59,7 @@
     };
   }
 
-  // Hauptzeilen; Zeilen mit anderer Spaltenzahl (Zusatz zur Zeile darüber) wandern mit
+  // Main rows; rows with another number of columns (addition to the row above) move along
   function groupRows(table) {
     var n = table.tHead.rows[0].cells.length, groups = [], ok = true;
     Array.prototype.forEach.call(table.tBodies[0].rows, function (row) {
@@ -73,7 +72,7 @@
 
   function sortBy(table, i, direction) {
     var groups = groupRows(table);
-    // Neu dazugekommene Zeilen bleiben am Ende der ursprünglichen Reihenfolge
+    // Newly added rows stay at the end of the original order
     groups.forEach(function (g) { if (g.row._pos === undefined) { g.row._pos = table._next++; } });
     groups.sort(function (a, b) { return a.row._pos - b.row._pos; });
     if (direction) {
@@ -103,7 +102,7 @@
     if (next) { th.setAttribute("aria-sort", next > 0 ? "ascending" : "descending"); }
     button.classList.toggle("is-down", (next || first) < 0);
     sortBy(table, th.cellIndex, next);
-    // Ein Widget zeigt nur so viele Zeilen, wie Platz haben: neu bestimmen lassen (dashboard.js, fit)
+    // A widget shows only as many rows as there is space: let it be determined again (dashboard.js, fit)
     if (table.closest(".dash-widget")) { table.dispatchEvent(new Event("htmx:afterSettle", { bubbles: true })); }
   }
 

@@ -1,9 +1,8 @@
-"""Ausführung als Kubernetes-Job (k3s, AKS, OpenShift)
+"""Running as a Kubernetes job (k3s, AKS, OpenShift)
 
-Je Lauf ein Job im eigenen Namespace mit strengen Sicherheitsvorgaben. Die Spezifikation inklusive Geheimnissen
-liegt in einem Secret, das als schreibgeschütztes Volume (Speicher im RAM) eingebunden und mit dem Job gelöscht
-wird. Netzwerkregeln (kein Zugriff auf Datenbank, Redis, Kubernetes-API) liefert das Helm-Chart
-"""
+One job per run in its own namespace with strict security settings. The specification including secrets is in a
+secret that is mounted as a read-only volume (stored in RAM) and deleted with the job. Network rules (no access to
+database, Redis, Kubernetes API) come with the Helm chart"""
 
 import json
 import re
@@ -20,11 +19,11 @@ from systemconfig import runtime
 
 SPEC_DIR = "/run/tachyon"
 LABEL = "tachyon.run/id"
-CACHE_DIR = "/cache"  # PVC für den requirements.yml-Cache, nur wenn TACHYON_RUNNER_CACHE_CLAIM gesetzt
-# Zeitstempel, den Kubernetes jeder Protokollzeile voranstellt (timestamps=True), ohne das «Z»
+CACHE_DIR = "/cache"  # PVC for the requirements.yml cache, only if TACHYON_RUNNER_CACHE_CLAIM is set
+# Timestamp that Kubernetes puts in front of every log line (timestamps=True), without the "Z"
 LOG_TIMESTAMP = re.compile(r"^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?)Z ")
 MAX_RECONNECTS = 60
-POD_TMP = "/scratch"  # eigenes emptyDir im Arbeitsspeicher als TMPDIR
+POD_TMP = "/scratch"  # own emptyDir in memory as TMPDIR
 
 
 def _name(run: Run) -> str:
@@ -47,7 +46,7 @@ def job_manifest(run: Run, timeout: int) -> dict:
     labels = {
         "app.kubernetes.io/name": "tachyon-run",
         LABEL: str(run.pk),
-        # Für eigene NetworkPolicies pro Projekt oder Runner-Profil
+        # For own NetworkPolicies per project or runner profile
         "tachyon/project": run.project.slug[:63],
         **({"tachyon/runner-profile": profile.slug} if profile else {}),
     }
@@ -117,7 +116,7 @@ def job_manifest(run: Run, timeout: int) -> dict:
     claim = getattr(s, "TACHYON_RUNNER_CACHE_CLAIM", "")
     if claim:
         pod = manifest["spec"]["template"]["spec"]
-        # Nur der Ordner des eigenen Projekts, nicht der ganze Cache aller Projekte
+        # Only the folder of the own project, not the whole cache of all projects
         sub = f"project-{run.project_id}"
         pod["containers"][0]["volumeMounts"].append(
             {"name": "cache", "mountPath": f"{CACHE_DIR}/{sub}", "subPath": sub}
@@ -168,12 +167,12 @@ class KubernetesExecutor:
         ):
             try:
                 fn()
-            except Exception:  # noqa: BLE001, S110 (schon gelöscht ist in Ordnung)
+            except Exception:  # noqa: BLE001, S110 (already deleted is fine)
                 pass
 
     def _follow(self, run: Run, pod: str, sink: LineSink, state: dict) -> None:
-        """Ausgabe mitlesen. Bricht die Verbindung ab (API-Server neu gestartet, lange Jobs), während der Pod noch
-        läuft, wird neu verbunden; der Zeitstempel jeder Zeile verhindert doppelte Ausgaben"""
+        """Follow the output. If the connection breaks (API server restarted, long jobs) while the pod is still
+        running, it connects again; the timestamp of every line prevents duplicate output"""
         last = ""
         for attempt in range(MAX_RECONNECTS):
             if attempt:
@@ -189,15 +188,15 @@ class KubernetesExecutor:
                         raw, buf = buf.split(b"\n", 1)
                         line = raw.decode("utf-8", "replace")
                         if m := LOG_TIMESTAMP.match(line):
-                            # Kubernetes lässt Nullen am Ende weg («…:02Z»): auf gleiche Länge bringen, sonst stimmt
-                            # der Vergleich nicht
+                            # Kubernetes leaves out trailing zeros ("…:02Z"): bring them to the same length,
+                            # otherwise the comparison is wrong
                             stamp = (m.group(1) if "." in m.group(1) else m.group(1) + ".").ljust(30, "0")
                             if stamp <= last:
                                 continue
                             last, line = stamp, line[m.end() :]
                         kind, _, text = line.partition("|")
                         handle_event(run, sink, kind, text, state)
-            except Exception:  # noqa: BLE001 (Verbindung abgebrochen: unten entscheiden, ob neu verbunden wird)
+            except Exception:  # noqa: BLE001 (connection dropped: decide below whether to connect again)
                 if state.get("canceled"):
                     return
             if "exit" in state or state.get("canceled") or not self._pod_running(pod):
@@ -206,7 +205,7 @@ class KubernetesExecutor:
     def _pod_running(self, pod: str) -> bool:
         try:
             return self.core.read_namespaced_pod(pod, self.ns).status.phase == "Running"
-        except Exception:  # noqa: BLE001 (Pod gelöscht oder API nicht erreichbar)
+        except Exception:  # noqa: BLE001 (pod deleted or API unreachable)
             return False
 
     def execute(self, run: Run) -> dict:
@@ -237,7 +236,7 @@ class KubernetesExecutor:
         try:
             pod = self._pod_name(run)
             if pod is None:
-                state["error"] = gettext("Der Lauf-Pod ist nicht gestartet (Image, Ressourcen oder Richtlinien prüfen)")
+                state["error"] = gettext("The job pod did not start (check image, resources or policies)")
                 return state
             self._follow(run, pod, sink, state)
         finally:

@@ -24,14 +24,14 @@ class Migration(migrations.Migration):
             model_name="backuptarget",
             name="keep",
             field=models.PositiveIntegerField(
-                default=30, verbose_name="Neuste Backups behalten"
+                default=30, verbose_name="Newest backups to keep"
             ),
         ),
         migrations.AlterField(
             model_name="backuptarget",
             name="keep_months",
             field=models.PositiveSmallIntegerField(
-                default=12, verbose_name="Monatsbackups behalten"
+                default=12, verbose_name="Monthly backups to keep"
             ),
         ),
     ]

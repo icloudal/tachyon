@@ -1,4 +1,4 @@
-"""Zwei Jobs vergleichen"""
+"""Compare two jobs"""
 
 import pytest
 from django.urls import reverse
@@ -34,7 +34,7 @@ def pair(tpl):  # noqa: F811
         "TASK [Copy]" + STAR, "changed: [h1]", 'fatal: [h2]: FAILED! => {"msg": "x"}', "TASK [New]" + STAR,
         "fatal: [h1]: FAILED!", "...ignoring",
         stats={"h1": {"ok": 3, "changed": 1}, "h2": {"failed": 1}}, commit="b" * 40, launch_vars={"version": "2"},
-        launch_secret=b"geheim",
+        launch_secret=b"secret",
     )  # fmt: skip
     return a, b
 
@@ -54,7 +54,7 @@ def test_tasks_and_difference(pair):
 
 def test_default_is_last_success_before(client, pair, tpl):  # noqa: F811
     a, b = pair
-    make_run(tpl, status="success")  # später: zählt nicht
+    make_run(tpl, status="success")  # later: does not count
     check = make_run(tpl, status="success")
     Run.objects.filter(pk=check.pk).update(mode="check")
     assert compare.previous_good(b) == a and compare.previous_good(a) is None
@@ -63,7 +63,7 @@ def test_default_is_last_success_before(client, pair, tpl):  # noqa: F811
     html = client.get(url).content.decode()
     assert "TASK [Copy]" in html and "TASK [Facts]" not in html and "version=1" in html and "version=2" in html
     assert "aaaaaaaa" in html and "bbbbbbbb" in html
-    assert "TASK [Facts]" in client.get(url + f"?mit={a.pk}&alle=1").content.decode()
+    assert "TASK [Facts]" in client.get(url + f"?other={a.pk}&all=1").content.decode()
     assert client.get(reverse("runs:compare", args=["web", a.pk])).status_code == 200
     assert url in client.get(reverse("runs:detail", args=["web", b.pk])).content.decode()
 
@@ -71,9 +71,9 @@ def test_default_is_last_success_before(client, pair, tpl):  # noqa: F811
 def test_rights_and_foreign_jobs(client, pair, tpl, make_user):  # noqa: F811
     other = Project.objects.create(name="B", slug="b")
     foreign = Run.objects.create(project=other, template_name="X", mode="run", status="success")
-    Membership.objects.create(project=tpl.project, user=make_user("gast"), role=Role.GUEST)
-    client.login(username="gast", password=PW)
+    Membership.objects.create(project=tpl.project, user=make_user("visitor"), role=Role.GUEST)
+    client.login(username="visitor", password=PW)
     url = reverse("runs:compare", args=["web", pair[1].pk])
-    assert "version=1" not in client.get(url).content.decode()  # Startwerte nur für Bearbeiter
-    assert client.get(url + f"?mit={foreign.pk}").status_code == 404
-    assert client.get(url + "?mit=x").status_code == 404
+    assert "version=1" not in client.get(url).content.decode()  # Start values for editors only
+    assert client.get(url + f"?other={foreign.pk}").status_code == 404
+    assert client.get(url + "?other=x").status_code == 404

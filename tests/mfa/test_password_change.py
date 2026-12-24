@@ -1,4 +1,4 @@
-"""Eigenes Passwort ändern"""
+"""Change your own password"""
 
 import pytest
 from django.test import Client
@@ -10,7 +10,7 @@ from audit.models import AuditEvent
 from .conftest import PW
 
 pytestmark = pytest.mark.django_db
-NEW = "Noch-ein-gutes-Passwort-77"
+NEW = "Yet-another-Password-77"
 
 
 def send(client, current=PW, one=NEW, two=NEW):
@@ -32,7 +32,7 @@ def test_change_keeps_this_session_and_ends_others(client, ana):
 
 @pytest.mark.parametrize(
     ("current", "one", "two"),
-    [("falsch", NEW, NEW), (PW, NEW, NEW + "x"), (PW, "kurz", "kurz"), (PW, PW, PW), ("", NEW, NEW)],
+    [("wrong", NEW, NEW), (PW, NEW, NEW + "x"), (PW, "short", "short"), (PW, PW, PW), ("", NEW, NEW)],
 )
 def test_rejected(client, ana, current, one, two):
     client.force_login(ana)
@@ -45,8 +45,8 @@ def test_rejected(client, ana, current, one, two):
 def test_locked_after_too_many_attempts(client, ana):
     client.force_login(ana)
     for _n in range(throttle.MAX_PER_USER):
-        send(client, "falsch")
-    assert send(client).status_code == 400  # richtig, aber gesperrt
+        send(client, "wrong")
+    assert send(client).status_code == 400  # right, but locked out
     ana.refresh_from_db()
     assert ana.check_password(PW)
 

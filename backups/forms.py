@@ -11,7 +11,7 @@ from backups.models import BackupTarget, kind_text
 
 K = BackupTarget.Kind
 S3 = (K.AWS, K.R2, K.S3)
-# Welche Felder zu welcher Art gehören, mit Pflichtfeldern. tachyon.js zeigt nur die passenden (data-kinds)
+# Which fields belong to which kind, with required fields. tachyon.js shows only the matching ones (data-kinds)
 FIELDS = {
     "endpoint": (K.R2, K.S3),
     "region": (K.AWS, K.S3),
@@ -25,7 +25,7 @@ FIELDS = {
     "host_key": (K.SFTP,),
     "ca_pem": (K.S3,),
 }
-# Name, Hilfe und Beispiel, wenn sie von der Art abhängen. tachyon.js setzt sie beim Wechsel (data-label-smb usw.)
+# Name, help and example if they depend on the kind. tachyon.js sets them on change (data-label-smb etc.)
 SECRET_KEY = ("Secret Access Key", "", "")
 PER_KIND = {
     "name": {k: ("", "", kind_text(k)[0]) for k in K},
@@ -34,44 +34,44 @@ PER_KIND = {
         K.R2: SECRET_KEY,
         K.S3: SECRET_KEY,
         K.AZURE: (
-            _("SAS-URL des Containers"),
+            _("SAS URL of the container"),
             _(
-                "Im Azure-Portal beim Container unter «Generate SAS» erstellen, mit den Rechten Lesen, "
-                "Erstellen, Schreiben, Löschen und Auflisten"
+                "Create it in the Azure portal at the container under “Generate SAS”, with the permissions Read, "
+"Create, Write, Delete and List"
             ),
-            "https://konto.blob.core.windows.net/backups?sv=…",
+            "https://account.blob.core.windows.net/backups?sv=…",
         ),
-        K.SFTP: (_("Passwort"), "", ""),
-        K.SMB: (_("Passwort"), _("Das Passwort des Windows- oder NAS-Benutzers"), ""),
+        K.SFTP: (_("Password"), "", ""),
+        K.SMB: (_("Password"), _("The password of the Windows or NAS user"), ""),
     },
-    "login": {K.SFTP: ("", "", "backup"), K.SMB: ("", _("Windows-Domäne: DOMÄNE\\benutzer"), "")},
+    "login": {K.SFTP: ("", "", "backup"), K.SMB: ("", _("Windows domain: DOMAIN\\user"), "")},
     "host": {K.SFTP: ("", "", "backup.example.com"), K.SMB: ("", "", "nas.example.com")},
-    "region": {K.AWS: ("", "", "eu-central-2"), K.S3: ("", _("Nur wenn der Anbieter eine verlangt"), "")},
+    "region": {K.AWS: ("", "", "eu-central-2"), K.S3: ("", _("Only if the provider requires one"), "")},
     "endpoint": {
-        K.R2: ("", "", "https://KONTO-ID.r2.cloudflarestorage.com"),
+        K.R2: ("", "", "https://ACCOUNT-ID.r2.cloudflarestorage.com"),
         K.S3: ("", "", "https://s3.example.com:9000"),
     },
     "port": {K.SFTP: ("", "", "22"), K.SMB: ("", "", "445")},
 }  # fmt: skip
-# Nur bei Bedarf: steht zugeklappt unter «Weitere Optionen»
+# Only when needed: collapsed under "More options"
 MORE = ("name", "port", "folder", "keep", "keep_months", "host_key", "ca_pem")
 REQUIRED = ("endpoint", "bucket", "access_key", "host", "share", "login")
-# Ändert sich eines davon, muss das Geheimnis neu eingegeben werden: sonst ginge es an einen anderen Server
+# If one of these changes, the secret must be entered again: otherwise it would go to another server
 BOUND = ("kind", "endpoint", "host", "port", "login", "access_key")
-# Neuer Ort: dort fehlt das neuste Backup noch, der nächste Lauf kopiert es
+# New location: it does not have the latest backup yet, the next run copies it
 PLACE = ("kind", "endpoint", "host", "bucket", "share", "folder")
 
 
 class BackupTargetForm(forms.ModelForm):
     secret = forms.CharField(
-        label=_("Passwort"),
+        label=_("Password"),
         required=False,
         strip=False,
         max_length=8000,
         widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
     )
     private_key = forms.CharField(
-        label=_("Oder privater SSH-Schlüssel"),
+        label=_("Or private SSH key"),
         required=False,
         widget=forms.Textarea(
             attrs={"rows": 3, "autocomplete": "off", "spellcheck": "false", "placeholder": "-----BEGIN"}
@@ -85,12 +85,12 @@ class BackupTargetForm(forms.ModelForm):
             "private_key", "folder", "keep", "keep_months", "host_key", "ca_pem", "enabled",
         ]  # fmt: skip
         help_texts = {
-            "name": _("Nur nötig bei mehreren Zielen derselben Art. Leer: Name der Art"),
-            "folder": _("Eigener Ordner für diese Installation. Leer: oberste Ebene"),
-            "keep": _("So viele Backups bleiben höchstens am Ziel, ältere löscht Tachyon. 0: nie löschen"),
-            "keep_months": _("Dazu bleibt das letzte Backup jedes Monats, so viele Monate zurück. 0: keine"),
-            "host_key": _("Leer: wird beim Speichern vom Server geholt. Vergleiche danach den Fingerprint"),
-            "ca_pem": _("Nur nötig, wenn der Speicher ein Zertifikat einer internen CA hat"),
+            "name": _("Only needed with several targets of the same type. Empty: name of the type"),
+            "folder": _("A folder of its own for this installation. Empty: top level"),
+            "keep": _("At most this many backups stay at the target, Tachyon deletes older ones. 0: never delete"),
+            "keep_months": _("In addition, the last backup of each month stays, this many months back. 0: none"),
+            "host_key": _("Empty: read from the server when saving. Compare the fingerprint afterwards"),
+            "ca_pem": _("Only needed if the storage uses a certificate of an internal CA"),
         }
         widgets = {
             "kind": forms.RadioSelect,
@@ -126,8 +126,8 @@ class BackupTargetForm(forms.ModelForm):
             field.widget.attrs["placeholder"] = example
         if self.instance.pk and self.instance.has_secret:
             for kind in K:
-                self.fields["secret"].widget.attrs[f"data-example-{kind}"] = _("gespeichert, leer lassen = unverändert")
-            self.fields["secret"].widget.attrs["placeholder"] = _("gespeichert, leer lassen = unverändert")
+                self.fields["secret"].widget.attrs[f"data-example-{kind}"] = _("saved, leave empty to keep")
+            self.fields["secret"].widget.attrs["placeholder"] = _("saved, leave empty to keep")
 
     def main(self) -> list:
         return [f for f in self if f.name not in (*MORE, "kind", "enabled")]
@@ -139,7 +139,7 @@ class BackupTargetForm(forms.ModelForm):
         return any(name in self.errors for name in MORE)
 
     def kinds(self) -> list[dict]:
-        """Karten zur Auswahl der Art"""
+        """Cards to choose the kind"""
         chosen = self["kind"].value()
         return [
             {"value": k.value, "name": kind_text(k)[0], "text": kind_text(k)[1], "checked": k.value == chosen}
@@ -152,7 +152,7 @@ class BackupTargetForm(forms.ModelForm):
     def clean_folder(self):
         folder = self.cleaned_data["folder"].strip().replace("\\", "/")
         if ".." in folder.split("/"):
-            raise ValidationError(_("Ungültiger Ordner"))
+            raise ValidationError(_("Invalid folder"))
         return folder
 
     def clean_endpoint(self):
@@ -162,19 +162,19 @@ class BackupTargetForm(forms.ModelForm):
         parts = urlsplit(url)
         local = settings.TACHYON_ENV != "prod" and parts.hostname in ("localhost", "127.0.0.1")
         if parts.scheme != "https" and not local:
-            raise ValidationError(_("Die Adresse muss mit https:// beginnen"))
-        # Cloudflare zeigt beim Bucket die Adresse mit dem Bucket dahinter: das ist auch gemeint
+            raise ValidationError(_("The address must start with https://"))
+        # Cloudflare shows the address of a bucket with the bucket at the end: that is accepted too
         if parts.path.strip("/") and parts.path.strip("/") == self.data.get("bucket", "").strip():
             url = f"{parts.scheme}://{parts.netloc}"
             parts = urlsplit(url)
         if not parts.hostname or parts.username or parts.password or parts.query or parts.path:
-            raise ValidationError(_("Nur Server und Port, z. B. https://s3.example.com:9000"))
+            raise ValidationError(_("Only server and port, e.g. https://s3.example.com:9000"))
         return url
 
     def clean_host(self):
         host = self.cleaned_data["host"].strip()
         if host and any(c in host for c in "/\\@ "):
-            raise ValidationError(_("Nur Name oder IP-Adresse des Servers"))
+            raise ValidationError(_("Only the name or IP address of the server"))
         return host
 
     def clean_host_key(self):
@@ -182,11 +182,11 @@ class BackupTargetForm(forms.ModelForm):
         if not lines:
             return ""
         parts = lines[0].split()
-        # Auch eine ganze Zeile aus known_hosts ist erlaubt, dann steht der Name vorne
+        # A whole line from known_hosts is allowed too, then the name comes first
         start = next((i for i, p in enumerate(parts) if p.startswith(("ssh-", "ecdsa-"))), None)
         key = " ".join(parts[start : start + 2]) if start is not None else ""
         if not remote.fingerprint(key):
-            raise ValidationError(_("Kein gültiger SSH-Host-Key"))
+            raise ValidationError(_("Not a valid SSH host key"))
         return key
 
     def clean(self):
@@ -197,18 +197,18 @@ class BackupTargetForm(forms.ModelForm):
                 data[name] = None if name == "port" else ""
                 self._errors.pop(name, None)
             elif name in REQUIRED and not data.get(name) and name not in self.errors:
-                self.add_error(name, _("Pflichtfeld"))
+                self.add_error(name, _("Required field"))
         if kind and not data.get("name") and "name" not in self.errors:
             data["name"] = self.free_name(str(kind_text(kind)[0]))
         if kind == K.AWS and not data.get("region"):
-            self.add_error("region", _("Pflichtfeld"))
+            self.add_error("region", _("Required field"))
         if data.get("private_key", "").strip():
             data["secret"] = data["private_key"].strip() + "\n"
         secret = data.get("secret", "")
         where = "private_key" if data.get("private_key") else "secret"
         moved = self.stored is not None and any((self.stored[f] or "") != (data.get(f) or "") for f in BOUND)
         if not secret.strip() and (moved or not self.instance.has_secret):
-            self.add_error("secret", _("Pflichtfeld"))
+            self.add_error("secret", _("Required field"))
         if kind == K.AZURE and secret.strip():
             try:
                 remote.validate_sas(secret.strip())
@@ -228,7 +228,7 @@ class BackupTargetForm(forms.ModelForm):
         return data
 
     def free_name(self, base: str) -> str:
-        """«Cloudflare R2», beim zweiten «Cloudflare R2 2»"""
+        """ "Cloudflare R2", the second one "Cloudflare R2 2" """
         taken = set(BackupTarget.objects.exclude(pk=self.instance.pk).values_list("name", flat=True))
         return next(n for n in (base, *(f"{base} {i}" for i in range(2, len(taken) + 3))) if n not in taken)
 
@@ -236,7 +236,7 @@ class BackupTargetForm(forms.ModelForm):
         obj = super().save(commit=False)
         secret = self.cleaned_data.get("secret", "")
         if secret.strip():
-            # Passwörter dürfen mit Leerzeichen beginnen oder enden, nur der Zeilenumbruch des Textfelds fällt weg
+            # Passwords may start or end with spaces, only the line break of the text field is removed
             obj.set_secret(secret.strip("\r\n") if obj.kind in (K.SFTP, K.SMB) else secret.strip())
             if obj.kind == K.AZURE:
                 parts = urlsplit(secret.strip())

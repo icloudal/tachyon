@@ -1,4 +1,4 @@
-"""Backup auf der Kommandozeile einspielen, z. B. auf einem neuen Server ohne Benutzer"""
+"""Restore a backup on the command line, e.g. on a new server without users"""
 
 from pathlib import Path
 
@@ -28,7 +28,7 @@ class Command(BaseCommand):
         name = connection.settings_dict["NAME"]
         created = timezone.localtime(info.created_at)
         self.stdout.write(f"{info.name}, created {created:%Y-%m-%d %H:%M}, version {info.version}")
-        # Leere Datenbank (neuer Server): es gibt nichts zu sichern
+        # Empty database (new server): there is nothing to back up
         used = "accounts_user" in tables
         if not options["yes"]:
             self.stdout.write(f'This replaces everything in the database "{name}" ({len(tables)} tables)')

@@ -3,7 +3,7 @@ from django.db import models
 
 
 class Scan(models.Model):
-    """Ergebnis einer Prüfung der installierten Komponenten gegen OSV.dev und PyPI"""
+    """Result of a check of the installed components against OSV.dev and PyPI"""
 
     created_at = models.DateTimeField(auto_now_add=True)
     ok = models.BooleanField(default=False)
@@ -14,19 +14,19 @@ class Scan(models.Model):
         ordering = ["-created_at"]
 
     def __str__(self) -> str:
-        return f"Komponenten-Prüfung {self.created_at:%d.%m.%Y %H:%M}"
+        return f"Component check {self.created_at:%d.%m.%Y %H:%M}"
 
     @property
     def vuln_total(self) -> int:
         return sum((self.results or {}).get("counts", {}).values())
 
     def vuln_ids(self) -> set[str]:
-        """Paket und Kennung jeder Schwachstelle, z. B. «demo:GHSA-aaaa»"""
+        """Package and ID of each vulnerability, e.g. "demo:GHSA-aaaa" """
         return {f"{c['name']}:{v['id']}" for c in (self.results or {}).get("components", []) for v in c["vulns"]}
 
 
 class SeenVulns(models.Model):
-    """Welche Schwachstellen eine Person schon gesehen hat: der Hinweis erscheint nur noch bei neuen"""
+    """Which vulnerabilities a person has already seen: the hint only appears for new ones"""
 
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
     ids = models.JSONField(default=list)

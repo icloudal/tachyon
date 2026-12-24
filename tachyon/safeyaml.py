@@ -1,8 +1,7 @@
-"""YAML laden mit Grenzen: Grösse, Tiefe und Zahl der Knoten nach dem Auflösen von Aliasen
+"""Load YAML with limits: size, depth and number of nodes after resolving aliases
 
-yaml.safe_load erlaubt Anker und Aliase. Wenige hundert Byte («Billion Laughs») ergeben sonst Milliarden Knoten
-und blockieren den Server beim Prüfen oder Speichern. Anker bleiben erlaubt, nur die Gesamtgrösse ist begrenzt.
-"""
+yaml.safe_load allows anchors and aliases. A few hundred bytes ("billion laughs") would otherwise result in billions
+of nodes and block the server while checking or saving. Anchors stay allowed, only the total size is limited."""
 
 import yaml
 from django.utils.translation import gettext
@@ -13,16 +12,18 @@ MAX_DEPTH = 64
 
 
 def check_node(node, max_nodes: int = MAX_NODES, max_depth: int = MAX_DEPTH) -> None:
-    """Zählt Knoten so, wie sie nach dem Auflösen von Aliasen entstehen"""
+    """Counts nodes the way they result from resolving aliases"""
     count = 0
     stack = [(node, 1)]
     while stack:
         current, depth = stack.pop()
         count += 1
         if count > max_nodes:
-            raise yaml.YAMLError(gettext("YAML zu gross: mehr als %(n)s Werte (auch über Aliase)") % {"n": max_nodes})
+            raise yaml.YAMLError(
+                gettext("YAML too large: more than %(n)s values (including aliases)") % {"n": max_nodes}
+            )
         if depth > max_depth:
-            raise yaml.YAMLError(gettext("YAML zu tief verschachtelt: mehr als %(n)s Ebenen") % {"n": max_depth})
+            raise yaml.YAMLError(gettext("YAML nested too deeply: more than %(n)s levels") % {"n": max_depth})
         if isinstance(current, yaml.MappingNode):
             for key, value in current.value:
                 stack.append((key, depth + 1))
@@ -32,15 +33,15 @@ def check_node(node, max_nodes: int = MAX_NODES, max_depth: int = MAX_DEPTH) -> 
 
 
 def load_with(loader):
-    """Ein einzelnes Dokument mit einem vorhandenen Loader laden (z. B. mit eigener Duplikat-Erkennung)"""
+    """Load a single document with an existing loader (e.g. with own detection of duplicates)"""
     node = loader.get_single_node()
     if node is None:
         return None
     check_node(node)
     try:
         return loader.construct_document(node)
-    except (ValueError, OverflowError) as exc:  # z. B. ein Datum 2026-99-99
-        raise yaml.YAMLError(gettext("YAML enthält einen ungültigen Wert: %(e)s") % {"e": exc}) from exc
+    except (ValueError, OverflowError) as exc:  # e.g. a date 2026-99-99
+        raise yaml.YAMLError(gettext("YAML contains an invalid value: %(e)s") % {"e": exc}) from exc
 
 
 def safe_load(text, loader_class=yaml.SafeLoader):
@@ -49,7 +50,7 @@ def safe_load(text, loader_class=yaml.SafeLoader):
     if isinstance(text, bytes):
         text = text.decode("utf-8", "replace")
     if len(text) > MAX_BYTES:
-        raise yaml.YAMLError(gettext("YAML zu gross: höchstens 1 MB"))
+        raise yaml.YAMLError(gettext("YAML too large: at most 1 MB"))
     loader = loader_class(text)
     try:
         return load_with(loader)

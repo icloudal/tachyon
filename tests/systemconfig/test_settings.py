@@ -1,4 +1,4 @@
-"""Einstellungen in der Oberfläche: Vorrang des Servers, Verschlüsselung, Prüfung, Wirkung ohne Neustart"""
+"""Settings in the web interface: precedence of the server, encryption, check, effect without a restart"""
 
 import re
 import time
@@ -12,14 +12,14 @@ from audit.models import AuditEvent
 from systemconfig import runtime
 from systemconfig.models import ConfigValue
 
-PW = "Sehr-sicheres-Passwort-42"
-URL = "/verwaltung/einstellungen/"
+PW = "Very-secure-password-42"
+URL = "/admin/settings/"
 
 
 @pytest.fixture
 def admin(client, db):
-    u = get_user_model().objects.create_superuser(username="admin", password=PW, email="admin@firma.ch")
-    client.login(username="admin", password=PW)  # setzt auth_at über das Signal
+    u = get_user_model().objects.create_superuser(username="admin", password=PW, email="admin@example.com")
+    client.login(username="admin", password=PW)  # sets auth_at through the signal
     return u
 
 
@@ -37,44 +37,44 @@ def test_smtp_from_gui_takes_effect(client, admin):
     r = post(
         client,
         "smtp",
-        TACHYON_SMTP_HOST="smtp.firma.ch",
+        TACHYON_SMTP_HOST="smtp.example.com",
         TACHYON_SMTP_PORT="2525",
         TACHYON_SMTP_SECURITY="starttls",
-        TACHYON_SMTP_PASSWORD="geheim-123",
-        TACHYON_SMTP_FROM="tachyon@firma.ch",
+        TACHYON_SMTP_PASSWORD="secret-123",
+        TACHYON_SMTP_FROM="tachyon@example.com",
     )
     assert r.status_code == 302
     smtp = runtime.get().smtp
     assert (smtp["host"], smtp["port"], smtp["password"], smtp["use_tls"], smtp["from"]) == (
-        "smtp.firma.ch",
+        "smtp.example.com",
         2525,
-        "geheim-123",
+        "secret-123",
         True,
-        "tachyon@firma.ch",
+        "tachyon@example.com",
     )
     row = ConfigValue.objects.get(key="TACHYON_SMTP_PASSWORD")
-    assert row.value == "" and b"geheim-123" not in bytes(row.ciphertext)
+    assert row.value == "" and b"secret-123" not in bytes(row.ciphertext)
     ev = AuditEvent.objects.get(action="settings.update")
-    assert ev.data["changed"]["TACHYON_SMTP_PASSWORD"] == "***" and "geheim-123" not in str(ev.data)
+    assert ev.data["changed"]["TACHYON_SMTP_PASSWORD"] == "***" and "secret-123" not in str(ev.data)
     html = client.get(URL).content.decode()
-    assert "geheim-123" not in html
+    assert "secret-123" not in html
 
 
 def test_secret_kept_when_empty_and_removable(client, admin):
-    post(client, "smtp", TACHYON_SMTP_HOST="smtp.firma.ch", TACHYON_SMTP_PASSWORD="pw-1")
-    post(client, "smtp", TACHYON_SMTP_HOST="smtp2.firma.ch", TACHYON_SMTP_PASSWORD="")
-    assert runtime.get().smtp["password"] == "pw-1" and runtime.get().smtp["host"] == "smtp2.firma.ch"
-    post(client, "smtp", TACHYON_SMTP_HOST="smtp2.firma.ch", clear_TACHYON_SMTP_PASSWORD="on")
+    post(client, "smtp", TACHYON_SMTP_HOST="smtp.example.com", TACHYON_SMTP_PASSWORD="pw-1")
+    post(client, "smtp", TACHYON_SMTP_HOST="smtp2.example.com", TACHYON_SMTP_PASSWORD="")
+    assert runtime.get().smtp["password"] == "pw-1" and runtime.get().smtp["host"] == "smtp2.example.com"
+    post(client, "smtp", TACHYON_SMTP_HOST="smtp2.example.com", clear_TACHYON_SMTP_PASSWORD="on")
     assert runtime.get().smtp["password"] == ""
 
 
 def test_server_value_wins_and_is_locked(client, admin, monkeypatch):
     monkeypatch.setenv("TACHYON_SMTP_HOST", "mail.server.ch")
-    post(client, "smtp", TACHYON_SMTP_HOST="gui.firma.ch", TACHYON_SMTP_FROM="x@firma.ch")
+    post(client, "smtp", TACHYON_SMTP_HOST="gui.example.com", TACHYON_SMTP_FROM="x@example.com")
     assert runtime.get().smtp["host"] == "mail.server.ch"
     assert not ConfigValue.objects.filter(key="TACHYON_SMTP_HOST").exists()
     html = client.get(URL).content.decode()
-    assert 'name="TACHYON_SMTP_HOST"' in html and "disabled" in html and "vom Server gesetzt" in html
+    assert 'name="TACHYON_SMTP_HOST"' in html and "disabled" in html and "set on the server" in html
 
 
 def test_invalid_combination_is_rejected(client, admin):
@@ -116,17 +116,17 @@ def test_ldap_ca_pem_written_to_file(client, admin):
     r = post(
         client,
         "ldap",
-        TACHYON_LDAP_URL="ldaps://dc01.firma.local",
+        TACHYON_LDAP_URL="ldaps://dc01.example.local",
         TACHYON_LDAP_BIND_DN="CN=svc",
         TACHYON_LDAP_BIND_PASSWORD="pw",
-        TACHYON_LDAP_USER_BASE="DC=firma",
+        TACHYON_LDAP_USER_BASE="DC=example",
         TACHYON_LDAP_CA_PEM=pem,
     )
     assert r.status_code == 302
     cfg = runtime.get().ldap
     with open(cfg["ca_file"]) as fh:
         assert fh.read().startswith("-----BEGIN CERTIFICATE-----")
-    r = post(client, "ldap", TACHYON_LDAP_URL="ldaps://dc01.firma.local", TACHYON_LDAP_CA_PEM="kein zertifikat")
+    r = post(client, "ldap", TACHYON_LDAP_URL="ldaps://dc01.example.local", TACHYON_LDAP_CA_PEM="not a certificate")
     assert r.status_code == 200 and "PEM" in r.content.decode()
 
 
@@ -138,7 +138,12 @@ def test_jobs_and_allowlists(client, admin):
         TACHYON_RUN_CPU_LIMIT="500m",
         TACHYON_RUN_MEMORY_LIMIT="2Gi",
     )
-    post(client, "targets", TACHYON_GIT_ALLOWED_HOSTS="gitlab.firma.ch", TACHYON_NOTIFY_ALLOWED_HOSTS="logic.azure.com")
+    post(
+        client,
+        "targets",
+        TACHYON_GIT_ALLOWED_HOSTS="gitlab.example.com",
+        TACHYON_NOTIFY_ALLOWED_HOSTS="logic.azure.com",
+    )
     rt = runtime.get()
     assert rt.adhoc_modules == ["ping", "setup"] and rt.run_cpu_limit == "500m" and rt.run_memory_limit == "2Gi"
     from django.core.exceptions import ValidationError
@@ -153,20 +158,20 @@ def test_requires_recent_login(client, admin):
     s = client.session
     s["auth_at"] = time.time() - 3600
     s.save()
-    r = post(client, "smtp", TACHYON_SMTP_HOST="smtp.firma.ch")
+    r = post(client, "smtp", TACHYON_SMTP_HOST="smtp.example.com")
     assert r.status_code == 302 and not ConfigValue.objects.exists()
     html = client.get(URL).content.decode()
-    # kein grauer Knopf ohne Erklärung, und nichts eintippen lassen, was sich nicht speichern lässt
-    assert "Zum Ändern neu anmelden" in html and re.search(r'name="TACHYON_SMTP_HOST"[^>]* disabled', html)
+    # no gray button without an explanation, and do not let people type what cannot be saved
+    assert "Sign in again to change" in html and re.search(r'name="TACHYON_SMTP_HOST"[^>]* disabled', html)
 
 
 def test_smtp_test_mail(client, admin):
-    post(client, "smtp", TACHYON_SMTP_HOST="smtp.firma.ch", TACHYON_SMTP_FROM="tachyon@firma.ch")
+    post(client, "smtp", TACHYON_SMTP_HOST="smtp.example.com", TACHYON_SMTP_FROM="tachyon@example.com")
     client.post(reverse("systemconfig:smtp_test"))
     assert (
         len(mail.outbox) == 1
-        and mail.outbox[0].to == ["admin@firma.ch"]
-        and mail.outbox[0].from_email == "tachyon@firma.ch"
+        and mail.outbox[0].to == ["admin@example.com"]
+        and mail.outbox[0].from_email == "tachyon@example.com"
     )
 
 

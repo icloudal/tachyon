@@ -1,4 +1,4 @@
-"""Verlorene Jobs: Worker abgestürzt oder Warteschlange geleert"""
+"""Lost jobs: worker crashed or queue emptied"""
 
 from datetime import timedelta
 
@@ -24,12 +24,12 @@ def test_running_without_heartbeat_ends_as_error_and_unblocks(tpl):  # noqa: F81
     dead, alive, old = make_run(tpl), make_run(tpl), make_run(tpl)
     age(dead, started_at=4000, heartbeat_at=600)
     age(alive, started_at=4000, heartbeat_at=20)
-    age(old, started_at=4000)  # vor dem Update gestartet: noch kein Lebenszeichen
+    age(old, started_at=4000)  # started before the update: no heartbeat yet
     assert tasks.reap()["lost"] == 2
     for run, status in ((dead, Run.Status.ERROR), (alive, Run.Status.RUNNING), (old, Run.Status.ERROR)):
         run.refresh_from_db()
         assert run.status == status
-    assert "Worker" in dead.error and dead.finished_at
+    assert "worker" in dead.error and dead.finished_at
     assert tasks.reap()["lost"] == 0
 
 
@@ -89,7 +89,7 @@ def test_stop_works_when_the_worker_is_gone(project):
         project=project, template_name="T", mode="run", status="running", started_at=timezone.now()
     )
     Run.objects.filter(pk=run.pk).update(heartbeat_at=timezone.now(), cancel_requested=True)
-    assert tasks.stop_without_worker(run.pk) is False  # der Worker lebt und beendet den Job selbst
+    assert tasks.stop_without_worker(run.pk) is False  # the worker is alive and ends the job itself
     Run.objects.filter(pk=run.pk).update(heartbeat_at=timezone.now() - timedelta(seconds=60))
     tasks.reap()
     run.refresh_from_db()

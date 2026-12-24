@@ -29,38 +29,38 @@ class Migration(migrations.Migration):
                         verbose_name="ID",
                     ),
                 ),
-                ("title", models.CharField(max_length=150, verbose_name="Titel")),
+                ("title", models.CharField(max_length=150, verbose_name="Title")),
                 (
                     "text",
                     models.TextField(
-                        blank=True, max_length=5000, verbose_name="Beschreibung"
+                        blank=True, max_length=5000, verbose_name="Description"
                     ),
                 ),
                 (
                     "column",
                     models.CharField(
                         choices=[
-                            ("ideas", "Ideen"),
-                            ("todo", "Geplant"),
-                            ("doing", "In Arbeit"),
-                            ("done", "Erledigt"),
+                            ("ideas", "Ideas"),
+                            ("todo", "To do"),
+                            ("doing", "In progress"),
+                            ("done", "Done"),
                         ],
                         default="ideas",
                         max_length=8,
-                        verbose_name="Spalte",
+                        verbose_name="Column",
                     ),
                 ),
                 (
                     "priority",
                     models.PositiveSmallIntegerField(
-                        choices=[(1, "Hoch"), (2, "Normal"), (3, "Tief")],
+                        choices=[(1, "High"), (2, "Normal"), (3, "Low")],
                         default=2,
-                        verbose_name="Priorität",
+                        verbose_name="Priority",
                     ),
                 ),
                 (
                     "due",
-                    models.DateField(blank=True, null=True, verbose_name="Fällig am"),
+                    models.DateField(blank=True, null=True, verbose_name="Due on"),
                 ),
                 ("position", models.PositiveIntegerField(default=0)),
                 ("created_at", models.DateTimeField(auto_now_add=True)),
@@ -73,7 +73,7 @@ class Migration(migrations.Migration):
                         on_delete=django.db.models.deletion.SET_NULL,
                         related_name="+",
                         to=settings.AUTH_USER_MODEL,
-                        verbose_name="Zuständig",
+                        verbose_name="Assigned to",
                     ),
                 ),
                 (
@@ -111,7 +111,7 @@ class Migration(migrations.Migration):
                         on_delete=django.db.models.deletion.SET_NULL,
                         related_name="+",
                         to="playbooks.template",
-                        verbose_name="Job-Template",
+                        verbose_name="Job template",
                     ),
                 ),
             ],

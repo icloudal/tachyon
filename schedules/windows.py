@@ -1,8 +1,7 @@
-"""Sperrzeiten und Wartungsfenster: wann Apply auf einem Inventory erlaubt ist
+"""Blocked periods and maintenance windows: when Apply is allowed on an inventory
 
-Gilt für jeden Startweg (Oberfläche, API, Zeitplan, Workflow, Webhook, Callback, Ad-hoc) und noch einmal, wenn ein
-wartender Job wirklich startet. Der Check-Mode ändert nichts und ist immer erlaubt
-"""
+Applies to every way of starting (web interface, API, schedule, workflow, webhook, callback, ad hoc) and once more
+when a waiting job really starts. Check mode changes nothing and is always allowed"""
 
 from django.core.exceptions import ValidationError
 from django.utils import timezone
@@ -15,7 +14,7 @@ MAX_STEPS = 50
 
 
 def _inventory_ids(inventory) -> set[int]:
-    """Kombinierte Inventories: auch die Fenster ihrer Quellen gelten"""
+    """Combined inventories: the windows of their sources apply too"""
     if inventory is None:
         return set()
     return {inventory.pk, *inventory.sources.values_list("pk", flat=True)}
@@ -33,7 +32,7 @@ def applicable(project_id: int, inventory) -> list[Window]:
 
 
 def _state(windows: list[Window], now) -> tuple[Window | None, object]:
-    """(sperrendes Fenster, Ende der Sperre) oder (None, None), wenn Apply erlaubt ist"""
+    """(blocking window, end of the block) or (None, None) if Apply is allowed"""
     for w in windows:
         if w.kind == Window.Kind.BLOCK and (until := w.active_until(now)):
             return w, until
@@ -48,7 +47,7 @@ def _state(windows: list[Window], now) -> tuple[Window | None, object]:
 
 
 def blocked(project_id: int, inventory, mode: str, now=None) -> str:
-    """Grund, warum Apply jetzt nicht starten darf, sonst leer"""
+    """Reason why Apply must not start now, else empty"""
     if mode != "run":
         return ""
     now = now or timezone.now()
@@ -56,7 +55,7 @@ def blocked(project_id: int, inventory, mode: str, now=None) -> str:
     first, until = _state(windows, now)
     if first is None:
         return ""
-    # Fenster können direkt aneinander anschliessen: den ersten wirklich freien Zeitpunkt nennen
+    # Windows can follow each other directly: name the first time that is really free
     for _step in range(MAX_STEPS):
         if until is None:
             break
@@ -65,13 +64,13 @@ def blocked(project_id: int, inventory, mode: str, now=None) -> str:
             break
         until = later
     text = (
-        _("Apply ist gesperrt durch die Sperrzeit «%(name)s»")
+        _("Apply is blocked by the blocked period “%(name)s”")
         if first.kind == Window.Kind.BLOCK
-        else _("Apply ist nur im Wartungsfenster «%(name)s» erlaubt")
+        else _("Apply is only allowed in the maintenance window “%(name)s”")
     ) % {"name": first.name}
     if until is not None:
         when = date_format(timezone.localtime(until), "d.m.Y H:i")
-        text += ". " + _("Wieder möglich ab %(when)s") % {"when": when}
+        text += ". " + _("Possible again from %(when)s") % {"when": when}
     return text
 
 

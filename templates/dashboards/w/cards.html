@@ -1,10 +1,10 @@
-{% load ui board i18n %}{% if x.rows %}<div class="cards-sum"><b>{{ x.open }}</b><span>{% translate "offen" %}</span>{% if x.late %}<b class="is-late">{{ x.late }}</b><span>{% translate "überfällig" %}</span>{% endif %}</div>
+{% load ui board i18n %}{% if x.rows %}<div class="cards-sum"><b>{{ x.open }}</b><span>{% translate "open" %}</span>{% if x.late %}<b class="is-late">{{ x.late }}</b><span>{% translate "overdue" %}</span>{% endif %}</div>
 <table class="table dash-table" data-nosort>
-  <thead><tr><th>{% translate "Karte" %}</th><th>{% translate "Spalte" %}</th><th class="opt">{% translate "Zuständig" %}</th><th>{% translate "Fällig am" %}</th></tr></thead>
+  <thead><tr><th>{% translate "Card" %}</th><th>{% translate "Column" %}</th><th class="opt">{% translate "Assigned to" %}</th><th>{% translate "Due on" %}</th></tr></thead>
   <tbody>{% for r in x.rows %}{% with c=r.c %}<tr>
     <td><a href="{% if r.may_edit %}{% url 'board:edit' c.project.slug c.pk %}{% else %}{% url 'board:board' c.project.slug %}{% endif %}">{{ c.title }}</a></td>
     <td class="nowrap"><span class="card-col is-{{ c.column }}">{{ c.get_column_display }}</span></td>
     <td class="muted opt">{{ c.assignee|default:"–" }}</td>
-    <td class="nowrap{% if c.is_late %} is-late{% else %} muted{% endif %}"{% if c.is_late %} data-tip="{% translate "Überfällig" %}"{% endif %}>{{ c.due|date:"d.m.Y"|default:"–" }}</td>
+    <td class="nowrap{% if c.is_late %} is-late{% else %} muted{% endif %}"{% if c.is_late %} data-tip="{% translate "Overdue" %}"{% endif %}>{{ c.due|date:"d.m.Y"|default:"–" }}</td>
   </tr>{% endwith %}{% endfor %}</tbody>
-</table>{% if x.hidden %}<p class="table-note">{% blocktranslate count n=x.hidden %}und {{ n }} weitere{% plural %}und {{ n }} weitere{% endblocktranslate %}</p>{% endif %}{% else %}<p class="empty-ok">{% status_icon "success" _("Alles in Ordnung") %}{% translate "Keine offenen Karten" %}</p>{% endif %}
+</table>{% if x.hidden %}<p class="table-note">{% blocktranslate count n=x.hidden %}and {{ n }} more{% plural %}and {{ n }} more{% endblocktranslate %}</p>{% endif %}{% else %}<p class="empty-ok">{% status_icon "success" _("All good") %}{% translate "No open cards" %}</p>{% endif %}

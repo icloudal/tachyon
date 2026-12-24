@@ -1,4 +1,4 @@
-"""Nach jedem Speichern erscheint eine Rückmeldung, ohne dass jede Ansicht daran denken muss"""
+"""After every save feedback appears, without every view having to think of it"""
 
 import pytest
 from django.contrib.messages import get_messages
@@ -17,20 +17,20 @@ def said(response):
 
 def test_create_update_delete(client, project):  # noqa: F811
     assert client.login(username="owner", password=PW)
-    r = client.post(reverse("workflows:create", args=["web"]), {"name": "Patchday"})
-    assert said(r) == ["«Patchday» angelegt"]
+    r = client.post(reverse("workflows:create", args=["web"]), {"name": "Patch day"})
+    assert said(r) == ["“Patch day” created"]
     page = client.get(r["Location"]).content.decode()
-    assert 'class="toasts"' in page and "«Patchday» angelegt" in page
-    # Nur einmal, und eine Fehlermeldung im Formular ist kein Erfolg
+    assert 'class="toasts"' in page and "“Patch day” created" in page
+    # Only once, and an error message in the form is not a success
     assert 'class="toasts"' not in client.get(r["Location"]).content.decode()
     wf = Workflow.objects.get()
     assert not said(client.post(reverse("workflows:edit", args=["web", wf.pk]), {"name": ""}))
     r = client.post(reverse("workflows:delete", args=["web", wf.pk]))
-    assert "«Patchday» gelöscht" in said(r)
+    assert "“Patch day” deleted" in said(r)
 
 
 def test_texts():
-    assert text_for("team.grant", "Ops") == "Gespeichert" and text_for("schedule.update", "") == "Gespeichert"
+    assert text_for("team.grant", "Ops") == "Saved" and text_for("schedule.update", "") == "Saved"
     assert text_for("card.move", "x") == text_for("run.start", "x") == text_for("login.mfa", "x") == ""
 
 

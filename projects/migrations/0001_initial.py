@@ -30,12 +30,12 @@ class Migration(migrations.Migration):
                 (
                     "slug",
                     models.SlugField(
-                        max_length=60, unique=True, verbose_name="Kurzname"
+                        max_length=60, unique=True, verbose_name="Short name"
                     ),
                 ),
                 (
                     "description",
-                    models.TextField(blank=True, verbose_name="Beschreibung"),
+                    models.TextField(blank=True, verbose_name="Description"),
                 ),
                 ("created_at", models.DateTimeField(auto_now_add=True)),
                 (
@@ -70,11 +70,11 @@ class Migration(migrations.Migration):
                         choices=[
                             ("owner", "Owner"),
                             ("manager", "Manager"),
-                            ("runner", "Ausführer"),
-                            ("guest", "Gast"),
+                            ("runner", "Operator"),
+                            ("guest", "Guest"),
                         ],
                         max_length=20,
-                        verbose_name="Rolle",
+                        verbose_name="Role",
                     ),
                 ),
                 (

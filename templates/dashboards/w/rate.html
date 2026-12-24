@@ -1,12 +1,12 @@
 {% load ui i18n %}{% with d=x %}<div class="w-center">
     <div class="donut-wrap">
-      <svg class="donut" viewBox="0 0 128 128" role="img" aria-label="{% if d.rate is None %}{% translate "Keine abgeschlossenen Jobs" %}{% else %}{% blocktranslate with rate=d.rate %}Erfolgsquote {{ rate }} Prozent{% endblocktranslate %}{% endif %}">
+      <svg class="donut" viewBox="0 0 128 128" role="img" aria-label="{% if d.rate is None %}{% translate "No finished jobs" %}{% else %}{% blocktranslate with rate=d.rate %}Success rate {{ rate }} percent{% endblocktranslate %}{% endif %}">
         <circle class="donut-track" cx="64" cy="64" r="52"/>
         {% for a in d.donut %}<circle class="donut-arc arc-{{ a.cls }}" data-g="{{ a.cls }}" data-tip="{{ a.tip }}" cx="64" cy="64" r="52" stroke-dasharray="{{ a.dash }}" stroke-dashoffset="{{ a.offset }}" transform="rotate(-90 64 64)"/>{% endfor %}
       </svg>
       <div class="donut-center">
-        {% if d.rate is None %}<b class="donut-rate">–</b><span>{% translate "Noch keine abgeschlossenen Jobs" %}</span>
-        {% else %}<b class="donut-rate">{{ d.rate }} %</b><span>{% translate "Erfolgsquote" %}<br>{% blocktranslate with ok=d.counts.success total=d.scored %}{{ ok }} von {{ total }} Jobs{% endblocktranslate %}</span>{% endif %}
+        {% if d.rate is None %}<b class="donut-rate">–</b><span>{% translate "No finished jobs yet" %}</span>
+        {% else %}<b class="donut-rate">{{ d.rate }} %</b><span>{% translate "Success rate" %}<br>{% blocktranslate with ok=d.counts.success total=d.scored %}{{ ok }} of {{ total }} jobs{% endblocktranslate %}</span>{% endif %}
       </div>
     </div>
 </div>{% endwith %}

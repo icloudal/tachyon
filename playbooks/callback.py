@@ -1,5 +1,5 @@
-"""Provisioning-Callback: ein neuer Host ruft POST /callback/<uid> mit dem Schlüssel auf und bekommt einen Job,
-beschränkt auf sich selbst. Der Host wird über seine IP-Adresse im (statischen) Inventory des Templates gefunden"""
+"""Provisioning callback: a new host calls POST /callback/<uid> with the key and gets a job limited to itself. The host
+is found by its IP address in the (static) inventory of the template"""
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -17,9 +17,9 @@ MAX_BODY = 4096
 
 
 def hosts_for_ip(inventory, ip: str) -> list[str]:
-    """Hosts, deren Name oder ansible_host genau diese IP ist"""
+    """Hosts whose name or ansible_host is exactly this IP"""
     if inventory.kind != "static":
-        raise ValueError("nur statische Inventories")
+        raise ValueError("only static inventories")
     tree = parse_saved(inventory.content, inventory.fmt)
     return sorted(h for h, (address, _port) in tree.targets.items() if ip and (h == ip or address == ip))
 
@@ -50,7 +50,7 @@ def callback(request, uid):
     limit = ",".join(hosts)
     try:
         with transaction.atomic():
-            # Sperre auf dem Template: parallele Callbacks desselben Hosts starten nur einen Lauf
+            # Lock on the template: parallel callbacks of the same host start only one run
             Template.objects.select_for_update().filter(pk=t.pk).first()
             active = Run.objects.filter(
                 template=t, limit=limit, status__in=[Run.Status.QUEUED, Run.Status.RUNNING]

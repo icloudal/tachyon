@@ -1,4 +1,4 @@
-"""Aufbewahrung von Jobs und Output"""
+"""Retention of jobs and output"""
 
 from datetime import timedelta
 
@@ -40,10 +40,10 @@ def test_output_only(tpl, settings, client):  # noqa: F811
     old.refresh_from_db()
     assert old.output_deleted and old.line_count == 0 and old.timeline == [] and old.status == "success"
     assert AuditEvent.objects.get(action="run.cleanup").data == {"outputs": 1, "jobs": 0}
-    assert cleanup() == {"outputs": 0, "jobs": 0}  # nicht noch einmal gezählt
+    assert cleanup() == {"outputs": 0, "jobs": 0}  # not counted again
     client.login(username="owner", password=PW)
     html = client.get(reverse("runs:detail", args=["web", old.pk])).content.decode()
-    assert "Aufbewahrungsfrist" in html and "data-live" not in html
+    assert "retention period" in html and "data-live" not in html
 
 
 def test_jobs_keep_latest_per_template_and_mode(tpl, settings):  # noqa: F811

@@ -1,4 +1,4 @@
-"""Job-Templates mit «Rolle ausführen» und Schutz vor Task-Dateien als Playbook"""
+"""Job templates with "Run role" and protection against task files as a playbook"""
 
 import subprocess
 
@@ -33,7 +33,7 @@ def test_role_task_file_as_playbook_rejected_with_hint(client, setup, path):
     r = post(client, data(repo, inv, playbook=path))
     assert r.status_code == 200
     html = r.content.decode()
-    assert "kein Playbook" in html and "Rolle ausführen" in html
+    assert "not a playbook" in html and "Run a role" in html
     assert not Template.objects.exists()
 
 
@@ -47,11 +47,11 @@ def test_create_role_template(client, setup):
     assert r.status_code == 302, r.content.decode()
     t = Template.objects.get()
     assert (t.kind, t.role_path, t.role_tasks, t.playbook) == ("role", "roles/firewall", "audit", "")
-    assert t.target_label == "Rolle firewall: audit"
+    assert t.target_label == "Role firewall: audit"
     spec = build_spec(Run.objects.create(project=t.project, template=t, template_name=t.name, mode="check"))
     assert spec["role"] == {"path": "roles/firewall", "tasks": "audit"}
     assert "playbook" not in spec
-    assert "Rolle firewall: audit" in client.get(reverse("playbooks:list", args=["web"])).content.decode()
+    assert "Role firewall: audit" in client.get(reverse("playbooks:list", args=["web"])).content.decode()
 
 
 def test_role_tasks_default_main(client, setup):
@@ -126,9 +126,9 @@ def test_roles_endpoint(client, setup, project, tmp_path, settings, make_user):
     html = client.get(url, {"repository": repo.pk}).content.decode()
     assert '<option value="roles/firewall">' in html
     assert '<option value="audit">' in html and '<option value="sub/extra">' in html
-    assert "3 Rollen" in html
-    assert '<option value="site.yml">' in html  # Playbooks als Auswahl
-    # Fremdes Repository: nichts verraten; ohne Repository: leere Antwort
+    assert "3 roles" in html
+    assert '<option value="site.yml">' in html  # Playbooks as a choice
+    # Foreign repository: reveal nothing; without a repository: empty answer
     assert client.get(url, {"repository": 99999}).status_code == 404
     assert client.get(url).status_code == 200
     viewer = make_user("viewer")
@@ -142,18 +142,18 @@ def test_roles_endpoint_git_error_shown(client, setup, project, monkeypatch):
     from repos.git import GitError
 
     def boom(repo, refresh):
-        raise GitError("Zugriff verweigert")
+        raise GitError("access denied")
 
     monkeypatch.setattr("repos.views._snapshot", boom)
     u, repo, _ = setup
     client.login(username=u.username, password=PW)
     r = client.get(reverse("playbooks:roles", args=["web"]), {"repository": repo.pk})
     assert r.status_code == 200
-    assert "Repository konnte nicht gelesen werden: Zugriff verweigert" in r.content.decode()
+    assert "access denied" in r.content.decode()
 
 
 def test_options_tags_and_inventory_patterns(client, setup, project, tmp_path, settings):
-    """Tags aus Playbooks und Task-Dateien, Gruppen und Hosts des gewählten Inventories"""
+    """Tags from playbooks and task files, groups and hosts of the chosen inventory"""
     u, _, inv = setup
     settings.TACHYON_GIT_TEST_ALLOW_FILE = True
     files = {
@@ -176,10 +176,10 @@ def test_groups_know_their_hosts(setup):
     from repos.options import inventory_patterns
 
     inv = setup[2]
-    inv.content = "frei\n[web]\nw1\nw2\n[db]\nd1\n[prod:children]\nweb\ndb\n"
+    inv.content = "free\n[web]\nw1\nw2\n[db]\nd1\n[prod:children]\nweb\ndb\n"
     found = {p["value"]: p.get("hosts") for p in inventory_patterns(inv)}
     assert found["web"] == ["w1", "w2"] and sorted(found["prod"]) == ["d1", "w1", "w2"]
-    assert found["frei"] is None and found["d1"] is None
+    assert found["free"] is None and found["d1"] is None
 
 
 def test_options_inventory_of_other_project_ignored(client, setup, project, tmp_path, settings, make_user):
@@ -188,44 +188,44 @@ def test_options_inventory_of_other_project_ignored(client, setup, project, tmp_
 
     u, _, _ = setup
     settings.TACHYON_GIT_TEST_ALLOW_FILE = True
-    other = Project.objects.create(name="Andere", slug="andere")
-    foreign = Inventory.objects.create(project=other, name="x", kind="static", fmt="ini", content="[geheim]\ng1\n")
+    other = Project.objects.create(name="Other", slug="other")
+    foreign = Inventory.objects.create(project=other, name="x", kind="static", fmt="ini", content="[secret]\ng1\n")
     repo = Repository.objects.create(project=project, name="t", url=_git_repo(tmp_path, FILES).as_uri(), branch="main")
     client.login(username=u.username, password=PW)
     html = client.get(reverse("playbooks:roles", args=["web"]), {"repository": repo.pk, "inventory": foreign.pk})
-    assert "geheim" not in html.content.decode()
+    assert "secret" not in html.content.decode()
 
 
 def test_save_checks_files_against_read_repository(client, setup, project, tmp_path, settings):
-    """Nach dem Lesen des Repositorys: nicht vorhandene Task-Datei, Rolle oder Playbook werden beim Speichern
-    abgelehnt (Task-Datei einer anderen Rolle war vorher möglich)"""
+    """After reading the repository: a task file, role or playbook that does not exist is rejected when saving (a task
+    file of another role was possible before)"""
     u, _, inv = setup
     settings.TACHYON_GIT_TEST_ALLOW_FILE = True
     files = {**FILES, "roles/fail2ban/tasks/main.yml": "[]\n"}
     repo = Repository.objects.create(project=project, name="v", url=_git_repo(tmp_path, files).as_uri(), branch="main")
     client.login(username=u.username, password=PW)
     html = client.get(reverse("playbooks:roles", args=["web"]), {"repository": repo.pk}).content.decode()
-    assert 'data-role="roles/fail2ban"><option value="main">' in html  # Task-Dateien pro Rolle
+    assert 'data-role="roles/fail2ban"><option value="main">' in html  # Task files per role
     r = post(client, data(repo, inv, kind="role", playbook="", role_path="roles/fail2ban", role_tasks="audit"))
-    assert r.status_code == 200 and "nicht in dieser Rolle gefunden" in r.content.decode()
+    assert r.status_code == 200 and "not found in this role" in r.content.decode()
     r = post(client, data(repo, inv, kind="role", playbook="", role_path="roles/gibtsnicht", role_tasks=""))
-    assert "Rolle nicht im Repository gefunden" in r.content.decode()
-    r = post(client, data(repo, inv, playbook="fehlt.yml"))
-    assert "Playbook nicht im Repository gefunden" in r.content.decode()
+    assert "Role not found in the repository" in r.content.decode()
+    r = post(client, data(repo, inv, playbook="missing.yml"))
+    assert "Playbook not found in the repository" in r.content.decode()
     r = post(client, data(repo, inv, kind="role", playbook="", role_path="roles/firewall", role_tasks="audit"))
     assert r.status_code == 302
 
 
 def test_save_rereads_branch_and_skips_truncated_repository(client, setup, project, tmp_path, settings, monkeypatch):
-    """Gerade gepushtes Playbook wird gefunden; bei unvollständiger Dateiliste wird nicht abgelehnt"""
+    """A playbook that was just pushed is found; with an incomplete file list nothing is rejected"""
     u, _, inv = setup
     repo = Repository.objects.create(project=project, name="v", url="https://git.example.org/x.git", branch="main")
     old = {"commit": "a" * 40, "files": [("site.yml", 1)], "texts": {}, "truncated": False}
-    new = {**old, "files": [("site.yml", 1), ("neu.yml", 1)]}
+    new = {**old, "files": [("site.yml", 1), ("new.yml", 1)]}
     monkeypatch.setattr("repos.views.snapshot_cached", lambda r: old)
     monkeypatch.setattr("repos.views._snapshot", lambda r, refresh: new)
     client.login(username=u.username, password=PW)
-    assert post(client, data(repo, inv, playbook="neu.yml", name="A")).status_code == 302
-    assert "Playbook nicht im Repository gefunden" in post(client, data(repo, inv, playbook="x.yml")).content.decode()
+    assert post(client, data(repo, inv, playbook="new.yml", name="A")).status_code == 302
+    assert "Playbook not found in the repository" in post(client, data(repo, inv, playbook="x.yml")).content.decode()
     monkeypatch.setattr("repos.views._snapshot", lambda r, refresh: {**new, "truncated": True})
     assert post(client, data(repo, inv, playbook="x.yml", name="B")).status_code == 302

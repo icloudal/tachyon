@@ -11,7 +11,7 @@ class Migration(migrations.Migration):
     initial = True
 
     dependencies = [
-        ("projects", "0003_begriffe"),
+        ("projects", "0003_terms"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
@@ -36,19 +36,19 @@ class Migration(migrations.Migration):
                 (
                     "kind",
                     models.CharField(
-                        choices=[("email", "E-Mail"), ("teams", "Microsoft Teams")],
+                        choices=[("email", "E-mail"), ("teams", "Microsoft Teams")],
                         default="teams",
                         max_length=10,
-                        verbose_name="Art",
+                        verbose_name="Type",
                     ),
                 ),
                 (
                     "recipients",
                     models.TextField(
                         blank=True,
-                        help_text="E-Mail-Adressen, durch Komma oder Zeilenumbruch getrennt",
+                        help_text="E-mail addresses, separated by comma or line break",
                         max_length=2000,
-                        verbose_name="Empfänger",
+                        verbose_name="Recipients",
                     ),
                 ),
                 ("ciphertext", models.BinaryField(default=b"")),
@@ -56,17 +56,17 @@ class Migration(migrations.Migration):
                 (
                     "on_failure",
                     models.BooleanField(
-                        default=True, verbose_name="Fehlgeschlagene Jobs"
+                        default=True, verbose_name="Failed jobs"
                     ),
                 ),
                 (
                     "on_drift",
-                    models.BooleanField(default=True, verbose_name="Drift erkannt"),
+                    models.BooleanField(default=True, verbose_name="Drift detected"),
                 ),
                 (
                     "on_success",
                     models.BooleanField(
-                        default=False, verbose_name="Erfolgreiche Jobs"
+                        default=False, verbose_name="Successful jobs"
                     ),
                 ),
                 (
@@ -84,10 +84,10 @@ class Migration(migrations.Migration):
                         ],
                         default="de",
                         max_length=10,
-                        verbose_name="Sprache",
+                        verbose_name="Language",
                     ),
                 ),
-                ("enabled", models.BooleanField(default=True, verbose_name="Aktiv")),
+                ("enabled", models.BooleanField(default=True, verbose_name="Active")),
                 ("last_sent_at", models.DateTimeField(blank=True, null=True)),
                 ("last_error", models.CharField(blank=True, max_length=500)),
                 ("created_at", models.DateTimeField(auto_now_add=True)),

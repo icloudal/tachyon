@@ -1,4 +1,5 @@
-// Workflow: Schritte am Griff ziehen oder mit den Pfeiltasten verschieben. Ohne JavaScript dienen die Pfeilknöpfe
+// Workflow: drag steps by the handle or move them with the arrow keys. Without JavaScript the arrow buttons do the
+// job
 (function () {
   "use strict";
   var list = document.getElementById("wf-edit");
@@ -16,7 +17,7 @@
     });
   }
   function place(li, before) { list.insertBefore(li, before); number(); }
-  // Das Bild oben hat die gleiche Reihenfolge
+  // The picture at the top has the same order
   function redraw(from, to) {
     if (!flow || from === to) { return; }
     var node = flow.children[from], rest = Array.prototype.filter.call(flow.children, function (n) { return n !== node; });
@@ -51,7 +52,7 @@
         return false;
       });
       if (li.nextElementSibling !== at) { place(li, at); }
-      // Lange Liste: am Rand mitrollen
+      // Long list: scroll along at the edge
       var box = document.querySelector(".content"), h = window.innerHeight, dy = ev.clientY < 90 ? -10 : ev.clientY > h - 60 ? 10 : 0;
       if (dy) { box.scrollTop += dy; window.scrollBy(0, dy); }
     }
@@ -63,7 +64,7 @@
     }
     function esc(ev) { if (ev.key === "Escape") { ev.preventDefault(); end(ev); } }
     function still(ev) { ev.preventDefault(); }
-    // Am Fenster statt am Griff: beim Umsetzen der Zeile verliert der Griff sonst den Zeiger
+    // On the window instead of the handle: otherwise the handle loses the pointer when the row is moved
     window.addEventListener("pointermove", move); window.addEventListener("pointerup", end); window.addEventListener("pointercancel", end); document.addEventListener("touchmove", still, { passive: false }); window.addEventListener("keydown", esc);
   });
 

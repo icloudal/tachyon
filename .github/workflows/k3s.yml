@@ -50,7 +50,7 @@ jobs:
       - name: Login page through the ingress
         run: |
           for _ in $(seq 60); do
-            code=$(curl -sk -o /tmp/login.html -w '%{http_code}' --resolve tachyon.localhost:443:127.0.0.1 https://tachyon.localhost/anmelden || true)
+            code=$(curl -sk -o /tmp/login.html -w '%{http_code}' --resolve tachyon.localhost:443:127.0.0.1 https://tachyon.localhost/login || true)
             [ "$code" = 200 ] && break; sleep 3
           done
           [ "$code" = 200 ] && grep -q Tachyon /tmp/login.html

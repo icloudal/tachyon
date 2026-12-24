@@ -3,7 +3,7 @@ from django.apps import AppConfig
 
 class SystemConfigConfig(AppConfig):
     name = "systemconfig"
-    verbose_name = "Einstellungen"
+    verbose_name = "Settings"
 
     def ready(self):
         import time
@@ -13,7 +13,7 @@ class SystemConfigConfig(AppConfig):
         from accounts.fresh import AUTH_AT
 
         def remember_login(sender, request, user, **kwargs):
-            # Zeitpunkt der Anmeldung (nach dem zweiten Faktor): Einstellungen ändern nur kurz danach
+            # Time of the sign-in (after the second factor): settings can only be changed shortly after it
             if request is not None and hasattr(request, "session"):
                 request.session[AUTH_AT] = time.time()
 

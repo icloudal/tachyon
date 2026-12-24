@@ -14,7 +14,7 @@ from projects.forms import MemberForm, ProjectEditForm, ProjectForm
 from projects.models import Membership, ProjectImage, Role
 from projects.permissions import can, get_project_or_404, visible_projects
 
-LAST_OWNER = gettext_lazy("Das Projekt braucht mindestens einen Owner")
+LAST_OWNER = gettext_lazy("The project needs at least one owner")
 
 
 def _may_create(user) -> bool:
@@ -74,7 +74,7 @@ def project_edit(request, slug):
             request=request,
         )
         return redirect("projects:detail", slug=project.slug)
-    if form.errors:  # sonst stünden ungespeicherte Namen in Titel und Links
+    if form.errors:  # otherwise unsaved names would be in the title and links
         project.refresh_from_db()
     context = {"project": project, "form": form, "may_delete": can(request.user, project, "delete")}
     return render(request, "projects/edit.html", context)
@@ -83,33 +83,33 @@ def project_edit(request, slug):
 @login_required
 @require_POST
 def project_delete(request, slug):
-    """Mit allem, was dazugehört. Der Projektname muss eingetippt werden"""
+    """With everything that belongs to it. The project name must be typed in"""
     from runs.models import Run
 
     project = get_project_or_404(request.user, slug, "delete")
     error = ""
     if request.POST.get("confirm", "").strip() != project.name.strip():
-        error = _("Der Projektname stimmt nicht")
+        error = _("The project name does not match")
     elif project.runs.filter(status__in=[Run.Status.QUEUED, Run.Status.RUNNING]).exists():
-        error = _("Es laufen noch Jobs in diesem Projekt")
+        error = _("Jobs are still running in this project")
     if error:
         messages.error(request, error)
         return redirect("projects:edit", slug=slug)
     name = project.name
     with transaction.atomic():
         record("project.delete", actor=request.user, project=project, target=slug, data={"name": name}, request=request)
-        # Reihenfolge: zuerst, was auf anderes verweist. Repository, Inventory und Credential sind sonst geschützt
+        # Order: first what refers to something else. Repository, inventory and credential are protected otherwise
         for related in ("workflows", "templates", "inventories", "repositories", "credentials"):
             getattr(project, related).all().delete()
         project.delete()
-    messages.success(request, _("Projekt «%(name)s» gelöscht") % {"name": name})
+    messages.success(request, _("Project “%(name)s” deleted") % {"name": name})
     return redirect("projects:list")
 
 
 @login_required
 @require_GET
 def project_image(request, slug, key):
-    """Eigenes Bild, nur für Mitglieder. Die Adresse ändert sich mit dem Bild"""
+    """Own picture, for members only. The address changes with the picture"""
     project = get_project_or_404(request.user, slug, "view")
     image = get_object_or_404(ProjectImage, project=project)
     if key != project.icon:
@@ -136,6 +136,25 @@ def project_detail(request, slug):
     return overview.page(request, get_project_or_404(request.user, slug, "view"))
 
 
+@login_required
+@require_http_methods(["GET", "POST"])
+def home_edit(request, slug):
+    from projects import overview
+
+    return overview.edit(request, get_project_or_404(request.user, slug, "view"))
+
+
+@login_required
+@require_POST
+def home_reset(request, slug):
+    """Back to the built-in start page"""
+    from dashboards.models import ProjectHome
+
+    project = get_project_or_404(request.user, slug, "view")
+    ProjectHome.objects.filter(user=request.user, project=project).delete()
+    return redirect("projects:detail", slug=slug)
+
+
 def _owner_count(project) -> int:
     return project.memberships.filter(role=Role.OWNER).count()
 
@@ -143,7 +162,7 @@ def _owner_count(project) -> int:
 @login_required
 @require_http_methods(["GET", "POST"])
 def members(request, slug):
-    """Mitglieder und Rollen ansehen; ein POST setzt die Rolle einer Person"""
+    """View members and roles; a POST sets the role of a person"""
     if request.method == "GET":
         project = get_project_or_404(request.user, slug, "view")
         return render(request, "projects/members.html", _detail_context(request, project))
@@ -187,14 +206,14 @@ def member_remove(request, slug, username):
 @login_required
 @require_http_methods(["GET", "POST"])
 def copy_items(request, slug):
-    """Einträge in ein anderes Projekt: wählen (GET), Vorschau (GET mit ziel), kopieren (POST)"""
+    """Entries to another project: choose (GET), preview (GET with target), copy (POST)"""
     from projects import copying
 
     project = get_project_or_404(request.user, slug, "edit")
     data = request.POST if request.method == "POST" else request.GET
     targets = copying.targets(request.user, project)
-    target = next((t for t in targets if t.slug == data.get("ziel")), None)
-    art = data.get("art") if data.get("art") in copying.TYPES else "template"
+    target = next((t for t in targets if t.slug == data.get("target")), None)
+    art = data.get("kind") if data.get("kind") in copying.TYPES else "template"
     picked = set(data.getlist("pick"))
     groups, picks = [], []
     for key, kind in copying.TYPES.items():
@@ -204,17 +223,17 @@ def copy_items(request, slug):
         groups.append(
             {"key": key, "kind": kind, "entries": entries, "open": key == art or any(e["picked"] for e in entries)}
         )
-    context = {"project": project, "targets": targets, "target": target, "groups": groups, "art": art}
-    if target is None or not picks or "zurueck" in data:
+    context = {"project": project, "targets": targets, "target": target, "groups": groups, "kind": art}
+    if target is None or not picks or "back" in data:
         context["nothing"] = target is not None and not picks
         return render(request, "projects/copy.html", context)
     modes = {k[5:]: v for k, v in data.items() if k.startswith("mode-") and v in (copying.USE, copying.COPY)}
     plan = copying.Plan(request.user, project, target, picks, modes)
     if request.method == "POST":
-        if "zeigen" in data:
-            pass  # nur die Vorschau nachführen
+        if "show" in data:
+            pass  # only update the preview
         elif data.get("seen") != plan.signature():
-            messages.info(request, _("Die Auswahl hat sich geändert, bitte noch einmal prüfen"))
+            messages.info(request, _("The selection has changed, please check again"))
         elif plan.new:
             try:
                 done = copying.run(plan, request.user)
@@ -236,6 +255,6 @@ def _copied(request, project, target, done, url):
             data={**data, "items": names[:200]},
             request=request,
         )
-    text = ngettext("%(n)s Eintrag nach «%(name)s» kopiert", "%(n)s Einträge nach «%(name)s» kopiert", len(done))
+    text = ngettext("%(n)s entry copied to “%(name)s”", "%(n)s entries copied to “%(name)s”", len(done))
     messages.success(request, text % {"n": len(done), "name": target.name})
     return redirect(url, slug=target.slug)

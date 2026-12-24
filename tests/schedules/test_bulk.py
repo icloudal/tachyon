@@ -1,4 +1,4 @@
-"""Mehrere Zeitpläne pausieren und einschalten"""
+"""Pause several schedules and switch them on"""
 
 from datetime import timedelta
 
@@ -35,9 +35,9 @@ def test_pause_and_resume(client, project, make_user):
     Schedule.objects.filter(pk=a.pk).update(next_run_at=timezone.now() - timedelta(days=3))
     client.post(url, {"action": "on", "ids": [a.pk, b.pk]})
     a.refresh_from_db()
-    assert a.enabled and a.next_run_at > timezone.now()  # verpasste Termine nicht nachholen
+    assert a.enabled and a.next_run_at > timezone.now()  # do not make up for missed dates
     assert AuditEvent.objects.filter(action="schedule.update").count() == 2
     assert client.post(url, {"action": "delete", "ids": [a.pk]}).status_code == 400
-    Membership.objects.create(project=project, user=make_user("lauf"), role=Role.RUNNER)
-    client.login(username="lauf", password=PW)
+    Membership.objects.create(project=project, user=make_user("run"), role=Role.RUNNER)
+    client.login(username="run", password=PW)
     assert client.post(url, {"action": "off", "ids": [a.pk]}).status_code == 403

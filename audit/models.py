@@ -1,8 +1,7 @@
-"""Prüfprotokoll: Einträge werden nur angehängt, nie geändert oder gelöscht
+"""Audit log: entries are only appended, never changed or deleted
 
-Schutz doppelt: im ORM (Fehler) und in PostgreSQL (Trigger gegen UPDATE und DELETE).
-Akteur und Projekt sind bewusst keine Fremdschlüssel: das Löschen eines Benutzers darf das Protokoll nicht verändern
-"""
+Protected twice: in the ORM (error) and in PostgreSQL (trigger against UPDATE and DELETE). Actor and project are
+deliberately not foreign keys: deleting a user must not change the log"""
 
 from django.db import models
 
@@ -13,10 +12,10 @@ class AuditImmutableError(Exception):
 
 class AuditQuerySet(models.QuerySet):
     def update(self, **kwargs):
-        raise AuditImmutableError("Prüfprotokoll kann nicht geändert werden")
+        raise AuditImmutableError("The audit log cannot be changed")
 
     def delete(self):
-        raise AuditImmutableError("Prüfprotokoll kann nicht gelöscht werden")
+        raise AuditImmutableError("The audit log cannot be deleted")
 
 
 class AuditEvent(models.Model):
@@ -39,8 +38,8 @@ class AuditEvent(models.Model):
 
     def save(self, *args, **kwargs):
         if not self._state.adding:
-            raise AuditImmutableError("Prüfprotokoll kann nicht geändert werden")
+            raise AuditImmutableError("The audit log cannot be changed")
         super().save(*args, **kwargs)
 
     def delete(self, *args, **kwargs):
-        raise AuditImmutableError("Prüfprotokoll kann nicht gelöscht werden")
+        raise AuditImmutableError("The audit log cannot be deleted")

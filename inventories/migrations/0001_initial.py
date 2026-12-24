@@ -31,12 +31,12 @@ class Migration(migrations.Migration):
                     "kind",
                     models.CharField(
                         choices=[
-                            ("static", "Statisch (hier gepflegt)"),
-                            ("repo", "Datei im Repository"),
+                            ("static", "Static (maintained here)"),
+                            ("repo", "File in the repository"),
                         ],
                         default="static",
                         max_length=10,
-                        verbose_name="Art",
+                        verbose_name="Type",
                     ),
                 ),
                 (
@@ -48,11 +48,11 @@ class Migration(migrations.Migration):
                         verbose_name="Format",
                     ),
                 ),
-                ("content", models.TextField(blank=True, verbose_name="Inhalt")),
+                ("content", models.TextField(blank=True, verbose_name="Content")),
                 (
                     "path",
                     models.CharField(
-                        blank=True, max_length=300, verbose_name="Pfad im Repository"
+                        blank=True, max_length=300, verbose_name="Path in the repository"
                     ),
                 ),
                 ("host_count", models.PositiveIntegerField(default=0, editable=False)),

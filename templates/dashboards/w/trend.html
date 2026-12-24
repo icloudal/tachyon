@@ -9,8 +9,8 @@
       </svg>
       <svg class="trend-dots" aria-hidden="true">{% for p in t.points %}<circle class="trend-dot dot-{{ p.tone }}{% if p.last %} last{% endif %}" cx="{{ p.px }}" cy="{{ p.py }}" r="{% if p.last %}5{% else %}3.5{% endif %}"/>{% endfor %}</svg>
       <span class="trend-y y100" aria-hidden="true">100%</span><span class="trend-y y50" aria-hidden="true">50%</span><span class="trend-y y0" aria-hidden="true">0%</span>
-      {% if not t.points %}<p class="trend-empty">{% translate "Keine abgeschlossenen Jobs im Zeitraum" %}</p>
-      {% elif t.single %}<p class="trend-note">{{ t.single_note }}{% if t.unit != "Stunde" %}. <a href="?zeitraum=24h">{% translate "Stündlich ansehen" %}</a>{% endif %}</p>{% endif %}
+      {% if not t.points %}<p class="trend-empty">{% translate "No finished jobs in this period" %}</p>
+      {% elif t.single %}<p class="trend-note">{{ t.single_note }}{% if t.unit != "hour" %}. <a href="?period=24h">{% translate "View hourly" %}</a>{% endif %}</p>{% endif %}
       <div class="trend-hit">{% for c in t.cols %}<a href="{% url 'dashboards:jobs' %}?project={{ w.project|default_if_none:"" }}&amp;from={{ c.from }}&amp;to={{ c.to }}" data-tip="{{ c.tip }}" aria-label="{{ c.tip }}"></a>{% endfor %}</div>
     </div>
     <div class="trend-axis">{% for c in t.cols %}<span{% if c.minor %} class="minor"{% endif %}>{{ c.axis }}</span>{% endfor %}</div>

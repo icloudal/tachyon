@@ -84,7 +84,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "display_name",
-                    models.CharField(blank=True, max_length=150, verbose_name="Anzeigename"),
+                    models.CharField(blank=True, max_length=150, verbose_name="Display name"),
                 ),
                 (
                     "groups",

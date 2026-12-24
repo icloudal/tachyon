@@ -1,36 +1,36 @@
 {% extends "base.html" %}{% load ui i18n %}
-{% block title %}{% translate "Job-Templates" %}{% endblock %}
+{% block title %}{% translate "Job templates" %}{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><div class="page-title"><a class="crumb" href="{% url 'projects:detail' project.slug %}">{{ project.name }}</a><span class="sep">›</span><h1>{% translate "Job-Templates" %}</h1></div>
-  <p class="lead">{% translate "Ein Job-Template verbindet Playbook, Inventory und Credentials. Von hier startest du Jobs" %}</p></div>
-  {% if may_edit %}<div class="head-actions">{% if templates %}{% copy_button "template" %}{% endif %}<details class="range-pick"><summary class="btn btn-act btn-md" aria-label="{% translate "Exportieren und laden" %}" data-tip="{% translate "Exportieren und laden" %}">{% icon "download" %}</summary>
-    <div class="range-form menu-list">{% if templates %}<a href="{% url 'playbooks:export' project.slug %}{% if label %}?label={{ label|urlencode }}{% endif %}" download>{% if label %}{% blocktranslate %}Label «{{ label }}» exportieren (JSON){% endblocktranslate %}{% else %}{% translate "Alle exportieren (JSON)" %}{% endif %}</a>{% endif %}
-      <form method="post" action="{% url 'playbooks:import' project.slug %}" enctype="multipart/form-data">{% csrf_token %}<label class="menu-file"><input type="file" name="file" accept=".json,application/json" required data-submit-on-change>{% translate "Aus Datei laden …" %}</label><noscript><button type="submit" class="btn btn-small">{% translate "Laden" %}</button></noscript></form></div></details>
-    <a class="btn btn-primary" href="{% url 'playbooks:create' project.slug %}">{% icon "plus" %}{% translate "Neues Job-Template" %}</a></div>{% endif %}
+  <div><div class="page-title"><a class="crumb" href="{% url 'projects:detail' project.slug %}">{{ project.name }}</a><span class="sep">›</span><h1>{% translate "Job templates" %}</h1></div>
+  <p class="lead">{% translate "A job template combines playbook, inventory and credentials. This is where you start jobs" %}</p></div>
+  {% if may_edit %}<div class="head-actions">{% if templates %}{% copy_button "template" %}{% endif %}<details class="range-pick"><summary class="btn btn-act btn-md" aria-label="{% translate "Export and import" %}" data-tip="{% translate "Export and import" %}">{% icon "download" %}</summary>
+    <div class="range-form menu-list">{% if templates %}<a href="{% url 'playbooks:export' project.slug %}{% if label %}?label={{ label|urlencode }}{% endif %}" download>{% if label %}{% blocktranslate %}Export label “{{ label }}” (JSON){% endblocktranslate %}{% else %}{% translate "Export all (JSON)" %}{% endif %}</a>{% endif %}
+      <form method="post" action="{% url 'playbooks:import' project.slug %}" enctype="multipart/form-data">{% csrf_token %}<label class="menu-file"><input type="file" name="file" accept=".json,application/json" required data-submit-on-change>{% translate "Import from file …" %}</label><noscript><button type="submit" class="btn btn-small">{% translate "Load" %}</button></noscript></form></div></details>
+    <a class="btn btn-primary" href="{% url 'playbooks:create' project.slug %}">{% icon "plus" %}{% translate "New job template" %}</a></div>{% endif %}
 </div>
 {% if labels or templates|length > 4 %}<div class="card toolbar">
-  {% if templates|length > 4 %}<label class="search-box">{% icon "search" %}<input type="search" data-filter="#template-rows tr" placeholder="{% translate "Job-Templates durchsuchen" %}" aria-label="{% translate "Job-Templates durchsuchen" %}"></label>{% endif %}
+  {% if templates|length > 4 %}<label class="search-box">{% icon "search" %}<input type="search" data-filter="#template-rows tr" placeholder="{% translate "Search job templates" %}" aria-label="{% translate "Search job templates" %}"></label>{% endif %}
   {% if labels %}<span class="lbl">{% translate "Label" %}</span>
-  <div class="seg"><a href="?" class="{% if not label %}on{% endif %}">{% translate "Alle" %}</a>{% for l in labels %}<a href="?label={{ l|urlencode }}" class="{% if label == l %}on{% endif %}">{{ l }}</a>{% endfor %}</div>{% endif %}
+  <div class="seg"><a href="?" class="{% if not label %}on{% endif %}">{% translate "All" %}</a>{% for l in labels %}<a href="?label={{ l|urlencode }}" class="{% if label == l %}on{% endif %}">{{ l }}</a>{% endfor %}</div>{% endif %}
 </div>{% endif %}
 <section class="card">
   {% if templates %}
   <table class="table">
-    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Beschreibung" %}</th><th>{% translate "Playbook / Rolle" %}</th><th>{% translate "Inventory" %}</th><th>{% translate "Letzter Job" %}</th><th class="c nowrap">{% translate "Aktion" %}</th></tr></thead>
+    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Description" %}</th><th>{% translate "Playbook / role" %}</th><th>{% translate "Inventory" %}</th><th>{% translate "Last job" %}</th><th class="c nowrap">{% translate "Action" %}</th></tr></thead>
     <tbody id="template-rows">{% for t in templates %}<tr>
       <td data-sort="{{ t.name }}">{% if may_edit %}<a class="row-link" href="{% url 'playbooks:edit' project.slug t.pk %}">{% endif %}<b>{{ t.name }}</b>{% if may_edit %}</a>{% endif %}{% if t.labels %}<span class="label-chips">{% for l in t.label_list %}<span class="label-chip">{{ l }}</span>{% endfor %}</span>{% endif %}</td><td class="desc">{{ t.description|default:"" }}</td>
       <td class="mono">{{ t.repository.name }}: {{ t.target_label }}</td><td>{{ t.inventory.name }}{% if t.limit %}<span class="row-meta mono" data-tip="{% translate "Limit" %}">{{ t.limit }}</span>{% endif %}</td>
-      <td class="nowrap" data-sort="{{ t.last_run.created_at|date:"U" }}">{% with r=t.last_run %}{% if r %}<a class="last-run" href="{% url 'runs:detail' project.slug r.pk %}" data-tip="#{{ r.pk }}, {{ r.get_mode_display }}, {{ r.created_at|date:"d.m.Y H:i" }}">{% status_icon r.status r.get_status_display %}{{ r.created_at|ago }}</a>{% else %}<span class="muted">{% translate "noch nie" %}</span>{% endif %}{% endwith %}</td>
+      <td class="nowrap" data-sort="{{ t.last_run.created_at|date:"U" }}">{% with r=t.last_run %}{% if r %}<a class="last-run" href="{% url 'runs:detail' project.slug r.pk %}" data-tip="#{{ r.pk }}, {{ r.get_mode_display }}, {{ r.created_at|date:"d.m.Y H:i" }}">{% status_icon r.status r.get_status_display %}{{ r.created_at|ago }}</a>{% else %}<span class="muted">{% translate "never" %}</span>{% endif %}{% endwith %}</td>
       <td class="c nowrap"><div class="row-actions">
         {% include "playbooks/_run_buttons.html" %}
-        {% if may_edit %}<a class="btn btn-small btn-icon" href="{% url 'playbooks:edit' project.slug t.pk %}" aria-label="{% translate "Bearbeiten" %}" data-tip="{% translate "Bearbeiten" %}">{% icon "edit" %}</a>
-        <form method="post" action="{% url 'playbooks:copy' project.slug t.pk %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-icon" aria-label="{% translate "Kopieren" %}" data-tip="{% translate "Kopie mit allen Einstellungen anlegen" %}">{% icon "copy" %}</button></form>{% endif %}
+        {% if may_edit %}<a class="btn btn-small btn-icon" href="{% url 'playbooks:edit' project.slug t.pk %}" aria-label="{% translate "Edit" %}" data-tip="{% translate "Edit" %}">{% icon "edit" %}</a>
+        <form method="post" action="{% url 'playbooks:copy' project.slug t.pk %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-icon" aria-label="{% translate "Copy" %}" data-tip="{% translate "Create a copy with all settings" %}">{% icon "copy" %}</button></form>{% endif %}
       </div></td></tr>{% endfor %}</tbody>
   </table>
-  <p class="empty" data-filter-empty hidden>{% translate "Nichts gefunden" %}</p>
+  <p class="empty" data-filter-empty hidden>{% translate "Nothing found" %}</p>
   {% else %}
-  {% if label %}<p class="empty">{% translate "Keine Job-Templates mit diesem Label" %}</p>{% else %}{% url 'playbooks:create' project.slug as empty_url %}{% if may_edit %}{% include "ui/_empty.html" with icon="doc" title=_("Noch keine Job-Templates") text=_("Es braucht ein Repository, ein Inventory und einen SSH-Key. Dann genügt ein Klick zum Starten") url=empty_url label=_("Neues Job-Template") only %}{% else %}{% include "ui/_empty.html" with icon="doc" title=_("Noch keine Job-Templates") text=_("Es braucht ein Repository, ein Inventory und einen SSH-Key. Dann genügt ein Klick zum Starten") only %}{% endif %}{% endif %}
+  {% if label %}<p class="empty">{% translate "No job templates with this label" %}</p>{% else %}{% url 'playbooks:create' project.slug as empty_url %}{% if may_edit %}{% include "ui/_empty.html" with icon="doc" title=_("No job templates yet") text=_("You need a repository, an inventory and an SSH key. After that, one click starts it") url=empty_url label=_("New job template") only %}{% else %}{% include "ui/_empty.html" with icon="doc" title=_("No job templates yet") text=_("You need a repository, an inventory and an SSH key. After that, one click starts it") only %}{% endif %}{% endif %}
   {% endif %}
 </section>
 {% endblock %}

@@ -1,4 +1,4 @@
-"""Workflows: lineare Kette aus Job-Templates und Freigaben"""
+"""Workflows: linear chain of job templates and approvals"""
 
 from datetime import timedelta
 
@@ -28,7 +28,7 @@ def env(project, make_user, monkeypatch):
     inv = Inventory.objects.create(project=project, name="prod", kind="static", fmt="ini", content="w1\n")
     t1 = Template.objects.create(project=project, name="Patch", repository=repo, playbook="a.yml", inventory=inv)
     t2 = Template.objects.create(project=project, name="Reboot", repository=repo, playbook="b.yml", inventory=inv)
-    wf = Workflow.objects.create(project=project, name="Patchday")
+    wf = Workflow.objects.create(project=project, name="Patch day")
     return {"wf": wf, "t1": t1, "t2": t2, "queued": queued, **users}
 
 
@@ -50,7 +50,7 @@ def steps(wrun):
 def test_template_approval_template(env):
     wf = env["wf"]
     add(wf, "template", template=env["t1"], mode="check")
-    add(wf, "approval", prompt="Patch auf Produktion?")
+    add(wf, "approval", prompt="Patch on production?")
     add(wf, "template", template=env["t2"])
     wrun = engine.start(wf, env["op"])
     assert steps(wrun) == ["running", "pending", "pending"]
@@ -61,7 +61,7 @@ def test_template_approval_template(env):
     assert wrun.status == "waiting" and steps(wrun) == ["success", "waiting", "pending"]
     approval = wrun.steps.get(position=2)
     assert not engine.may_decide(env["op"], approval)  # Operator
-    engine.decide(approval, env["mgr"], True, "ok, Wartungsfenster")
+    engine.decide(approval, env["mgr"], True, "ok, maintenance window")
     wrun.refresh_from_db()
     assert wrun.status == "running" and steps(wrun) == ["success", "approved", "running"]
     last = wrun.steps.get(position=3).run
@@ -69,7 +69,7 @@ def test_template_approval_template(env):
     finish(last)
     wrun.refresh_from_db()
     assert wrun.status == "success" and wrun.finished_at
-    assert AuditEvent.objects.get(action="workflow.approve").data["comment"] == "ok, Wartungsfenster"
+    assert AuditEvent.objects.get(action="workflow.approve").data["comment"] == "ok, maintenance window"
 
 
 def test_starter_cannot_approve_own_workflow(env):
@@ -89,7 +89,7 @@ def test_deny_stops_and_skips_rest(env):
     add(env["wf"], "approval")
     add(env["wf"], "template", template=env["t1"])
     wrun = engine.start(env["wf"], env["op"])
-    engine.decide(wrun.steps.get(position=1), env["mgr"], False, "nicht heute")
+    engine.decide(wrun.steps.get(position=1), env["mgr"], False, "not today")
     wrun.refresh_from_db()
     assert wrun.status == "denied" and steps(wrun) == ["denied", "skipped"]
     assert env["queued"] == []
@@ -111,7 +111,7 @@ def test_failure_handling(env, on_failure, expected, final):
     if on_failure == "continue":
         finish(wrun.steps.get(position=2).run)
         wrun.refresh_from_db()
-        assert wrun.status == "failed"  # ein Schritt ist fehlgeschlagen
+        assert wrun.status == "failed"  # one step failed
 
 
 def test_canceled_job_cancels_workflow(env):
@@ -132,7 +132,7 @@ def test_cancel_workflow_cancels_running_job(env):
     run.refresh_from_db()
     wrun.refresh_from_db()
     assert run.cancel_requested and wrun.status == "canceled" and steps(wrun) == ["canceled", "skipped"]
-    finish(run, Run.Status.CANCELED)  # Job endet später: ändert nichts mehr
+    finish(run, Run.Status.CANCELED)  # A job ends later: changes nothing any more
     assert env["queued"] == [run.pk]
 
 
@@ -153,7 +153,7 @@ def test_no_timeout_never_expires(env):
 
 def test_start_checks_all_steps_first(env):
     with pytest.raises(ValidationError):
-        engine.start(env["wf"], env["op"])  # keine Schritte
+        engine.start(env["wf"], env["op"])  # no steps
     add(env["wf"], "template", template=env["t1"])
     env["t2"].survey_spec = "- var: ticket\n  type: text\n  required: true\n"
     env["t2"].save()
@@ -172,7 +172,7 @@ def test_template_deleted_after_start_fails_step(env):
     finish(wrun.steps.get(position=1).run)
     wrun.refresh_from_db()
     assert wrun.status == "failed" and steps(wrun) == ["success", "failed"]
-    assert "gelöscht" in wrun.steps.get(position=2).error
+    assert "deleted" in wrun.steps.get(position=2).error
 
 
 def test_editing_workflow_does_not_change_running_one(env):
@@ -187,10 +187,10 @@ def test_editing_workflow_does_not_change_running_one(env):
 
 
 def test_failure_branch_runs_rollback_and_skips_rest(env):
-    add(env["wf"], "template", template=env["t1"])  # Patch, stoppt bei Fehler
-    add(env["wf"], "template", template=env["t2"])  # nur bei Erfolg (Standard)
+    add(env["wf"], "template", template=env["t1"])  # Patch, stops on failure
+    add(env["wf"], "template", template=env["t2"])  # only on success (default)
     add(env["wf"], "template", template=env["t1"], run_when="failure")  # Rollback
-    add(env["wf"], "template", template=env["t2"], run_when="always")  # Aufräumen
+    add(env["wf"], "template", template=env["t2"], run_when="always")  # Clean up
     wrun = engine.start(env["wf"], env["op"])
     finish(wrun.steps.get(position=1).run, Run.Status.FAILED)
     wrun.refresh_from_db()

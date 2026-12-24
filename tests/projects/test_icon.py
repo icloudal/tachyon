@@ -1,4 +1,4 @@
-"""Symbol eines Projekts: Auswahl, eigenes Bild, und was nicht als Bild durchgeht"""
+"""Icon of a project: selection, own picture, and what does not pass as a picture"""
 
 import base64
 import struct
@@ -54,16 +54,16 @@ def test_own_image_only_for_members(owner, client, project, make_user):
     assert url in owner.get(reverse("projects:list")).content.decode()
     r = owner.get(url)
     assert r["Content-Type"] == "image/png" and "private" in r["Cache-Control"]
-    assert r.content == png()  # ohne Metadaten
+    assert r.content == png()  # without metadata
     assert owner.get(reverse("projects:image", args=["web", "img-alt"])).status_code == 404
-    # ohne neues Bild gespeichert: das alte bleibt
+    # saved without a new picture: the old one stays
     save(owner, icon="image")
     assert ProjectImage.objects.count() == 1
-    make_user("fremd")
-    client.login(username="fremd", password=PW)
+    make_user("foreign")
+    client.login(username="foreign", password=PW)
     assert client.get(url).status_code == 404
-    Membership.objects.create(project=project, user=make_user("gast"), role=Role.GUEST)
-    client.login(username="gast", password=PW)
+    Membership.objects.create(project=project, user=make_user("visitor"), role=Role.GUEST)
+    client.login(username="visitor", password=PW)
     assert client.get(url).status_code == 200
     assert save(client, icon="").status_code in (403, 404)
 
@@ -78,7 +78,7 @@ def test_image_is_deleted_with_the_choice(owner, project):
     "value",
     [
         "",
-        "kein bild",
+        "not a picture",
         url_of(b"<svg onload='alert(1)'/>", "image/svg+xml"),
         url_of(b"<svg onload='alert(1)'/>"),
         url_of(png(side=300)),

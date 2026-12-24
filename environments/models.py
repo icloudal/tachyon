@@ -1,8 +1,7 @@
-"""Environments: Variablen und Umgebungsvariablen, die mehrere Job-Templates gemeinsam nutzen
+"""Environments: variables and environment variables that several job templates share
 
-Secrets gehören nicht hierher, sondern in Credentials oder ansible-vault. Deshalb werden Variablen mit
-Secret-Namen und Klartext-Wert abgelehnt, genau wie bei den extra_vars eines Job-Templates
-"""
+Secrets do not belong here but in credentials or ansible-vault. Therefore variables with secret names and plain text
+values are rejected, just like in the extra_vars of a job template"""
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -21,12 +20,12 @@ from projects.models import Project
 from runner.job import ENV_VALUE_MAX, env_name_problem
 
 ENV_MAX_LINES = 100
-# Gründe aus runner/job.py (ohne Django) für die Oberfläche übersetzt
+# Reasons from runner/job.py (without Django), translated for the interface
 PROBLEMS = {
-    "Name ungültig (Buchstaben, Ziffern, _; nicht mit Ziffer beginnen)": _(
-        "Name ungültig (Buchstaben, Ziffern, _; nicht mit Ziffer beginnen)"
+    "Invalid name (letters, digits, _; must not start with a digit)": _(
+        "Invalid name (letters, digits, _; must not start with a digit)"
     ),
-    "von Tachyon festgelegt oder sicherheitsrelevant": _("von Tachyon festgelegt oder sicherheitsrelevant"),
+    "set by Tachyon or security-relevant": _("set by Tachyon or security-relevant"),
 }
 
 
@@ -38,40 +37,39 @@ def validate_variables(text: str) -> None:
     if found:
         raise ValidationError(
             _(
-                "Die Variablen enthalten Secrets im Klartext (%(names)s). Lege sie als Credential oder "
-                "verschlüsselt mit ansible-vault ab und referenziere sie per Jinja, z. B. «{{ vault_db_password }}»"
+                "The variables contain plaintext secrets (%(names)s). Store them as a credential or encrypted "
+                "with ansible-vault and reference them with Jinja, e.g. “{{ vault_db_password }}”"
             )
             % {"names": ", ".join(found)}
         )
 
 
 def parse_env_vars(text: str) -> dict:
-    """Eine Variable pro Zeile im Format NAME=Wert. Leere Zeilen und Zeilen mit # am Anfang werden ignoriert"""
+    """One variable per line in the format NAME=value. Empty lines and lines starting with # are ignored"""
     out: dict[str, str] = {}
     errors = []
     lines = [(n, line.strip()) for n, line in enumerate((text or "").splitlines(), start=1)]
     lines = [(n, line) for n, line in lines if line and not line.startswith("#")]
     if len(lines) > ENV_MAX_LINES:
-        raise ValidationError(_("Höchstens %(n)s Umgebungsvariablen") % {"n": ENV_MAX_LINES})
+        raise ValidationError(_("At most %(n)s environment variables") % {"n": ENV_MAX_LINES})
     for n, line in lines:
         name, sep, value = line.partition("=")
         name = name.strip()
         if not sep:
-            errors.append(_("Zeile %(n)s: Format NAME=Wert") % {"n": n})
+            errors.append(_("Line %(n)s: format NAME=value") % {"n": n})
         elif problem := env_name_problem(name, translation.get_language()):
             errors.append(
-                _("Zeile %(n)s: %(name)s ist nicht erlaubt, %(problem)s")
+                _("Line %(n)s: %(name)s is not allowed, %(problem)s")
                 % {"n": n, "name": name, "problem": PROBLEMS.get(problem, problem)}
             )
         elif _is_secret_key(name):
             errors.append(
-                _("Zeile %(n)s: %(name)s sieht nach einem Secret aus. Secrets gehören in ein Credential")
-                % {"n": n, "name": name}
+                _("Line %(n)s: %(name)s looks like a secret. Secrets belong in a credential") % {"n": n, "name": name}
             )
         elif name in out:
-            errors.append(_("Zeile %(n)s: %(name)s kommt doppelt vor") % {"n": n, "name": name})
+            errors.append(_("Line %(n)s: %(name)s appears twice") % {"n": n, "name": name})
         elif len(value) > ENV_VALUE_MAX:
-            errors.append(_("Zeile %(n)s: Wert zu lang (höchstens %(max)s Zeichen)") % {"n": n, "max": ENV_VALUE_MAX})
+            errors.append(_("Line %(n)s: value too long (at most %(max)s characters)") % {"n": n, "max": ENV_VALUE_MAX})
         else:
             out[name] = value.strip()
     if errors:
@@ -86,18 +84,18 @@ def validate_env_vars(text: str) -> None:
 class Environment(models.Model):
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="environments")
     name = models.CharField(_("Name"), max_length=100)
-    description = models.TextField(_("Beschreibung"), blank=True)
+    description = models.TextField(_("Description"), blank=True)
     variables = models.TextField(
-        _("Variablen (YAML)"),
+        _("Variables (YAML)"),
         blank=True,
         validators=[validate_variables],
-        help_text=_("Werden als extra_vars übergeben. Bei gleichem Namen gilt der Wert aus dem Job-Template"),
+        help_text=_("Passed as extra_vars. If a name exists in both, the value from the job template wins"),
     )
     env_vars = models.TextField(
-        _("Umgebungsvariablen"),
+        _("Environment variables"),
         blank=True,
         validators=[validate_env_vars],
-        help_text=_("Eine pro Zeile im Format NAME=Wert, z. B. HTTPS_PROXY=http://proxy:3128"),
+        help_text=_("One per line in the format NAME=value, e.g. HTTPS_PROXY=http://proxy:3128"),
     )
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
     updated_at = models.DateTimeField(auto_now=True)

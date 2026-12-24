@@ -1,12 +1,12 @@
 {% extends "base.html" %}{% load ui i18n %}
-{% block title %}{% translate "Einstellungen" %}{% endblock %}
+{% block title %}{% translate "Settings" %}{% endblock %}
 {% block content %}
-<div class="page-title"><span class="crumb">{% translate "Administration" %}</span><span class="sep">›</span><h1>{% translate "Einstellungen" %}</h1></div>
-<p class="lead">{% translate "Eine Variable auf dem Server hat Vorrang und sperrt das Feld" %}</p>
+<div class="page-title"><span class="crumb">{% translate "Administration" %}</span><span class="sep">›</span><h1>{% translate "Settings" %}</h1></div>
+<p class="lead">{% translate "A variable on the server takes precedence and locks the field" %}</p>
 {% include "ui/_recent.html" %}
 <div class="settings-list">{% for form in forms %}
 <details class="card settings-group" id="g-{{ form.group }}"{% if open_group == form.group or form.errors %} open{% endif %}>
-  <summary><span class="tile tile-lg{% if form.state == "on" %} is-on{% endif %}">{% icon form.icon %}</span><span class="settings-name"><b>{{ form.title }}</b>{% if form.description %}<small class="muted">{{ form.description }}</small>{% endif %}</span><span class="pill{% if form.state == "on" %} pill-ok{% endif %}">{% if form.state == "on" %}{% translate "Eingerichtet" %}{% elif form.state == "off" %}{% translate "Aus" %}{% else %}{% translate "Standard" %}{% endif %}</span>{% icon "chevron-down" %}</summary>
+  <summary><span class="tile tile-lg{% if form.state == "on" %} is-on{% endif %}">{% icon form.icon %}</span><span class="settings-name"><b>{{ form.title }}</b>{% if form.description %}<small class="muted">{{ form.description }}</small>{% endif %}</span><span class="pill{% if form.state == "on" %} pill-ok{% endif %}">{% if form.state == "on" %}{% translate "Configured" %}{% elif form.state == "off" %}{% translate "Off" %}{% else %}{% translate "Standard" %}{% endif %}</span>{% icon "chevron-down" %}</summary>
   {% include "systemconfig/_group_form.html" %}
 </details>
 {% endfor %}</div>

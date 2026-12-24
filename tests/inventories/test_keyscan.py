@@ -27,7 +27,7 @@ db.example.com
 
 @pytest.fixture
 def fake_keyscan(tmp_path, settings):
-    """Gibt für jeden Host auf stdin eine Zeile im Format von ssh-keyscan aus und protokolliert die Argumente"""
+    """Prints a line in the format of ssh-keyscan for every host on stdin and logs the arguments"""
     log = tmp_path / "args.log"
     script = tmp_path / "ssh-keyscan"
     script.write_text(
@@ -75,7 +75,7 @@ def test_scan_groups_by_port(fake_keyscan):
 
 
 def test_unsafe_target_skipped_not_scanned(fake_keyscan):
-    found = keyscan.scan({"ok": ("10.0.0.11", 22), "böse": ("-oProxyCommand=id", 22)})
+    found = keyscan.scan({"ok": ("10.0.0.11", 22), "evil": ("-oProxyCommand=id", 22)})
     assert [f.host for f in found] == ["ok"]
 
 
@@ -119,9 +119,9 @@ def test_apply_without_scan_does_nothing(client, project, manager, inv):
 
 
 def test_guest_cannot_scan(client, project, make_user, inv, fake_keyscan):
-    g = make_user("gast")
+    g = make_user("visitor")
     Membership.objects.create(project=project, user=g, role=Role.GUEST)
-    client.login(username="gast", password=PW)
+    client.login(username="visitor", password=PW)
     assert client.post(reverse("inventories:keyscan", args=[project.slug, inv.pk])).status_code == 403
     assert not fake_keyscan.exists()
 
@@ -201,11 +201,11 @@ def test_repo_inventory_scan_button_and_flow(client, project, manager, repo_inv,
 
 
 def test_repo_inventory_missing_file_is_clear_error(client, project, manager, repo_inv):
-    repo_inv.path = "inventories/fehlt.yml"
+    repo_inv.path = "inventories/missing.yml"
     repo_inv.save()
     client.login(username=manager.username, password=PW)
     r = client.post(reverse("inventories:keyscan", args=[project.slug, repo_inv.pk]), follow=True)
-    assert "inventories/fehlt.yml" in r.content.decode() and "nicht gefunden" in r.content.decode()
+    assert "inventories/missing.yml" in r.content.decode() and "not found" in r.content.decode()
 
 
 OTHER = base64.b64encode(b"\x00\x00\x00\x0bssh-ed25519" + b"\x00\x00\x00\x20" + bytes(range(1, 33))).decode()
@@ -232,30 +232,30 @@ def test_scan_page_groups_hosts_and_warns_on_change(client, project, manager, in
     inv.save()
     client.login(username=manager.username, password=PW)
     html = client.post(reverse("inventories:keyscan", args=[project.slug, inv.pk])).content.decode()
-    assert "Geändert" in html and 'data-copy="' + FPR + '"' in html
+    assert "Changed" in html and 'data-copy="' + FPR + '"' in html
     assert "ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub" in html
     assert html.count('class="ks-host') == 3
 
 
 def test_apply_only_selected_hosts(client, project, manager, inv, fake_keyscan):
-    """Nur angehakte Hosts werden vertraut; ohne Auswahl wird nichts übernommen"""
+    """Only ticked hosts are trusted; without a choice nothing is taken over"""
     client.login(username=manager.username, password=PW)
     url = reverse("inventories:keyscan", args=[project.slug, inv.pk])
     apply = reverse("inventories:keyscan_apply", args=[project.slug, inv.pk])
     html = client.post(url).content.decode()
     assert 'name="host" value="[10.0.0.12]:2222"' in html and 'form="ks-apply"' in html
-    client.post(apply, {"auswahl": "1", "host": ["[10.0.0.12]:2222"]})
+    client.post(apply, {"selection": "1", "host": ["[10.0.0.12]:2222"]})
     inv.refresh_from_db()
     assert inv.ssh_known_hosts.splitlines() == [f"[10.0.0.12]:2222 ssh-ed25519 {BLOB}"]
     client.post(url)
-    r = client.post(apply, {"auswahl": "1"})
+    r = client.post(apply, {"selection": "1"})
     assert r.status_code == 302
     inv.refresh_from_db()
     assert len(inv.ssh_known_hosts.splitlines()) == 1
 
 
 def test_only_strongest_key_per_host_and_weaker_entries_removed():
-    """Pro Host nur der stärkste Schlüssel (Ed25519 > ECDSA > RSA); beim Übernehmen verschwinden schwächere Einträge"""
+    """Only the strongest key per host (Ed25519 > ECDSA > RSA); weaker entries disappear when taking over"""
     found = [
         keyscan.FoundKey("a", "[10.0.0.14]:2222 ssh-rsa RSAKEY", "ssh-rsa", "x"),
         keyscan.FoundKey("a", "[10.0.0.14]:2222 ecdsa-sha2-nistp256 ECKEY", "ecdsa-sha2-nistp256", "y"),
@@ -267,16 +267,16 @@ def test_only_strongest_key_per_host_and_weaker_entries_removed():
     existing = "[10.0.0.14]:2222 ssh-rsa RSAKEY\n[10.0.0.14]:2222 ecdsa-sha2-nistp256 ECKEY\nother ssh-ed25519 K"
     merged = keyscan.merge(existing, [f.line for f in best]).splitlines()
     assert merged == ["other ssh-ed25519 K", "[10.0.0.14]:2222 ssh-ed25519 EDKEY", "10.0.0.15 ssh-rsa ONLYRSA"]
-    # Erneut übernehmen ändert nichts
+    # Taking over again changes nothing
     assert keyscan.merge("\n".join(merged), [best[0].line]).splitlines() == merged
 
 
 def test_other_key_type_of_known_host_is_changed_not_new():
-    """Ein fremder Ed25519-Schlüssel darf den hinterlegten RSA-Schlüssel nicht als «neu» verdrängen"""
-    ed = keyscan.FoundKey("a", "10.0.0.14 ssh-ed25519 FREMD", "ssh-ed25519", "x")
-    assert keyscan.classify("10.0.0.14 ssh-rsa ECHT", ed) == "changed"
-    assert keyscan.classify("10.0.0.15 ssh-rsa ANDERER", ed) == "new"
-    both = "10.0.0.14 ssh-ed25519 FREMD\n10.0.0.14 ssh-rsa ECHT"
+    """A foreign Ed25519 key must not push out the stored RSA key as "new" """
+    ed = keyscan.FoundKey("a", "10.0.0.14 ssh-ed25519 FOREIGN", "ssh-ed25519", "x")
+    assert keyscan.classify("10.0.0.14 ssh-rsa REAL", ed) == "changed"
+    assert keyscan.classify("10.0.0.15 ssh-rsa OTHER", ed) == "new"
+    both = "10.0.0.14 ssh-ed25519 FOREIGN\n10.0.0.14 ssh-rsa REAL"
     assert keyscan.classify(both, ed) == "known" and keyscan.other_entries(both, ed) == 1
 
 
@@ -287,7 +287,7 @@ def test_known_host_with_extra_entries_can_be_tidied(client, project, manager, i
     html = client.post(reverse("inventories:keyscan", args=[project.slug, inv.pk])).content.decode()
     assert 'value="10.0.0.11" form="ks-apply" checked' in html
     client.post(
-        reverse("inventories:keyscan_apply", args=[project.slug, inv.pk]), {"auswahl": "1", "host": ["10.0.0.11"]}
+        reverse("inventories:keyscan_apply", args=[project.slug, inv.pk]), {"selection": "1", "host": ["10.0.0.11"]}
     )
     inv.refresh_from_db()
     assert set(inv.ssh_known_hosts.splitlines()) == {f"10.0.0.11 ssh-ed25519 {BLOB}", "10.0.0.12 ssh-rsa BBBB"}

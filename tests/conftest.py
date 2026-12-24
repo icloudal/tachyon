@@ -1,4 +1,4 @@
-"""Gemeinsam für alle Tests"""
+"""Shared by all tests"""
 
 import pytest
 from django.utils import translation
@@ -6,7 +6,7 @@ from django.utils import translation
 
 @pytest.fixture(autouse=True)
 def _reset_language():
-    """Jeder Test beginnt und endet mit der Standardsprache, damit eine Sprache nicht in den nächsten Test rutscht"""
+    """Every test starts and ends with the default language, so that a language does not slip into the next test"""
     translation.deactivate()
     yield
     translation.deactivate()

@@ -1,4 +1,4 @@
-"""Hosts-Ansicht: letztes Ergebnis pro Host und Verlauf über alle Jobs"""
+"""Hosts view: last result per host and history across all jobs"""
 
 from datetime import timedelta
 
@@ -35,7 +35,7 @@ def make_run(project, stats, minutes_ago=0, **kw):
 def setup(project, make_user):
     guest = make_user("guest")
     Membership.objects.create(project=project, user=guest, role=Role.GUEST)
-    make_user("fremd")
+    make_user("foreign")
     old = make_run(project, STATS_A, minutes_ago=60)
     new = make_run(project, STATS_B, name="Check", mode="check")
     return old, new
@@ -59,7 +59,7 @@ def test_finalize_twice_does_not_duplicate(setup):
 
 def test_rows_from_run_ignores_bad_entries(project):
     run = Run.objects.create(project=project, template_name="x", mode="run", status="success")
-    run.stats = {"ok": {"ok": 1}, "": {"ok": 1}, "kaputt": "nix", "x" * 300: {"ok": 1}}
+    run.stats = {"ok": {"ok": 1}, "": {"ok": 1}, "broken": "nothing", "x" * 300: {"ok": 1}}
     assert [r.host for r in rows_from_run(run)] == ["ok"]
 
 
@@ -77,7 +77,7 @@ def test_host_list_shows_latest_state(client, setup):
 
 @pytest.mark.parametrize(
     ("query", "expected"),
-    [("zustand=failed", {"w1"}), ("zustand=unreachable", {"w2"}), ("q=W2", {"w2"}), ("zustand=ok", set())],
+    [("state=failed", {"w1"}), ("state=unreachable", {"w2"}), ("q=W2", {"w2"}), ("state=ok", set())],
 )
 def test_host_list_filter(client, setup, query, expected):
     client.login(username="guest", password=PW)
@@ -86,12 +86,12 @@ def test_host_list_filter(client, setup, query, expected):
 
 
 def test_host_list_only_own_project(client, setup, make_user):
-    other = Project.objects.create(name="Geheim", slug="geheim")
-    make_run(other, {"geheim01": {"ok": 1, "changed": 0, "unreachable": 0, "failed": 0}})
+    other = Project.objects.create(name="Secret", slug="secret")
+    make_run(other, {"secret01": {"ok": 1, "changed": 0, "unreachable": 0, "failed": 0}})
     client.login(username="guest", password=PW)
     r = client.get(reverse("hosts:list", args=["web"]))
-    assert "geheim01" not in r.content.decode()
-    client.login(username="fremd", password=PW)
+    assert "secret01" not in r.content.decode()
+    client.login(username="foreign", password=PW)
     assert client.get(reverse("hosts:list", args=["web"])).status_code == 404
 
 
@@ -103,7 +103,7 @@ def test_host_detail_history(client, setup):
     assert [x.run_id for x in r.context["results"]] == [new.pk, old.pk]
     html = r.content.decode()
     assert reverse("runs:detail", args=["web", new.pk]) in html
-    assert client.get(reverse("hosts:detail", args=["web"]), {"name": "nix"}).status_code == 404
+    assert client.get(reverse("hosts:detail", args=["web"]), {"name": "nothing"}).status_code == 404
     assert client.get(reverse("hosts:detail", args=["web"])).status_code == 404
 
 
@@ -140,7 +140,7 @@ def test_backfill_migration_adds_missing_rows(setup):
     backfill = importlib.import_module("hosts.migrations.0002_backfill").backfill
     HostResult.objects.all().delete()
     backfill(apps, None)
-    backfill(apps, None)  # zweimal ausführen schadet nicht
+    backfill(apps, None)  # running it twice does no harm
     assert HostResult.objects.count() == 3
     assert HostResult.objects.get(host="w2").state == "unreachable"
 

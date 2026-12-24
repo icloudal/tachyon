@@ -10,7 +10,7 @@ from .models import Webhook
 
 
 def _show_secret(request, project, w, raw):
-    """Secret und URL einmalig anzeigen (danach nur noch als Hash gespeichert)"""
+    """Show secret and URL once (afterwards stored only as a hash)"""
     return render(
         request,
         "webhooks/secret.html",

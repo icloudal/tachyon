@@ -26,7 +26,7 @@ class ScheduleForm(forms.ModelForm):
         obj = super().save(commit=False)
         obj.project = self.project
         obj.cron = self.when.cron
-        # Bei Änderung des Rhythmus den nächsten Termin neu berechnen
+        # Recalculate the next date when the rhythm changes
         obj.next_run_at = obj.compute_next()
         if commit:
             obj.save()
@@ -35,7 +35,7 @@ class ScheduleForm(forms.ModelForm):
 
 class WindowForm(forms.ModelForm):
     weekdays = forms.TypedMultipleChoiceField(
-        label=_("Wochentage"),
+        label=_("Weekdays"),
         choices=[(n, WEEKDAYS[n]) for n in range(7)],
         coerce=int,
         required=False,
@@ -72,11 +72,11 @@ class WindowForm(forms.ModelForm):
                 if not data.get(name) and name not in self.errors:
                     self.add_error(name, self.fields[name].error_messages["required"])
             if data.get("starts_at") and data.get("ends_at") and data["ends_at"] <= data["starts_at"]:
-                self.add_error("ends_at", _("Das Ende muss nach dem Beginn liegen"))
+                self.add_error("ends_at", _("The end must be after the start"))
         else:
             data.update(starts_at=None, ends_at=None)
             if not data.get("weekdays") and "weekdays" not in self.errors:
-                self.add_error("weekdays", _("Mindestens einen Wochentag wählen"))
+                self.add_error("weekdays", _("Choose at least one weekday"))
             for name in ("start_time", "end_time"):
                 if data.get(name) is None and name not in self.errors:
                     self.add_error(name, self.fields[name].error_messages["required"])

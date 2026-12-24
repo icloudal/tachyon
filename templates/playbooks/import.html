@@ -1,18 +1,18 @@
 {% extends "base.html" %}{% load ui i18n %}
-{% block title %}{% translate "Job-Templates laden" %}{% endblock %}
+{% block title %}{% translate "Import job templates" %}{% endblock %}
 {% block content %}
-<div class="page-head"><div><div class="page-title"><a class="crumb" href="{% url 'playbooks:list' project.slug %}">{% translate "Job-Templates" %}</a><span class="sep">›</span><h1>{% translate "Aus Datei laden" %}</h1></div>
-  <p class="lead">{% translate "Noch ist nichts gespeichert. Übernommen wird nur, was angekreuzt ist" %}</p></div></div>
+<div class="page-head"><div><div class="page-title"><a class="crumb" href="{% url 'playbooks:list' project.slug %}">{% translate "Job templates" %}</a><span class="sep">›</span><h1>{% translate "Load from file" %}</h1></div>
+  <p class="lead">{% translate "Nothing is saved yet. Only what is ticked will be imported" %}</p></div></div>
 <form method="post" class="card" action="{% url 'playbooks:import' project.slug %}">{% csrf_token %}<input type="hidden" name="save" value="1"><textarea name="data" hidden>{{ data }}</textarea>
   <table class="table import-table" data-nosort>
-    <thead><tr><th class="c"></th><th>{% translate "Name" %}</th><th>{% translate "Playbook / Rolle" %}</th><th>{% translate "Aktion" %}</th><th>{% translate "Hinweise" %}</th></tr></thead>
+    <thead><tr><th class="c"></th><th>{% translate "Name" %}</th><th>{% translate "Playbook / role" %}</th><th>{% translate "Action" %}</th><th>{% translate "Notes" %}</th></tr></thead>
     <tbody>{% for i in items %}<tr>
       <td class="c"><input type="checkbox" name="pick" value="{{ i.index }}" aria-label="{{ i.name }}"{% if i.errors %} disabled{% elif not i.exists %} checked{% endif %}></td>
       <td><b>{{ i.name }}</b></td><td class="mono">{{ i.target }}</td>
-      <td>{% if i.errors %}<span class="pill pill-fail">{% translate "Nicht möglich" %}</span>{% elif i.exists %}<span class="pill pill-wait">{% translate "Überschreiben" %}</span>{% else %}<span class="pill pill-ok">{% translate "Neu" %}</span>{% endif %}</td>
-      <td><ul class="notes">{% for e in i.errors %}<li class="is-bad">{{ e }}</li>{% endfor %}{% for m in i.missing %}<li>{% blocktranslate %}Bleibt leer, fehlt hier: {{ m }}{% endblocktranslate %}</li>{% endfor %}</ul></td>
+      <td>{% if i.errors %}<span class="pill pill-fail">{% translate "Not possible" %}</span>{% elif i.exists %}<span class="pill pill-wait">{% translate "Overwrite" %}</span>{% else %}<span class="pill pill-ok">{% translate "New" %}</span>{% endif %}</td>
+      <td><ul class="notes">{% for e in i.errors %}<li class="is-bad">{{ e }}</li>{% endfor %}{% for m in i.missing %}<li>{% blocktranslate %}Stays empty, missing here: {{ m }}{% endblocktranslate %}</li>{% endfor %}</ul></td>
     </tr>{% endfor %}</tbody>
   </table>
-  <div class="form"><div class="actions"><a class="btn btn-act" href="{% url 'playbooks:list' project.slug %}" aria-label="{% translate "Abbrechen" %}" data-tip="{% translate "Abbrechen" %}">{% icon "x" %}</a><button type="submit" class="btn btn-act btn-primary"{% if not ready %} disabled{% endif %} aria-label="{% translate "Übernehmen" %}" data-tip="{% translate "Übernehmen" %}">{% icon "save" %}</button></div></div>
+  <div class="form"><div class="actions"><a class="btn btn-act" href="{% url 'playbooks:list' project.slug %}" aria-label="{% translate "Cancel" %}" data-tip="{% translate "Cancel" %}">{% icon "x" %}</a><button type="submit" class="btn btn-act btn-primary"{% if not ready %} disabled{% endif %} aria-label="{% translate "Apply changes" %}" data-tip="{% translate "Apply changes" %}">{% icon "save" %}</button></div></div>
 </form>
 {% endblock %}

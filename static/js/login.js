@@ -1,20 +1,20 @@
-/* Anmeldeseite: zeichnet den Hintergrund und bedient die Felder. Die Anmeldung geht auch ohne dieses Skript.
-   Hintergrund: drei abstrakte Schränke auf einem Raster von 44 px, acht Leitungen pro Seite laufen um das Fenster.
-   Eingaben schicken einen Lichtimpuls durch eine Leitung, ein Fehler färbt kurz alle LEDs, Erfolg lässt alles leuchten */
+/* Sign-in page: draws the background and handles the fields. Signing in also works without this script. Background:
+   three abstract racks on a grid of 44 px, eight lines per side run around the window. Input sends a light pulse
+   through a line, an error briefly colors all LEDs, success lights up everything */
 (function () {
   "use strict";
   var NS = "http://www.w3.org/2000/svg";
   var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var UNIT = 44, WIRES = 8, PITCH = 12, WIDTH = 8;
   var LED = { ok: "var(--ok)", work: "var(--work)", warn: "var(--warn)", off: "var(--off)" };
-  // Farben stehen in login.css, damit hell und dunkel ohne neues Zeichnen wechseln. BACK: die Schränke daneben
+  // Colors are in login.css, so that light and dark change without drawing again. BACK: the racks next to it
   function shades(prefix) { return ["face", "part", "hole", "light", "line", "grip"].reduce(function (all, k) { all[k] = "var(--" + prefix + k + ")"; return all; }, {}); }
   var FRONT = shades(""), BACK = shades("b-");
   var COLORS = [1, 2, 3, 4, 5, 6, 2, 3].map(function (n) { return "var(--w" + n + ")"; });
   var UNITS = ["bays", "patch", "disk", "bays", "vent", "load", "bays", "disk", "patch", "bays", "load", "vent", "disk", "bays"];
   var art, wires = [], leds = [], edge = null, size = "", next = 0, started = false;
 
-  // Zufall mit festem Startwert: das Bild sieht bei jedem Laden gleich aus
+  // Randomness with a fixed seed: the picture looks the same every time it loads
   function noise(a, b) { var v = Math.sin(a * 127.1 + (b || 0) * 311.7 + 7.3) * 43758.5453; return v - Math.floor(v); }
   function n1(v) { return +v.toFixed(1); }
   function rect(x, y, w, h, fill, more) {
@@ -24,7 +24,7 @@
   function state(a, b) { var v = noise(a, b); return v < 0.1 ? LED.off : v < 0.15 ? LED.warn : v < 0.55 ? LED.work : LED.ok; }
   function repeat(count, draw) { var out = ""; for (var i = 0; i < count; i++) { out += draw(i); } return out; }
 
-  // Ein Einschub: Fläche mit heller Kante, innen nur Rechtecke
+  // A rack unit: area with a light edge, only rectangles inside
   var DRAW = {
     bays: function (x, y, w, h, n, c) {
       var count = Math.max(3, Math.round(w / 132)), step = w / count, mid = y + h / 2;
@@ -65,7 +65,7 @@
       });
     }
   };
-  // Einschübe übereinander, von y aus nach oben (dir -1) oder unten (dir 1)
+  // Units on top of each other, from y upwards (dir -1) or downwards (dir 1)
   function stack(x, w, y, dir, end, n, c) {
     var out = "";
     while (dir > 0 ? y < end : y > end) {
@@ -81,9 +81,9 @@
     var cx = box.x + box.w / 2, cy = box.y + box.h / 2, frame = 22, w = box.w + 2 * frame, x = cx - w / 2, block = 138;
     var top = box.y - frame - block, bottom = box.y + box.h + frame, gap = 60 + WIRES * PITCH, near = x - gap - 14;
     var side = Math.max(320, Math.min(720, near + 40)), out = "", lines = "", plugs = "", straps = "";
-    // Nachbarschränke, dunkler
+    // Neighboring racks, darker
     [[near - side, 3], [W - near, 10]].forEach(function (s) { out += stack(s[0], side, cy, -1, -100, s[1], BACK) + stack(s[0], side, cy + 5, 1, H + 100, s[1] + 5, BACK); });
-    // Holme mit Lochraster und Höheneinheiten
+    // Rails with holes and height units
     [x - 24, x + w + 8].forEach(function (X) {
       out += rect(X, 0, 16, H, "var(--rail)") + rect(X, 0, 1, H, "var(--rail-line)") + rect(X + 15, 0, 1, H, "var(--rail-line)");
       for (var y = ((top % UNIT) + UNIT) % UNIT - UNIT, u = 42; y < H; y += UNIT, u--) {
@@ -91,20 +91,20 @@
       }
     });
     out += stack(x, w, top - 6, -1, -100, 1, FRONT) + stack(x, w, bottom + block + 6, 1, H + 100, 6, FRONT);
-    // Verteiler über und unter dem Fenster
+    // Panels above and below the window
     var first = 34, step = 25, reach = first + WIRES * step + 34, vent = w - 2 * reach;
     [[top, 6], [bottom, block - 40]].forEach(function (b) {
       out += rect(x, b[0], w, block, "var(--b-part)") + rect(x, b[0], w, 1, "var(--light)");
       [x + first - 7, x + w - first - WIRES * step - 1].forEach(function (X) { out += rect(X, b[0] + b[1], WIRES * step + 8, 34, "var(--hole)", 'stroke="var(--rail-line)"'); });
       out += repeat(vent > 60 ? Math.floor(vent / 10) : 0, function (q) { return rect(x + reach + q * 10, b[0] + 18, 3, block - 36, "var(--hole)"); });
     });
-    // Rahmen um das Fenster
+    // Frame around the window
     out += rect(x, box.y - frame, w, box.h + 2 * frame, "var(--frame)") + rect(x, box.y - frame, w, 1, "var(--line)") + rect(x, bottom - 1, w, 1, "var(--slot)");
     [x + 11, x + w - 11].forEach(function (X) {
       [box.y - 11, box.y + box.h + 11].forEach(function (Y) { out += '<circle cx="' + n1(X) + '" cy="' + n1(Y) + '" r="4" fill="var(--hole)" stroke="var(--line)"/><path d="M' + n1(X - 2) + " " + n1(Y) + 'h4" stroke="var(--screw)"/>'; });
     });
     out += rect(box.x - 5, box.y - 5, box.w + 10, box.h + 10, "var(--slot)");
-    // Leitungen: konzentrische Bögen um einen Punkt, deshalb kreuzt keine die andere. Unten gespiegelt
+    // Lines: concentric arcs around one point, so none crosses another. Mirrored at the bottom
     var inner = 20, bend = top + 48 + inner + (WIRES - 1) * PITCH, port = top + 23;
     [0, 1].forEach(function (mirror) {
       function X(v) { return n1(mirror ? 2 * cx - v : v); }
@@ -122,7 +122,7 @@
             rect(px - 4.5, y + s * 11 - 2, 9, 4, color) + rect(px - 6, y + s * 11 - (s > 0 ? 3.5 : -2.5), 12, 1, "var(--w-gap)");
         });
       }
-      // Bänder um die Bündel
+      // Straps around the bundles
       var bw = (WIRES - 1) * PITCH + WIDTH + 10, left = x - 32 - inner - (WIRES - 1) * PITCH - WIDTH / 2 - 5, L = mirror ? 2 * cx - left - bw : left;
       [0.2, 0.5, 0.8].forEach(function (k, j) {
         var y = bend + 2 * (cy - bend) * k - 7;
@@ -155,7 +155,7 @@
     art.querySelector(".run").appendChild(p);
     return p;
   }
-  // Beim ersten Laden wachsen die Leitungen aus der Mitte, danach gehen die LEDs an
+  // On the first load the lines grow from the middle, then the LEDs turn on
   function build() {
     art.querySelectorAll(".wires path").forEach(function (p, i) {
       p.animate([{ strokeDasharray: "0 1", strokeDashoffset: "-.5" }, { strokeDasharray: "1 0", strokeDashoffset: "0" }],
@@ -230,7 +230,7 @@
     }
     function say(text) {
       error.hidden = !text; error.querySelector("span").textContent = text || "";
-      if (left) { left.hidden = !!text || way !== "app"; }  // die Meldung steht an der Stelle der Restzeit
+      if (left) { left.hidden = !!text || way !== "app"; }  // the message takes the place of the remaining time
     }
     function choose(name, focus) {
       way = name;
@@ -253,7 +253,7 @@
         if (r.redirect) { win(); window.setTimeout(function () { window.location.assign(r.redirect); }, calm ? 0 : 1150); return; }
         form.classList.remove("is-busy"); say(r.error); fail();
         input.value = ""; input.focus({ preventScroll: true }); cellsUpdate();
-      }).catch(function () { form.submit(); });  // Antwort nicht lesbar: ganz normal senden
+      }).catch(function () { form.submit(); });  // Answer not readable: submit in the normal way
     }
     tabs.hidden = false;
     buttons.forEach(function (b) { b.addEventListener("click", function () { choose(b.getAttribute("data-way"), true); }); });
@@ -278,7 +278,7 @@
     if (password) { setupPassword(password); }
     if (code) { setupCode(code); }
     if (calm) { return; }
-    // Im Ruhezustand ab und zu ein langsamer Impuls
+    // When idle, a slow pulse now and then
     window.setInterval(function () {
       if (document.hidden) { return; }
       pulse(wires[Math.floor(Math.random() * wires.length)], 2600);

@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("playbooks", "0005_rolle_ausfuehren"),
+        ("playbooks", "0005_run_role"),
     ]
 
     operations = [
@@ -14,21 +14,21 @@ class Migration(migrations.Migration):
             model_name="template",
             name="ask_inventory",
             field=models.BooleanField(
-                default=False, verbose_name="Inventory beim Start abfragen"
+                default=False, verbose_name="Ask for inventory at launch"
             ),
         ),
         migrations.AddField(
             model_name="template",
             name="ask_limit",
             field=models.BooleanField(
-                default=False, verbose_name="Limit beim Start abfragen"
+                default=False, verbose_name="Ask for limit at launch"
             ),
         ),
         migrations.AddField(
             model_name="template",
             name="ask_tags",
             field=models.BooleanField(
-                default=False, verbose_name="Tags beim Start abfragen"
+                default=False, verbose_name="Ask for tags at launch"
             ),
         ),
         migrations.AddField(
@@ -36,7 +36,9 @@ class Migration(migrations.Migration):
             name="survey_spec",
             field=models.TextField(
                 blank=True,
-                help_text="Fragen beim Start, je mit var, label, type (text, textarea, integer, float, choice, multichoice, password, boolean), required, default, choices. Antworten werden zu Variablen",
+                help_text=("Questions at launch, each with var, label, type (text, textarea, integer, float, "
+"choice, multichoice, password, boolean), required, default, choices. Answers become "
+"variables"),
                 verbose_name="Survey (YAML)",
             ),
         ),

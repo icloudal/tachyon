@@ -1,7 +1,7 @@
 import pytest
 from django.contrib.auth import get_user_model
 
-PW = "Sehr-sicheres-Passwort-42"
+PW = "Very-secure-password-42"
 
 
 @pytest.fixture
@@ -24,7 +24,7 @@ def project(make_user):
 
 @pytest.fixture
 def local_template(project, tmp_path, settings):
-    """Vorlage mit echtem lokalem Git-Repository und einem Playbook gegen localhost"""
+    """Template with a real local Git repository and a playbook against localhost"""
     import subprocess
     import sys
 
@@ -44,10 +44,10 @@ def local_template(project, tmp_path, settings):
         )
         subprocess.run(["git", "-C", str(work), "push", "-q", str(bare), "main"], check=True)
         settings.TACHYON_GIT_TEST_ALLOW_FILE = True
-        repo = Repository.objects.create(project=project, name="lokal", url=bare.as_uri(), branch="main")
+        repo = Repository.objects.create(project=project, name="local", url=bare.as_uri(), branch="main")
         inv = Inventory.objects.create(
             project=project,
-            name="lokal",
+            name="local",
             kind="static",
             fmt="ini",
             content=f"localhost ansible_connection=local ansible_python_interpreter={sys.executable}\n",

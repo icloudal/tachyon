@@ -1,4 +1,4 @@
-"""Benutzerverwaltung, nur für Administratoren (alle anderen sehen 404)"""
+"""User management, for administrators only (everyone else gets a 404)"""
 
 from functools import wraps
 
@@ -65,7 +65,7 @@ def user_create(request):
                 data={"admin": user.is_superuser, "can_create_projects": user.is_staff},
                 request=request,
             )
-        messages.success(request, _("Benutzer %(name)s angelegt") % {"name": user.get_username()})
+        messages.success(request, _("User %(name)s created") % {"name": user.get_username()})
         return redirect("accounts:user_list")
     lock(request, form)
     return render(request, "accounts/user_edit.html", {"form": form, "target": None})
@@ -106,7 +106,7 @@ def user_edit(request, pk):
         record(
             "user.update", actor=request.user, target=user.get_username(), data={"changed": changed}, request=request
         )
-    messages.success(request, _("Benutzer %(name)s gespeichert") % {"name": user.get_username()})
+    messages.success(request, _("User %(name)s saved") % {"name": user.get_username()})
     return redirect("accounts:user_list")
 
 
@@ -126,7 +126,7 @@ def user_password(request, pk):
         update_session_auth_hash(request, target)
     messages.success(
         request,
-        _("Passwort von %(user)s neu gesetzt, bestehende Anmeldungen sind abgemeldet")
+        _("Password of %(user)s has been reset, existing sessions have been signed out")
         % {"user": target.get_username()},
     )
     return redirect("accounts:user_edit", pk=target.pk)

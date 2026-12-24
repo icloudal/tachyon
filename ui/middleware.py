@@ -6,7 +6,7 @@ from ui.errors import bad_request
 
 
 class PermissionsPolicyMiddleware:
-    """Schaltet Browser-Funktionen ab, die Tachyon nie braucht"""
+    """Switches off browser features that Tachyon never needs"""
 
     POLICY = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
 
@@ -20,8 +20,8 @@ class PermissionsPolicyMiddleware:
 
 
 class OldProjectNameMiddleware:
-    """Seite unter einem früheren Kurznamen eines Projekts: zur heutigen Adresse. Formulare und API gehen auch so
-    (projects.permissions.find). Wer das Projekt nicht sehen darf, erfährt den neuen Namen nicht"""
+    """Page under a previous short name of a project: to the current address. Forms and the API work anyway
+    (projects.permissions.find). Whoever may not see the project does not learn the new name"""
 
     def __init__(self, get_response):
         self.get_response = get_response
@@ -45,8 +45,8 @@ class OldProjectNameMiddleware:
 
 
 class RejectNulMiddleware:
-    """NUL-Zeichen kann PostgreSQL nicht speichern oder suchen. In einem Formular oder einer Adresse kommen sie nur von
-    kaputten oder böswilligen Anfragen: 400 statt eines Serverfehlers"""
+    """PostgreSQL cannot store or search NUL characters. In a form or an address they only come from broken or
+    malicious requests: 400 instead of a server error"""
 
     def __init__(self, get_response):
         self.get_response = get_response
@@ -56,7 +56,7 @@ class RejectNulMiddleware:
 
     def process_view(self, request, view_func, view_args, view_kwargs):
         values = [v for _k, vs in request.GET.lists() for v in vs] + [request.path]
-        # Webhooks, Callback und API lesen den Inhalt selbst und erkennt man an csrf_exempt
+        # Webhooks, callback and API read the content themselves and are recognized by csrf_exempt
         form = request.content_type in FORMS and not getattr(view_func, "csrf_exempt", False)
         if request.method == "POST" and form:
             values += [v for _k, vs in request.POST.lists() for v in vs]
@@ -65,7 +65,7 @@ class RejectNulMiddleware:
         return None
 
     def process_exception(self, request, exception):
-        # Formular an eine Adresse, die JSON erwartet: der Inhalt ist oben schon als Formular gelesen
+        # Form sent to an address that expects JSON: the content was already read as a form above
         return bad_request(request, None) if isinstance(exception, RawPostDataException) else None
 
 

@@ -1,4 +1,4 @@
-"""Weitere SSH-Keys: Formular speichert sie, Spezifikation enthält sie, Kopie übernimmt sie, Löschen ist gesperrt"""
+"""More SSH keys: the form saves them, the specification contains them, a copy takes them over, deleting is blocked"""
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -34,7 +34,7 @@ def test_form_saves_and_spec_contains_extra_keys(client, setup, keys):  # noqa: 
     r = post(client, data(repo, inv, name="K", ssh_credential=pks[0], extra_ssh_credentials=pks[:3]))
     assert r.status_code == 302
     t = Template.objects.get(name="K")
-    assert set(t.extra_ssh_credentials.values_list("pk", flat=True)) == set(pks[1:3])  # Haupt-Key nicht doppelt
+    assert set(t.extra_ssh_credentials.values_list("pk", flat=True)) == set(pks[1:3])  # Main key not twice
     spec = build_spec(Run.objects.create(project=t.project, template=t, template_name="K", mode="check"))
     assert spec["ssh_key"] == keys[0].reveal() and spec["ssh_keys_extra"] == [keys[1].reveal(), keys[2].reveal()]
     assert spec["remote_user"] == "root"
@@ -45,9 +45,9 @@ def test_form_limits(client, setup, keys):  # noqa: F811
     client.login(username=u.username, password=PW)
     pks = [k.pk for k in keys]
     html = post(client, data(repo, inv, name="A", extra_ssh_credentials=pks[1:2])).content.decode()
-    assert "Bitte zuerst den SSH-Key" in html
+    assert "Please choose the SSH key" in html
     html = post(client, data(repo, inv, name="A", ssh_credential=pks[0], extra_ssh_credentials=pks[1:])).content
-    assert "Höchstens 4 weitere SSH-Keys" in html.decode()
+    assert "At most 4 more SSH keys" in html.decode()
 
 
 def test_copy_keeps_extra_keys_and_resets_callback(client, setup, project, keys):  # noqa: F811

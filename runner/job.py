@@ -1,16 +1,15 @@
-"""Tachyon-Runner: führt genau einen Ansible-Lauf aus
+"""Tachyon runner: runs exactly one Ansible run
 
-Bewusst ohne Django und mit der Standardbibliothek (PyYAML aus ansible-core nur optional), damit dasselbe
-Modul lokal (Entwicklung) und im Kubernetes-Pod läuft.
-Die Spezifikation inklusive Geheimnissen kommt über stdin, nie über Argumente.
+Deliberately without Django and with the standard library (PyYAML from ansible-core only optional), so that the same
+module works locally (development) and in the Kubernetes pod. The specification including secrets comes through
+stdin, never through arguments.
 
-Ausgabeprotokoll (eine Zeile pro Ereignis):
-  L|<Text>    Zeile der Ansible-Ausgabe, Geheimnisse maskiert
-  C|<Commit>  geklonter Commit
-  S|<JSON>    Statistik pro Host aus PLAY RECAP
-  E|<Text>    Fehler des Runners
-  X|<Code>    Ende mit Exit-Code von ansible-playbook, 250 bei Fehler des Runners selbst
-"""
+Output protocol (one line per event):
+    L|<text>    line of the Ansible output, secrets masked
+    C|<commit>  cloned commit
+    S|<JSON>    statistics per host from PLAY RECAP
+    E|<text>    error of the runner
+    X|<code>    end with the exit code of ansible-playbook, 250 for an error of the runner itself"""
 
 import json
 import os
@@ -32,12 +31,12 @@ RECAP = re.compile(
     r"failed=(?P<failed>\d+)(?:\s+skipped=(?P<skipped>\d+))?(?:\s+rescued=(?P<rescued>\d+))?"
     r"(?:\s+ignored=(?P<ignored>\d+))?"
 )
-# Ergebnis-Zeilen von Ad-hoc-Befehlen, z. B. «web01 | CHANGED | rc=0 >>» oder «web01 | UNREACHABLE! => {»
+# Result lines of ad hoc commands, e.g. "web01 | CHANGED | rc=0 >>" or "web01 | UNREACHABLE! => {"
 ADHOC_RESULT = re.compile(r"^(?P<host>[^\s|]+) \| (?P<state>SUCCESS|CHANGED|FAILED!?|UNREACHABLE!)(?: |$)")
 ADHOC_MODULE = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){0,2}$")
 ADHOC_PATTERN = re.compile(r"^[A-Za-z0-9_.*:!&,\[\]-]{1,500}$")
-# Das Token geht nur an den Git-Server des Repositorys: eine Weiterleitung, ein Submodul oder eine .lfsconfig mit
-# anderer Adresse bekommt es nie
+# The token only goes to the Git server of the repository: a redirect, a submodule or an .lfsconfig with another
+# address never gets it
 ASKPASS = (
     "#!/bin/sh\nh=${1#*://}\nh=${h%%[/\\\"\\']*}\nh=${h##*@}\n"
     '[ "$h" = "$TACHYON_GIT_HOST" ] || exit 1\n'
@@ -48,12 +47,12 @@ ASKPASS = (
 
 
 RUNNER_ERROR = 250
-# Server beenden die Verbindung nach 6 Versuchen (OpenSSH MaxAuthTries): ein Haupt-Schlüssel plus höchstens 4
+# Servers end the connection after 6 attempts (OpenSSH MaxAuthTries): one main key plus at most 4
 MAX_EXTRA_SSH_KEYS = 4
 REMOTE_USER = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.@-]{0,63}$")
 
 VAULT_HEADER = "$ANSIBLE_VAULT;"
-# Dateinamen, die nach Ansible-Konvention Vault-Inhalte tragen (z. B. group_vars/all/vault.yml)
+# File names that by Ansible convention hold vault content (e.g. group_vars/all/vault.yml)
 VAULT_NAMES = {"vault", "vault.yml", "vault.yaml", "vault.json"}
 VAULT_SUFFIXES = (".vault.yml", ".vault.yaml", "_vault.yml", "_vault.yaml")
 SCAN_SUFFIXES = ("", ".yml", ".yaml", ".json")
@@ -63,8 +62,8 @@ MASK_MIN_LEN = 6
 INLINE_VAULT = re.compile(r"!vault\s*\|[-+]?\s*\n((?:[ \t]+\S.*\n?)+)")
 
 
-# Umgebungsvariablen aus einem Environment: nur harmlose Namen. Was Tachyon selbst setzt oder was Sicherheit,
-# Pfade oder den Interpreter steuert, ist gesperrt (zusätzlich gewinnen die Werte von Tachyon immer)
+# Environment variables from an environment: harmless names only. What Tachyon sets itself or what controls
+# security, paths or the interpreter is blocked (in addition, the values of Tachyon always win)
 ENV_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,127}$")
 ENV_VALUE_MAX = 4096
 ENV_BLOCKED = {
@@ -80,10 +79,10 @@ ENV_BLOCKED_PARTS = ("SSH", "PARAMIKO", "SCP", "SFTP", "PRIVATE_KEY", "PASSWORD"
 ENV_BLOCKED_PREFIXES = ("LD_", "DYLD_", "PYTHON", "GIT_", "SSH_", "TACHYON_", "KUBERNETES_", "LC_")
 
 
-# «Rolle ausführen»: Pfad zur Rolle im Repository (…/roles/<name> oder ein Ordner aus roles_path)
-# und Task-Datei ohne Endung (tasks_from)
+# "Run role": path to the role in the repository (…/roles/<name> or a folder from roles_path) and task file without
+# extension (tasks_from)
 _SEG = r"[A-Za-z0-9_][A-Za-z0-9_.-]*"
-# Rollen dürfen in Unterordnern liegen (roles/windows/updates). Die Ordner einer Rolle selbst sind keine Rolle
+# Roles may be in subfolders (roles/windows/updates). The folders of a role itself are not a role
 ROLE_NAME = rf"{_SEG}(?:/(?!(?:tasks|handlers|vars|defaults|meta|files|templates|library)(?:/|$)){_SEG}){{0,3}}"
 ROLE_PATH = re.compile(rf"^(?:(?P<base>(?:{_SEG}/)*)roles/)?(?P<name>{ROLE_NAME})$")
 ROLE_TASKS = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_-]*(?:/[A-Za-z0-9_][A-Za-z0-9_-]*)*$")
@@ -94,16 +93,16 @@ class RunnerError(Exception):
 
 
 def env_name_problem(name, lang=None) -> str | None:
-    """Grund, warum ein Name nicht als Umgebungsvariable erlaubt ist, sonst None"""
+    """Reason why a name is not allowed as an environment variable, else None"""
     if not isinstance(name, str) or not ENV_NAME.fullmatch(name):
-        return t("Name ungültig (Buchstaben, Ziffern, _; nicht mit Ziffer beginnen)", lang)
+        return t("Invalid name (letters, digits, _; must not start with a digit)", lang)
     upper = name.upper()
     if upper in ENV_BLOCKED or upper.startswith(ENV_BLOCKED_PREFIXES):
-        return t("von Tachyon festgelegt oder sicherheitsrelevant", lang)
-    # Alle Schreibweisen der Host-Key-Prüfung und der Verbindungseinstellungen (z. B. ANSIBLE_SSH_HOST_KEY_CHECKING,
-    # ANSIBLE_PARAMIKO_HOST_KEY_CHECKING); Ansible nimmt sonst die zuletzt gefundene Variante
+        return t("set by Tachyon or security-relevant", lang)
+    # All spellings of the host key check and the connection settings (e.g. ANSIBLE_SSH_HOST_KEY_CHECKING,
+    # ANSIBLE_PARAMIKO_HOST_KEY_CHECKING); otherwise Ansible takes the variant found last
     if "HOST_KEY" in upper or (upper.startswith("ANSIBLE_") and any(p in upper for p in ENV_BLOCKED_PARTS)):
-        return t("von Tachyon festgelegt oder sicherheitsrelevant", lang)
+        return t("set by Tachyon or security-relevant", lang)
     return None
 
 
@@ -111,12 +110,12 @@ def _user_env(env) -> dict:
     if not env:
         return {}
     if not isinstance(env, dict):
-        raise RunnerError(t("Ungültige Umgebungsvariablen"))
+        raise RunnerError(t("Invalid environment variables"))
     for name, value in env.items():
         if problem := env_name_problem(name):
-            raise RunnerError(t("Umgebungsvariable {name} nicht erlaubt: {problem}", name=repr(name), problem=problem))
+            raise RunnerError(t("Environment variable {name} not allowed: {problem}", name=repr(name), problem=problem))
         if not isinstance(value, str) or len(value) > ENV_VALUE_MAX or any(c in value for c in "\r\n\0"):
-            raise RunnerError(t("Ungültiger Wert für Umgebungsvariable {name}", name=name))
+            raise RunnerError(t("Invalid value for environment variable {name}", name=name))
     return dict(env)
 
 
@@ -135,7 +134,7 @@ class Masker:
                 line = line.strip()
                 if len(line) >= 8:
                     parts.add(line)
-        # Ansible schreibt Ergebnisse als JSON: Anführungszeichen, Backslash und Umlaute stehen dort anders da
+        # Ansible writes results as JSON: quotes, backslashes and umlauts look different there
         parts |= {json.dumps(p, ensure_ascii=a)[1:-1] for p in parts for a in (True, False)}
         self.parts = sorted(parts, key=len, reverse=True)
 
@@ -154,10 +153,10 @@ def _write(path: Path, content: str, mode: int = 0o600) -> Path:
 
 def _inside(base: Path, rel: str) -> Path:
     if not rel or rel.startswith(("/", "-")) or ".." in rel.split("/"):
-        raise RunnerError(t("Ungültiger Pfad: {path}", path=rel))
+        raise RunnerError(t("Invalid path: {path}", path=rel))
     target = (base / rel).resolve()
     if not str(target).startswith(str(base.resolve()) + os.sep) or not target.is_file():
-        raise RunnerError(t("Datei nicht im Repository gefunden: {path}", path=rel))
+        raise RunnerError(t("File not found in the repository: {path}", path=rel))
     return target
 
 
@@ -171,8 +170,8 @@ def _base_env(work: Path) -> dict:
 
 
 def _git(args, env, cwd, timeout, mask):
-    proc = subprocess.Popen(  # noqa: S603 (feste Argumente, keine Shell)
-        ["git", *args],  # noqa: S607 (git aus dem PATH des Runner-Images)
+    proc = subprocess.Popen(  # noqa: S603 (fixed arguments, no shell)
+        ["git", *args],  # noqa: S607 (git from the PATH of the runner image)
         env=env,
         cwd=cwd,
         stdout=subprocess.PIPE,
@@ -185,7 +184,7 @@ def _git(args, env, cwd, timeout, mask):
     except subprocess.TimeoutExpired as exc:
         os.killpg(proc.pid, signal.SIGKILL)
         proc.communicate()
-        raise RunnerError(t("Zeitüberschreitung beim Klonen")) from exc
+        raise RunnerError(t("Timeout while cloning")) from exc
     if proc.returncode != 0:
         raise RunnerError("git: " + mask(out.strip())[-500:])
     return out.strip()
@@ -240,8 +239,8 @@ def clone(spec, work: Path, mask) -> tuple[Path, str]:
     if expected and commit != expected:
         raise RunnerError(
             t(
-                "Der Branch steht nicht mehr auf dem geprüften Commit {expected} (jetzt {commit}). "
-                "Bitte zuerst erneut im Check-Mode starten",
+                "The branch is no longer at the checked commit {expected} (now {commit}). Please run in "
+                "check mode again first",
                 expected=expected[:12],
                 commit=commit[:12],
             )
@@ -260,7 +259,7 @@ MAX_SUBMODULE_DEPTH = 4
 
 
 def _git_host(url: str) -> str:
-    """Host (mit Port) einer Git-Adresse: https://, ssh:// oder git@host:pfad; file:// hat keinen"""
+    """Host (with port) of a Git address: https://, ssh:// or git@host:path; file:// has none"""
     if "://" in url:
         return url.split("://", 1)[1].split("/", 1)[0].rsplit("@", 1)[-1]
     return url.split(":", 1)[0].rsplit("@", 1)[-1]
@@ -275,8 +274,8 @@ def _same_server(url: str, main: str) -> bool:
 
 
 def _submodules(repo_dir: Path, main_url: str, env, work: Path, mask, depth: int = 0) -> list[Path]:
-    """Submodule laden, auch verschachtelte. Nur vom gleichen Git-Server wie das Repository, weil nur dafür
-    Zugangsdaten und Host-Key hinterlegt sind. Geprüft werden die von Git aufgelösten Adressen (auch ../name)"""
+    """Load submodules, also nested ones. Only from the same Git server as the repository, because credentials and host
+    key are only stored for that one. The addresses resolved by Git are checked (also ../name)"""
     if depth >= MAX_SUBMODULE_DEPTH or not (repo_dir / ".gitmodules").is_file():
         return []
     git = ["-C", str(repo_dir)]
@@ -286,12 +285,12 @@ def _submodules(repo_dir: Path, main_url: str, env, work: Path, mask, depth: int
         key, _sep, url = entry.partition("\n")
         if key.startswith("submodule.") and key.endswith(".url") and not _same_server(url, main_url):
             name = key[len("submodule.") : -len(".url")]
-            raise RunnerError(t("Submodul {name} liegt auf einem anderen Git-Server und wird nicht geladen", name=name))
+            raise RunnerError(t("Submodule {name} is on a different Git server and is not loaded", name=name))
     update = [*git, "submodule", "--quiet", "update"]
     try:
         _git([*update, "--depth", "1"], env, work, 300, mask)
     except RunnerError:
-        # Nicht jeder Server gibt einzelne Commits heraus: dann mit ganzer Geschichte
+        # Not every server hands out single commits: then with the whole history
         _git(update, env, work, 600, mask)
     root = repo_dir.resolve()
     folders: list[Path] = []
@@ -303,12 +302,12 @@ def _submodules(repo_dir: Path, main_url: str, env, work: Path, mask, depth: int
             continue
         folders += [folder, *_submodules(folder, main_url, env, work, mask, depth + 1)]
         if len(folders) > MAX_SUBMODULES:
-            raise RunnerError(t("Zu viele Submodule (höchstens {n})", n=MAX_SUBMODULES))
+            raise RunnerError(t("Too many submodules (at most {n})", n=MAX_SUBMODULES))
     return folders
 
 
 def _lfs_pull(folder: Path, main_url: str, env, work: Path, mask) -> None:
-    """Git LFS: die Verweisdateien durch die echten Dateien ersetzen. Ohne «filter=lfs» gibt es nichts zu tun"""
+    """Git LFS: replace the pointer files with the real files. Without "filter=lfs" there is nothing to do"""
     if not any(
         "filter=lfs" in p.read_text(encoding="utf-8", errors="replace")
         for p in folder.rglob(".gitattributes")
@@ -320,10 +319,10 @@ def _lfs_pull(folder: Path, main_url: str, env, work: Path, mask) -> None:
         for entry in raw.split("\0"):
             key, _sep, value = entry.partition("\n")
             if key.endswith("url") and "://" in value and _git_host(value).lower() != _git_host(main_url).lower():
-                raise RunnerError(t("Git LFS: .lfsconfig verweist auf einen anderen Server"))
+                raise RunnerError(t("Git LFS: .lfsconfig points to a different server"))
     if shutil.which("git-lfs", path=env.get("PATH")) is None:
-        raise RunnerError(t("Git LFS ist im Runner nicht installiert (Paket git-lfs)"))
-    # Ohne globale Git-Konfiguration kennt der Klon den LFS-Filter nicht; nur für diesen Klon einrichten
+        raise RunnerError(t("Git LFS is not installed in the runner (package git-lfs)"))
+    # Without a global Git configuration the clone does not know the LFS filter; set it up only for this clone
     _git(["-C", str(folder), "lfs", "install", "--local"], env, work, 60, mask)
     _git(["-C", str(folder), "lfs", "pull"], env, work, 900, mask)
 
@@ -353,7 +352,7 @@ def _is_vault_name(name: str) -> bool:
 
 
 def check_plain_vault_files(repo_dir: Path) -> None:
-    """Bricht ab, wenn eine Vault-Datei unverschlüsselt im Repository liegt"""
+    """Stops if a vault file is unencrypted in the repository"""
     plain = [
         str(path.relative_to(repo_dir))
         for path, text in _repo_files(repo_dir)
@@ -363,9 +362,9 @@ def check_plain_vault_files(repo_dir: Path) -> None:
         first = plain[0]
         raise RunnerError(
             t(
-                "Unverschlüsselte Vault-Datei im Repository: {files}. "
-                "Verschlüssele sie mit «ansible-vault encrypt {first}» und committe neu. "
-                "Der Klartext bleibt in der Git-Historie, rotiere die betroffenen Secrets",
+                "Unencrypted vault file in the repository: {files}. Encrypt it with «ansible-vault "
+                "encrypt {first}» and commit again. The plain text stays in the Git history, rotate the "
+                "affected secrets",
                 files=", ".join(sorted(plain)),
                 first=first,
             )
@@ -385,10 +384,10 @@ def _leaves(value):
 
 def _plain_values(text: str) -> list[str]:
     try:
-        import yaml  # kommt mit ansible-core, im Runner-Image immer vorhanden
+        import yaml  # comes with ansible-core, always present in the runner image
 
         return list(_leaves(yaml.safe_load(text)))
-    except Exception:  # noqa: BLE001 (Fallback: der ganze Klartext wird maskiert)
+    except Exception:  # noqa: BLE001 (fallback: the whole plain text is masked)
         return [text]
 
 
@@ -397,7 +396,7 @@ def _decrypt(cipher: str, work: Path, pw_file: Path) -> str | None:
     src.unlink(missing_ok=True)
     _write(src, cipher)
     try:
-        proc = subprocess.run(  # noqa: S603 (feste Argumente, keine Shell)
+        proc = subprocess.run(  # noqa: S603 (fixed arguments, no shell)
             ["ansible-vault", "view", "--vault-password-file", str(pw_file), str(src)],  # noqa: S607
             env=_base_env(work),
             capture_output=True,
@@ -412,7 +411,7 @@ def _decrypt(cipher: str, work: Path, pw_file: Path) -> str | None:
 
 
 def vault_secrets(repo_dir: Path, work: Path, password: str) -> list[str]:
-    """Entschlüsselt alle Vault-Inhalte des Repositorys, nur um ihre Werte im Job-Output zu maskieren"""
+    """Decrypts all vault content of the repository, only to mask its values in the job output"""
     if not password:
         return []
     pw_file = work / "tmp" / "vault-mask-pass"
@@ -442,7 +441,7 @@ TAGS = re.compile(r"^[A-Za-z0-9_.\-]+(,[A-Za-z0-9_.\-]+)*$")
 
 def _int_in(value, low: int, high: int, name: str) -> int:
     if isinstance(value, bool) or not isinstance(value, int) or not low <= value <= high:
-        raise RunnerError(f"Ungültiger Wert für {name}")
+        raise RunnerError(t("Invalid value for {name}", name=name))
     return value
 
 
@@ -454,14 +453,14 @@ def _unsafe_scalar(value) -> str:
         return "true" if value else "false"
     if isinstance(value, (int, float)):
         return json.dumps(value)
-    # JSON-Strings sind gültige YAML-Strings in doppelten Anführungszeichen; !unsafe verhindert Jinja-Auswertung
+    # JSON strings are valid YAML strings in double quotes; !unsafe prevents Jinja evaluation
     return "!unsafe " + json.dumps(str(value), ensure_ascii=True)
 
 
 def _unsafe_value(value, depth: int = 0) -> str:
-    """Verschachtelte Werte in YAML-Flow-Schreibweise; jeder Text und jeder Schlüssel mit !unsafe"""
+    """Nested values in YAML flow style; every text and every key with !unsafe"""
     if depth > 32:
-        raise RunnerError(t("Variablen zu tief verschachtelt"))
+        raise RunnerError(t("Variables nested too deeply"))
     if value is None:
         return "null"
     if isinstance(value, dict):
@@ -472,7 +471,7 @@ def _unsafe_value(value, depth: int = 0) -> str:
     return _unsafe_scalar(value)
 
 
-# Variablen, die die Host-Key-Prüfung aushebeln (gleiche Liste wie playbooks.models)
+# Variables that bypass the host key check (same list as playbooks.models)
 CONNECTION_BLOCKED_VARS = {
     "ansible_host_key_checking", "ansible_ssh_host_key_checking", "ansible_paramiko_host_key_checking",
     "ansible_ssh_executable", "ansible_ssh_args", "ansible_ssh_common_args", "ansible_ssh_extra_args",
@@ -481,8 +480,8 @@ CONNECTION_BLOCKED_VARS = {
 
 
 def unsafe_yaml(values: dict, allow_ansible: bool = False) -> str:
-    """Survey-Antworten und Startvariablen als YAML-Datei mit !unsafe, damit Ansible darin kein Jinja ausführt.
-    allow_ansible: Variablen aus Credentials eigener Typen dürfen ansible_* setzen (z. B. ansible_user)"""
+    """Survey answers and start variables as a YAML file with !unsafe, so that Ansible runs no Jinja in them.
+    allow_ansible: variables from credentials of custom types may set ansible_* (e.g. ansible_user)"""
     lines = []
     for key, value in values.items():
         name = str(key).lower()
@@ -491,23 +490,23 @@ def unsafe_yaml(values: dict, allow_ansible: bool = False) -> str:
             or (name.startswith("ansible_") and not allow_ansible)
             or name in CONNECTION_BLOCKED_VARS
         ):
-            raise RunnerError(t("ungültiger Variablenname: {name}", name=repr(key)))
+            raise RunnerError(t("invalid variable name: {name}", name=repr(key)))
         lines.append(f"{key}: {_unsafe_value(value)}")
     return "\n".join(lines) + "\n"
 
 
 def _options(spec) -> list[str]:
-    """Zusatzoptionen des Job-Templates, jede einzeln geprüft (Werte kommen nie in eine Shell)"""
+    """Extra options of the job template, each checked individually (values never get into a shell)"""
     out = []
     if spec.get("skip_tags"):
         if not TAGS.fullmatch(spec["skip_tags"]):
-            raise RunnerError(t("Ungültige Skip-Tags"))
+            raise RunnerError(t("Invalid skip tags"))
         out += ["--skip-tags", spec["skip_tags"]]
     if spec.get("become"):
         out.append("--become")
     if spec.get("become_user"):
         if not REMOTE_USER.fullmatch(spec["become_user"]):
-            raise RunnerError(t("Ungültiger become-Benutzer"))
+            raise RunnerError(t("Invalid become user"))
         out += ["--become-user", spec["become_user"]]
     if "forks" in spec and spec["forks"] is not None:
         out += ["--forks", str(_int_in(spec["forks"], 1, 100, "Forks"))]
@@ -519,16 +518,16 @@ def _options(spec) -> list[str]:
 
 
 def role_play(spec_role, repo_dir: Path) -> Path:
-    """Minimaler Play mit include_role, im Klon neben dem roles-Ordner (dort liegen auch group_vars/host_vars).
-    Der Klon ist temporär, das Repository selbst wird nie verändert"""
+    """Minimal play with include_role, in the clone next to the roles folder (group_vars/host_vars are there too). The
+    clone is temporary, the repository itself is never changed"""
     if not isinstance(spec_role, dict) or not isinstance(spec_role.get("path"), str):
-        raise RunnerError(t("Ungültige Angabe der Rolle"))
+        raise RunnerError(t("Invalid role"))
     m = ROLE_PATH.fullmatch(spec_role["path"])
     tasks = spec_role.get("tasks")
     if not m or ".." in spec_role["path"].split("/"):
-        raise RunnerError(t("Ungültiger Pfad zur Rolle: {path}", path=spec_role["path"]))
+        raise RunnerError(t("Invalid role path: {path}", path=spec_role["path"]))
     if not isinstance(tasks, str) or not ROLE_TASKS.fullmatch(tasks):
-        raise RunnerError(t("Ungültige Task-Datei der Rolle"))
+        raise RunnerError(t("Invalid task file of the role"))
     found = None
     for suffix in (".yml", ".yaml"):
         try:
@@ -538,20 +537,21 @@ def role_play(spec_role, repo_dir: Path) -> Path:
             continue
     if found is None:
         raise RunnerError(
-            t("Task-Datei {path} nicht im Repository gefunden", path=f"{spec_role['path']}/tasks/{tasks}.yml")
+            t("Task file {path} not found in the repository", path=f"{spec_role['path']}/tasks/{tasks}.yml")
         )
     base = (repo_dir / m.group("base")).resolve() if m.group("base") else repo_dir.resolve()
-    # Ausserhalb von roles/ (roles_path in ansible.cfg): Ansible nimmt auch den ganzen Pfad zur Rolle
+    # Outside of roles/ (roles_path in ansible.cfg): Ansible also accepts the whole path to the role
     include = m.group("name") if m.group("base") is not None else str(repo_dir.resolve() / spec_role["path"])
     play = [
         {
-            "name": t("Tachyon: Rolle {name} ({tasks})", name=m.group("name"), tasks=tasks),
+            "name": t("Tachyon: role {name} ({tasks})", name=m.group("name"), tasks=tasks),
             "hosts": "all",
             "tasks": [
                 {
-                    "name": t("Rolle {name}, Tasks aus {tasks}", name=m.group("name"), tasks=tasks),
+                    "name": t("Role {name}, tasks from {tasks}", name=m.group("name"), tasks=tasks),
                     "ansible.builtin.include_role": {"name": include, "tasks_from": tasks},
-                    # Damit --tags/--skip-tags auf die Tasks der Rolle wirken und nicht das include selbst ausfiltern
+                    # So that --tags/--skip-tags act on the tasks of the role and do not filter out the include
+                    # itself
                     "tags": ["always"],
                 }
             ],
@@ -566,15 +566,15 @@ def _inv_args(inv_path) -> list[str]:
 
 
 def adhoc_command(adhoc: dict, inv_path) -> list[str]:
-    """«ansible <muster> -m <modul> -a <argumente>»; Modul und Muster sind geprüft, Argumente ohne Jinja"""
+    """ "ansible <pattern> -m <module> -a <arguments>"; module and pattern are checked, arguments without Jinja"""
     module, pattern, args = adhoc.get("module", ""), adhoc.get("pattern", "") or "all", adhoc.get("args", "")
     allowed = adhoc.get("allowed_modules") or []
     if not ADHOC_MODULE.fullmatch(module) or module not in allowed:
-        raise RunnerError(t("Modul nicht erlaubt: {module}", module=module))
+        raise RunnerError(t("Module not allowed: {module}", module=module))
     if not ADHOC_PATTERN.fullmatch(pattern) or pattern.startswith("-"):
-        raise RunnerError(t("Ungültiges Host-Muster"))
+        raise RunnerError(t("Invalid host pattern"))
     if not isinstance(args, str) or len(args) > 4000 or any(d in args for d in ("{{", "{%", "{#")) or "\0" in args:
-        raise RunnerError(t("Ungültige Modul-Argumente"))
+        raise RunnerError(t("Invalid module arguments"))
     cmd = ["ansible", pattern, *_inv_args(inv_path), "-m", module]
     if args:
         cmd += ["-a", args]
@@ -582,7 +582,7 @@ def adhoc_command(adhoc: dict, inv_path) -> list[str]:
 
 
 def build_command(spec, work: Path, repo_dir: Path) -> tuple[list[str], dict]:
-    user_env = _user_env(spec.get("env"))  # vor allen Dateien prüfen
+    user_env = _user_env(spec.get("env"))  # check before all files
     adhoc = spec.get("adhoc")
     if adhoc:
         playbook = None
@@ -607,7 +607,7 @@ def build_command(spec, work: Path, repo_dir: Path) -> tuple[list[str], dict]:
     if spec.get("check"):
         cmd += ["--check", "--diff"]
     if inv["kind"] == "combined" and inv.get("pattern"):
-        pass  # Filter und Limit werden vor dem Start zu einer Host-Liste aufgelöst (resolve_combined_limit)
+        pass  # Filter and limit are resolved to a host list before the start (resolve_combined_limit)
     elif spec.get("limit") and not adhoc:
         cmd += ["--limit", spec["limit"]]
     if spec.get("tags") and not adhoc:
@@ -628,20 +628,20 @@ def build_command(spec, work: Path, repo_dir: Path) -> tuple[list[str], dict]:
         cmd += ["--vault-password-file", str(_write(work / "vault_pass", spec["vault_password"]))]
     if spec.get("remote_user"):
         if not REMOTE_USER.fullmatch(spec["remote_user"]):
-            raise RunnerError(t("Ungültiger SSH-Benutzer im Credential"))
-        # Als Extra-Var: hat Vorrang vor ansible_user im Inventory (-u würde verlieren)
+            raise RunnerError(t("Invalid SSH user in the credential"))
+        # As an extra var: takes precedence over ansible_user in the inventory (-u would lose)
         user_vars = _write(work / "remote_user.json", json.dumps({"ansible_user": spec["remote_user"]}))
         cmd += ["-e", "@" + str(user_vars)]
     if spec.get("ssh_key"):
         key = spec["ssh_key"].strip() + "\n"
         cmd += ["--private-key", str(_write(work / "host_key", key))]
-    # Weitere Schlüssel: SSH probiert sie der Reihe nach, bis der Host einen annimmt
+    # More keys: SSH tries them in order until the host accepts one
     more_keys = [
         _write(work / f"host_key_{i}", extra.strip() + "\n")
         for i, extra in enumerate((spec.get("ssh_keys_extra") or [])[:MAX_EXTRA_SSH_KEYS], 1)
     ]
     identities = "".join(f" -o IdentityFile={path}" for path in more_keys)
-    # Zuerst die Variablen aus dem Environment, danach die von Tachyon: bei gleichem Namen gewinnt immer Tachyon
+    # First the variables from the environment, then those of Tachyon: with the same name Tachyon always wins
     env = user_env
     env.update(_base_env(work))
     env.update(
@@ -651,22 +651,22 @@ def build_command(spec, work: Path, repo_dir: Path) -> tuple[list[str], dict]:
             "ANSIBLE_HOST_KEY_CHECKING": "True",
             "ANSIBLE_SSH_COMMON_ARGS": f"-o UserKnownHostsFile={known} -o StrictHostKeyChecking=yes{identities}",
             "ANSIBLE_RETRY_FILES_ENABLED": "False",
-            # Kann das Inventory nicht gelesen werden (z. B. Proxmox/Azure nicht erreichbar): Job schlägt fehl,
-            # statt ohne Hosts «erfolgreich» zu enden
+            # If the inventory cannot be read (e.g. Proxmox/Azure unreachable): the job fails instead of ending
+            # "successfully" without hosts
             "ANSIBLE_INVENTORY_UNPARSED_FAILED": "True",
             "ANSIBLE_INVENTORY_ANY_UNPARSED_IS_FAILED": "True",
             "ANSIBLE_LOCAL_TEMP": str(work / "tmp" / "ansible"),
             "PYTHONUNBUFFERED": "1",
             "PYTHONWARNINGS": "ignore",
-            # Abhängigkeiten aus requirements.yml landen im Arbeitsordner dieses Jobs und verschwinden mit ihm
-            # Danach die Collections aus dem Runner-Image (z. B. für dynamische Inventories)
+            # Dependencies from requirements.yml end up in the working folder of this job and disappear with it.
+            # After them the collections from the runner image (e.g. for dynamic inventories)
             "ANSIBLE_COLLECTIONS_PATH": os.pathsep.join(collections_path(work, repo_dir)),
             "ANSIBLE_ROLES_PATH": os.pathsep.join(roles_path(work, repo_dir)),
         }
     )
     env.update(inv_env)
     if not adhoc:
-        # Eigene Callbacks schreiben Dateien, die nach dem Lauf an Tachyon gemeldet werden: Update-Stand und Facts
+        # Own callbacks write files that are reported to Tachyon after the run: update state and facts
         env.update(
             callback_env(env, repo_dir, ["tachyon_patch", *(["tachyon_facts"] if spec.get("store_facts") else [])])
         )
@@ -677,8 +677,8 @@ def build_command(spec, work: Path, repo_dir: Path) -> tuple[list[str], dict]:
 
 
 def callback_env(env: dict, repo_dir: Path, names: list[str]) -> dict:
-    """Eigene Callbacks einschalten, ohne die des Repositorys auszuschalten: die Umgebungsvariable hätte sonst
-    Vorrang vor callbacks_enabled in seiner ansible.cfg"""
+    """Switch on own callbacks without switching off those of the repository: otherwise the environment variable would
+    take precedence over callbacks_enabled in its ansible.cfg"""
     import configparser
 
     parser = configparser.ConfigParser(interpolation=None, strict=False)
@@ -688,7 +688,7 @@ def callback_env(env: dict, repo_dir: Path, names: list[str]) -> dict:
         parser = configparser.ConfigParser()
     enabled = env.get("ANSIBLE_CALLBACKS_ENABLED") or parser.get("defaults", "callbacks_enabled", fallback="")
     own = str(Path(__file__).resolve().parent / "callbacks")
-    # Nur Ordner innerhalb des Repositorys, wie bei Rollen und Collections
+    # Only folders inside the repository, as with roles and collections
     paths = _repo_search_paths(Path(own), repo_dir, "callback_plugins", ("callback_plugins",))
     listed = [x.strip() for x in enabled.split(",") if x.strip()]
     return {
@@ -698,9 +698,9 @@ def callback_env(env: dict, repo_dir: Path, names: list[str]) -> dict:
 
 
 def _repo_search_paths(first: Path, repo_dir: Path, folder: str, cfg_keys: tuple[str, ...]) -> list[str]:
-    """first, dann <folder>/ oben im Repository, dann die Pfade aus der ansible.cfg des Repositorys.
-    Tachyon setzt die Umgebungsvariable, und die hat Vorrang vor ansible.cfg: ohne diese Liste fände Ansible
-    Rollen und Collections im Repository nicht mehr. Nur Ordner innerhalb des Repositorys"""
+    """first, then <folder>/ at the top of the repository, then the paths from the ansible.cfg of the repository.
+    Tachyon sets the environment variable, and that takes precedence over ansible.cfg: without this list Ansible
+    would no longer find roles and collections in the repository. Only folders inside the repository"""
     import configparser
 
     paths = [str(first)]
@@ -735,7 +735,7 @@ def roles_path(work: Path, repo_dir: Path) -> list[str]:
 
 
 def collections_path(work: Path, repo_dir: Path) -> list[str]:
-    """Collections aus requirements.yml, aus dem Repository und zuletzt die des Runner-Images"""
+    """Collections from requirements.yml, from the repository and last those of the runner image"""
     paths = _repo_search_paths(work / "collections", repo_dir, "collections", ("collections_path", "collections_paths"))
     return [*paths, SYSTEM_COLLECTIONS]
 
@@ -767,8 +767,8 @@ def report_facts(work: Path, mask, emit) -> None:
     if not isinstance(data, dict):
         return
     for host in sorted(data)[:FACTS_MAX_HOSTS]:
-        # Rohwerte maskieren, bevor JSON Umlaute, «"» oder «\» escaped (sonst findet der Masker sie nicht);
-        # zusätzlich die fertige Zeile, falls ein Secret über mehrere Werte verteilt ist
+        # Mask raw values before JSON escapes umlauts, '"' or "\" (otherwise the masker does not find them); also
+        # the finished line, in case a secret is spread over several values
         facts = _mask_tree(data[host], mask)
         line = json.dumps({"host": mask(host), "facts": facts}, separators=(",", ":"), default=str)
         if isinstance(facts, dict) and len(host) <= 255 and len(line) <= FACTS_MAX_BYTES:
@@ -779,7 +779,7 @@ PATCH_FIELDS = {"patched": bool, "failed": bool, "reboot": bool, "count": int, "
 
 
 def report_patches(work: Path, mask, emit) -> None:
-    """Update-Stand pro Host, nur Wahrheitswerte und Zahlen (siehe callbacks/tachyon_patch.py)"""
+    """Update state per host, only booleans and numbers (see callbacks/tachyon_patch.py)"""
     path = work / "patch.json"
     if path.is_symlink() or not path.is_file():
         return
@@ -796,7 +796,7 @@ def report_patches(work: Path, mask, emit) -> None:
 
 # Collections im Runner-Image (deploy/Dockerfile.runner)
 SYSTEM_COLLECTIONS = "/usr/share/ansible/collections"
-# Erlaubte Inventory-Plugins: Dateiname (das Plugin erkennt seine Datei an der Endung) und Umgebungsvariablen
+# Allowed inventory plugins: file name (the plugin recognizes its file by the ending) and environment variables
 PLUGINS = {
     "community.proxmox.proxmox": (
         "tachyon.proxmox.yml",
@@ -810,22 +810,22 @@ PLUGINS = {
 
 
 def plugin_inventory(inv: dict, work: Path) -> tuple[Path, dict]:
-    """Konfigurationsdatei für das Inventory-Plugin schreiben; Zugangsdaten nur als Umgebungsvariablen"""
+    """Write the configuration file for the inventory plugin; credentials only as environment variables"""
     plugin = inv.get("plugin")
     if plugin not in PLUGINS:
-        raise RunnerError(t("Inventory-Plugin nicht erlaubt: {plugin}", plugin=plugin))
+        raise RunnerError(t("Inventory plugin not allowed: {plugin}", plugin=plugin))
     filename, names = PLUGINS[plugin]
     content = inv.get("content") or ""
-    # Ohne YAML-Bibliothek (nur Standardbibliothek): die Zeile «plugin: …» muss genau dieses Plugin nennen
+    # Without a YAML library (standard library only): the line "plugin: …" must name exactly this plugin
     named = re.findall(r"^plugin:\s*['\"]?([\w.]+)['\"]?\s*$", content, re.MULTILINE)
     if named != [plugin]:
-        raise RunnerError(t("Die Konfiguration passt nicht zum Inventory-Plugin"))
+        raise RunnerError(t("The configuration does not match the inventory plugin"))
     env = inv.get("env") or {}
     if not isinstance(env, dict) or set(env) - names:
-        raise RunnerError(t("Ungültige Zugangsdaten für das Inventory-Plugin"))
+        raise RunnerError(t("Invalid credentials for the inventory plugin"))
     for name, value in env.items():
         if not isinstance(value, str) or any(c in value for c in "\r\n\0"):
-            raise RunnerError(f"Ungültiger Wert für {name}")
+            raise RunnerError(t("Invalid value for {name}", name=name))
     return _write(work / filename, content), dict(env)
 
 
@@ -833,10 +833,10 @@ COMBINED_MAX_PARTS = 20
 
 
 def combined_inventory(inv: dict, work: Path) -> tuple[list[Path], dict]:
-    """Mehrere Inventories als mehrere -i; jede Quelle in einem eigenen Ordner"""
+    """Several inventories as several -i; every source in its own folder"""
     parts = inv.get("parts")
     if not isinstance(parts, list) or not parts or len(parts) > COMBINED_MAX_PARTS:
-        raise RunnerError(t("Kombiniertes Inventory ohne Quellen"))
+        raise RunnerError(t("Combined inventory without sources"))
     paths, env = [], {}
     for i, part in enumerate(parts):
         kind = part.get("kind") if isinstance(part, dict) else None
@@ -849,17 +849,17 @@ def combined_inventory(inv: dict, work: Path) -> tuple[list[Path], dict]:
             path, part_env = plugin_inventory(part, folder)
             for k, v in part_env.items():
                 if k in env and env[k] != v:
-                    raise RunnerError(t("Zwei dynamische Quellen derselben Art mit verschiedenen Zugangsdaten"))
+                    raise RunnerError(t("Two dynamic sources of the same kind with different credentials"))
                 env[k] = v
             paths.append(path)
         else:
-            raise RunnerError(t("Kombiniertes Inventory: nur statische und dynamische Quellen"))
+            raise RunnerError(t("Combined inventory: static and dynamic sources only"))
     return paths, env
 
 
 def _list_hosts(pattern: str, inv_args: list[str], env: dict, cwd: Path, timeout: int) -> set[str]:
     cmd = ["ansible", pattern, *inv_args, "--list-hosts"]
-    out = subprocess.run(  # noqa: S603 - feste Argumente, Muster geprüft
+    out = subprocess.run(  # noqa: S603 - fixed arguments, pattern checked
         cmd,
         env=env,
         cwd=cwd,
@@ -875,25 +875,25 @@ def _list_hosts(pattern: str, inv_args: list[str], env: dict, cwd: Path, timeout
 
 
 def resolve_combined_limit(spec, cmd: list[str], env: dict, work: Path, cwd: Path) -> list[str]:
-    """Filter des kombinierten Inventories und Limit des Jobs als Schnittmenge, als Host-Liste für --limit @Datei"""
+    """Filter of the combined inventory and limit of the job as an intersection, as a host list for --limit @file"""
     inv = spec["inventory"]
     pattern = inv.get("pattern") or ""
     if not ADHOC_PATTERN.fullmatch(pattern) or pattern.startswith("-"):
-        raise RunnerError(t("Ungültiger Filter im kombinierten Inventory"))
+        raise RunnerError(t("Invalid filter in the combined inventory"))
     inv_args = _inv_args([cmd[i + 1] for i, a in enumerate(cmd[:-1]) if a == "-i"])
     hosts = _list_hosts(pattern, inv_args, env, cwd, 120)
     limit = spec.get("limit") if not spec.get("adhoc") else (spec["adhoc"].get("pattern") or "all")
     if limit and hosts:
         if not ADHOC_PATTERN.fullmatch(limit) or limit.startswith("-"):
-            raise RunnerError(t("Ungültiges Limit"))
+            raise RunnerError(t("Invalid limit"))
         hosts &= _list_hosts(limit, inv_args, env, cwd, 120)
     if not hosts:
-        raise RunnerError(t("Keine Hosts: Filter des kombinierten Inventories und Limit treffen keinen Host"))
+        raise RunnerError(t("No hosts: the filter of the combined inventory and the limit match no host"))
     target = _write(work / "limit.txt", "\n".join(sorted(hosts)) + "\n")
     return [*cmd, "--limit", "@" + str(target)]
 
 
-# Abhängigkeiten aus dem Repository: Collections und Rollen von Galaxy oder Git
+# Dependencies from the repository: collections and roles from Galaxy or Git
 REQUIREMENTS = (
     ("collections/requirements.yml", ["ansible-galaxy", "collection", "install", "-r"]),
     ("roles/requirements.yml", ["ansible-galaxy", "role", "install", "-r"]),
@@ -905,7 +905,7 @@ def requirement_commands(repo_dir: Path) -> list[tuple[str, list[str]]]:
     out = []
     for rel, base in REQUIREMENTS:
         if (repo_dir / rel).is_file():
-            path = _inside(repo_dir, rel)  # auch über Symlinks nie aus dem Repository hinaus
+            path = _inside(repo_dir, rel)  # never out of the repository, not even through symlinks
             out.append((rel, [*base, str(path)]))
     return out
 
@@ -917,14 +917,14 @@ GALAXY_URL = re.compile(r"^https://[^\s/?#@]+(/\S*)?$")
 
 
 def galaxy_env(galaxy) -> dict:
-    """Eigener Galaxy-Server oder Automation Hub mit Token zuerst, danach das öffentliche Galaxy"""
+    """Own Galaxy server or Automation Hub with token first, then the public Galaxy"""
     if not galaxy:
         return {}
     url, auth_url, token = galaxy.get("url", ""), galaxy.get("auth_url", ""), galaxy.get("token", "")
     if not GALAXY_URL.fullmatch(url) or (auth_url and not GALAXY_URL.fullmatch(auth_url)):
-        raise RunnerError(t("Ungültige URL im Galaxy-Credential"))
+        raise RunnerError(t("Invalid URL in the Galaxy credential"))
     if not token or any(c in token for c in "\r\n\0"):
-        raise RunnerError(t("Ungültiges Token im Galaxy-Credential"))
+        raise RunnerError(t("Invalid token in the Galaxy credential"))
     env = {
         "ANSIBLE_GALAXY_SERVER_LIST": "tachyon,galaxy",
         "ANSIBLE_GALAXY_SERVER_TACHYON_URL": url,
@@ -937,36 +937,39 @@ def galaxy_env(galaxy) -> dict:
 
 
 def install_requirements(repo_dir: Path, env: dict, deadline: float, mask, emit, galaxy=None) -> int:
-    """Installiert vor dem Playbook, was die Requirements-Dateien verlangen. 0 = alles gut"""
-    # Das Token nur für ansible-galaxy, nicht für das Playbook. Galaxy antwortet manchmal langsam: längere Frist
+    """Installs what the requirements files ask for before the playbook. 0 = all good"""
+    # The token only for ansible-galaxy, not for the playbook. Galaxy sometimes answers slowly: longer time limit
     env = {"ANSIBLE_GALAXY_SERVER_TIMEOUT": str(GALAXY_TIMEOUT), **env, **galaxy_env(galaxy)}
     for rel, cmd in requirement_commands(repo_dir):
-        emit("L", t("[Tachyon] Installiere Abhängigkeiten aus {path}", path=rel))
+        emit("L", t("[Tachyon] Installing dependencies from {path}", path=rel))
         for attempt in range(1, GALAXY_ATTEMPTS + 1):
             remaining = int(deadline - time.monotonic())
             if remaining <= 0:
-                emit("E", t("Zeitüberschreitung beim Installieren der Abhängigkeiten"))
+                emit("E", t("Timeout while installing the dependencies"))
                 return 124
             code = stream(cmd, env, repo_dir, remaining, mask, emit)
             if code == 0 or attempt == GALAXY_ATTEMPTS:
                 break
-            # Meist ein Netzwerkfehler oder eine Zeitüberschreitung bei Galaxy: kurz warten, dann neu versuchen
+            # Usually a network error or a timeout at Galaxy: wait briefly, then try again
             emit(
                 "L",
-                f"[Tachyon] Fehlgeschlagen (Exit {code}), neuer Versuch {attempt + 1}/{GALAXY_ATTEMPTS} "
-                f"in {GALAXY_RETRY_WAIT} s",
+                t(
+                    "[Tachyon] Failed (exit {code}), attempt {n}/{all} in {wait} s",
+                    code=code,
+                    n=attempt + 1,
+                    all=GALAXY_ATTEMPTS,
+                    wait=GALAXY_RETRY_WAIT,
+                ),
             )
             time.sleep(GALAXY_RETRY_WAIT)
         if code != 0:
-            emit(
-                "E", t("Abhängigkeiten aus {path} konnten nicht installiert werden (Exit {code})", path=rel, code=code)
-            )
+            emit("E", t("Dependencies from {path} could not be installed (exit {code})", path=rel, code=code))
             return code
     return 0
 
 
 def cached_requirements(spec, repo_dir: Path, work: Path, env: dict, deadline: float, mask, emit) -> int:
-    """requirements.yml installieren oder aus dem geprüften Cache des Projekts holen"""
+    """Install requirements.yml or take it from the verified cache of the project"""
     from runner import reqcache
 
     cache = spec.get("requirements_cache")
@@ -977,7 +980,7 @@ def cached_requirements(spec, repo_dir: Path, work: Path, env: dict, deadline: f
     key = reqcache.cache_key(cache["scope"], repo_dir, rels, (spec.get("galaxy") or {}).get("url", ""))
     trusted = cache.get("trusted") or {}
     if reqcache.load(cache_dir, key, trusted.get(key, ""), work):
-        emit("L", t("[Tachyon] Abhängigkeiten aus dem Cache des Projekts (geprüft), keine neue Installation"))
+        emit("L", t("[Tachyon] Dependencies from the project cache (verified), no new installation"))
         return 0
     code = install_requirements(repo_dir, env, deadline, mask, emit, spec.get("galaxy"))
     if code == 0:
@@ -986,9 +989,9 @@ def cached_requirements(spec, repo_dir: Path, work: Path, env: dict, deadline: f
             reqcache.prune(cache_dir, set(trusted) | {key}, float(cache.get("max_age", 86400)), time.time())
             emit("Q", f"{key} {digest}")
         except (OSError, ValueError) as exc:
-            # Ein voller oder fehlender Cache oder ungewöhnliche Dateien dürfen den Job nicht stoppen
+            # A full or missing cache or unusual files must not stop the job
             reason = exc.strerror if isinstance(exc, OSError) and exc.strerror else exc
-            emit("L", mask(t("[Tachyon] Cache nicht geschrieben: {reason}", reason=t(str(reason)))))
+            emit("L", mask(t("[Tachyon] Cache not written: {reason}", reason=t(str(reason)))))
     return code
 
 
@@ -996,8 +999,8 @@ WINDOWS_COLLECTION = "collections:\n  - name: ansible.windows\n"
 
 
 def windows_modules(spec, repo_dir: Path, work: Path, env: dict, deadline: float, mask, emit) -> int:
-    """Ad-hoc-Module win_… stehen in der Collection ansible.windows. Fehlt sie im Runner und im Repository, wird sie
-    wie eine Abhängigkeit installiert und im Cache des Projekts behalten"""
+    """Ad hoc modules win_… are in the collection ansible.windows. If it is missing in the runner and in the
+    repository, it is installed like a dependency and kept in the cache of the project"""
     if not spec["adhoc"]["module"].startswith(("win_", "ansible.windows.")):
         return 0
     if any((Path(p) / "ansible_collections/ansible/windows").is_dir() for p in collections_path(work, repo_dir)):
@@ -1009,7 +1012,7 @@ def windows_modules(spec, repo_dir: Path, work: Path, env: dict, deadline: float
 
 
 def stream(cmd, env, cwd, timeout, mask, emit) -> int:
-    proc = subprocess.Popen(  # noqa: S603 (Befehl aus festen Teilen, keine Shell)
+    proc = subprocess.Popen(  # noqa: S603 (command from fixed parts, no shell)
         cmd, env=env, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True
     )
 
@@ -1020,7 +1023,7 @@ def stream(cmd, env, cwd, timeout, mask, emit) -> int:
             os.killpg(proc.pid, signal.SIGKILL)
         except ProcessLookupError:
             pass
-        emit("E", t("Lauf abgebrochen"))
+        emit("E", t("Job canceled"))
         emit("X", "130")
         sys.exit(130)
 
@@ -1035,7 +1038,7 @@ def stream(cmd, env, cwd, timeout, mask, emit) -> int:
         if remaining <= 0:
             os.killpg(proc.pid, signal.SIGKILL)
             proc.wait()
-            emit("E", t("Zeitüberschreitung nach {seconds} Sekunden", seconds=timeout))
+            emit("E", t("Timeout after {seconds} seconds", seconds=timeout))
             return 124
         ready, _, _ = select.select([fd], [], [], min(remaining, 1.0))
         if not ready:
@@ -1072,7 +1075,7 @@ LINT_LEVELS = {"error": "error", "warning": "warning", "note": "note", "none": "
 
 
 def lint_command(work: Path, repo_dir: Path) -> tuple[list[str], dict]:
-    """ansible-lint mit denselben Suchpfaden wie ein Job; Einstellungen aus dem Repository (.ansible-lint) gelten"""
+    """ansible-lint with the same search paths as a job; settings from the repository (.ansible-lint) apply"""
     cmd = ["ansible-lint", "--offline", "--nocolor", "-q", "-f", "quiet", "--sarif-file", str(work / "lint.sarif")]
     env = _base_env(work)
     env.update(
@@ -1090,11 +1093,11 @@ def lint_command(work: Path, repo_dir: Path) -> tuple[list[str], dict]:
 
 
 def _lint_text(text: str, rule: dict, work: Path, repo_dir: Path) -> str:
-    """Ohne Arbeitsordner des Runners; die lange Liste der Suchpfade bei fehlenden Rollen hilft niemandem"""
+    """Without the working folder of the runner; the long list of search paths for missing roles helps nobody"""
     short = (rule.get("shortDescription") or {}).get("text", "").rstrip(".")
     where = text.removeprefix("Task/Handler: ")
     if short and (where != text or len(text) < 25) and text not in short:
-        text = f"{short}: {where}"  # sonst stünde dort nur der Name des Tasks
+        text = f"{short}: {where}"  # otherwise only the name of the task would be there
     elif text in short:
         text = short
     text = re.sub(r" was not found in: .*", " was not found", text, flags=re.DOTALL)
@@ -1102,9 +1105,9 @@ def _lint_text(text: str, rule: dict, work: Path, repo_dir: Path) -> str:
 
 
 def report_lint(work: Path, repo_dir: Path, code: int, mask, emit) -> int:
-    """Befunde einzeln melden (N). Befunde sind kein Fehler des Jobs: 0, wenn ansible-lint durchgelaufen ist"""
+    """Report findings one by one (N). Findings are not an error of the job: 0 if ansible-lint ran to the end"""
     path = work / "lint.sarif"
-    if code == 5:  # keine prüfbaren Dateien im Repository
+    if code == 5:  # no files to check in the repository
         return 0
     if code not in (0, 2) or path.is_symlink() or not path.is_file():
         return code or 1
@@ -1118,7 +1121,7 @@ def report_lint(work: Path, repo_dir: Path, code: int, mask, emit) -> int:
         try:
             place = res["locations"][0]["physicalLocation"]
             rule = rules.get(res["ruleId"], {})
-            # Alle Befunde ausser Hinweisen haben «error»; der Schweregrad der Regel ist aussagekräftiger
+            # All findings except hints have "error"; the severity of the rule says more
             level = (
                 rule.get("defaultConfiguration", {}).get("level") if res.get("level") == "error" else res.get("level")
             )
@@ -1132,30 +1135,30 @@ def report_lint(work: Path, repo_dir: Path, code: int, mask, emit) -> int:
             }
         except (KeyError, IndexError, TypeError, AttributeError):
             continue
-        # Die Textausgabe von ansible-lint nennt nur die Regel: hier mit Erklärung, zusätzlich als Daten
+        # The text output of ansible-lint only names the rule: here with an explanation, additionally as data
         emit("L", mask(f"{item['path']}:{item['line']}: {item['rule']}: {item['text']}".replace("\n", " ")))
         emit("N", mask(json.dumps(item, separators=(",", ":"))))
     return 0
 
 
 def _soft(emit):
-    """Fehler beim Installieren der Abhängigkeiten nur in die Ausgabe: geprüft wird trotzdem"""
+    """Errors when installing the dependencies only go into the output: the check runs anyway"""
     return lambda kind, text: emit("L", f"[Tachyon] {text}") if kind == "E" else emit(kind, text)
 
 
 def run(spec: dict, out=sys.stdout) -> int:
-    """Wie _run, aber jeder unerwartete Fehler endet mit einer lesbaren E-Zeile statt mit einem Traceback,
-    den der Executor nicht anzeigen kann"""
+    """Like _run, but every unexpected error ends with a readable E line instead of a traceback that the executor
+    cannot show"""
     try:
         return _run(spec, out)
     except SystemExit:
         raise
-    except Exception as exc:  # noqa: BLE001 - letzter Schutz, damit der Lauf einen Grund anzeigt
+    except Exception as exc:  # noqa: BLE001 - last safeguard, so that the run shows a reason
         try:
             mask = _masker(spec)
         except Exception:  # noqa: BLE001
             mask = None
-        text = t("Interner Fehler im Runner: {error}", error=f"{type(exc).__name__}: {exc}")
+        text = t("Internal runner error: {error}", error=f"{type(exc).__name__}: {exc}")
         out.write(f"E|{mask(text) if mask else type(exc).__name__}\n")
         out.write(f"X|{RUNNER_ERROR}\n")
         out.flush()
@@ -1195,14 +1198,14 @@ def _run(spec: dict, out) -> int:
                 repo_dir, commit = clone(spec, work, mask)
                 emit("C", commit)
             else:
-                # Ad-hoc mit statischem Inventory: kein Repository nötig
+                # Ad hoc with a static inventory: no repository needed
                 repo_dir = work / "repo"
                 repo_dir.mkdir()
             if not spec.get("lint"):
                 check_plain_vault_files(repo_dir)
             mask.add(vault_secrets(repo_dir, work, spec.get("vault_password") or ""))
             cmd, env = lint_command(work, repo_dir) if spec.get("lint") else build_command(spec, work, repo_dir)
-            galaxy_env(spec.get("galaxy"))  # Galaxy-Credential früh prüfen, verwendet wird es erst unten
+            galaxy_env(spec.get("galaxy"))  # Check the Galaxy credential early, it is only used further down
         except RunnerError as exc:
             emit("E", str(exc))
             emit("X", str(RUNNER_ERROR))
@@ -1210,7 +1213,7 @@ def _run(spec: dict, out) -> int:
         except OSError as exc:
             emit(
                 "E",
-                mask(t("Vorbereitung fehlgeschlagen: {error} ({file})", error=exc.strerror or exc, file=exc.filename)),
+                mask(t("Preparation failed: {error} ({file})", error=exc.strerror or exc, file=exc.filename)),
             )
             emit("X", str(RUNNER_ERROR))
             return RUNNER_ERROR
@@ -1235,11 +1238,11 @@ def _run(spec: dict, out) -> int:
                     emit("E", str(exc))
                     emit("X", str(RUNNER_ERROR))
                     return RUNNER_ERROR
-            # Ab hier läuft Code aus dem Repository; er kann auf stdout schreiben. Der Executor nimmt
-            # Steuerzeilen wie C und Q nur vor dieser Marke an
+            # From here on code from the repository runs; it can write to stdout. The executor only accepts control
+            # lines such as C and Q before this mark
             emit("P", "")
             raw: list[str] = []
-            # ansible-lint nennt in seiner Ausgabe nur Regel und Ort; report_lint schreibt sie lesbar
+            # ansible-lint only names rule and place in its output; report_lint writes them in a readable way
             quiet = (lambda kind, text: raw.append(text) if kind == "L" else emit(kind, text)) if lint else emit
             code = stream(cmd, env, repo_dir, max(1, int(deadline - time.monotonic())), mask, quiet)
             report_patches(work, mask, emit)
@@ -1251,8 +1254,8 @@ def _run(spec: dict, out) -> int:
                     for text in raw[-200:]:
                         emit("L", text)
         except OSError as exc:
-            # z. B. ansible-playbook fehlt im Image: lesbar melden statt still abzubrechen
-            emit("E", mask(t("{cmd} konnte nicht gestartet werden: {error}", cmd=cmd[0], error=exc.strerror or exc)))
+            # e.g. ansible-playbook is missing in the image: report it readably instead of stopping silently
+            emit("E", mask(t("{cmd} could not be started: {error}", cmd=cmd[0], error=exc.strerror or exc)))
             emit("X", str(RUNNER_ERROR))
             return RUNNER_ERROR
         emit("X", str(code))
@@ -1262,7 +1265,7 @@ def _run(spec: dict, out) -> int:
 def main(argv=None) -> None:
     argv = sys.argv[1:] if argv is None else argv
     if len(argv) == 2 and argv[0] == "--spec-file":
-        # Im Kubernetes-Pod: Spezifikation aus dem schreibgeschützten Secret-Volume
+        # In the Kubernetes pod: specification from the read-only secret volume
         spec = json.loads(Path(argv[1]).read_text(encoding="utf-8"))
     else:
         spec = json.loads(sys.stdin.read())

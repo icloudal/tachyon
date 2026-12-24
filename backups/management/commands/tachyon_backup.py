@@ -22,8 +22,8 @@ class Command(BaseCommand):
                     self.stdout.write("No backup due")
                     return
             else:
-                info = service.create("automatisch")
-                record("backup.created", target=info.name, data={"reason": "automatisch", "size": info.size})
+                info = service.create("automatic")
+                record("backup.created", target=info.name, data={"reason": "automatic", "size": info.size})
                 offsite.copy_all(info)
         except service.BackupError as exc:
             raise CommandError(str(exc)) from exc

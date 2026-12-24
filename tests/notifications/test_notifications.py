@@ -1,4 +1,4 @@
-"""Benachrichtigungen per E-Mail und Microsoft Teams (Workflows-Webhook)"""
+"""Notifications by email and Microsoft Teams (Workflows webhook)"""
 
 import json
 
@@ -17,7 +17,7 @@ from runs.models import Run
 
 from .conftest import PW
 
-HOOK = "https://prod-12.westeurope.logic.azure.com:443/workflows/abc/triggers/manual/paths/invoke?sig=GEHEIM123"
+HOOK = "https://prod-12.westeurope.logic.azure.com:443/workflows/abc/triggers/manual/paths/invoke?sig=SECRET123"
 
 
 @pytest.fixture(autouse=True)
@@ -86,12 +86,12 @@ def test_url_encrypted_and_not_in_audit(client, setup, project):
     )
     assert r.status_code == 302, r.content.decode()
     c = Channel.objects.get()
-    assert c.reveal_url() == HOOK and b"GEHEIM123" not in bytes(c.ciphertext)
+    assert c.reveal_url() == HOOK and b"SECRET123" not in bytes(c.ciphertext)
     ev = AuditEvent.objects.get(action="notification.create")
-    assert "GEHEIM123" not in json.dumps(ev.data)
+    assert "SECRET123" not in json.dumps(ev.data)
     html = client.get(reverse("notifications:edit", args=["web", c.pk])).content.decode()
-    assert "GEHEIM123" not in html
-    # Bearbeiten ohne neue URL behält die alte
+    assert "SECRET123" not in html
+    # Editing without a new URL keeps the old one
     r = client.post(
         reverse("notifications:edit", args=["web", c.pk]),
         {"name": "Ops 2", "kind": "teams", "webhook_url": "", "on_drift": "on", "language": "de", "enabled": "on"},
@@ -126,7 +126,7 @@ def test_email_channel_validation(client, setup, settings):
     client.login(username=u.username, password=PW)
     url = reverse("notifications:create", args=["web"])
     base = {"name": "Mail", "kind": "email", "on_failure": "on", "language": "de"}
-    assert client.post(url, {**base, "recipients": "kein-mail"}).status_code == 200
+    assert client.post(url, {**base, "recipients": "no-mail"}).status_code == 200
     assert client.post(url, {**base, "recipients": ""}).status_code == 200
     assert client.post(url, {**base, "recipients": "a@example.com", "on_failure": ""}).status_code == 200
     r = client.post(url, {**base, "recipients": "a@example.com, b@example.com"})
@@ -135,10 +135,10 @@ def test_email_channel_validation(client, setup, settings):
 
 
 def test_rights(client, setup, project, make_user):
-    g = make_user("gast")
+    g = make_user("visitor")
     Membership.objects.create(project=project, user=g, role=Role.GUEST)
     c = teams(project)
-    client.login(username="gast", password=PW)
+    client.login(username="visitor", password=PW)
     assert client.get(reverse("notifications:list", args=["web"])).status_code == 200
     assert client.get(reverse("notifications:create", args=["web"])).status_code == 403
     assert client.post(reverse("notifications:test", args=["web", c.pk])).status_code == 403
@@ -156,19 +156,19 @@ def test_notify_failed_run_teams(setup, project, posted):
     card = att["content"]
     assert card["type"] == "AdaptiveCard"
     assert card["body"][0]["text"] == f"Tachyon: Job #{run.pk} Firewall failed"
-    assert card["actions"][0]["url"] == f"https://tachyon.example.com/projekte/web/laeufe/{run.pk}/"
+    assert card["actions"][0]["url"] == f"https://tachyon.example.com/projects/web/jobs/{run.pk}/"
     assert Channel.objects.get().last_sent_at is not None
 
 
 def test_drift_and_filters(setup, project, posted):
     _, t = setup
-    teams(project, name="nur-fehler", on_drift=False)
+    teams(project, name="only-failures", on_drift=False)
     teams(project, name="drift", on_failure=False)
-    teams(project, name="aus", enabled=False)
+    teams(project, name="off", enabled=False)
     run = make_run(t, status="success", mode="check", stats={"w1": {"changed": 2}, "w2": {"ok": 1}})
     assert service.notify_run(run) == 1
     title = posted[0][1]["attachments"][0]["content"]["body"][0]["text"]
-    assert title == "Tachyon: Drift: Firewall weicht auf 1 Host ab"
+    assert title == "Tachyon: Drift: Firewall differs on 1 host"
     assert service.notify_run(make_run(t, status="success")) == 0
     assert service.notify_run(make_run(t, status="canceled")) == 0
 
@@ -180,8 +180,8 @@ def test_email_sent(setup, project):
     assert service.notify_run(run) == 1
     m = mail.outbox[0]
     assert m.to == ["ops@example.com", "lead@example.com"]
-    assert m.subject == f"Tachyon: Job #{run.pk} Firewall fehlgeschlagen"
-    assert f"/projekte/web/laeufe/{run.pk}/" in m.body and "Hosts" in m.body
+    assert m.subject == f"Tachyon: Job #{run.pk} Firewall failed"
+    assert f"/projects/web/jobs/{run.pk}/" in m.body and "Hosts" in m.body
 
 
 def test_send_error_is_recorded(setup, project, monkeypatch):
@@ -201,7 +201,7 @@ def test_test_button(client, setup, project, posted):
     c = teams(project)
     client.login(username=u.username, password=PW)
     r = client.post(reverse("notifications:test", args=["web", c.pk]), follow=True)
-    assert "Testnachricht" in r.content.decode()
+    assert "Test message sent" in r.content.decode()
     assert posted and AuditEvent.objects.filter(action="notification.test").exists()
 
 

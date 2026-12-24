@@ -14,7 +14,7 @@ from projects.permissions import can, get_project_or_404
 
 
 def _audit_data(c: Channel) -> dict:
-    # Nie die Webhook-URL: sie ist ein Geheimnis
+    # Never the webhook URL: it is a secret
     return {
         "kind": c.kind,
         "recipients": c.recipients if c.kind == Channel.Kind.EMAIL else "",
@@ -99,7 +99,7 @@ def channel_test(request, slug, pk):
         request=request,
     )
     if ok:
-        messages.success(request, _("Testnachricht an «%(name)s» gesendet") % {"name": obj.name})
+        messages.success(request, _("Test message sent to “%(name)s”") % {"name": obj.name})
     else:
-        messages.error(request, _("Senden fehlgeschlagen: %(err)s") % {"err": obj.last_error})
+        messages.error(request, _("Sending failed: %(err)s") % {"err": obj.last_error})
     return redirect("notifications:list", slug=slug)

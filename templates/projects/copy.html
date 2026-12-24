@@ -1,32 +1,32 @@
 {% extends "base.html" %}{% load ui i18n %}
-{% block title %}{% translate "In anderes Projekt kopieren" %}{% endblock %}
+{% block title %}{% translate "Copy to another project" %}{% endblock %}
 {% block content %}
-<div class="page-head"><div><div class="page-title"><a class="crumb" href="{% url 'projects:detail' project.slug %}">{{ project.name }}</a><span class="sep">›</span><h1>{% translate "In anderes Projekt kopieren" %}</h1></div>
-  <p class="lead">{% if plan %}{% translate "Noch ist nichts kopiert. Das Original bleibt immer unverändert" %}{% else %}{% translate "Was ein Eintrag braucht, kommt mit. Eine Kopie ist danach unabhängig vom Original" %}{% endif %}</p></div></div>
+<div class="page-head"><div><div class="page-title"><a class="crumb" href="{% url 'projects:detail' project.slug %}">{{ project.name }}</a><span class="sep">›</span><h1>{% translate "Copy to another project" %}</h1></div>
+  <p class="lead">{% if plan %}{% translate "Nothing has been copied yet. The original always stays unchanged" %}{% else %}{% translate "What an entry needs comes along. Afterwards a copy is independent of the original" %}{% endif %}</p></div></div>
 {% if plan %}
-<form method="post" class="card copy-plan">{% csrf_token %}<input type="hidden" name="ziel" value="{{ target.slug }}"><input type="hidden" name="art" value="{{ art }}"><input type="hidden" name="seen" value="{{ plan.signature }}">
+<form method="post" class="card copy-plan">{% csrf_token %}<input type="hidden" name="target" value="{{ target.slug }}"><input type="hidden" name="kind" value="{{ art }}"><input type="hidden" name="seen" value="{{ plan.signature }}">
   {% for g in groups %}{% for e in g.entries %}{% if e.picked %}<input type="hidden" name="pick" value="{{ e.key }}">{% endif %}{% endfor %}{% endfor %}
   <div class="card-head copy-way">{% project_icon project %}<b>{{ project.name }}</b>{% icon "arrow-right" %}{% project_icon target %}<b>{{ target.name }}</b></div>
   <table class="table import-table" data-nosort>
-    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Art" %}</th><th>{% translate "Aktion" %}</th><th>{% translate "Hinweise" %}</th></tr></thead>
+    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Type" %}</th><th>{% translate "Action" %}</th><th>{% translate "Notes" %}</th></tr></thead>
     <tbody>{% for i in rows %}<tr>
       <td><span class="name-cell"><span class="tile">{% icon i.type.icon %}</span><b>{{ i.obj.name }}</b></span></td><td>{{ i.type.label }}</td>
-      <td>{% if i.error %}<span class="pill pill-fail">{% translate "Nicht möglich" %}</span>{% elif i.usable %}<select name="mode-{{ i.key }}" aria-label="{% translate "Aktion" %}: {{ i.obj.name }}" data-preview><option value="use"{% if i.mode == "use" %} selected{% endif %}>{% translate "Vorhandenen verwenden" %}</option><option value="copy"{% if i.mode == "copy" %} selected{% endif %}>{% translate "Unter neuem Namen kopieren" %}</option></select>{% else %}<span class="pill pill-ok">{% translate "Neu" %}</span>{% endif %}</td>
-      <td><ul class="notes">{% if i.error %}<li class="is-bad">{{ i.error }}</li>{% elif i.mode == "copy" and i.name != i.obj.name %}<li>{% blocktranslate with name=i.name %}Heisst dort «{{ name }}»{% endblocktranslate %}</li>{% endif %}{% if i.for_name and not i.picked %}<li>{% blocktranslate with name=i.for_name %}Gehört zu «{{ name }}»{% endblocktranslate %}</li>{% endif %}{% for n in i.notes %}<li>{{ n }}</li>{% endfor %}</ul></td>
+      <td>{% if i.error %}<span class="pill pill-fail">{% translate "Not possible" %}</span>{% elif i.usable %}<select name="mode-{{ i.key }}" aria-label="{% translate "Action" %}: {{ i.obj.name }}" data-preview><option value="use"{% if i.mode == "use" %} selected{% endif %}>{% translate "Use the existing one" %}</option><option value="copy"{% if i.mode == "copy" %} selected{% endif %}>{% translate "Copy under a new name" %}</option></select>{% else %}<span class="pill pill-ok">{% translate "New" %}</span>{% endif %}</td>
+      <td><ul class="notes">{% if i.error %}<li class="is-bad">{{ i.error }}</li>{% elif i.mode == "copy" and i.name != i.obj.name %}<li>{% blocktranslate with name=i.name %}Will be named “{{ name }}”{% endblocktranslate %}</li>{% endif %}{% if i.for_name and not i.picked %}<li>{% blocktranslate with name=i.for_name %}Belongs to “{{ name }}”{% endblocktranslate %}</li>{% endif %}{% for n in i.notes %}<li>{{ n }}</li>{% endfor %}</ul></td>
     </tr>{% endfor %}</tbody>
   </table>
-  <div class="form"><div class="actions"><button type="submit" name="zurueck" value="1" class="btn">{% icon "arrow-left" %}{% translate "Auswahl ändern" %}</button><button type="submit" class="btn btn-primary"{% if not plan.new %} disabled{% endif %}>{% icon "copy" %}{% if not plan.new %}{% translate "Nichts zu kopieren" %}{% else %}{% blocktranslate count n=plan.new|length %}{{ n }} Eintrag kopieren{% plural %}{{ n }} Einträge kopieren{% endblocktranslate %}{% endif %}</button></div></div>
+  <div class="form"><div class="actions"><button type="submit" name="back" value="1" class="btn">{% icon "arrow-left" %}{% translate "Change selection" %}</button><button type="submit" class="btn btn-primary"{% if not plan.new %} disabled{% endif %}>{% icon "copy" %}{% if not plan.new %}{% translate "Nothing to copy" %}{% else %}{% blocktranslate count n=plan.new|length %}Copy {{ n }} entry{% plural %}Copy {{ n }} entries{% endblocktranslate %}{% endif %}</button></div></div>
 </form>
 {% elif not targets %}
-<section class="card"><p class="empty">{% translate "Es gibt kein anderes Projekt, in dem du bearbeiten darfst" %}</p></section>
+<section class="card"><p class="empty">{% translate "There is no other project in which you may edit" %}</p></section>
 {% else %}
-<form method="get" class="copy-pick"><input type="hidden" name="art" value="{{ art }}">
-  <section class="card"><div class="card-head"><h2>{% translate "Zielprojekt" %}</h2></div>
-    <div class="copy-targets" role="radiogroup" aria-label="{% translate "Zielprojekt" %}">{% for t in targets %}<label><input type="radio" name="ziel" value="{{ t.slug }}" required{% if t == target or targets|length == 1 %} checked{% endif %}>{% project_icon t %}<b>{{ t.name }}</b></label>{% endfor %}</div></section>
-  {% if nothing %}<div class="alert" role="alert">{% translate "Bitte mindestens einen Eintrag wählen" %}</div>{% endif %}
+<form method="get" class="copy-pick"><input type="hidden" name="kind" value="{{ art }}">
+  <section class="card"><div class="card-head"><h2>{% translate "Target project" %}</h2></div>
+    <div class="copy-targets" role="radiogroup" aria-label="{% translate "Target project" %}">{% for t in targets %}<label><input type="radio" name="target" value="{{ t.slug }}" required{% if t == target or targets|length == 1 %} checked{% endif %}>{% project_icon t %}<b>{{ t.name }}</b></label>{% endfor %}</div></section>
+  {% if nothing %}<div class="alert" role="alert">{% translate "Please choose at least one entry" %}</div>{% endif %}
   {% for g in groups %}{% if g.entries %}<details class="card copy-group"{% if g.open %} open{% endif %}><summary><span class="tile">{% icon g.kind.icon %}</span><b>{{ g.kind.label }}</b><span class="muted">{{ g.entries|length }}</span></summary>
-    <div class="copy-list">{% if g.entries|length > 1 %}<label class="copy-all"><input type="checkbox" data-check-all>{% translate "Alle" %}</label>{% endif %}{% for e in g.entries %}<label><input type="checkbox" name="pick" value="{{ e.key }}"{% if e.picked %} checked{% endif %}><span>{{ e.obj.name }}</span></label>{% endfor %}</div></details>{% endif %}{% endfor %}
-  <div class="form"><div class="actions"><button type="submit" class="btn btn-primary">{% translate "Weiter" %}{% icon "arrow-right" %}</button></div></div>
+    <div class="copy-list">{% if g.entries|length > 1 %}<label class="copy-all"><input type="checkbox" data-check-all>{% translate "All" %}</label>{% endif %}{% for e in g.entries %}<label><input type="checkbox" name="pick" value="{{ e.key }}"{% if e.picked %} checked{% endif %}><span>{{ e.obj.name }}</span></label>{% endfor %}</div></details>{% endif %}{% endfor %}
+  <div class="form"><div class="actions"><button type="submit" class="btn btn-primary">{% translate "Continue" %}{% icon "arrow-right" %}</button></div></div>
 </form>
 {% endif %}
 {% endblock %}

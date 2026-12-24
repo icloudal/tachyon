@@ -31,7 +31,7 @@ class Migration(migrations.Migration):
                 ("token_hash", models.CharField(max_length=64)),
                 (
                     "read_only",
-                    models.BooleanField(default=False, verbose_name="Nur lesen"),
+                    models.BooleanField(default=False, verbose_name="Read only"),
                 ),
                 ("created_at", models.DateTimeField(auto_now_add=True)),
                 ("expires_at", models.DateTimeField(blank=True, null=True)),

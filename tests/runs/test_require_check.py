@@ -1,4 +1,4 @@
-"""Apply nur nach einem erfolgreichen Check-Mode-Lauf"""
+"""Apply only after a successful check mode run"""
 
 from datetime import timedelta
 
@@ -44,7 +44,7 @@ def check_run(tpl, status="success", hours_ago=0, **kw):  # noqa: F811
 
 
 def test_apply_blocked_without_check(gated, runner_user):  # noqa: F811
-    with pytest.raises(ValidationError, match="Check-Mode"):
+    with pytest.raises(ValidationError, match="check mode"):
         start_run(gated, "run", runner_user)
     assert start_run(gated, "check", runner_user).mode == "check"
 
@@ -63,7 +63,7 @@ def test_failed_or_old_check_does_not_count(gated, runner_user, status, hours_ag
 
 def test_change_to_template_needs_new_check(gated, runner_user):  # noqa: F811
     check_run(gated)
-    gated.description = "geändert"
+    gated.description = "changed"
     gated.save()
     with pytest.raises(ValidationError):
         start_run(gated, "run", runner_user)
@@ -85,12 +85,12 @@ def test_list_shows_lock(client, gated, runner_user):  # noqa: F811
 def test_view_shows_error(client, gated, runner_user):  # noqa: F811
     client.login(username="runner", password=PW)
     r = client.post(reverse("runs:start", args=["web", gated.pk]), {"mode": "run"}, follow=True)
-    assert "Check-Mode" in r.content.decode() and Run.objects.count() == 0
+    assert "Check mode" in r.content.decode() and Run.objects.count() == 0
 
 
 def test_check_must_match_launch_values(gated, runner_user):  # noqa: F811
-    """Ein Check mit anderen Startwerten (z. B. Tags, die nichts treffen) gibt Apply nicht frei"""
-    check_run(gated, tags="gibt_es_nicht")
+    """A check with other start values (e.g. tags that match nothing) does not release Apply"""
+    check_run(gated, tags="does_not_exist")
     with pytest.raises(ValidationError):
         start_run(gated, "run", runner_user)
     check_run(gated, limit="web-01")
@@ -111,9 +111,9 @@ def test_apply_pinned_to_checked_commit(gated, runner_user):  # noqa: F811
     check_run(gated, commit="a" * 40)
     run = start_run(gated, "run", runner_user)
     assert build_spec(run)["repo"]["expect_commit"] == "a" * 40
-    # Template nach dem Start geändert: Apply wird nicht ausgeführt
-    gated.description = "neu"
+    # Template changed after the start: Apply is not run
+    gated.description = "reload"
     gated.save()
     run.refresh_from_db()
-    with pytest.raises(ValueError, match="geändert"):
+    with pytest.raises(ValueError, match="changed"):
         build_spec(run)

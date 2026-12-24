@@ -28,61 +28,61 @@ class Migration(migrations.Migration):
                     ),
                 ),
                 ("name", models.CharField(max_length=100, verbose_name="Name")),
-                ("metric", models.CharField(max_length=10, verbose_name="Messwert")),
+                ("metric", models.CharField(max_length=10, verbose_name="Metric")),
                 (
                     "direction",
                     models.CharField(
-                        choices=[("above", "über"), ("below", "unter")],
+                        choices=[("above", "above"), ("below", "below")],
                         default="above",
                         max_length=5,
-                        verbose_name="Meldung, wenn der Wert",
+                        verbose_name="Notify when the value is",
                     ),
                 ),
                 (
                     "threshold",
                     models.FloatField(
-                        help_text="Quote in Prozent, Dauer in Minuten, sonst eine Anzahl",
-                        verbose_name="Grenze",
+                        help_text="Rate in percent, duration in minutes, otherwise a count",
+                        verbose_name="Threshold",
                     ),
                 ),
                 (
                     "hours",
                     models.PositiveIntegerField(
                         choices=[
-                            (1, "letzte Stunde"),
-                            (6, "letzte 6 Stunden"),
-                            (24, "letzte 24 Std."),
-                            (168, "letzte 7 Tage"),
+                            (1, "last hour"),
+                            (6, "last 6 hours"),
+                            (24, "last 24 h"),
+                            (168, "last 7 days"),
                         ],
                         default=24,
-                        verbose_name="Zeitraum",
+                        verbose_name="Period",
                     ),
                 ),
                 (
                     "template",
                     models.CharField(
-                        blank=True, max_length=100, verbose_name="Job-Template enthält"
+                        blank=True, max_length=100, verbose_name="Job template contains"
                     ),
                 ),
                 (
                     "inventory",
                     models.CharField(
-                        blank=True, max_length=100, verbose_name="Inventory enthält"
+                        blank=True, max_length=100, verbose_name="Inventory contains"
                     ),
                 ),
                 (
                     "min_jobs",
                     models.PositiveIntegerField(
                         default=1,
-                        help_text="Für Quote und Dauer: verhindert Meldungen wegen eines einzelnen Jobs",
-                        verbose_name="Erst ab so vielen Jobs",
+                        help_text="For rate and duration: prevents notifications because of a single job",
+                        verbose_name="Only from this many jobs",
                     ),
                 ),
-                ("enabled", models.BooleanField(default=True, verbose_name="Aktiv")),
+                ("enabled", models.BooleanField(default=True, verbose_name="Active")),
                 (
                     "state",
                     models.CharField(
-                        choices=[("ok", "In Ordnung"), ("firing", "Ausgelöst")],
+                        choices=[("ok", "OK"), ("firing", "Firing")],
                         default="ok",
                         editable=False,
                         max_length=8,
@@ -114,7 +114,7 @@ class Migration(migrations.Migration):
             model_name="dashboard",
             name="share_edit",
             field=models.BooleanField(
-                default=False, verbose_name="Andere dürfen bearbeiten"
+                default=False, verbose_name="Others may edit"
             ),
         ),
         migrations.AddField(
@@ -126,7 +126,7 @@ class Migration(migrations.Migration):
                 on_delete=django.db.models.deletion.SET_NULL,
                 related_name="+",
                 to="projects.project",
-                verbose_name="Mit Projekt teilen",
+                verbose_name="Share with project",
             ),
         ),
         migrations.AddField(
@@ -138,7 +138,7 @@ class Migration(migrations.Migration):
                 on_delete=django.db.models.deletion.SET_NULL,
                 related_name="+",
                 to="teams.team",
-                verbose_name="Mit Team teilen",
+                verbose_name="Share with team",
             ),
         ),
         migrations.AddField(

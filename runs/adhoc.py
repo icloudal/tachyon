@@ -1,8 +1,8 @@
-"""Ad-hoc-Befehle: ein Ansible-Modul direkt auf Hosts ausführen, ohne Playbook
+"""Ad hoc commands: run an Ansible module directly on hosts, without a playbook
 
-Nur für Projekt-Rollen mit Bearbeiten-Recht (Maintainer, Owner), weil z. B. «shell» beliebige Befehle auf den Hosts
-ausführt. Erlaubte Module: TACHYON_ADHOC_MODULES. Argumente ohne Jinja, damit nichts im Runner ausgewertet wird
-"""
+Only for project roles with edit permission (maintainer, owner), because "shell", for example, runs any command on
+the hosts. Allowed modules: TACHYON_ADHOC_MODULES. Arguments without Jinja, so that nothing is evaluated in the
+runner"""
 
 from django import forms
 from django.contrib import messages
@@ -23,12 +23,12 @@ from systemconfig import runtime
 
 
 def for_windows(module: str) -> bool:
-    """Module für Windows heissen win_… (Collections ansible.windows, community.windows); andere laufen dort nicht"""
+    """Modules for Windows are called win_… (collections ansible.windows, community.windows); others do not run there"""
     return module.rpartition(".")[2].startswith("win_")
 
 
 def usual_system(project) -> str:
-    """Zielsystem, das zum Projekt passt: nach den Credentials, sonst wie beim zuletzt geänderten Job-Template"""
+    """Target system that fits the project: by the credentials, else like the job template changed last"""
     if password_logins(project).exists() and not project.credentials.filter(kind=Kind.SSH_KEY).exists():
         return "windows"
     last = project.templates.order_by("-updated_at").values_list("platform", flat=True).first()
@@ -37,7 +37,7 @@ def usual_system(project) -> str:
 
 class AdhocForm(forms.Form):
     platform = forms.ChoiceField(
-        label=gettext_lazy("Zielsystem"),
+        label=gettext_lazy("Target system"),
         required=False,
         choices=[c for c in Template.Platform.choices if c[0] != Template.Platform.NETWORK],
         widget=forms.Select(attrs={"data-choice": ""}),
@@ -47,25 +47,25 @@ class AdhocForm(forms.Form):
         label=gettext_lazy("Hosts"),
         initial="all",
         max_length=500,
-        help_text=gettext_lazy("Host-Muster, z. B. all, webserver oder web01:web02"),
+        help_text=gettext_lazy("Host pattern, e.g. all, webserver or web01:web02"),
     )
-    module = forms.ChoiceField(label=gettext_lazy("Modul"))
+    module = forms.ChoiceField(label=gettext_lazy("Module"))
     args = forms.CharField(
-        label=gettext_lazy("Argumente"),
+        label=gettext_lazy("Arguments"),
         required=False,
         max_length=4000,
         widget=forms.TextInput(attrs={"spellcheck": "false", "class": "mono", "placeholder": "uptime"}),
-        help_text=gettext_lazy("Wie bei ansible -a, z. B. «uptime» oder «name=nginx state=restarted»"),
+        help_text=gettext_lazy("As with ansible -a, e.g. “uptime” or “name=nginx state=restarted”"),
     )
-    credential = forms.ModelChoiceField(label=gettext_lazy("SSH-Key"), queryset=None, required=False)
+    credential = forms.ModelChoiceField(label=gettext_lazy("SSH key"), queryset=None, required=False)
     login_credential = forms.ModelChoiceField(
-        label=gettext_lazy("Anmeldung mit Benutzer und Passwort"),
+        label=gettext_lazy("Sign-in with user and password"),
         queryset=None,
         required=False,
-        help_text=gettext_lazy("Credential eines Typs, der ansible_password setzt, z. B. «Windows (WinRM)»"),
+        help_text=gettext_lazy("Credential of a type that sets ansible_password, e.g. “Windows (WinRM)”"),
     )
     become = forms.BooleanField(label=gettext_lazy("become (sudo)"), required=False)
-    become_credential = forms.ModelChoiceField(label=gettext_lazy("become-Passwort"), queryset=None, required=False)
+    become_credential = forms.ModelChoiceField(label=gettext_lazy("become password"), queryset=None, required=False)
     forks = forms.IntegerField(label=gettext_lazy("Forks"), initial=5, min_value=1, max_value=100)
     verbosity = forms.TypedChoiceField(
         label=gettext_lazy("Verbosity"),
@@ -74,7 +74,7 @@ class AdhocForm(forms.Form):
         choices=[(0, "normal"), (1, "-v"), (2, "-vv"), (3, "-vvv")],
     )
 
-    # Was zu einem Zielsystem nicht passt: im Formular ausgeblendet (tachyon.js), beim Start weggelassen
+    # What does not fit a target system: hidden in the form (tachyon.js), left out at the start
     NOT_FOR = {
         "linux": ("login_credential",),
         "macos": ("login_credential",),
@@ -88,11 +88,11 @@ class AdhocForm(forms.Form):
         creds = project.credentials.order_by("name")
         self.fields["credential"].queryset = creds.filter(kind=Kind.SSH_KEY)
         self.fields["become_credential"].queryset = creds.filter(kind=Kind.PASSWORD)
-        self.fields["credential"].empty_label = _("aus Inventory")
-        self.fields["become_credential"].empty_label = _("Keines")
+        self.fields["credential"].empty_label = _("from inventory")
+        self.fields["become_credential"].empty_label = _("None")
         logins = self.fields["login_credential"]
         logins.queryset = password_logins(project).order_by("name")
-        logins.empty_label = _("aus Inventory") if logins.queryset.exists() else _("Noch keine im Projekt")
+        logins.empty_label = _("from inventory") if logins.queryset.exists() else _("None in this project yet")
         self.fields["module"].choices = [(m, m) for m in runtime.get().adhoc_modules]
         self.initial["platform"] = usual_system(project)
         for system, names in self.NOT_FOR.items():
@@ -104,20 +104,20 @@ class AdhocForm(forms.Form):
         value = self.cleaned_data["pattern"].strip() or "all"
         validate_limit(value)
         if value.startswith("-"):
-            raise ValidationError(_("Ungültiges Host-Muster"))
+            raise ValidationError(_("Invalid host pattern"))
         return value
 
     def clean_args(self):
         value = self.cleaned_data["args"]
         if any(d in value for d in ("{{", "{%", "{#")):
-            raise ValidationError(_("Jinja-Ausdrücke ({{ … }}) sind in Antworten nicht erlaubt"))
+            raise ValidationError(_("Jinja expressions ({{ … }}) are not allowed in answers"))
         return value
 
     def clean(self):
         data = super().clean()
         system, module = data.get("platform"), data.get("module", "")
         if module and system and (system == "windows") != for_windows(module):
-            self.add_error("module", _("Dieses Modul läuft nicht auf dem gewählten Zielsystem"))
+            self.add_error("module", _("This module does not run on the chosen target system"))
         for name in self.NOT_FOR.get(system, ()):
             data[name] = False if name == "become" else None
         return data
@@ -202,5 +202,5 @@ def adhoc_view(request, slug):
         else:
             return redirect("runs:detail", slug=slug, pk=run.pk)
     if not project.inventories.exists():
-        messages.info(request, _("Lege zuerst ein Inventory an"))
+        messages.info(request, _("Create an inventory first"))
     return render(request, "runs/adhoc.html", {"project": project, "form": form, "mode": mode})

@@ -1,4 +1,4 @@
-"""Kopien an die Backup-Ziele und der regelmässige Ablauf: Backup erstellen, kopieren, bei Fehlern melden"""
+"""Copies to the backup targets and the regular schedule: create a backup, copy it, report errors"""
 
 import logging
 import os
@@ -18,7 +18,7 @@ REMIND = timedelta(hours=24)
 
 
 def _alert(row, title, text: str) -> None:
-    """Meldet beim ersten Fehler und danach höchstens einmal am Tag"""
+    """Reports the first error and after that at most once a day"""
     now = timezone.now()
     if row.alerted_at and now - row.alerted_at < REMIND:
         return
@@ -29,8 +29,8 @@ def _alert(row, title, text: str) -> None:
 
 
 def expired(names: list[str], keep: int, months: int) -> list[str]:
-    """Was am Ziel gelöscht wird: alles ausser den letzten «keep» Backups und dem letzten jedes der letzten «months»
-    Monate. Das Datum steht im Namen. keep=0: nie löschen"""
+    """What gets deleted at the target: everything except the last "keep" backups and the last one of each of the last
+    "months" months. The date is in the name. keep=0: never delete"""
     if not keep:
         return []
     names = sorted(names, reverse=True)
@@ -42,14 +42,14 @@ def expired(names: list[str], keep: int, months: int) -> list[str]:
 
 
 def copy(t: BackupTarget, info: service.BackupInfo) -> bool:
-    """Kopiert ein Backup an ein Ziel, prüft die Grösse und löscht dort die ältesten"""
+    """Copies a backup to a target, checks the size and deletes the oldest ones there"""
     BackupTarget.objects.filter(pk=t.pk).update(last_try_at=timezone.now())
     note, stored = "", None
     try:
         with remote.connect(t) as client:
             client.put(info.path, info.name)
             if client.size(info.name) != info.size:
-                raise remote.TargetError(_("Die Datei kam unvollständig an"))
+                raise remote.TargetError(_("The file arrived incomplete"))
             try:
                 names = list(remote.backups_on(client))
                 stored = len(names)
@@ -57,15 +57,15 @@ def copy(t: BackupTarget, info: service.BackupInfo) -> bool:
                     client.delete(name)
                     stored -= 1
                 remote.remove_leftovers(client, info.name)
-            except Exception as exc:  # noqa: BLE001 (die Kopie selbst ist da)
+            except Exception as exc:  # noqa: BLE001 (the copy itself is there)
                 log.warning("Backup target %s: old backups not deleted: %s", t.name, exc)
-                note = _("Löschen ist am Ziel nicht erlaubt, alte Backups bleiben dort liegen")
+                note = _("Deleting is not allowed at the target, old backups stay there")
     except remote.TargetError as exc:
         error = str(exc)[:500]
         BackupTarget.objects.filter(pk=t.pk).update(last_error=error)
         log.warning("Backup target %s: copy of %s failed: %s", t.name, info.name, error)
         record("backup.copy_failed", target=t.name, data={"backup": info.name, "error": error})
-        _alert(t, lambda: _("Backup nicht auf «%(name)s» kopiert") % {"name": t.name}, error)
+        _alert(t, lambda: _("Backup not copied to “%(name)s”") % {"name": t.name}, error)
         return False
     BackupTarget.objects.filter(pk=t.pk).update(
         last_error="",
@@ -81,7 +81,7 @@ def copy(t: BackupTarget, info: service.BackupInfo) -> bool:
 
 
 def copy_all(info: service.BackupInfo, only: set[str] | None = None) -> list[tuple[BackupTarget, bool]]:
-    """An alle aktiven Ziele, oder nur an die gewählten (only: IDs). Die anderen bekommen erst das nächste Backup"""
+    """To all active targets, or only to the chosen ones (only: IDs). The others get the next backup"""
     targets = BackupTarget.objects.filter(enabled=True)
     if only is not None:
         left_out = [t.pk for t in targets if str(t.pk) not in only]
@@ -91,7 +91,7 @@ def copy_all(info: service.BackupInfo, only: set[str] | None = None) -> list[tup
 
 
 def catch_up() -> None:
-    """Fehlt am Ziel das neuste Backup (Ziel neu oder war nicht erreichbar), wird es nachgeholt"""
+    """If the latest backup is missing at the target (new target or it was unreachable), it is copied later"""
     backups = service.list_backups()
     if not backups:
         return
@@ -103,19 +103,19 @@ def catch_up() -> None:
 
 
 def tick() -> service.BackupInfo | None:
-    """Alle 15 Minuten (Celery Beat oder CronJob): fälliges Backup erstellen, dann Kopien nachholen"""
+    """Every 15 minutes (Celery Beat or CronJob): create a due backup, then catch up on copies"""
     from systemconfig.runtime import get
 
     info = None
     if get().beat_backup and service.due():
         try:
-            info = service.create("automatisch", user="")
+            info = service.create("automatic", user="")
         except Exception as exc:
             status = BackupStatus.load()
             BackupStatus.objects.filter(pk=1).update(last_error=str(exc)[:500])
-            _alert(status, lambda: _("Automatisches Backup fehlgeschlagen"), str(exc)[:500])
+            _alert(status, lambda: _("Automatic backup failed"), str(exc)[:500])
             raise
-        record("backup.created", target=info.name, data={"reason": "automatisch", "size": info.size})
+        record("backup.created", target=info.name, data={"reason": "automatic", "size": info.size})
         log.info("Automatic backup %s created", info.name)
         copy_all(info)
     catch_up()
@@ -123,9 +123,9 @@ def tick() -> service.BackupInfo | None:
 
 
 def fetch(t: BackupTarget, name: str) -> service.BackupInfo:
-    """Holt ein Backup vom Ziel in den Backup-Ordner, danach lässt es sich wie jedes andere wiederherstellen"""
+    """Fetches a backup from the target into the backup folder, after that it can be restored like any other"""
     if not service.NAME_RE.fullmatch(name):
-        raise service.BackupError(_("Ungültiger Backup-Name"))
+        raise service.BackupError(_("Invalid backup name"))
     dest = service.backup_dir() / name
     if dest.exists():
         return service.get(name)
@@ -134,7 +134,7 @@ def fetch(t: BackupTarget, name: str) -> service.BackupInfo:
     try:
         with remote.connect(t) as client:
             client.get(name, part)
-        service.from_file(part)  # nur echte Backup-Dateien übernehmen
+        service.from_file(part)  # only take real backup files
         part.rename(dest)
     except remote.TargetError as exc:
         raise service.BackupError(str(exc)) from exc

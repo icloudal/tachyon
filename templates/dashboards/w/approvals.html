@@ -1,9 +1,9 @@
 {% load ui i18n %}{% if x.rows %}<table class="table dash-table" data-nosort>
-  <thead><tr><th>{% translate "Workflow" %}</th><th>{% translate "Schritt" %}</th><th class="w-proj">{% translate "Projekt" %}</th><th class="opt">{% translate "Wartet seit" %}</th></tr></thead>
+  <thead><tr><th>{% translate "Workflow" %}</th><th>{% translate "Step" %}</th><th class="w-proj">{% translate "Project" %}</th><th class="opt">{% translate "Waiting since" %}</th></tr></thead>
   <tbody>{% for s in x.rows %}<tr>
     <td><a href="{% url 'workflows:run' s.wrun.project.slug s.wrun_id %}">{{ s.wrun.workflow_name }}</a></td>
     <td>{{ s.name }}</td>
     <td class="muted w-proj">{{ s.wrun.project.name }}</td>
     <td class="muted nowrap opt" data-tip="{{ s.started_at|date:'d.m.Y H:i' }}">{{ s.started_at|ago }}</td>
   </tr>{% endfor %}</tbody>
-</table>{% else %}<p class="note">{% translate "Keine offenen Freigaben" %}</p>{% endif %}
+</table>{% else %}<p class="note">{% translate "No open approvals" %}</p>{% endif %}

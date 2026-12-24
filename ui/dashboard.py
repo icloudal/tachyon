@@ -1,8 +1,7 @@
-"""Kennzahlen für die Übersicht: Erfolgsquote, Zähler, Veränderung, Trend und was zuerst zu beheben ist
+"""Key figures for the overview: success rate, counters, change, trend and what to fix first
 
-Gezählt werden nur Jobs aus dem übergebenen QuerySet (die Ansicht übergibt nur sichtbare Projekte).
-Abgebrochene Jobs fließen nicht in die Erfolgsquote ein, sie sagen nichts über das Playbook aus.
-"""
+Only jobs from the given QuerySet are counted (the view passes only visible projects). Canceled jobs do not count
+towards the success rate, they say nothing about the playbook."""
 
 from bisect import bisect_right
 from datetime import timedelta
@@ -25,11 +24,11 @@ S = Run.Status
 BAD = [S.FAILED, S.ERROR]
 SCORED = [S.SUCCESS, S.FAILED, S.ERROR]
 
-# Ring: Radius 52 in einer 128er-Fläche
+# Ring: radius 52 in an area of 128
 DONUT_R = 52
 DONUT_C = 2 * pi * DONUT_R
-# Trend: Linie mit Fläche in einer festen Zeichenfläche; CSS skaliert nur die Breite,
-# Punkte bleiben rund (Nulllängen-Striche mit vector-effect="non-scaling-stroke")
+# Trend: line with area in a fixed drawing area; CSS only scales the width, points stay round (zero-length dashes
+# with vector-effect="non-scaling-stroke")
 TREND_W, TREND_H, TREND_TOP, TREND_BOTTOM = 1000, 100, 10, 6
 AXIS_LABELS = 12
 
@@ -39,7 +38,7 @@ def _rate(success: int, scored: int):
 
 
 def _donut(counts: dict) -> list[dict]:
-    """Bögen für den Ring als stroke-dasharray, ohne Inline-Styles (CSP)"""
+    """Arcs for the ring as stroke-dasharray, without inline styles (CSP)"""
     parts = [("success", counts["success"]), ("failed", counts["failed"]), ("error", counts["error"])]
     total = sum(v for _, v in parts)
     out, offset = [], 0.0
@@ -47,7 +46,7 @@ def _donut(counts: dict) -> list[dict]:
         if not value:
             continue
         length = DONUT_C * value / total
-        jobs, share = _("Jobs"), _("Anteil") + f": {round(100 * value / total)} %"
+        jobs, share = _("Jobs"), _("Share") + f": {round(100 * value / total)} %"
         out.append(
             {
                 "cls": name,
@@ -73,8 +72,8 @@ def _y(rate: int) -> float:
 
 
 def _curve(xy: list[tuple[float, float]]) -> str:
-    """Weiche Kurve genau durch alle Punkte (monotone kubische Interpolation nach Fritsch und Carlson).
-    Zwischen zwei Punkten bleibt sie immer zwischen deren Werten, zeigt also nie mehr als 100 oder weniger als 0 %"""
+    """Smooth curve exactly through all points (monotone cubic interpolation by Fritsch and Carlson). Between two
+    points it always stays between their values, so it never shows more than 100 or less than 0 %"""
     out = f"M{xy[0][0]:.1f} {xy[0][1]:.1f}"
     if len(xy) < 2:
         return out
@@ -83,7 +82,7 @@ def _curve(xy: list[tuple[float, float]]) -> str:
     tangent = [slope[0]]
     for h0, h1, s0, s1 in zip(dx, dx[1:], slope, slope[1:], strict=False):
         if s0 * s1 <= 0:
-            tangent.append(0.0)  # Hoch- oder Tiefpunkt: waagrecht
+            tangent.append(0.0)  # High or low point: horizontal
         else:
             w0, w1 = 2 * h1 + h0, h1 + 2 * h0
             tangent.append((w0 + w1) / (w0 / s0 + w1 / s1))
@@ -98,15 +97,15 @@ def _curve(xy: list[tuple[float, float]]) -> str:
 
 
 def _labels(rng, start, end) -> tuple[str, str]:
-    """(Tooltip-Text, Achsenbeschriftung) für einen Abschnitt"""
+    """(tooltip text, axis label) for a slice"""
     if rng.bucket == "hour":
-        return _("%(von)s bis %(bis)s") % {"von": _fmt(start, "D d.m. H:i"), "bis": _fmt(end, "H:i")}, _fmt(
+        return _("%(start)s to %(end)s") % {"start": _fmt(start, "D d.m. H:i"), "end": _fmt(end, "H:i")}, _fmt(
             start, "H:i"
         )
     if rng.bucket == "day":
         return _fmt(start, "D d.m."), _fmt(start, "d.m.")
     last = min(end, rng.end) - timedelta(seconds=1)
-    return _("%(von)s bis %(bis)s") % {"von": _fmt(start, "d.m."), "bis": _fmt(last, "d.m.")}, _fmt(start, "d.m.")
+    return _("%(start)s to %(end)s") % {"start": _fmt(start, "d.m."), "end": _fmt(last, "d.m.")}, _fmt(start, "d.m.")
 
 
 def _trend(qs, rng) -> dict:
@@ -128,16 +127,16 @@ def _trend(qs, rng) -> dict:
 
     n = len(spans)
     step = ceil(n / AXIS_LABELS)
-    now_word = _("Jetzt") if rng.bucket == "hour" else _("Heute")
+    now_word = _("Now") if rng.bucket == "hour" else _("Today")
     cols, points, bars = [], [], []
     peak = max((total for _ok, total in totals), default=0)
     for i, ((a, b), (ok, total)) in enumerate(zip(spans, totals, strict=True)):
         rate = _rate(ok, total)
         tip, axis = _labels(rng, a, b)
         if rate is None:
-            tip += ": " + _("keine Jobs")
+            tip += ": " + _("no jobs")
         else:
-            tip += ": " + ngettext("%(rate)s%% von %(total)s Job", "%(rate)s%% von %(total)s Jobs", total) % {
+            tip += ": " + ngettext("%(rate)s%% of %(total)s job", "%(rate)s%% of %(total)s jobs", total) % {
                 "rate": rate,
                 "total": total,
             }
@@ -145,7 +144,7 @@ def _trend(qs, rng) -> dict:
             axis = ""
         elif i == n - 1 and not rng.is_custom:
             axis = now_word
-        # minor: auf schmalen Bildschirmen ausgeblendet, dort bleibt jede dritte Beschriftung
+        # minor: hidden on narrow screens, every third label stays there
         cols.append(
             {
                 "tip": tip, "axis": axis, "minor": bool((n - 1 - i) // step % 3),
@@ -153,7 +152,7 @@ def _trend(qs, rng) -> dict:
             }
         )  # fmt: skip
         if total:
-            # Breite 70 % eines Abschnitts; Höhen im Verhältnis zum Abschnitt mit den meisten Jobs
+            # Width 70 % of a slice; heights in relation to the slice with the most jobs
             good, all_ = 100 * ok / peak, 100 * total / peak
             x, width = f"{(i + 0.15) * TREND_W / n:.1f}", f"{0.7 * TREND_W / n:.1f}"
             if good:
@@ -161,14 +160,15 @@ def _trend(qs, rng) -> dict:
             if all_ > good:
                 bars.append({"cls": "bad", "x": x, "w": width, "y": f"{100 - all_:.1f}", "h": f"{all_ - good:.1f}"})
         if rate is not None:
-            # Koordinaten als Text: sonst setzt die deutsche Lokalisierung Kommas ein, die SVG nicht versteht
+            # Coordinates as text: otherwise the German localization inserts commas, which SVG does not understand
             points.append(
                 {
                     "rate": rate,
                     "tone": _tone(rate),
                     "x": f"{(i + 0.5) * TREND_W / n:.1f}",
                     "y": f"{_y(rate):.1f}",
-                    # Punkte in Prozent für eine eigene SVG-Ebene ohne Verzerrung (bleiben rund in jedem Browser)
+                    # Points in percent for a separate SVG layer without distortion (they stay round in every
+                    # browser)
                     "px": f"{(i + 0.5) * 100 / n:.2f}%",
                     "py": f"{_y(rate) * 100 / TREND_H:.2f}%",
                     "last": False,
@@ -193,18 +193,18 @@ def _trend(qs, rng) -> dict:
         "grid": [f"{_y(100):.1f}", f"{_y(50):.1f}", f"{_y(0):.1f}"],
         "single": len(points) == 1,
         "single_rate": points[0]["rate"] if len(points) == 1 else None,
-        "unit": {"hour": "Stunde", "day": "Tag", "week": "Woche"}[rng.bucket],
+        "unit": {"hour": "hour", "day": "day", "week": "week"}[rng.bucket],
         "title": {
-            "hour": _("Erfolgsquote pro Stunde, %(range)s"),
-            "day": _("Erfolgsquote pro Tag, %(range)s"),
-            "week": _("Erfolgsquote pro Woche, %(range)s"),
+            "hour": _("Success rate per hour, %(range)s"),
+            "day": _("Success rate per day, %(range)s"),
+            "week": _("Success rate per week, %(range)s"),
         }[rng.bucket]
         % {"range": rng.label},
         "single_note": (
             {
-                "hour": _("Nur in einer Stunde Jobs (%(rate)s%%), ein Verlauf entsteht ab zwei"),
-                "day": _("Nur an einem Tag Jobs (%(rate)s%%), ein Verlauf entsteht ab zwei"),
-                "week": _("Nur in einer Woche Jobs (%(rate)s%%), ein Verlauf entsteht ab zwei"),
+                "hour": _("Jobs in only one hour (%(rate)s%%), a trend needs at least two"),
+                "day": _("Jobs on only one day (%(rate)s%%), a trend needs at least two"),
+                "week": _("Jobs in only one week (%(rate)s%%), a trend needs at least two"),
             }[rng.bucket]
             % {"rate": points[0]["rate"]}
             if len(points) == 1
@@ -214,7 +214,7 @@ def _trend(qs, rng) -> dict:
 
 
 class Stats(dict):
-    """Kennzahlen eines Zeitraums. Jede wird erst berechnet, wenn ein Widget sie braucht, und dann behalten"""
+    """Key figures of a period. Each one is only calculated when a widget needs it, and then kept"""
 
     def __init__(self, qs, rng):
         super().__init__(range=rng)
@@ -247,7 +247,7 @@ class Stats(dict):
         return self["counts"]["failed"] + self["counts"]["error"] - prev
 
     def _latest(self):
-        """Pro Job-Template der letzte abgeschlossene Job im Zeitraum"""
+        """Per job template the last finished job in the period"""
         return list(
             self.window.filter(template__isnull=False, status__in=SCORED)
             .order_by("template_id", "-created_at", "-id")
@@ -268,7 +268,7 @@ class Stats(dict):
         return rows[:FIX_FIRST_MAX]
 
     def _hosts(self):
-        """Hosts mit mindestens einem Fehler, gleiche Namen in zwei Projekten sind zwei Hosts"""
+        """Hosts with at least one failure, equal names in two projects are two hosts"""
         bad = HostResult.objects.filter(run__in=self.window, state__in=["failed", "unreachable"])
         return bad.values("project", "host").distinct().count()
 

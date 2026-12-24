@@ -30,3 +30,9 @@ First public version.
   repository; job templates as a file from one project to another
 - **Interface:** a short menu with the pages of each area as tabs, eight languages, light and dark, for desktop, tablet and phone, usable by keyboard
 - **Documentation:** user guide, installation, configuration, architecture, REST API and a live demo
+
+### Changed
+
+- **Addresses are English**, for example `/login` and `/projects/<name>/jobs/`. Update bookmarks and, for OpenID Connect, the
+  redirect address at the provider: `/login/oidc/callback`. Webhook and callback addresses stay the same
+- **English is the source language.** The other languages are translations in `locale/`

@@ -11,15 +11,15 @@ class Role(models.TextChoices):
 
 
 class RunnerProfile(models.Model):
-    """Wo die Job-Pods von Projekten laufen (nodeSelector, Tolerations, Grenzen); von Admins gepflegt"""
+    """Where the job pods of projects run (nodeSelector, tolerations, limits); maintained by admins"""
 
     name = models.CharField(_("Name"), max_length=100, unique=True)
-    slug = models.SlugField(_("Kurzname"), max_length=40, unique=True, help_text=_("Wird als Pod-Label gesetzt"))
-    description = models.TextField(_("Beschreibung"), blank=True, max_length=500)
+    slug = models.SlugField(_("Short name"), max_length=40, unique=True, help_text=_("Set as a pod label"))
+    description = models.TextField(_("Description"), blank=True, max_length=500)
     node_selector_yaml = models.TextField(_("nodeSelector (YAML)"), blank=True)
     tolerations_yaml = models.TextField(_("Tolerations (YAML)"), blank=True)
-    cpu_limit = models.CharField(_("CPU pro Job-Pod"), max_length=10, blank=True)
-    memory_limit = models.CharField(_("Arbeitsspeicher pro Job-Pod"), max_length=10, blank=True)
+    cpu_limit = models.CharField(_("CPU per job pod"), max_length=10, blank=True)
+    memory_limit = models.CharField(_("Memory per job pod"), max_length=10, blank=True)
     node_selector = models.JSONField(default=dict, editable=False)
     tolerations = models.JSONField(default=list, editable=False)
 
@@ -32,9 +32,9 @@ class RunnerProfile(models.Model):
 
 class Project(models.Model):
     name = models.CharField(_("Name"), max_length=100)
-    slug = models.SlugField(_("Kurzname"), max_length=60, unique=True)
-    description = models.TextField(_("Beschreibung"), blank=True)
-    # Leer: Anfangsbuchstaben. Sonst ein Symbol aus projects/icons.py oder «img-…» für ein eigenes Bild
+    slug = models.SlugField(_("Short name"), max_length=60, unique=True)
+    description = models.TextField(_("Description"), blank=True)
+    # Empty: initials. Otherwise an icon from projects/icons.py or "img-…" for an own picture
     icon = models.CharField(_("Symbol"), max_length=20, blank=True)
     runner_profile = models.ForeignKey(
         RunnerProfile, null=True, blank=True, on_delete=models.SET_NULL, related_name="projects"
@@ -50,7 +50,7 @@ class Project(models.Model):
 
 
 class ProjectAlias(models.Model):
-    """Früherer Kurzname eines Projekts: alte Adressen, API-Aufrufe und Lesezeichen gehen weiter"""
+    """Previous short name of a project: old addresses, API calls and bookmarks keep working"""
 
     slug = models.SlugField(max_length=60, unique=True)
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="aliases")
@@ -60,7 +60,7 @@ class ProjectAlias(models.Model):
 
 
 class ProjectImage(models.Model):
-    """Eigenes Bild eines Projekts. Eigene Tabelle, damit es nicht mit jedem Projekt geladen wird"""
+    """Own picture of a project. Separate table, so that it is not loaded with every project"""
 
     project = models.OneToOneField(Project, on_delete=models.CASCADE, related_name="image")
     png = models.BinaryField()
@@ -72,7 +72,7 @@ class ProjectImage(models.Model):
 class Membership(models.Model):
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="memberships")
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="memberships")
-    role = models.CharField(_("Rolle"), max_length=20, choices=Role.choices)
+    role = models.CharField(_("Role"), max_length=20, choices=Role.choices)
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["project", "user"], name="unique_membership")]

@@ -11,18 +11,16 @@ def builtin_kinds() -> list[tuple]:
 
 
 def own_types() -> list[tuple]:
-    return [(f"typ-{t.pk}", t.name) for t in CredentialType.objects.order_by("name")]
+    return [(f"type-{t.pk}", t.name) for t in CredentialType.objects.order_by("name")]
 
 
 class CredentialForm(forms.ModelForm):
     secret = forms.CharField(
-        label=_("Geheimnis"),
+        label=_("Secret"),
         required=False,
         strip=False,
         widget=forms.Textarea(attrs={"rows": 6, "autocomplete": "off", "spellcheck": "false"}),
-        help_text=(
-            _("Wird verschlüsselt gespeichert und nie wieder angezeigt. Beim Bearbeiten leer lassen, um es zu behalten")
-        ),
+        help_text=(_("Stored encrypted and never shown again. Leave empty when editing to keep it")),
     )
 
     field_order = ["name", "kind", "username", "store", "external_ref", "secret", "description"]
@@ -40,16 +38,17 @@ class CredentialForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.project = project
         self.fields["secret"].initial = ""
-        self.fields["kind"].choices = [("", _("Bitte wählen")), *builtin_kinds()]
+        self.fields["kind"].choices = [("", _("Please choose")), *builtin_kinds()]
         if self.instance.pk is None:
-            # Eigene Typen haben ein eigenes Formular, das Skript öffnet es bei der Auswahl. Gespeichert werden kann der
-            # Wert hier nicht: das Modell kennt ihn nicht
+            # Custom types have their own form, the script opens it when chosen. The value cannot be saved here: the
+            # model does not know it
             self.fields["kind"].widget.choices = [*self.fields["kind"].choices, *own_types()]
         stores = project.secret_stores.order_by("name")
         self.fields["store"].queryset = stores
-        self.fields["store"].empty_label = _("Tachyon (verschlüsselt gespeichert)")
+        self.fields["store"].empty_label = _("Tachyon (stored encrypted)")
         self.fields["external_ref"].widget.attrs.update({"spellcheck": "false", "autocomplete": "off"})
-        # Zusatzfelder pro Art (z. B. Azure: Tenant-, Client- und Subscription-ID); das Skript zeigt nur die passenden
+        # Extra fields per kind (e.g. Azure: tenant, client and subscription ID); the script shows only the matching
+        # ones
         for kind, items in PARAMS.items():
             for key, label, _pattern, help_text in items:
                 self.fields[f"param_{key}"] = forms.CharField(
@@ -63,7 +62,7 @@ class CredentialForm(forms.ModelForm):
                 )
         self.order_fields(["name", "kind", "username", *[f"param_{k}" for items in PARAMS.values() for k, *_ in items]])
         if not stores.exists() and not self.instance.store_id:
-            # Ohne freigegebenen Tresor nur die gewohnten Felder zeigen
+            # Without a released vault, show only the usual fields
             del self.fields["store"]
             del self.fields["external_ref"]
 
@@ -73,7 +72,7 @@ class CredentialForm(forms.ModelForm):
         if self.instance.pk:
             qs = qs.exclude(pk=self.instance.pk)
         if qs.exists():
-            raise ValidationError(_("Name ist in diesem Projekt schon vergeben"))
+            raise ValidationError(_("Name is already used in this project"))
         return name
 
     def clean(self):
@@ -89,20 +88,20 @@ class CredentialForm(forms.ModelForm):
             except SecretStoreError as exc:
                 self.add_error("external_ref", str(exc))
             if secret:
-                self.add_error("secret", _("Bei einem externen Tresor bleibt dieses Feld leer"))
+                self.add_error("secret", _("Leave this field empty when using an external vault"))
         else:
             data["external_ref"] = ""
             kind_changed = not is_new and data.get("kind") != self.instance.kind
             had_local = bool(self.instance.key_id) and not self.instance.store_id
             if not secret and (is_new or kind_changed or not had_local):
-                self.add_error("secret", _("Bitte das Geheimnis eingeben"))
+                self.add_error("secret", _("Please enter the secret"))
         if data.get("kind") != Kind.SSH_KEY:
             data["username"] = ""
         self.params = {}
         for key, _label, pattern, _help in PARAMS.get(data.get("kind"), []):
             value = (data.get(f"param_{key}") or "").strip()
             if not pattern.fullmatch(value):
-                self.add_error(f"param_{key}", _("Ungültiger Wert"))
+                self.add_error(f"param_{key}", _("Invalid value"))
             self.params[key] = value
         return data
 
@@ -112,7 +111,7 @@ class CredentialForm(forms.ModelForm):
         obj.params = self.params
         secret = self.cleaned_data.get("secret", "")
         if obj.store_id:
-            # Nichts in Tachyon speichern, ein früher lokal gespeichertes Geheimnis wird entfernt
+            # Store nothing in Tachyon, a secret stored locally before is removed
             obj.key_id, obj.ciphertext = "", b""
         elif secret:
             try:
@@ -139,9 +138,9 @@ class CredentialTypeForm(forms.ModelForm):
             ),
         }
         help_texts = {
-            "fields_yaml": _("Liste der Felder: id, label, secret (geheim), required, help"),
+            "fields_yaml": _("List of fields: id, label, secret, required, help"),
             "injectors_yaml": _(
-                "Wie die Werte in den Job kommen: env (Umgebungsvariablen) und extra_vars, Platzhalter {{ id }}"
+                "How the values reach the job: env (environment variables) and extra_vars, placeholder {{ id }}"
             ),
         }
 
@@ -167,7 +166,7 @@ class CredentialTypeForm(forms.ModelForm):
             if any(fid in old and old[fid] != secret for fid, secret in new.items()):
                 self.add_error(
                     "fields_yaml",
-                    _("Ein Feld kann nicht von geheim auf offen wechseln, solange Credentials den Typ nutzen"),
+                    _("A field cannot switch between secret and plain while credentials use the type"),
                 )
         return data
 
@@ -181,11 +180,11 @@ class CredentialTypeForm(forms.ModelForm):
 
 
 class CustomCredentialForm(forms.Form):
-    """Credential eines eigenen Typs: ein Eingabefeld pro definiertem Feld"""
+    """Credential of a custom type: one input per defined field"""
 
     name = forms.CharField(label=_("Name"), max_length=100)
     description = forms.CharField(
-        label=_("Beschreibung"), required=False, max_length=500, widget=forms.Textarea(attrs={"rows": 2})
+        label=_("Description"), required=False, max_length=500, widget=forms.Textarea(attrs={"rows": 2})
     )
 
     def __init__(self, *args, project, ctype, instance=None, **kwargs):
@@ -203,8 +202,7 @@ class CustomCredentialForm(forms.Form):
                 field = forms.CharField(
                     label=f["label"],
                     required=False,
-                    help_text=f["help"]
-                    or (_("Beim Bearbeiten leer lassen, um den Wert zu behalten") if has_secret else ""),
+                    help_text=f["help"] or (_("Leave empty when editing to keep the value") if has_secret else ""),
                     widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}, render_value=False),
                 )
             else:
@@ -217,11 +215,11 @@ class CustomCredentialForm(forms.Form):
                 )
             self.fields["f_" + f["id"]] = field
         if instance is None:
-            # Den Typ auch hier wechseln können: das Skript öffnet das passende Formular
+            # The type can be switched here too: the script opens the matching form
             self.fields["kind"] = forms.ChoiceField(
                 label=Credential._meta.get_field("kind").verbose_name,
                 choices=[*builtin_kinds(), *own_types()],
-                initial=f"typ-{ctype.pk}",
+                initial=f"type-{ctype.pk}",
                 required=False,
                 widget=forms.Select(attrs={"data-own-type": ""}),
             )
@@ -233,7 +231,7 @@ class CustomCredentialForm(forms.Form):
         if self.instance:
             qs = qs.exclude(pk=self.instance.pk)
         if qs.exists():
-            raise ValidationError(_("Name ist in diesem Projekt schon vergeben"))
+            raise ValidationError(_("Name is already used in this project"))
         return name
 
     def clean(self):
@@ -249,7 +247,7 @@ class CustomCredentialForm(forms.Form):
             elif value:
                 self.params[f["id"]] = value
             if f["required"] and not value:
-                self.add_error("f_" + f["id"], _("Pflichtfeld"))
+                self.add_error("f_" + f["id"], _("Required field"))
         return data
 
     def save(self, user):

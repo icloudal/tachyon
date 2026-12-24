@@ -8,11 +8,11 @@ from notifications.models import Channel, validate_recipients, validate_webhook_
 
 class ChannelForm(forms.ModelForm):
     webhook_url = forms.CharField(
-        label=_("Webhook-URL"),
+        label=_("Webhook URL"),
         required=False,
         max_length=2000,
         widget=forms.PasswordInput(render_value=False, attrs={"autocomplete": "off", "spellcheck": "false"}),
-        help_text=_("Wird verschlüsselt gespeichert. Beim Bearbeiten leer lassen, um sie zu behalten"),
+        help_text=_("Stored encrypted. Leave empty when editing to keep it"),
     )
 
     class Meta:
@@ -39,7 +39,7 @@ class ChannelForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.project = project
         self.order_fields(self.Meta.fields)
-        # Backups betreffen die ganze Installation, darum wählt nur die Administration dieses Ereignis
+        # Backups concern the whole installation, so only the administration can choose this event
         if not admin:
             del self.fields["on_backup"]
 
@@ -49,7 +49,7 @@ class ChannelForm(forms.ModelForm):
         if self.instance.pk:
             qs = qs.exclude(pk=self.instance.pk)
         if qs.exists():
-            raise ValidationError(_("Name ist in diesem Projekt schon vergeben"))
+            raise ValidationError(_("Name is already used in this project"))
         return name
 
     def clean(self):
@@ -63,19 +63,19 @@ class ChannelForm(forms.ModelForm):
                 except ValidationError as exc:
                     self.add_error("webhook_url", exc)
             elif not (self.instance.pk and self.instance.has_url and self.instance.kind == kind):
-                self.add_error("webhook_url", _("Webhook-URL angeben"))
+                self.add_error("webhook_url", _("Enter the webhook URL"))
         elif kind == Channel.Kind.EMAIL:
             from systemconfig.runtime import get
 
             if not get().smtp["host"] and "locmem" not in settings.EMAIL_BACKEND:
-                self.add_error("kind", _("SMTP ist nicht eingerichtet (Administration › Einstellungen)"))
+                self.add_error("kind", _("SMTP is not set up (Administration › Settings)"))
             try:
                 validate_recipients(data.get("recipients", ""))
             except ValidationError as exc:
                 self.add_error("recipients", exc)
         events = ("on_failure", "on_drift", "on_success", "on_start", "on_approval", "on_alert", "on_backup")
         if not any(data.get(e) for e in events) and not (self.instance.on_backup and "on_backup" not in data):
-            raise ValidationError(_("Mindestens ein Ereignis wählen"))
+            raise ValidationError(_("Choose at least one event"))
         return data
 
     def save(self, commit=True):

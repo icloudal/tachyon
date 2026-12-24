@@ -1,18 +1,17 @@
-"""Dateien und Exporte im asynchronen Server wirklich stückweise senden
+"""Really send files and exports in pieces with the asynchronous server
 
-Unter ASGI liest Django einen gewöhnlichen Iterator zuerst ganz in den Speicher und warnt davor («must consume
-synchronous iterators»). Diese Middleware liest ihn in einem Thread, immer nur ein Stück voraus. Unter WSGI ändert sie
-nichts
-"""
+Under ASGI, Django first reads an ordinary iterator completely into memory and warns about it ("must consume
+synchronous iterators"). This middleware reads it in a thread, always only one piece ahead. Under WSGI it changes
+nothing"""
 
 from asgiref.sync import sync_to_async
 from django.core.handlers.asgi import ASGIRequest
 
-BATCH = 64 * 1024  # pro Gang in den Thread; Dateien kommen in Stücken von 4 KB
+BATCH = 64 * 1024  # per trip into the thread; files come in pieces of 4 KB
 
 
 def _pieces(content):
-    """Kleine Teile zusammenfassen, damit nicht jeder einzeln durch den Thread muss"""
+    """Combine small parts, so that not every single one has to go through the thread"""
     buffer, size = [], 0
     for part in content:
         buffer.append(part)
@@ -26,7 +25,7 @@ def _pieces(content):
 
 async def _stream(content):
     pieces = _pieces(content)
-    # thread_sensitive: derselbe Thread wie die View, also auch dieselbe Datenbankverbindung
+    # thread_sensitive: the same thread as the view, so also the same database connection
     step = sync_to_async(lambda: next(pieces, None), thread_sensitive=True)
     try:
         while (part := await step()) is not None:

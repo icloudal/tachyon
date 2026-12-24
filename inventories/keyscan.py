@@ -1,7 +1,6 @@
-"""SSH-Host-Schlüssel der Server holen (ssh-keyscan), damit Ansible mit strenger Prüfung verbinden kann
+"""Fetch the SSH host keys of the servers (ssh-keyscan), so that Ansible can connect with strict checking
 
-Der Abruf ersetzt nicht die Kontrolle: die Fingerabdrücke werden angezeigt und erst nach Bestätigung übernommen
-"""
+Fetching does not replace checking: the fingerprints are shown and only taken over after confirmation"""
 
 import base64
 import hashlib
@@ -37,7 +36,7 @@ def valid_address(address: str) -> bool:
 
 
 def fingerprint(line: str) -> str:
-    """Wie ssh-keygen -l: SHA256 über den Schlüssel, Base64 ohne Füllzeichen"""
+    """Like ssh-keygen -l: SHA256 of the key, Base64 without padding"""
     blob = base64.b64decode(line.split()[2])
     return "SHA256:" + base64.b64encode(hashlib.sha256(blob).digest()).decode().rstrip("=")
 
@@ -46,7 +45,7 @@ def _binary() -> str:
     name = getattr(settings, "TACHYON_KEYSCAN_BINARY", "ssh-keyscan")
     resolved = shutil.which(name)
     if resolved is None:
-        raise KeyscanError(_("%(name)s nicht gefunden, ist openssh-client installiert?") % {"name": name})
+        raise KeyscanError(_("%(name)s not found, is openssh-client installed?") % {"name": name})
     return resolved
 
 
@@ -58,7 +57,7 @@ def scan(targets: dict[str, tuple[str, int]]) -> list[FoundKey]:
     binary = _binary() if by_port else None
     found: list[FoundKey] = []
     for port, addresses in sorted(by_port.items()):
-        proc = subprocess.run(  # noqa: S603 (feste Argumente, Adressen geprüft, keine Shell)
+        proc = subprocess.run(  # noqa: S603 (fixed arguments, addresses checked, no shell)
             [binary, "-T", str(TIMEOUT_PER_HOST), "-p", str(port), "-t", KEY_TYPES, "-f", "-"],
             input="\n".join(addresses) + "\n",
             capture_output=True,
@@ -82,7 +81,7 @@ def scan(targets: dict[str, tuple[str, int]]) -> list[FoundKey]:
 
 
 def _entries(text: str) -> dict[tuple[str, str], str]:
-    """(Adresse, Schlüsseltyp) -> Schlüssel aus known_hosts; Zeilen mit mehreren Namen zählen je Name"""
+    """(address, key type) -> key from known_hosts; lines with several names count per name"""
     out = {}
     for ln in (text or "").splitlines():
         parts = ln.split()
@@ -94,10 +93,10 @@ def _entries(text: str) -> dict[tuple[str, str], str]:
 
 
 def classify(existing: str, found: FoundKey) -> str:
-    """new: Host noch unbekannt, known: identisch hinterlegt, changed: Host bekannt, aber mit anderem Schlüssel.
+    """new: host still unknown, known: stored identically, changed: host known, but with a different key.
 
-    Ein anderer Schlüsseltyp für einen bekannten Host zählt ebenfalls als «changed»: Sonst könnte sich ein
-    Angreifer mit einem eigenen Ed25519-Schlüssel als «neu» ausgeben und den echten RSA-Eintrag verdrängen"""
+    A different key type for a known host also counts as "changed": otherwise an attacker with their own Ed25519 key
+    could pass as "new" and push out the real RSA entry"""
     name, key_type, key = found.line.split()[:3]
     stored = {t: k for (n, t), k in _entries(existing).items() if n == name}
     if not stored:
@@ -106,12 +105,12 @@ def classify(existing: str, found: FoundKey) -> str:
 
 
 def other_entries(existing: str, found: FoundKey) -> int:
-    """Weitere hinterlegte Einträge desselben Hosts (andere Schlüsseltypen), die beim Übernehmen wegfallen"""
+    """Other stored entries of the same host (other key types) that are dropped when taking over"""
     name, key_type = found.line.split()[:2]
     return sum(1 for n, t in _entries(existing) if n == name and t != key_type)
 
 
-# Stärke der Schlüsseltypen: Ed25519 vor ECDSA vor RSA
+# Strength of the key types: Ed25519 before ECDSA before RSA
 KEY_RANK = {
     "ssh-ed25519": 0,
     "ecdsa-sha2-nistp521": 1,
@@ -122,8 +121,8 @@ KEY_RANK = {
 
 
 def strongest(found: list[FoundKey]) -> list[FoundKey]:
-    """Pro Host nur der stärkste Schlüssel. OpenSSH bevorzugt beim Verbinden die Typen, die in known_hosts stehen,
-    ein einziger Eintrag pro Host genügt deshalb"""
+    """Only the strongest key per host. When connecting, OpenSSH prefers the types in known_hosts, so a single entry
+    per host is enough"""
     best: dict[str, FoundKey] = {}
     for f in found:
         cur = best.get(f.host)
@@ -133,8 +132,8 @@ def strongest(found: list[FoundKey]) -> list[FoundKey]:
 
 
 def merge(existing: str, lines: list[str]) -> str:
-    """Neue Schlüssel anhängen. Ein Eintrag ersetzt alle bisherigen Einträge desselben Hosts (geänderter Schlüssel
-    oder schwächere Typen), statt daneben zu stehen"""
+    """Append new keys. An entry replaces all previous entries of the same host (changed key or weaker types) instead
+    of standing next to them"""
     current = [ln for ln in (existing or "").splitlines() if ln.strip()]
     for ln in lines:
         if ln in current and len([c for c in current if c.split()[:1] == ln.split()[:1]]) == 1:

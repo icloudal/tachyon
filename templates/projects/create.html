@@ -1,11 +1,11 @@
 {% extends "base.html" %}{% load ui i18n %}
-{% block title %}{% translate "Neues Projekt" %}{% endblock %}
+{% block title %}{% translate "New project" %}{% endblock %}
 {% block content %}
-<div class="page-title"><a class="crumb" href="{% url 'projects:list' %}">{% translate "Projekte" %}</a><span class="sep">›</span><h1>{% translate "Neues Projekt" %}</h1></div>
-<p class="lead">{% translate "Du wirst automatisch Owner des Projekts" %}</p>
+<div class="page-title"><a class="crumb" href="{% url 'projects:list' %}">{% translate "Projects" %}</a><span class="sep">›</span><h1>{% translate "New project" %}</h1></div>
+<p class="lead">{% translate "You automatically become owner of the project" %}</p>
 <section class="card form-card">
   <form method="post" class="form">{% csrf_token %}{% include "projects/_fields.html" %}
-    <div class="actions"><a class="btn btn-act" href="{% url 'projects:list' %}" aria-label="{% translate "Abbrechen" %}" data-tip="{% translate "Abbrechen" %}">{% icon "x" %}</a><button type="submit" class="btn btn-act btn-primary" aria-label="{% translate "Anlegen" %}" data-tip="{% translate "Anlegen" %}">{% icon "save" %}</button></div>
+    <div class="actions"><a class="btn btn-act" href="{% url 'projects:list' %}" aria-label="{% translate "Cancel" %}" data-tip="{% translate "Cancel" %}">{% icon "x" %}</a><button type="submit" class="btn btn-act btn-primary" aria-label="{% translate "Create" %}" data-tip="{% translate "Create" %}">{% icon "save" %}</button></div>
   </form>
 </section>
 {% endblock %}

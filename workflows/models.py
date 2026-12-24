@@ -1,4 +1,4 @@
-"""Workflows: Job-Templates und Freigaben als lineare Kette, Schritt für Schritt"""
+"""Workflows: job templates and approvals as a linear chain, step by step"""
 
 from django.conf import settings
 from django.db import models
@@ -13,7 +13,7 @@ from runs.models import Run
 class Workflow(models.Model):
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="workflows")
     name = models.CharField(_("Name"), max_length=100)
-    description = models.TextField(_("Beschreibung"), blank=True, max_length=500)
+    description = models.TextField(_("Description"), blank=True, max_length=500)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -26,30 +26,30 @@ class Workflow(models.Model):
 
 class Step(models.Model):
     class Kind(models.TextChoices):
-        TEMPLATE = "template", _("Job-Template")
-        APPROVAL = "approval", _("Freigabe")
+        TEMPLATE = "template", _("Job template")
+        APPROVAL = "approval", _("Approval")
 
     class OnFailure(models.TextChoices):
-        STOP = "stop", _("Workflow stoppen")
-        CONTINUE = "continue", _("Weiter mit dem nächsten Schritt")
+        STOP = "stop", _("Stop the workflow")
+        CONTINUE = "continue", _("Continue with the next step")
 
     class RunWhen(models.TextChoices):
-        SUCCESS = "success", _("Wenn bisher alles erfolgreich war")
-        FAILURE = "failure", _("Nur nach einem Fehler (z. B. Rollback)")
-        ALWAYS = "always", _("Immer (z. B. Aufräumen, Meldung)")
+        SUCCESS = "success", _("If everything has succeeded so far")
+        FAILURE = "failure", _("Only after a failure (e.g. rollback)")
+        ALWAYS = "always", _("Always (e.g. clean-up, notification)")
 
     workflow = models.ForeignKey(Workflow, on_delete=models.CASCADE, related_name="steps")
     position = models.PositiveIntegerField()
-    kind = models.CharField(_("Art"), max_length=10, choices=Kind.choices)
+    kind = models.CharField(_("Type"), max_length=10, choices=Kind.choices)
     template = models.ForeignKey(
-        Template, null=True, blank=True, on_delete=models.SET_NULL, related_name="+", verbose_name=_("Job-Template")
+        Template, null=True, blank=True, on_delete=models.SET_NULL, related_name="+", verbose_name=_("Job template")
     )
-    mode = models.CharField(_("Modus"), max_length=10, choices=Run.Mode.choices, default=Run.Mode.RUN)
-    on_failure = models.CharField(_("Bei Fehler"), max_length=10, choices=OnFailure.choices, default=OnFailure.STOP)
-    run_when = models.CharField(_("Ausführen"), max_length=10, choices=RunWhen.choices, default=RunWhen.SUCCESS)
-    # Freigabe: Frage an die freigebende Person und Frist in Stunden (0 = ohne Frist)
-    prompt = models.CharField(_("Frage"), max_length=300, blank=True)
-    timeout_hours = models.PositiveIntegerField(_("Frist in Stunden"), default=24)
+    mode = models.CharField(_("Mode"), max_length=10, choices=Run.Mode.choices, default=Run.Mode.RUN)
+    on_failure = models.CharField(_("On failure"), max_length=10, choices=OnFailure.choices, default=OnFailure.STOP)
+    run_when = models.CharField(_("Run"), max_length=10, choices=RunWhen.choices, default=RunWhen.SUCCESS)
+    # Approval: question for the approving person and deadline in hours (0 = no deadline)
+    prompt = models.CharField(_("Question"), max_length=300, blank=True)
+    timeout_hours = models.PositiveIntegerField(_("Deadline in hours"), default=24)
 
     class Meta:
         ordering = ["position"]
@@ -59,26 +59,26 @@ class Step(models.Model):
 
     def label(self) -> str:
         if self.kind == self.Kind.APPROVAL:
-            return self.prompt or str(_("Freigabe"))
+            return self.prompt or str(_("Approval"))
         return self.template.name if self.template else "–"
 
     def facts(self) -> list[str]:
-        """Kurze Angaben unter dem Namen"""
+        """Short details below the name"""
         if self.kind == self.Kind.APPROVAL:
             hours = self.timeout_hours
-            limit = ngettext("Frist %(n)s Stunde", "Frist %(n)s Stunden", hours) % {"n": hours}
-            return [_("Zweite Person"), limit if hours else _("ohne Frist")]
-        return [_("Bei Fehler: stoppen") if self.on_failure == self.OnFailure.STOP else _("Bei Fehler: weiter")]
+            limit = ngettext("Deadline %(n)s hour", "Deadline %(n)s hours", hours) % {"n": hours}
+            return [_("Second person"), limit if hours else _("no deadline")]
+        return [_("On failure: stop") if self.on_failure == self.OnFailure.STOP else _("On failure: continue")]
 
 
 class WorkflowRun(models.Model):
     class Status(models.TextChoices):
-        RUNNING = "running", _("Läuft")
-        WAITING = "waiting", _("Wartet auf Freigabe")
-        SUCCESS = "success", _("Erfolgreich")
-        FAILED = "failed", _("Fehlgeschlagen")
-        DENIED = "denied", _("Abgelehnt")
-        CANCELED = "canceled", _("Abgebrochen")
+        RUNNING = "running", _("Running")
+        WAITING = "waiting", _("Waiting for approval")
+        SUCCESS = "success", _("Successful")
+        FAILED = "failed", _("Failed")
+        DENIED = "denied", _("Denied")
+        CANCELED = "canceled", _("Canceled")
 
     FINAL = {Status.SUCCESS, Status.FAILED, Status.DENIED, Status.CANCELED}
 
@@ -102,20 +102,20 @@ class WorkflowRun(models.Model):
 
 
 class StepRun(models.Model):
-    """Ein Schritt eines gestarteten Workflows. Die Einstellungen werden beim Start kopiert, damit spätere
-    Änderungen am Workflow laufende Workflows nicht verändern"""
+    """A step of a started workflow. The settings are copied at the start, so that later changes to the workflow do not
+    affect running workflows"""
 
     class Status(models.TextChoices):
-        PENDING = "pending", _("Ausstehend")
-        RUNNING = "running", _("Läuft")
-        WAITING = "waiting", _("Wartet auf Freigabe")
-        SUCCESS = "success", _("Erfolgreich")
-        FAILED = "failed", _("Fehlgeschlagen")
-        APPROVED = "approved", _("Freigegeben")
-        DENIED = "denied", _("Abgelehnt")
-        EXPIRED = "expired", _("Frist abgelaufen")
-        SKIPPED = "skipped", _("Übersprungen")
-        CANCELED = "canceled", _("Abgebrochen")
+        PENDING = "pending", _("Pending")
+        RUNNING = "running", _("Running")
+        WAITING = "waiting", _("Waiting for approval")
+        SUCCESS = "success", _("Successful")
+        FAILED = "failed", _("Failed")
+        APPROVED = "approved", _("Approved")
+        DENIED = "denied", _("Denied")
+        EXPIRED = "expired", _("Deadline expired")
+        SKIPPED = "skipped", _("Skipped")
+        CANCELED = "canceled", _("Canceled")
 
     wrun = models.ForeignKey(WorkflowRun, on_delete=models.CASCADE, related_name="steps")
     position = models.PositiveIntegerField()

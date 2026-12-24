@@ -1,20 +1,20 @@
 {% extends "base.html" %}{% load ui i18n %}
-{% block title %}{% translate "Ad-hoc-Befehl" %}{% endblock %}
+{% block title %}{% translate "Ad hoc command" %}{% endblock %}
 {% block content %}
-<div class="page-title"><a class="crumb" href="{% url 'projects:detail' project.slug %}">{{ project.name }}</a><span class="sep">›</span><h1>{% translate "Ad-hoc-Befehl" %}</h1></div>
-<p class="lead">{% translate "Ein Ansible-Modul direkt auf Hosts ausführen, ohne Playbook. Jeder Befehl steht im Prüfprotokoll" %}</p>
+<div class="page-title"><a class="crumb" href="{% url 'projects:detail' project.slug %}">{{ project.name }}</a><span class="sep">›</span><h1>{% translate "Ad hoc command" %}</h1></div>
+<p class="lead">{% translate "Run an Ansible module directly on hosts, without a playbook. Every command is recorded in the audit log" %}</p>
 <section class="card form-card launch-card">
   <form method="post" class="form" autocomplete="off" novalidate>{% csrf_token %}
     {% if form.non_field_errors %}<div class="alert" role="alert">{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
     {% for f in form %}<div class="{% if f.widget_type == "checkbox" %}is-check{% else %}fld{% endif %}{% if f.name == "platform" %} is-wide{% endif %}">{{ f.as_field_group }}</div>{% endfor %}
     <fieldset class="mode-choice">
-      <legend>{% translate "Modus" %}</legend>
+      <legend>{% translate "Mode" %}</legend>
       <label class="mode-option"><input type="radio" name="mode" value="check"{% if mode == "check" %} checked{% endif %}>
-        <span class="mode-icon">{% icon "flask" %}</span><span><b>{% translate "Check-Mode" %}</b><small>{% translate "nur Module mit Check-Unterstützung, ändert nichts" %}</small></span></label>
+        <span class="mode-icon">{% icon "flask" %}</span><span><b>{% translate "Check mode" %}</b><small>{% translate "only modules with check support, changes nothing" %}</small></span></label>
       <label class="mode-option mode-apply"><input type="radio" name="mode" value="run"{% if mode == "run" %} checked{% endif %}>
-        <span class="mode-icon">{% icon "terminal" %}</span><span><b>{% translate "Ausführen" %}</b><small>{% translate "Der Befehl läuft wirklich auf den Hosts" %}</small></span></label>
+        <span class="mode-icon">{% icon "terminal" %}</span><span><b>{% translate "Run" %}</b><small>{% translate "The command really runs on the hosts" %}</small></span></label>
     </fieldset>
-    <div class="actions"><a class="btn btn-act" href="{% url 'runs:list' project.slug %}" aria-label="{% translate "Abbrechen" %}" data-tip="{% translate "Abbrechen" %}">{% icon "x" %}</a><button type="submit" class="btn btn-primary">{% icon "terminal" %}{% translate "Befehl starten" %}</button></div>
+    <div class="actions"><a class="btn btn-act" href="{% url 'runs:list' project.slug %}" aria-label="{% translate "Cancel" %}" data-tip="{% translate "Cancel" %}">{% icon "x" %}</a><button type="submit" class="btn btn-primary">{% icon "terminal" %}{% translate "Run command" %}</button></div>
   </form>
 </section>
 {% endblock %}

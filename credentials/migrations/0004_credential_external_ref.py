@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("credentials", "0003_benutzer_beschreibung"),
+        ("credentials", "0003_username_description"),
     ]
 
     operations = [
@@ -15,9 +15,9 @@ class Migration(migrations.Migration):
             name="external_ref",
             field=models.CharField(
                 blank=True,
-                help_text="Vault/OpenBao: pfad/zum/secret#schlüssel. Azure Key Vault: Name des Secrets",
+                help_text="Vault/OpenBao: path/to/secret#key. Azure Key Vault: name of the secret",
                 max_length=300,
-                verbose_name="Referenz im Tresor",
+                verbose_name="Reference in the vault",
             ),
         ),
     ]

@@ -21,7 +21,7 @@ class Migration(migrations.Migration):
                 on_delete=django.db.models.deletion.PROTECT,
                 related_name="credentials",
                 to="secretstores.secretstore",
-                verbose_name="Quelle",
+                verbose_name="Source",
             ),
         ),
         migrations.AlterField(

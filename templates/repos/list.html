@@ -3,27 +3,27 @@
 {% block content %}
 <div class="page-head">
   <div><div class="page-title"><a class="crumb" href="{% url 'projects:detail' project.slug %}">{{ project.name }}</a><span class="sep">›</span><h1>{% translate "Repositories" %}</h1></div>
-  <p class="lead">{% translate "Git-Repositories mit den Playbooks. Jeder Job klont sie frisch auf einen festen Commit" %}</p></div>
-  {% if may_edit %}<div class="head-actions">{% if repos %}{% copy_button "repository" %}{% endif %}<a class="btn btn-primary" href="{% url 'repos:create' project.slug %}">{% icon "plus" %}{% translate "Neues Repository" %}</a></div>{% endif %}
+  <p class="lead">{% translate "Git repositories with the playbooks. Every job clones them fresh at a fixed commit" %}</p></div>
+  {% if may_edit %}<div class="head-actions">{% if repos %}{% copy_button "repository" %}{% endif %}<a class="btn btn-primary" href="{% url 'repos:create' project.slug %}">{% icon "plus" %}{% translate "New repository" %}</a></div>{% endif %}
 </div>
 <section class="card">
   {% if repos %}
   <table class="table">
-    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Beschreibung" %}</th><th>{% translate "Adresse" %}</th><th>Branch</th><th>{% translate "Credential" %}</th><th>{% translate "Verbindung" %}</th><th class="c nowrap">{% translate "Aktion" %}</th></tr></thead>
+    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Description" %}</th><th>{% translate "Address" %}</th><th>Branch</th><th>{% translate "Credential" %}</th><th>{% translate "Connection" %}</th><th class="c nowrap">{% translate "Action" %}</th></tr></thead>
     <tbody>{% for r in repos %}<tr>
       <td class="nowrap">{% if may_run %}<a href="{% url 'repos:browse' project.slug r.pk %}">{{ r.name }}</a>{% else %}{{ r.name }}{% endif %}</td><td class="desc">{{ r.description|default:"" }}</td><td class="mono wrap">{{ r.url }}</td><td><span class="pill">{{ r.branch }}</span></td>
-      <td class="muted" data-sort="{{ r.credential.name|default:"" }}">{% if r.credential %}{{ r.credential.name }}{% else %}{% translate "keine" %}{% endif %}</td>
+      <td class="muted" data-sort="{{ r.credential.name|default:"" }}">{% if r.credential %}{{ r.credential.name }}{% else %}{% translate "none" %}{% endif %}</td>
       <td class="nowrap">{% include "repos/_status.html" %}</td>
       <td class="c nowrap"><div class="row-actions">
-        {% if may_run %}<a class="btn btn-small btn-icon" href="{% url 'repos:browse' project.slug r.pk %}" aria-label="{% translate "Inhalt und Struktur" %}" data-tip="{% translate "Inhalt und Struktur" %}">{% icon "folder" %}</a>{% endif %}
-        <form method="post" action="{% url 'repos:test' project.slug r.pk %}" hx-post="{% url 'repos:test' project.slug r.pk %}" hx-target="#status-{{ r.pk }}" hx-swap="outerHTML" hx-indicator="#status-{{ r.pk }}">{% csrf_token %}<button type="submit" class="btn btn-small btn-icon" aria-label="{% translate "Verbindung testen" %}" data-tip="{% translate "Verbindung testen" %}">{% icon "plug" %}</button></form>
-        {% if may_edit %}<a class="btn btn-small btn-icon" href="{% url 'repos:edit' project.slug r.pk %}" aria-label="{% translate "Bearbeiten" %}" data-tip="{% translate "Bearbeiten" %}">{% icon "edit" %}</a>
-        <form method="post" action="{% url 'repos:delete' project.slug r.pk %}" data-confirm="{% blocktranslate with name=r.name %}Repository «{{ name }}» löschen?{% endblocktranslate %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Löschen" %}" data-tip="{% translate "Löschen" %}">{% icon "trash" %}</button></form>{% endif %}
+        {% if may_run %}<a class="btn btn-small btn-icon" href="{% url 'repos:browse' project.slug r.pk %}" aria-label="{% translate "Content and structure" %}" data-tip="{% translate "Content and structure" %}">{% icon "folder" %}</a>{% endif %}
+        <form method="post" action="{% url 'repos:test' project.slug r.pk %}" hx-post="{% url 'repos:test' project.slug r.pk %}" hx-target="#status-{{ r.pk }}" hx-swap="outerHTML" hx-indicator="#status-{{ r.pk }}">{% csrf_token %}<button type="submit" class="btn btn-small btn-icon" aria-label="{% translate "Test connection" %}" data-tip="{% translate "Test connection" %}">{% icon "plug" %}</button></form>
+        {% if may_edit %}<a class="btn btn-small btn-icon" href="{% url 'repos:edit' project.slug r.pk %}" aria-label="{% translate "Edit" %}" data-tip="{% translate "Edit" %}">{% icon "edit" %}</a>
+        <form method="post" action="{% url 'repos:delete' project.slug r.pk %}" data-confirm="{% blocktranslate with name=r.name %}Delete repository «{{ name }}»?{% endblocktranslate %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Delete" %}" data-tip="{% translate "Delete" %}">{% icon "trash" %}</button></form>{% endif %}
       </div></td>
     </tr>{% endfor %}</tbody>
   </table>
   {% else %}
-  {% url 'repos:create' project.slug as empty_url %}{% if may_edit %}{% include "ui/_empty.html" with icon="git" title=_("Noch keine Repositories") text=_("Verbinde das Git-Repository mit deinen Playbooks. Danach stehen Playbooks und Rollen zur Auswahl") url=empty_url label=_("Neues Repository") only %}{% else %}{% include "ui/_empty.html" with icon="git" title=_("Noch keine Repositories") text=_("Verbinde das Git-Repository mit deinen Playbooks. Danach stehen Playbooks und Rollen zur Auswahl") only %}{% endif %}
+  {% url 'repos:create' project.slug as empty_url %}{% if may_edit %}{% include "ui/_empty.html" with icon="git" title=_("No repositories yet") text=_("Connect the Git repository with your playbooks. Its playbooks and roles can then be selected") url=empty_url label=_("New repository") only %}{% else %}{% include "ui/_empty.html" with icon="git" title=_("No repositories yet") text=_("Connect the Git repository with your playbooks. Its playbooks and roles can then be selected") only %}{% endif %}
   {% endif %}
 </section>
 {% endblock %}

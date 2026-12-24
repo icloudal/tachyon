@@ -41,7 +41,7 @@ def test_invalid_static_shows_error(client, project, manager):
         {"name": "x", "kind": "static", "fmt": "yaml", "content": "plugin: script\n"},
     )
     assert r.status_code == 200
-    assert "Plugins sind in statischen Inventories nicht erlaubt" in r.content.decode()
+    assert "Plugins are not allowed in static inventories" in r.content.decode()
     assert not Inventory.objects.exists()
 
 
@@ -67,7 +67,7 @@ def test_repo_inventory_ok(client, project, manager):
 
 
 def test_guest_read_only(client, project, make_user):
-    g = make_user("gast")
+    g = make_user("visitor")
     Membership.objects.create(project=project, user=g, role=Role.GUEST)
     login(client, g)
     assert client.get(reverse("inventories:list", args=["web"])).status_code == 200

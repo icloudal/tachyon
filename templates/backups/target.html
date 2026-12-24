@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% load backups ui i18n %}
-{% block title %}{% translate "Backup-Ziel" %}{% endblock %}
+{% block title %}{% translate "Backup target" %}{% endblock %}
 {% block content %}
-<div class="page-title"><a class="crumb" href="{% url 'backups:list' %}">{% translate "Backups" %}</a><span class="sep">›</span><h1>{% if form.instance.pk %}{{ form.instance.name }}{% else %}{% translate "Neues Ziel" %}{% endif %}</h1></div>
+<div class="page-title"><a class="crumb" href="{% url 'backups:list' %}">{% translate "Backups" %}</a><span class="sep">›</span><h1>{% if form.instance.pk %}{{ form.instance.name }}{% else %}{% translate "New target" %}{% endif %}</h1></div>
 {% include "ui/_recent.html" %}
 <div class="bk-target"><section class="card form-card">
   <form method="post" class="form" autocomplete="off">{% csrf_token %}
@@ -9,21 +9,21 @@
     <fieldset class="bk-kinds"><legend>{{ form.kind.label }}</legend>{% for k in form.kinds %}<label class="bk-kind"><input type="radio" name="kind" value="{{ k.value }}"{% if k.checked %} checked{% endif %} required>{% target_icon k.value %}<span><b>{{ k.name }}</b><small>{{ k.text }}</small></span></label>{% endfor %}{{ form.kind.errors }}</fieldset>
     {% for f in form.main %}<div{% if f.widget_type == "textarea" %} class="wide"{% endif %}>{{ f.as_field_group }}</div>{% endfor %}
     <details class="form-section form-fold wide"{% if form.more_open %} open{% endif %}>
-      <summary><span class="fold-title">{% translate "Weitere Optionen" %}</span><span class="fold-summary">{% translate "Name, Ordner, Aufbewahrung" %}</span></summary>
+      <summary><span class="fold-title">{% translate "More options" %}</span><span class="fold-summary">{% translate "Name, folder, retention" %}</span></summary>
       <div class="form-grid">{% for f in form.more %}<div{% if f.widget_type == "textarea" %} class="span-all"{% endif %}>{{ f.as_field_group }}</div>{% endfor %}</div>
     </details>
-    {% if fingerprint %}<p class="muted wide">{% translate "Gespeicherter Host-Key" %}: <span class="mono">{{ fingerprint }}</span></p>{% endif %}
-    <div class="actions"><div class="tpl-switch is-check is-start">{{ form.enabled.label_tag }}{{ form.enabled }}</div><a class="btn btn-act" href="{% url 'backups:list' %}" aria-label="{% translate "Abbrechen" %}" data-tip="{% translate "Abbrechen" %}">{% icon "x" %}</a><button type="submit"{% if not recent %} disabled{% endif %} class="btn btn-act btn-primary" aria-label="{% translate "Speichern" %}" data-tip="{% translate "Speichern und Verbindung testen" %}">{% icon "save" %}</button></div>
+    {% if fingerprint %}<p class="muted wide">{% translate "Stored host key" %}: <span class="mono">{{ fingerprint }}</span></p>{% endif %}
+    <div class="actions"><div class="tpl-switch is-check is-start">{{ form.enabled.label_tag }}{{ form.enabled }}</div><a class="btn btn-act" href="{% url 'backups:list' %}" aria-label="{% translate "Cancel" %}" data-tip="{% translate "Cancel" %}">{% icon "x" %}</a><button type="submit"{% if not recent %} disabled{% endif %} class="btn btn-act btn-primary" aria-label="{% translate "Save" %}" data-tip="{% translate "Save and test the connection" %}">{% icon "save" %}</button></div>
   </form>
   <template id="bk-info">{% info "" %}</template>
 </section>
 <aside class="card bk-guide" aria-live="polite">
   {% for g in form.guides %}<div data-guide="{{ g.kind }}"{% if not g.shown %} hidden{% endif %}><div class="card-head"><h2>{{ g.name }}</h2></div>
     <ol>{% for step in g.steps %}<li>{{ step }}</li>{% endfor %}</ol>
-    {% if g.link %}<p><a href="{{ g.link }}" target="_blank" rel="noopener noreferrer">{% translate "Anleitung des Anbieters" %}</a></p>{% endif %}</div>{% endfor %}
-  <div><div class="card-head"><h2>{% translate "Inhalt eines Backups" %}</h2></div>
-    <ul class="bk-inside"><li class="is-in">{% icon "check" %}{% translate "Projekte, Job-Templates, Inventories, Credentials, Zeitpläne, Benutzer, Dashboards, Kanban, Jobs mit Output und Prüfprotokoll" %}</li>
-      <li class="is-out">{% icon "x" %}{% translate "Nicht enthalten: deine Server und die Playbooks im Git" %}</li>
-      <li class="is-out">{% icon "key" %}<span>{% blocktranslate with key="TACHYON_ENCRYPTION_KEYS" %}Nicht enthalten: der Schlüssel <code>{{ key }}</code>. Ohne ihn kann niemand ein Backup öffnen: getrennt aufbewahren{% endblocktranslate %}</span></li></ul></div>
+    {% if g.link %}<p><a href="{{ g.link }}" target="_blank" rel="noopener noreferrer">{% translate "Provider documentation" %}</a></p>{% endif %}</div>{% endfor %}
+  <div><div class="card-head"><h2>{% translate "Contents of a backup" %}</h2></div>
+    <ul class="bk-inside"><li class="is-in">{% icon "check" %}{% translate "Projects, job templates, inventories, credentials, schedules, users, dashboards, kanban, jobs with output and audit log" %}</li>
+      <li class="is-out">{% icon "x" %}{% translate "Not included: your servers and the playbooks in Git" %}</li>
+      <li class="is-out">{% icon "key" %}<span>{% blocktranslate with key="TACHYON_ENCRYPTION_KEYS" %}Not included: the key <code>{{ key }}</code>. Without it nobody can open a backup: keep it separately{% endblocktranslate %}</span></li></ul></div>
 </aside></div>
 {% endblock %}

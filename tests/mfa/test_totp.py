@@ -11,7 +11,7 @@ from mfa.models import RecoveryCode, TotpDevice
 def enrolled(user) -> str:
     secret = service.start_totp(user)
     assert service.confirm_totp(user, pyotp.TOTP(secret).now())
-    # wie eine ältere Anmeldung: der nächste Code darf wieder gelten
+    # like an older sign-in: the next code may be valid again
     TotpDevice.objects.filter(user=user).update(last_timecode=0)
     return secret
 

@@ -7,7 +7,7 @@ from .models import Webhook
 
 
 class WebhookForm(forms.ModelForm):
-    target = forms.ChoiceField(label=_("Startet"))
+    target = forms.ChoiceField(label=_("Starts"))
 
     class Meta:
         model = Webhook
@@ -20,8 +20,8 @@ class WebhookForm(forms.ModelForm):
         templates = [(f"t:{t.pk}", t.name) for t in project.templates.order_by("name")]
         flows = [(f"w:{w.pk}", w.name) for w in project.workflows.order_by("name")]
         self.fields["target"].choices = [
-            ("", _("Bitte wählen")),
-            (_("Job-Templates"), templates),
+            ("", _("Please choose")),
+            (_("Job templates"), templates),
             (_("Workflows"), flows),
         ]
         if self.instance.pk:
@@ -45,7 +45,7 @@ class WebhookForm(forms.ModelForm):
         elif kind == "w" and pk.isdigit():
             self.instance.workflow = self.project.workflows.filter(pk=pk).first()
         if not (self.instance.template or self.instance.workflow):
-            self.add_error("target", _("Bitte ein Job-Template oder einen Workflow wählen"))
+            self.add_error("target", _("Please choose a job template or a workflow"))
         if not data.get("on_push") and not data.get("on_merge"):
-            self.add_error("on_push", _("Mindestens ein Ereignis wählen"))
+            self.add_error("on_push", _("Choose at least one event"))
         return data

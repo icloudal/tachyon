@@ -16,10 +16,10 @@ class Migration(migrations.Migration):
             name="extra_credentials",
             field=models.ManyToManyField(
                 blank=True,
-                help_text="Credentials eigener Typen, z. B. für eine API; ihre Werte kommen als Variablen in den Job",
+                help_text="Credentials of custom types, e.g. for an API; their values reach the job as variables",
                 related_name="+",
                 to="credentials.credential",
-                verbose_name="Weitere Credentials",
+                verbose_name="Other credentials",
             ),
         ),
     ]

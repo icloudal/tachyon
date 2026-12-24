@@ -7,7 +7,7 @@ from projects.models import Project, ProjectAlias, ProjectImage, Role
 
 
 class ProjectForm(forms.ModelForm):
-    """Das Symbol zeichnet projects/_icon_field.html: «icon» ist die Wahl, «icon_png» ein neues Bild als Data-URL"""
+    """The icon is drawn by projects/_icon_field.html: "icon" is the choice, "icon_png" a new picture as a data URL"""
 
     icon = forms.CharField(required=False, max_length=20)
     icon_png = forms.CharField(required=False)
@@ -19,9 +19,9 @@ class ProjectForm(forms.ModelForm):
 
     def clean_slug(self):
         slug = self.cleaned_data.get("slug") or ""
-        # Ein früherer Name eines anderen Projekts: dessen alte Adressen würden sonst hier landen
+        # A previous name of another project: its old addresses would otherwise end up here
         if ProjectAlias.objects.filter(slug=slug).exclude(project=self.instance.pk).exists():
-            raise forms.ValidationError(_("Dieser Kurzname gehörte zu einem anderen Projekt und leitet dorthin weiter"))
+            raise forms.ValidationError(_("This short name belonged to another project and leads there"))
         return slug
 
     def text_fields(self) -> list:
@@ -32,7 +32,7 @@ class ProjectForm(forms.ModelForm):
         return [{"name": n, "checked": n == chosen} for n in icons.SYMBOLS]
 
     def own_image(self) -> str:
-        """Schon gespeichertes Bild"""
+        """Picture that is already saved"""
         return self.old_icon if self.old_icon.startswith("img-") else ""
 
     def clean(self):
@@ -47,16 +47,16 @@ class ProjectForm(forms.ModelForm):
                     return data
                 icon = icons.key(self.png)
             elif not self.own_image():
-                self.add_error("icon", _("Bitte ein Bild wählen"))
+                self.add_error("icon", _("Please choose a picture"))
             else:
                 icon = self.old_icon
         elif icon and icon not in icons.SYMBOLS:
-            self.add_error("icon", _("Unbekanntes Symbol"))
+            self.add_error("icon", _("Unknown symbol"))
         data["icon"] = icon
         return data
 
     def save_image(self, project) -> None:
-        """Nach dem Speichern des Projekts: Bild ablegen oder, wenn es nicht mehr gebraucht wird, löschen"""
+        """After saving the project: store the picture or delete it if it is no longer needed"""
         if self.png:
             ProjectImage.objects.update_or_create(project=project, defaults={"png": self.png})
         elif not project.icon.startswith("img-"):
@@ -65,27 +65,27 @@ class ProjectForm(forms.ModelForm):
     class Meta:
         model = Project
         fields = ["name", "slug", "description", "icon"]
-        help_texts = {"slug": _("Steht in Adressen und API-Aufrufen")}
+        help_texts = {"slug": _("Used in addresses and API calls")}
         widgets = {"slug": forms.TextInput(attrs={"data-slug-from": "name"})}
 
 
 class ProjectEditForm(ProjectForm):
     class Meta(ProjectForm.Meta):
-        help_texts = {"slug": _("Steht in Adressen und API-Aufrufen. Nach dem Ändern funktionieren die alten weiter")}
+        help_texts = {"slug": _("Used in addresses and API calls. After a change the old ones go on working")}
         widgets = {}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.old_slug = self.instance.slug
-        self.fields["slug"].required = False  # leer: bleibt
+        self.fields["slug"].required = False  # empty: stays
 
     def clean_slug(self):
         return super().clean_slug() or self.old_slug
 
     def save_alias(self, project) -> None:
-        """Nach dem Speichern: der frühere Kurzname führt weiterhin hierher"""
+        """After saving: the previous short name still leads here"""
         if project.slug != self.old_slug:
-            ProjectAlias.objects.filter(slug=project.slug).delete()  # zurück zu einem früheren eigenen Namen
+            ProjectAlias.objects.filter(slug=project.slug).delete()  # back to a previous own name
             ProjectAlias.objects.create(slug=self.old_slug, project=project)
 
 
@@ -94,17 +94,17 @@ class MemberForm(forms.Form):
         kwargs.setdefault("label_suffix", "")
         super().__init__(*args, **kwargs)
         users = get_user_model().objects.filter(is_active=True).order_by("username")
-        self.fields["username"].choices = [("", _("Benutzer wählen"))] + [
+        self.fields["username"].choices = [("", _("Choose user"))] + [
             (u.username, f"{u.username} ({u.display_name})" if u.display_name else u.username) for u in users
         ]
 
-    username = forms.ChoiceField(label=_("Benutzer"), error_messages={"invalid_choice": _("Benutzer nicht gefunden")})
-    role = forms.ChoiceField(label=_("Rolle"), choices=Role.choices, initial=Role.GUEST)
+    username = forms.ChoiceField(label=_("User"), error_messages={"invalid_choice": _("User not found")})
+    role = forms.ChoiceField(label=_("Role"), choices=Role.choices, initial=Role.GUEST)
 
     def clean_username(self):
         name = self.cleaned_data["username"].strip()
         user = get_user_model().objects.filter(username=name, is_active=True).first()
         if user is None:
-            raise forms.ValidationError(_(_("Benutzer nicht gefunden")))
+            raise forms.ValidationError(_(_("User not found")))
         self.user = user
         return name

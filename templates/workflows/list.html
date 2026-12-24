@@ -3,32 +3,32 @@
 {% block content %}
 <div class="page-head">
   <div><div class="page-title"><a class="crumb" href="{% url 'projects:detail' project.slug %}">{{ project.name }}</a><span class="sep">›</span><h1>{% translate "Workflows" %}</h1></div>
-  <p class="lead">{% translate "Job-Templates und Freigaben nacheinander ausführen, zum Beispiel Check-Mode, Freigabe, Apply" %}</p></div>
-  {% if may_edit %}<a class="btn btn-primary" href="{% url 'workflows:create' project.slug %}">{% icon "plus" %}{% translate "Neuer Workflow" %}</a>{% endif %}
+  <p class="lead">{% translate "Run job templates and approvals one after another, for example check mode, approval, apply" %}</p></div>
+  {% if may_edit %}<a class="btn btn-primary" href="{% url 'workflows:create' project.slug %}">{% icon "plus" %}{% translate "New workflow" %}</a>{% endif %}
 </div>
 <section class="card">
   {% if workflows %}
   <table class="table">
-    <thead><tr><th>{% translate "Name" %}</th><th data-nosort>{% translate "Schritte" %}</th><th class="c">{% translate "Aktion" %}</th></tr></thead>
+    <thead><tr><th>{% translate "Name" %}</th><th data-nosort>{% translate "Steps" %}</th><th class="c">{% translate "Action" %}</th></tr></thead>
     <tbody>{% for wf in workflows %}<tr>
       <td data-sort="{{ wf.name }}">{% if may_edit %}<a class="row-link" href="{% url 'workflows:edit' project.slug wf.pk %}">{% endif %}<b>{{ wf.name }}</b>{% if may_edit %}</a>{% endif %}{% if wf.description %}<span class="row-meta">{{ wf.description }}</span>{% endif %}</td>
-      <td><ol class="wf-chain">{% for s in wf.steps.all %}<li class="wf-chip wf-{{ s.kind }}"><b>{{ forloop.counter }}</b>{% if s.kind == "approval" %}{% icon "lock" %}{% else %}{% mode_icon s.mode s.get_mode_display %}{% endif %}{{ s.label }}</li>{% empty %}<li class="muted">{% translate "Noch keine Schritte" %}</li>{% endfor %}</ol></td>
+      <td><ol class="wf-chain">{% for s in wf.steps.all %}<li class="wf-chip wf-{{ s.kind }}"><b>{{ forloop.counter }}</b>{% if s.kind == "approval" %}{% icon "lock" %}{% else %}{% mode_icon s.mode s.get_mode_display %}{% endif %}{{ s.label }}</li>{% empty %}<li class="muted">{% translate "No steps yet" %}</li>{% endfor %}</ol></td>
       <td class="c"><div class="row-actions">
         {% if may_run %}{% include "workflows/_start.html" %}{% endif %}
-        {% if may_edit %}<a class="btn btn-small btn-icon" href="{% url 'workflows:edit' project.slug wf.pk %}" aria-label="{% translate "Bearbeiten" %}" data-tip="{% translate "Bearbeiten" %}">{% icon "edit" %}</a>
-        <form method="post" action="{% url 'workflows:delete' project.slug wf.pk %}" data-confirm="{% translate "Workflow löschen? Der Verlauf bleibt erhalten" %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Löschen" %}" data-tip="{% translate "Löschen" %}">{% icon "trash" %}</button></form>{% endif %}
+        {% if may_edit %}<a class="btn btn-small btn-icon" href="{% url 'workflows:edit' project.slug wf.pk %}" aria-label="{% translate "Edit" %}" data-tip="{% translate "Edit" %}">{% icon "edit" %}</a>
+        <form method="post" action="{% url 'workflows:delete' project.slug wf.pk %}" data-confirm="{% translate "Delete workflow? The history is kept" %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Delete" %}" data-tip="{% translate "Delete" %}">{% icon "trash" %}</button></form>{% endif %}
       </div></td>
     </tr>{% endfor %}</tbody>
   </table>
   {% else %}
-  {% url 'workflows:create' project.slug as empty_url %}{% if may_edit %}{% include "ui/_empty.html" with icon="list" title=_("Noch keine Workflows") text=_("Typisch sind drei Schritte: zuerst prüfen, dann gibt jemand frei, dann ändern") url=empty_url label=_("Neuer Workflow") only %}{% else %}{% include "ui/_empty.html" with icon="list" title=_("Noch keine Workflows") text=_("Typisch sind drei Schritte: zuerst prüfen, dann gibt jemand frei, dann ändern") only %}{% endif %}
+  {% url 'workflows:create' project.slug as empty_url %}{% if may_edit %}{% include "ui/_empty.html" with icon="list" title=_("No workflows yet") text=_("Typically three steps: check first, then someone approves, then apply") url=empty_url label=_("New workflow") only %}{% else %}{% include "ui/_empty.html" with icon="list" title=_("No workflows yet") text=_("Typically three steps: check first, then someone approves, then apply") only %}{% endif %}
   {% endif %}
 </section>
 <section class="card">
-  <div class="card-head"><h2>{% translate "Verlauf" %}</h2></div>
+  <div class="card-head"><h2>{% translate "History" %}</h2></div>
   {% if wruns %}
   <table class="table">
-    <thead><tr>{% sort_th sorting "lauf" _("Lauf") %}{% sort_th sorting "gestartet" _("Gestartet") %}{% sort_th sorting "workflow" _("Workflow") %}{% sort_th sorting "von" _("Von") %}{% sort_th sorting "status" _("Status") "c" %}</tr></thead>
+    <thead><tr>{% sort_th sorting "run" _("Workflow run") %}{% sort_th sorting "started" _("Started") %}{% sort_th sorting "workflow" _("Workflow") %}{% sort_th sorting "from" _("From") %}{% sort_th sorting "status" _("Status") "c" %}</tr></thead>
     <tbody>{% for w in wruns %}<tr class="{% if w.status == 'failed' or w.status == 'denied' %}row-fail{% endif %}">
       <td class="muted"><a href="{% url 'workflows:run' project.slug w.pk %}">{{ w.pk }}</a></td>
       <td class="nowrap">{{ w.created_at|date:"d.m.Y H:i" }}</td>
@@ -38,7 +38,7 @@
     </tr>{% endfor %}</tbody>
   </table>
   {% else %}
-  <p class="empty">{% translate "Noch kein Workflow gestartet" %}</p>
+  <p class="empty">{% translate "No workflow started yet" %}</p>
   {% endif %}
 </section>
 {% endblock %}

@@ -1,4 +1,4 @@
-"""Auswahl für «Widget hinzufügen» und die Vorlagen für neue Dashboards, geordnet nach der Frage, die sie beantworten"""
+"""Choices for "Add widget" and the templates for new dashboards, ordered by the question they answer"""
 
 import json
 from dataclasses import dataclass
@@ -9,15 +9,15 @@ from dashboards import query
 from dashboards.widgets import CATALOG, clean_widget
 
 TOPICS = {
-    "errors": (_("Fehler"), _("Fehlerquellen und Schwerpunkte")),
-    "success": (_("Erfolg und Status"), _("Zuverlässigkeit der Jobs")),
-    "time": (_("Dauer und Wartezeit"), _("Laufzeiten und ihre Entwicklung")),
-    "hosts": (_("Hosts"), _("Auffällige Server")),
-    "activity": (_("Aktivität"), _("Nutzung nach Zeit und Person")),
-    "control": (_("Kontrolle"), _("Geplantes, Abweichungen und Freigaben")),
-    "other": (_("Text und Projekte"), _("Eigene Hinweise und Überblick")),
+    "errors": (_("Errors"), _("Sources of errors and where they concentrate")),
+    "success": (_("Success and status"), _("Reliability of jobs")),
+    "time": (_("Duration and waiting time"), _("Run times and how they develop")),
+    "hosts": (_("Hosts"), _("Servers that stand out")),
+    "activity": (_("Activity"), _("Usage by time and person")),
+    "control": (_("Control"), _("Schedules, drift and approvals")),
+    "other": (_("Text and projects"), _("Your own notes and an overview")),
 }
-# Mitgelieferte Widgets (keine Diagramme aus dem Baukasten): Thema
+# Built-in widgets (not charts from the chart builder): topic
 WIDGET_TOPICS = {
     "fix": "errors", "overview": "success", "rate": "success", "counts": "success", "trend": "success",
     "volume": "success", "slow": "time", "hosts": "hosts", "recent": "activity", "running": "activity",
@@ -38,19 +38,19 @@ class Preset:
 
 
 def _p(topic, title, text, w, h, visual, metric, group="", **more) -> Preset:
-    """Grösse in Zwölfteln der Breite, das Raster ist doppelt so fein"""
+    """Size in twelfths of the width, the grid is twice as fine"""
     return Preset(
         topic, title, text, 2 * w, 2 * h, query.clean_opts({"visual": visual, "metric": metric, "group": group, **more})
     )
 
 
-# Gewöhnliche «Eigene Diagramme» mit passenden Einstellungen, danach frei änderbar
+# Ordinary "custom charts" with suitable settings, freely changeable afterwards
 PRESETS = [
-    _p("errors", _("Zahl: Fehler"), _("Anzahl fehlgeschlagener Jobs"), 3, 3, "number", "failed"),
+    _p("errors", _("Number: errors"), _("Number of failed jobs"), 3, 3, "number", "failed"),
     _p(
         "errors",
-        _("Fehler im Verlauf"),
-        _("Entwicklung pro Tag, nach Job-Template"),
+        _("Errors over time"),
+        _("Development per day, by job template"),
         6,
         5,
         "bars",
@@ -59,8 +59,8 @@ PRESETS = [
     ),
     _p(
         "errors",
-        _("Fehler pro Job-Template"),
-        _("Job-Templates mit den meisten Fehlern"),
+        _("Errors per job template"),
+        _("Job templates with the most failures"),
         4,
         5,
         "ranking",
@@ -69,19 +69,19 @@ PRESETS = [
     ),
     _p(
         "errors",
-        _("Fehler pro Inventory"),
-        _("Inventories mit den meisten Fehlern"),
+        _("Errors per inventory"),
+        _("Inventories with the most failures"),
         4,
         5,
         "ranking",
         "failed",
         "inventory",
     ),
-    _p("errors", _("Fehler pro Projekt"), _("Projekte mit den meisten Fehlern"), 4, 5, "ranking", "failed", "project"),
+    _p("errors", _("Errors per project"), _("Projects with the most failures"), 4, 5, "ranking", "failed", "project"),
     _p(
         "errors",
-        _("Fehler nach Person"),
-        _("Fehlgeschlagene Jobs pro Person. «Automatisch» sind Zeitpläne und Webhooks"),
+        _("Errors by person"),
+        _("Failed jobs per person. “Automatic” means schedules and webhooks"),
         4,
         5,
         "ranking",
@@ -90,8 +90,8 @@ PRESETS = [
     ),
     _p(
         "errors",
-        _("Anteil an den Fehlern"),
-        _("Verteilung der Fehler auf die Job-Templates"),
+        _("Share of errors"),
+        _("Distribution of failures across job templates"),
         4,
         5,
         "donut",
@@ -100,8 +100,8 @@ PRESETS = [
     ),
     _p(
         "errors",
-        _("Fehler nach Wochentag und Stunde"),
-        _("Häufungen nach Uhrzeit, etwa während Backups"),
+        _("Failures by weekday and hour"),
+        _("Clusters by time of day, for example during backups"),
         8,
         5,
         "heatmap",
@@ -109,8 +109,8 @@ PRESETS = [
     ),
     _p(
         "success",
-        _("Tacho: Erfolgsquote"),
-        _("Auf einen Blick: gut, mittel oder schlecht"),
+        _("Gauge: success rate"),
+        _("At a glance: good, medium or bad"),
         3,
         4,
         "gauge",
@@ -120,8 +120,8 @@ PRESETS = [
     ),
     _p(
         "success",
-        _("Zahl: Erfolgsquote"),
-        _("Quote mit Vergleich zum Vorzeitraum"),
+        _("Number: success rate"),
+        _("Rate compared with the previous period"),
         3,
         3,
         "number",
@@ -131,19 +131,19 @@ PRESETS = [
     ),
     _p(
         "success",
-        _("Jobs nach Status"),
-        _("Erfolgreich, fehlgeschlagen und abgebrochen pro Tag"),
+        _("Jobs by status"),
+        _("Successful, failed and canceled per day"),
         6,
         5,
         "bars",
         "jobs",
         "status",
     ),
-    _p("success", _("Status als Ring"), _("Anteil der Status im Zeitraum"), 4, 5, "donut", "jobs", "status"),
+    _p("success", _("Status as a ring"), _("Share of each status in the period"), 4, 5, "donut", "jobs", "status"),
     _p(
         "success",
-        _("Status-Verlauf pro Job-Template"),
-        _("Zeitpunkt, ab dem ein Template fehlschlägt"),
+        _("Status history per job template"),
+        _("Point in time from which a template fails"),
         8,
         5,
         "timeline",
@@ -153,8 +153,8 @@ PRESETS = [
     ),
     _p(
         "success",
-        _("Erfolgsquote pro Job-Template"),
-        _("Zuverlässigkeit der Job-Templates im Vergleich"),
+        _("Success rate per job template"),
+        _("Reliability of job templates compared"),
         4,
         5,
         "ranking",
@@ -164,8 +164,8 @@ PRESETS = [
     ),
     _p(
         "success",
-        _("Erfolgsquote pro Inventory"),
-        _("Stabilität der Umgebungen im Vergleich"),
+        _("Success rate per inventory"),
+        _("Stability of environments compared"),
         4,
         5,
         "ranking",
@@ -175,8 +175,8 @@ PRESETS = [
     ),
     _p(
         "success",
-        _("Erfolgsquote pro Projekt im Verlauf"),
-        _("Projekte über die Zeit vergleichen"),
+        _("Success rate per project over time"),
+        _("Compare projects over time"),
         6,
         5,
         "line",
@@ -185,8 +185,8 @@ PRESETS = [
     ),
     _p(
         "success",
-        _("Kennzahlen pro Job-Template"),
-        _("Tabelle mit Jobs, Fehlern, Quote und Dauer"),
+        _("Key figures per job template"),
+        _("Table with jobs, errors, rate and duration"),
         8,
         6,
         "table",
@@ -194,12 +194,12 @@ PRESETS = [
         "template",
         top=10,
     ),
-    _p("time", _("Zahl: mittlere Dauer"), _("Durchschnittliche Dauer eines Jobs"), 3, 3, "number", "avg"),
-    _p("time", _("Mittlere Dauer im Verlauf"), _("Entwicklung der Dauer über die Zeit"), 6, 5, "area", "avg"),
+    _p("time", _("Number: average duration"), _("Average duration of a job"), 3, 3, "number", "avg"),
+    _p("time", _("Average duration over time"), _("How the duration develops over time"), 6, 5, "area", "avg"),
     _p(
         "time",
-        _("Dauer pro Job-Template im Verlauf"),
-        _("Entwicklung der Dauer pro Job-Template"),
+        _("Duration per job template over time"),
+        _("How the duration develops per job template"),
         6,
         5,
         "line",
@@ -208,21 +208,30 @@ PRESETS = [
     ),
     _p(
         "time",
-        _("Längster Job pro Job-Template"),
-        _("Ausreisser finden, etwa hängende Hosts"),
+        _("Longest job per job template"),
+        _("Find outliers, such as hanging hosts"),
         4,
         5,
         "ranking",
         "max",
         "template",
     ),
-    _p("time", _("Laufzeit pro Inventory"), _("Verteilung der gesamten Laufzeit"), 4, 5, "ranking", "sum", "inventory"),
-    _p("time", _("Wartezeit im Verlauf"), _("Steigt die Wartezeit, helfen mehr Worker"), 6, 5, "line", "wait"),
-    _p("time", _("Zahl: Wartezeit"), _("Durchschnittliche Wartezeit bis zum Start"), 3, 3, "number", "wait"),
+    _p(
+        "time",
+        _("Run time per inventory"),
+        _("Distribution of the total run time"),
+        4,
+        5,
+        "ranking",
+        "sum",
+        "inventory",
+    ),
+    _p("time", _("Waiting time over time"), _("More workers help when the waiting time rises"), 6, 5, "line", "wait"),
+    _p("time", _("Number: waiting time"), _("Average wait before the start"), 3, 3, "number", "wait"),
     _p(
         "hosts",
-        _("Fehler pro Host"),
-        _("Hosts mit den häufigsten Fehlern"),
+        _("Errors per host"),
+        _("Hosts with the most frequent failures"),
         4,
         5,
         "ranking",
@@ -232,8 +241,8 @@ PRESETS = [
     ),
     _p(
         "hosts",
-        _("Änderungen pro Host"),
-        _("Hosts mit den meisten Änderungen"),
+        _("Changes per host"),
+        _("Hosts with the most changes"),
         4,
         5,
         "ranking",
@@ -241,11 +250,11 @@ PRESETS = [
         "host",
         top=10,
     ),
-    _p("hosts", _("Änderungen im Verlauf"), _("Anzahl Änderungen pro Tag"), 6, 5, "bars", "changed"),
+    _p("hosts", _("Changes over time"), _("Number of changes per day"), 6, 5, "bars", "changed"),
     _p(
         "hosts",
-        _("Status-Verlauf pro Host"),
-        _("Zeitpunkt, ab dem ein Host Fehler hat"),
+        _("Status history per host"),
+        _("Point in time from which a host has failures"),
         8,
         5,
         "timeline",
@@ -255,8 +264,8 @@ PRESETS = [
     ),
     _p(
         "hosts",
-        _("Erfolgsquote pro Host"),
-        _("Zuverlässigkeit der Hosts im Vergleich"),
+        _("Success rate per host"),
+        _("Reliability of hosts compared"),
         4,
         5,
         "ranking",
@@ -266,8 +275,8 @@ PRESETS = [
     ),
     _p(
         "hosts",
-        _("Kennzahlen pro Host"),
-        _("Tabelle mit Jobs, Fehlern, Quote und Dauer"),
+        _("Key figures per host"),
+        _("Table with jobs, errors, rate and duration"),
         8,
         6,
         "table",
@@ -275,11 +284,11 @@ PRESETS = [
         "host",
         top=20,
     ),
-    _p("activity", _("Zahl: Jobs"), _("Anzahl Jobs mit Vergleich zum Vorzeitraum"), 3, 3, "number", "jobs"),
+    _p("activity", _("Number: jobs"), _("Number of jobs compared with the previous period"), 3, 3, "number", "jobs"),
     _p(
         "activity",
-        _("Jobs pro Projekt im Verlauf"),
-        _("Nutzung pro Projekt über die Zeit"),
+        _("Jobs per project over time"),
+        _("Usage per project over time"),
         6,
         5,
         "area",
@@ -288,8 +297,8 @@ PRESETS = [
     ),
     _p(
         "activity",
-        _("Meistbenutzte Job-Templates"),
-        _("Rangliste nach Anzahl Jobs"),
+        _("Most used job templates"),
+        _("Ranking by number of jobs"),
         4,
         5,
         "ranking",
@@ -297,24 +306,22 @@ PRESETS = [
         "template",
         top=10,
     ),
-    _p(
-        "activity", _("Anteil pro Projekt"), _("Verteilung der Jobs auf die Projekte"), 4, 5, "donut", "jobs", "project"
-    ),
-    _p("activity", _("Jobs pro Person"), _("Personen, Zeitpläne und Webhooks"), 4, 5, "ranking", "jobs", "user"),
+    _p("activity", _("Share per project"), _("How jobs are spread across projects"), 4, 5, "donut", "jobs", "project"),
+    _p("activity", _("Jobs per person"), _("People, schedules and webhooks"), 4, 5, "ranking", "jobs", "user"),
     _p(
         "activity",
-        _("Jobs nach Wochentag und Stunde"),
-        _("Ruhige Zeiten für Wartungen finden"),
+        _("Jobs by weekday and hour"),
+        _("Find quiet times for maintenance"),
         8,
         5,
         "heatmap",
         "jobs",
     ),
-    _p("control", _("Check-Mode und Apply"), _("Verhältnis von Prüfung und Ausführung"), 4, 5, "donut", "jobs", "mode"),
+    _p("control", _("Check mode and Apply"), _("Ratio of checks to real runs"), 4, 5, "donut", "jobs", "mode"),
     _p(
         "control",
-        _("Check-Mode und Apply im Verlauf"),
-        _("Apply ändert Server, Check-Mode zeigt nur, was sich ändern würde"),
+        _("Check mode and Apply over time"),
+        _("Apply changes servers, check mode only shows what would change"),
         6,
         5,
         "bars",
@@ -323,8 +330,8 @@ PRESETS = [
     ),
     _p(
         "control",
-        _("Apply pro Person"),
-        _("Jobs mit Änderungen pro Person"),
+        _("Apply per person"),
+        _("Jobs with changes per person"),
         4,
         5,
         "ranking",
@@ -336,31 +343,32 @@ PRESETS = [
 BY_TITLE = {(p.opts["visual"], p.opts["metric"], p.opts["group"], p.opts["mode"]): p for p in PRESETS}
 
 
-def groups() -> list[dict]:
-    """Alles, was sich hinzufügen lässt, nach Thema"""
+def groups(one_project=False) -> list[dict]:
+    """Everything that can be added, by topic. one_project: without comparisons between projects"""
     out = []
     for key, (title, text) in TOPICS.items():
         items = [
             {"type": k, "w": s.w, "h": s.h, "title": s.title, "text": s.text, "icon": s.icon}
             for k, s in CATALOG.items()
-            if WIDGET_TOPICS.get(k) == key
+            if WIDGET_TOPICS.get(k) == key and not (one_project and k == "projects")
         ]
         items += [
             {"type": "chart", "w": p.w, "h": p.h, "title": p.title, "text": p.text, "visual": p.opts["visual"],
              "name": name(p),
              "opts": json.dumps(p.opts)}
             for p in PRESETS
-            if p.topic == key
+            if p.topic == key and not (one_project and p.opts["group"] == "project")
         ]  # fmt: skip
         out.append({"key": key, "title": title, "text": text, "items": items})
     return out
 
 
-# ---------------------------------------------------------------- Vorlagen für neue Dashboards
+# ---------------------------------------------------------------- Templates for new dashboards
 
 
 def name(preset) -> str:
-    """Titel des Widgets. «Zahl: Jobs» steht nur im Katalog, auf dem Dashboard genügt der Messwert (automatisch)"""
+    """Title of the widget. "Number: jobs" is only shown in the catalog, on the dashboard the metric is enough
+    (automatic)"""
     return "" if preset.opts["visual"] in ("number", "gauge") else str(preset.title)
 
 
@@ -373,24 +381,24 @@ def widget(kind, w, h):
     return {"type": kind, "w": 2 * w, "h": 2 * h}
 
 
-# Grössen in Zwölfteln: jede Zeile ergibt 12, damit nichts leer bleibt
+# Sizes in twelfths: every row adds up to 12, so that nothing stays empty
 TEMPLATES = {
     "overview": (
-        _("Übersicht"),
-        _("Das Wichtigste in einem Bild, für jeden Tag"),
+        _("Overview"),
+        _("The essentials in one picture, for every day"),
         lambda: [
-            # Wie läuft es?
+            # How is it going?
             chart(3, 4, "number", "jobs"),
             chart(3, 4, "gauge", "rate"),
             chart(3, 4, "number", "failed"),
             chart(3, 4, "number", "avg"),
             chart(8, 5, "bars", "jobs", "status"),
             chart(4, 5, "donut", "jobs", "mode"),
-            # Was ist zu tun?
+            # What needs to be done?
             widget("fix", 4, 5),
             widget("running", 4, 5),
             widget("approvals", 4, 5),
-            # Wo klemmt es?
+            # Where does it hurt?
             chart(8, 5, "timeline", "jobs", "template"),
             widget("hosts", 4, 5),
             widget("recent", 8, 6),
@@ -402,8 +410,8 @@ TEMPLATES = {
         ],
     ),
     "errors": (
-        _("Fehler"),
-        _("Fehler nach Job-Template, Host und Zeit"),
+        _("Errors"),
+        _("Failures by job template, host and time"),
         lambda: [
             chart(3, 4, "number", "failed"),
             chart(3, 4, "gauge", "rate"),
@@ -418,7 +426,7 @@ TEMPLATES = {
     ),
     "hosts": (
         _("Hosts"),
-        _("Für den Serverbetrieb: Zustand und Änderungen pro Server"),
+        _("For server operations: state and changes per server"),
         lambda: [
             chart(8, 7, "timeline", "jobs", "host"),
             chart(4, 7, "ranking", "failed", "host"),
@@ -428,8 +436,8 @@ TEMPLATES = {
         ],
     ),
     "time": (
-        _("Dauer und Wartezeit"),
-        _("Langsame Jobs und Auslastung der Worker"),
+        _("Duration and waiting time"),
+        _("Slow jobs and worker load"),
         lambda: [
             chart(8, 8, "line", "avg", "template"),
             chart(4, 4, "number", "avg"),
@@ -441,8 +449,8 @@ TEMPLATES = {
         ],
     ),
     "control": (
-        _("Kontrolle"),
-        _("Drift, Freigaben und Änderungen pro Person"),
+        _("Control"),
+        _("Drift, approvals and changes per person"),
         lambda: [
             widget("drift", 6, 5),
             widget("approvals", 6, 5),
@@ -453,8 +461,8 @@ TEMPLATES = {
         ],
     ),
     "wall": (
-        _("Wandbildschirm"),
-        _("Grosse Zahlen, passt im Vollbild ohne Scrollen"),
+        _("Wall screen"),
+        _("Large numbers, fits full screen without scrolling"),
         lambda: [
             chart(4, 6, "gauge", "rate"),
             chart(8, 6, "bars", "jobs", "status"),
@@ -465,7 +473,7 @@ TEMPLATES = {
             chart(4, 5, "ranking", "failed", "template"),
         ],
     ),
-    "empty": (_("Leer"), _("Selbst zusammenstellen"), lambda: []),
+    "empty": (_("Empty"), _("Put it together yourself"), lambda: []),
 }
 
 
@@ -474,12 +482,12 @@ def template_layout(key: str) -> list[dict]:
 
 
 def standard() -> list[dict]:
-    """Die Übersicht für alle, die kein eigenes Startdashboard haben, in der Sprache der Person"""
+    """The overview for everyone without their own home dashboard, in the language of the person"""
     return template_layout("overview")
 
 
 def template_cards() -> list[dict]:
-    """Für die Auswahl: jede Vorlage mit einer kleinen Skizze ihrer Anordnung"""
+    """For the choice: every template with a small sketch of its layout"""
     out = []
     for key, (title, text, _layout) in TEMPLATES.items():
         blocks = [

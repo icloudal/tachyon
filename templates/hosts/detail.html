@@ -2,24 +2,24 @@
 {% block title %}{{ name }}{% endblock %}
 {% block content %}
 <div class="page-title"><a class="crumb" href="{% url 'projects:detail' project.slug %}">{{ project.name }}</a><span class="sep">›</span><a class="crumb" href="{% url 'hosts:list' project.slug %}">{% translate "Hosts" %}</a><span class="sep">›</span><h1 class="mono">{{ name }}</h1></div>
-{% if results %}<p class="lead">{% if partial %}{% blocktranslate with n=results|length %}Die ersten {{ n }} Ergebnisse dieses Hosts in dieser Sortierung{% endblocktranslate %}{% else %}{% blocktranslate count n=results|length %}Ergebnis dieses Hosts im letzten Job{% plural %}Ergebnisse dieses Hosts in den letzten {{ n }} Jobs{% endblocktranslate %}{% endif %}</p>{% endif %}
-{% if patch %}{% with r=patch %}<section class="card patch-line"><h2>{% translate "Updates" %}</h2>{% include "hosts/_patch_state.html" %}{% if r.patched_at %}<span>{% translate "Letztes Update" %}: {{ r.patched_at|date:"d.m.Y H:i" }}</span>{% endif %}{% if r.run %}<a href="{% url 'runs:detail' project.slug r.run %}">{% blocktranslate with n=r.run %}Job #{{ n }}{% endblocktranslate %}</a>{% endif %}</section>{% endwith %}{% endif %}
+{% if results %}<p class="lead">{% if partial %}{% blocktranslate with n=results|length %}The first {{ n }} results of this host in this order{% endblocktranslate %}{% else %}{% blocktranslate count n=results|length %}Result of this host in the last job{% plural %}Results of this host in the last {{ n }} jobs{% endblocktranslate %}{% endif %}</p>{% endif %}
+{% if patch %}{% with r=patch %}<section class="card patch-line"><h2>{% translate "Updates" %}</h2>{% include "hosts/_patch_state.html" %}{% if r.patched_at %}<span>{% translate "Last update" %}: {{ r.patched_at|date:"d.m.Y H:i" }}</span>{% endif %}{% if r.run %}<a href="{% url 'runs:detail' project.slug r.run %}">{% blocktranslate with n=r.run %}Job #{{ n }}{% endblocktranslate %}</a>{% endif %}</section>{% endwith %}{% endif %}
 {% if facts %}<section class="card facts-card">
-  <div class="card-head"><h2>{% translate "Facts" %}</h2><span class="muted">{% blocktranslate with t=facts.updated_at|date:"d.m.Y H:i" %}Stand {{ t }}{% endblocktranslate %}{% if facts.run_id %}, <a href="{% url 'runs:detail' project.slug facts.run_id %}">{% blocktranslate with n=facts.run_id %}Job #{{ n }}{% endblocktranslate %}</a>{% endif %}</span></div>
+  <div class="card-head"><h2>{% translate "Facts" %}</h2><span class="muted">{% blocktranslate with t=facts.updated_at|date:"d.m.Y H:i" %}As of {{ t }}{% endblocktranslate %}{% if facts.run_id %}, <a href="{% url 'runs:detail' project.slug facts.run_id %}">{% blocktranslate with n=facts.run_id %}Job #{{ n }}{% endblocktranslate %}</a>{% endif %}</span></div>
   <dl class="kv facts-kv">{% for k, v in facts.summary %}<dt>{{ k }}</dt><dd class="mono">{{ v }}</dd>{% endfor %}</dl>
-  <details class="facts-all"><summary>{% translate "Alle Facts (JSON)" %}</summary>
-    <div class="facts-tools"><button type="button" class="btn btn-small btn-icon" data-copy-from="#facts-json" data-tip="{% translate "Kopieren" %}" aria-label="{% translate "Kopieren" %}">{% icon "copy" %}</button></div>
+  <details class="facts-all"><summary>{% translate "All facts (JSON)" %}</summary>
+    <div class="facts-tools"><button type="button" class="btn btn-small btn-icon" data-copy-from="#facts-json" data-tip="{% translate "Copy" %}" aria-label="{% translate "Copy" %}">{% icon "copy" %}</button></div>
     <pre id="facts-json" class="json">{{ facts_json }}</pre>
   </details>
 </section>{% endif %}
 {% if results %}<section class="card">
   <table class="table">
-    <thead><tr>{% sort_th sorting "job" _("Job") %}{% sort_th sorting "beendet" _("Beendet") %}{% sort_th sorting "template" _("Job-Template") %}{% sort_th sorting "von" _("Von") %}{% sort_th sorting "modus" _("Modus") "c" %}{% sort_th sorting "ergebnis" _("Ergebnis") %}{% sort_th sorting "ok" "ok" "c" %}{% sort_th sorting "changed" "changed" "c" %}{% sort_th sorting "failed" "failed" "c" %}{% sort_th sorting "skipped" "skipped" "c" %}</tr></thead>
+    <thead><tr>{% sort_th sorting "job" _("Job") %}{% sort_th sorting "finished" _("Finished") %}{% sort_th sorting "template" _("Job template") %}{% sort_th sorting "from" _("From") %}{% sort_th sorting "mode" _("Mode") "c" %}{% sort_th sorting "result" _("Result") %}{% sort_th sorting "ok" "ok" "c" %}{% sort_th sorting "changed" "changed" "c" %}{% sort_th sorting "failed" "failed" "c" %}{% sort_th sorting "skipped" "skipped" "c" %}</tr></thead>
     <tbody>{% for r in results %}<tr class="{% if r.state == 'failed' or r.state == 'unreachable' %}row-fail{% endif %}">
       <td class="muted"><a href="{% url 'runs:detail' project.slug r.run_id %}">{{ r.run_id }}</a></td>
       <td class="nowrap">{{ r.finished_at|date:"d.m.Y H:i" }}</td>
       <td>{{ r.run.template_name }}</td>
-      <td>{% if r.run.created_by %}{{ r.run.created_by.get_username }}{% elif r.run.schedule_id %}{% translate "Zeitplan" %}{% else %}–{% endif %}</td>
+      <td>{% if r.run.created_by %}{{ r.run.created_by.get_username }}{% elif r.run.schedule_id %}{% translate "Schedule" %}{% else %}–{% endif %}</td>
       <td class="c">{% mode_icon r.run.mode r.run.get_mode_display %}</td>
       <td>{% include "hosts/_state.html" with state=r.state %}</td>
       <td class="c num">{{ r.ok }}</td><td class="c num">{{ r.changed }}</td><td class="c num">{{ r.failed }}</td><td class="c num">{{ r.skipped }}</td>

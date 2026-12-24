@@ -7,12 +7,12 @@ register = template.Library()
 
 @register.filter
 def hue(value) -> int:
-    """Feste Farbe (1 bis 15) für ein Label oder eine Person"""
+    """Fixed color (1 to 15) for a label or a person"""
     return crc32(str(value).encode()) % 15 + 1
 
 
 @register.filter
 def initials(user) -> str:
-    """«Anna Muster» wird AM, «anna» wird AN"""
+    """ "Anna Smith" becomes AS, "anna" becomes AN"""
     words = str(user).replace(".", " ").replace("_", " ").split()
     return ("".join(w[0] for w in words[:2]) if len(words) > 1 else str(user)[:2]).upper()

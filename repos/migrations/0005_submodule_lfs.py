@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("repos", "0004_letzte_pruefung"),
+        ("repos", "0004_last_check"),
     ]
 
     operations = [
@@ -15,8 +15,8 @@ class Migration(migrations.Migration):
             name="lfs",
             field=models.BooleanField(
                 default=False,
-                help_text="Grosse Dateien, die mit Git LFS gespeichert sind",
-                verbose_name="Git-LFS-Dateien laden",
+                help_text="Large files stored with Git LFS",
+                verbose_name="Load Git LFS files",
             ),
         ),
         migrations.AddField(
@@ -24,8 +24,8 @@ class Migration(migrations.Migration):
             name="submodules",
             field=models.BooleanField(
                 default=False,
-                help_text="Nur vom gleichen Git-Server, mit demselben Credential",
-                verbose_name="Git-Submodule laden",
+                help_text="Only from the same Git server, with the same credential",
+                verbose_name="Load Git submodules",
             ),
         ),
     ]

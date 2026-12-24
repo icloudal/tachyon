@@ -1,4 +1,4 @@
 {% load ui i18n %}<table class="table dash-table"{% if x.rows|length >= 50 %} data-nosort{% endif %}>
-    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Beschreibung" %}</th></tr></thead>
+    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Description" %}</th></tr></thead>
     <tbody>{% for p in x.rows %}<tr><td><a href="{% url 'projects:detail' p.slug %}">{{ p.name }}</a></td><td class="muted">{{ p.description|default:"" }}</td></tr>{% endfor %}</tbody>
   </table>

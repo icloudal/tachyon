@@ -45,8 +45,8 @@ def test_job_is_locked_down(run, settings):
 
 
 def test_secret_carries_spec(run):
-    s = secret_manifest(run, {"vault_password": "geheim"})
-    assert json.loads(s["stringData"]["spec.json"]) == {"vault_password": "geheim"}
+    s = secret_manifest(run, {"vault_password": "secret"})
+    assert json.loads(s["stringData"]["spec.json"]) == {"vault_password": "secret"}
     assert s["metadata"]["name"] == f"tachyon-run-{run.pk}"
 
 
@@ -131,10 +131,10 @@ def test_cache_spec_and_digest(run, settings):
     key, digest = "a" * 64, "b" * 64
     state = {}
     handle_event(run, None, "Q", f"{key} {digest}", state)
-    handle_event(run, None, "Q", "kaputt ../x", state)
-    assert RequirementsCache.objects.count() == 0  # erst bei «P» (Playbook startet) gespeichert
+    handle_event(run, None, "Q", "broken ../x", state)
+    assert RequirementsCache.objects.count() == 0  # only saved at "P" (playbook starts)
     handle_event(run, None, "P", "", state)
-    # Nach dem Start kann Playbook-Code eigene Zeilen schreiben: werden verworfen
+    # After the start, playbook code can write lines of its own: they are discarded
     handle_event(run, None, "Q", f"{'c' * 64} {digest}", state)
     handle_event(run, None, "C", "f" * 40, state)
     assert RequirementsCache.objects.count() == 1
@@ -155,12 +155,13 @@ def test_cache_digest_without_start_marker_is_dropped(run):
 
 
 class DroppingCore(FakeCore):
-    """Protokoll, dessen Verbindung einmal mitten in der Ausgabe abbricht; danach kommt alles von vorn"""
+    """Protocol whose connection breaks once in the middle of the output; afterwards everything comes from the
+    beginning"""
 
     LINES = [
-        b"2026-12-22T09:00:01.1Z L|eins\n",
-        b"2026-12-22T09:00:01.123456789Z L|zwei\n",
-        b"2026-12-22T09:00:02Z L|drei\n",
+        b"2026-12-22T09:00:01.1Z L|one\n",
+        b"2026-12-22T09:00:01.123456789Z L|two\n",
+        b"2026-12-22T09:00:02Z L|three\n",
         b"2026-12-22T09:00:02.5Z X|0\n",
     ]
 
@@ -175,7 +176,7 @@ class DroppingCore(FakeCore):
 
             def broken():
                 yield from self.LINES[:2]
-                raise ConnectionError("API-Server neu gestartet")
+                raise ConnectionError("API server restarted")
 
             return SimpleNamespace(stream=broken)
         return FakeStream(self.LINES)
@@ -200,4 +201,4 @@ def test_log_reconnects_without_duplicates(monkeypatch, phase, lines, exit_code)
     executor = KubernetesExecutor(core=DroppingCore(phase), batch=FakeBatch())
     sink, state = Collect(), {}
     executor._follow(SimpleNamespace(pk=1), "pod", sink, state)
-    assert sink.lines == ["eins", "zwei", "drei"][:lines] and state.get("exit") == exit_code
+    assert sink.lines == ["one", "two", "three"][:lines] and state.get("exit") == exit_code

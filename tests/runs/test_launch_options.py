@@ -1,4 +1,4 @@
-"""Start mit Optionen: Variablen, Environment, Verbosity, Forks, Diff, become, Zeitlimit"""
+"""Start with options: variables, environment, verbosity, forks, diff, become, time limit"""
 
 import pytest
 from django.urls import reverse
@@ -37,7 +37,7 @@ def test_options_only_when_asked(tpl, runner_user):  # noqa: F811
 
 
 def test_full_allows_everything_and_spec_uses_it(tpl, editor, project):  # noqa: F811
-    env = Environment.objects.create(project=project, name="Prod", variables="stufe: prod")
+    env = Environment.objects.create(project=project, name="Prod", variables="level: prod")
     answers = {
         "options": {"verbosity": 2, "forks": 20, "diff": True, "become": True, "timeout_seconds": 600},
         "environment": env.pk,
@@ -49,9 +49,9 @@ def test_full_allows_everything_and_spec_uses_it(tpl, editor, project):  # noqa:
     spec = build_spec(run)
     assert spec["verbosity"] == 2 and spec["forks"] == 20 and spec["diff"] and spec["become"]
     assert spec["timeout"] == 600
-    # Startvariablen als «unsafe» (kein Jinja), Environment-Variablen normal
-    assert spec["extra_vars"]["stufe"] == "prod" and spec["unsafe_vars"]["version"] == "2.1"
-    # Rerun übernimmt alles
+    # Start variables as "unsafe" (no Jinja), environment variables normal
+    assert spec["extra_vars"]["level"] == "prod" and spec["unsafe_vars"]["version"] == "2.1"
+    # A rerun takes over everything
     again = start_run(tpl, "run", editor, answers=answers_of(run), rerun_of=run)
     assert again.options == run.options and again.environment_name == "Prod"
 
@@ -63,8 +63,8 @@ def test_full_allows_everything_and_spec_uses_it(tpl, editor, project):  # noqa:
         {"options": {"verbosity": 9}},
         {"options": {"timeout_seconds": 5}},
         {"environment": 999999},
-        {"extra_vars": "- liste"},
-        {"extra_vars": "db_password: geheim"},
+        {"extra_vars": "- list"},
+        {"extra_vars": "db_password: secret"},
         {"extra_vars": {"ansible_ssh_common_args": "-o StrictHostKeyChecking=no"}},
     ],
 )
@@ -127,7 +127,7 @@ def test_api_options(client, tpl, editor):  # noqa: F811
 
 
 def test_runner_launch_vars_are_data_not_code(tpl, runner_user):  # noqa: F811
-    """Ohne Bearbeiterrechte: Jinja wird nicht ausgewertet, ansible_* ist gesperrt"""
+    """Without edit permission: Jinja is not evaluated, ansible_* is blocked"""
     from django.core.exceptions import ValidationError
 
     tpl.ask_variables = True
@@ -151,12 +151,13 @@ def test_editor_may_set_ansible_vars(tpl, editor):  # noqa: F811
 def test_password_answers_are_masked(tpl, runner_user):  # noqa: F811
     tpl.survey_spec = "- var: pw\n  type: password\n  required: true\n"
     tpl.save()
-    run = start_run(tpl, "check", runner_user, answers={"vars": {"pw": "Geheim-1234"}})
-    assert "Geheim-1234" in build_spec(run)["secrets"]
+    run = start_run(tpl, "check", runner_user, answers={"vars": {"pw": "Secret-1234"}})
+    assert "Secret-1234" in build_spec(run)["secrets"]
 
 
 def test_template_with_prompt_leads_to_the_questions(client, tpl, editor):  # noqa: F811
-    """Mit Fragen beim Start: der Startknopf führt direkt auf die Seite mit den Fragen, dort steht auch der Modus"""
+    """With questions at the start: the start button leads directly to the page with the questions, the mode is there
+    too"""
     from django.urls import reverse
 
     tpl.ask_limit = True
@@ -166,6 +167,6 @@ def test_template_with_prompt_leads_to_the_questions(client, tpl, editor):  # no
     launch = reverse("runs:launch", args=["web", tpl.pk])
     assert f'href="{launch}"' in html and "data-start=" not in html
     form = client.get(launch + "?mode=run").content.decode().split("<main", 1)[1]
-    assert 'name="mode" value="run"' in form and 'type="radio"' not in form and "Mit Apply starten" in form
-    free = client.get(launch).content.decode().split("<main", 1)[1]  # «Mit Optionen»: Modus wählbar
+    assert 'name="mode" value="run"' in form and 'type="radio"' not in form and "Start with apply" in form
+    free = client.get(launch).content.decode().split("<main", 1)[1]  # "With options": mode can be chosen
     assert 'type="radio" name="mode" value="check" checked' in free

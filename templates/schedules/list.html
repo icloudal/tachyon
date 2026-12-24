@@ -1,46 +1,46 @@
 {% extends "base.html" %}{% load ui i18n %}
-{% block title %}{% translate "Zeitpläne" %}{% endblock %}
+{% block title %}{% translate "Schedules" %}{% endblock %}
 {% block content %}
 {% include "schedules/_head.html" %}
 <section class="card">
   {% if schedules %}
   <table class="table">
-    <thead><tr><th>{% translate "Job-Template" %}</th><th>{% translate "Wiederholung" %}</th><th class="c">{% translate "Modus" %}</th><th>{% translate "Nächster Start" %}</th><th>{% translate "Letzter Job" %}</th><th class="c">{% translate "Status" %}</th>{% if may_edit %}<th class="c">{% translate "Aktion" %}</th>{% endif %}</tr></thead>
+    <thead><tr><th>{% translate "Job template" %}</th><th>{% translate "Repeat" %}</th><th class="c">{% translate "Mode" %}</th><th>{% translate "Next start" %}</th><th>{% translate "Last job" %}</th><th class="c">{% translate "Status" %}</th>{% if may_edit %}<th class="c">{% translate "Action" %}</th>{% endif %}</tr></thead>
     <tbody>{% for s in schedules %}<tr{% if not s.enabled %} class="row-off"{% endif %}>
-      <td>{% if may_edit %}<input type="checkbox" class="row-pick" name="ids" value="{{ s.pk }}" form="bulk" autocomplete="off" data-kind="{% if s.enabled %}off{% else %}on{% endif %}" aria-label="{% blocktranslate with name=s.template.name cron=s.words|default:s.cron %}Zeitplan {{ name }} ({{ cron }}) auswählen{% endblocktranslate %}">{% endif %}{% if may_edit %}<a class="row-link" href="{% url 'schedules:edit' project.slug s.pk %}">{% endif %}<b>{{ s.template.name }}</b>{% if may_edit %}</a>{% endif %}</td>
-      <td>{% if s.words %}{{ s.words }}{% else %}<span data-tip="{{ s.cron }}" tabindex="0">{% translate "Individuell" %}</span>{% endif %}</td>
+      <td>{% if may_edit %}<input type="checkbox" class="row-pick" name="ids" value="{{ s.pk }}" form="bulk" autocomplete="off" data-kind="{% if s.enabled %}off{% else %}on{% endif %}" aria-label="{% blocktranslate with name=s.template.name cron=s.words|default:s.cron %}Select schedule {{ name }} ({{ cron }}){% endblocktranslate %}">{% endif %}{% if may_edit %}<a class="row-link" href="{% url 'schedules:edit' project.slug s.pk %}">{% endif %}<b>{{ s.template.name }}</b>{% if may_edit %}</a>{% endif %}</td>
+      <td>{% if s.words %}{{ s.words }}{% else %}<span data-tip="{{ s.cron }}" tabindex="0">{% translate "Custom" %}</span>{% endif %}</td>
       <td class="c" data-sort="{{ s.mode }}">{% mode_icon s.mode s.get_mode_display %}</td>
-      <td data-sort="{% if s.enabled %}{{ s.next_run_at|date:"U" }}{% endif %}">{% if s.enabled %}{{ s.next_run_at|date:"d.m.Y H:i" }}{% else %}<span class="pill">{% translate "Inaktiv" %}</span>{% endif %}</td>
+      <td data-sort="{% if s.enabled %}{{ s.next_run_at|date:"U" }}{% endif %}">{% if s.enabled %}{{ s.next_run_at|date:"d.m.Y H:i" }}{% else %}<span class="pill">{% translate "Inactive" %}</span>{% endif %}</td>
       <td data-sort="{{ s.last_run.pk|default:"" }}">{% if s.last_run %}<a href="{% url 'runs:detail' project.slug s.last_run.pk %}">#{{ s.last_run.pk }}</a> <span class="muted">{{ s.last_run.created_at|date:"d.m.Y H:i" }}</span>{% else %}<span class="muted">–</span>{% endif %}</td>
       <td class="c" data-sort="{% if s.last_run %}{{ s.last_run.status|status_rank }}{% endif %}">{% if s.last_run %}{% status_icon s.last_run.status s.last_run.get_status_display %}{% endif %}</td>
-      {% if may_edit %}<td class="c"><div class="row-actions"><a class="btn btn-small btn-icon" href="{% url 'schedules:edit' project.slug s.pk %}" aria-label="{% translate "Bearbeiten" %}" data-tip="{% translate "Bearbeiten" %}">{% icon "edit" %}</a>
-        <form method="post" action="{% url 'schedules:delete' project.slug s.pk %}" data-confirm="{% translate "Zeitplan löschen?" %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Löschen" %}" data-tip="{% translate "Löschen" %}">{% icon "trash" %}</button></form></div></td>{% endif %}
+      {% if may_edit %}<td class="c"><div class="row-actions"><a class="btn btn-small btn-icon" href="{% url 'schedules:edit' project.slug s.pk %}" aria-label="{% translate "Edit" %}" data-tip="{% translate "Edit" %}">{% icon "edit" %}</a>
+        <form method="post" action="{% url 'schedules:delete' project.slug s.pk %}" data-confirm="{% translate "Delete schedule?" %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Delete" %}" data-tip="{% translate "Delete" %}">{% icon "trash" %}</button></form></div></td>{% endif %}
     </tr>{% endfor %}</tbody>
   </table>
   {% if may_edit %}<form method="post" id="bulk" class="bulk-bar" action="{% url 'schedules:bulk' project.slug %}" autocomplete="off" hidden>{% csrf_token %}
-    <label class="toggle"><input type="checkbox" data-bulk-all> {% translate "Alle" %}</label><b class="bulk-count" aria-live="polite"></b>
-    <button type="submit" name="action" value="off" class="btn btn-md">{% icon "pause" %}{% translate "Pausieren" %} <span></span></button>
-    <button type="submit" name="action" value="on" class="btn btn-md btn-outline-acc">{% icon "play" %}{% translate "Einschalten" %} <span></span></button>
+    <label class="toggle"><input type="checkbox" data-bulk-all> {% translate "All" %}</label><b class="bulk-count" aria-live="polite"></b>
+    <button type="submit" name="action" value="off" class="btn btn-md">{% icon "pause" %}{% translate "Pause" %} <span></span></button>
+    <button type="submit" name="action" value="on" class="btn btn-md btn-outline-acc">{% icon "play" %}{% translate "Turn on" %} <span></span></button>
   </form>{% endif %}
   {% else %}
-  {% url 'schedules:create' project.slug as empty_url %}{% if may_edit %}{% include "ui/_empty.html" with icon="clock" title=_("Noch keine Zeitpläne") text=_("Guter Anfang: jede Nacht ein Job im Check-Mode. Er ändert nichts und zeigt am Morgen, wo etwas abweicht") url=empty_url label=_("Neuer Zeitplan") only %}{% else %}{% include "ui/_empty.html" with icon="clock" title=_("Noch keine Zeitpläne") text=_("Guter Anfang: jede Nacht ein Job im Check-Mode. Er ändert nichts und zeigt am Morgen, wo etwas abweicht") only %}{% endif %}
+  {% url 'schedules:create' project.slug as empty_url %}{% if may_edit %}{% include "ui/_empty.html" with icon="clock" title=_("No schedules yet") text=_("A good start: one job in check mode every night. It changes nothing and shows in the morning what differs") url=empty_url label=_("New schedule") only %}{% else %}{% include "ui/_empty.html" with icon="clock" title=_("No schedules yet") text=_("A good start: one job in check mode every night. It changes nothing and shows in the morning what differs") only %}{% endif %}
   {% endif %}
 </section>
 <section class="card">
-  <div class="card-head"><h2>{% translate "Sperrzeiten und Wartungsfenster" %}{% info _("Legt fest, wann Apply starten darf, egal ob von Hand, per API, Zeitplan, Workflow oder Webhook. Der Check-Mode ist immer erlaubt. Bearbeiten dürfen es nur Owner") %}</h2>{% if may_manage %}<a class="btn btn-small" href="{% url 'schedules:window_create' project.slug %}">{% icon "plus" %}{% translate "Neues Zeitfenster" %}</a>{% endif %}</div>
+  <div class="card-head"><h2>{% translate "Blocked periods and maintenance windows" %}{% info _("Defines when Apply may start, whether by hand, API, schedule, workflow or webhook. Check mode is always allowed. Only owners can edit it") %}</h2>{% if may_manage %}<a class="btn btn-small" href="{% url 'schedules:window_create' project.slug %}">{% icon "plus" %}{% translate "New time window" %}</a>{% endif %}</div>
   {% if windows %}
   <table class="table">
-    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Art" %}</th><th data-nosort>{% translate "Zeit" %}</th><th>{% translate "Inventories" %}</th><th>{% translate "Status" %}</th>{% if may_manage %}<th class="c">{% translate "Aktion" %}</th>{% endif %}</tr></thead>
+    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Type" %}</th><th data-nosort>{% translate "Time" %}</th><th>{% translate "Inventories" %}</th><th>{% translate "Status" %}</th>{% if may_manage %}<th class="c">{% translate "Action" %}</th>{% endif %}</tr></thead>
     <tbody>{% for r in windows %}<tr{% if not r.w.enabled %} class="row-off"{% endif %}>
       <td>{% if may_manage %}<a class="row-link" href="{% url 'schedules:window_edit' project.slug r.w.pk %}">{% endif %}<b>{{ r.w.name }}</b>{% if may_manage %}</a>{% endif %}</td>
-      <td>{% if r.w.kind == "block" %}{% translate "Sperrzeit" %}{% else %}{% translate "Wartungsfenster" %}{% endif %}</td>
+      <td>{% if r.w.kind == "block" %}{% translate "Blocked period" %}{% else %}{% translate "Maintenance window" %}{% endif %}</td>
       <td>{% if r.w.repeat == "weekly" %}{{ r.w.days_label }}, {{ r.w.start_time|time:"H:i" }}–{{ r.w.end_time|time:"H:i" }}{% else %}{{ r.w.starts_at|date:"d.m.Y H:i" }} – {{ r.w.ends_at|date:"d.m.Y H:i" }}{% endif %}</td>
-      <td>{% for i in r.w.inventories.all %}{{ i.name }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "Alle" %}{% endfor %}</td>
-      <td data-sort="{% if not r.w.enabled %}d{% elif r.active %}a{% elif r.next %}b{{ r.next|date:"U" }}{% else %}c{% endif %}">{% if not r.w.enabled %}<span class="pill">{% translate "Inaktiv" %}</span>{% elif r.active %}<span class="pill pill-wait">{% blocktranslate with t=r.active|date:"d.m.Y H:i" %}Aktiv bis {{ t }}{% endblocktranslate %}</span>{% elif r.next %}<span class="muted">{% blocktranslate with t=r.next|date:"d.m.Y H:i" %}Ab {{ t }}{% endblocktranslate %}</span>{% else %}<span class="muted">{% translate "Abgelaufen" %}</span>{% endif %}</td>
-      {% if may_manage %}<td class="c"><div class="row-actions"><a class="btn btn-small btn-icon" href="{% url 'schedules:window_edit' project.slug r.w.pk %}" aria-label="{% translate "Bearbeiten" %}" data-tip="{% translate "Bearbeiten" %}">{% icon "edit" %}</a>
-        <form method="post" action="{% url 'schedules:window_delete' project.slug r.w.pk %}" data-confirm="{% blocktranslate with name=r.w.name %}Zeitfenster «{{ name }}» löschen?{% endblocktranslate %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Löschen" %}" data-tip="{% translate "Löschen" %}">{% icon "trash" %}</button></form></div></td>{% endif %}
+      <td>{% for i in r.w.inventories.all %}{{ i.name }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "All" %}{% endfor %}</td>
+      <td data-sort="{% if not r.w.enabled %}d{% elif r.active %}a{% elif r.next %}b{{ r.next|date:"U" }}{% else %}c{% endif %}">{% if not r.w.enabled %}<span class="pill">{% translate "Inactive" %}</span>{% elif r.active %}<span class="pill pill-wait">{% blocktranslate with t=r.active|date:"d.m.Y H:i" %}Active until {{ t }}{% endblocktranslate %}</span>{% elif r.next %}<span class="muted">{% blocktranslate with t=r.next|date:"d.m.Y H:i" %}From {{ t }}{% endblocktranslate %}</span>{% else %}<span class="muted">{% translate "Expired" %}</span>{% endif %}</td>
+      {% if may_manage %}<td class="c"><div class="row-actions"><a class="btn btn-small btn-icon" href="{% url 'schedules:window_edit' project.slug r.w.pk %}" aria-label="{% translate "Edit" %}" data-tip="{% translate "Edit" %}">{% icon "edit" %}</a>
+        <form method="post" action="{% url 'schedules:window_delete' project.slug r.w.pk %}" data-confirm="{% blocktranslate with name=r.w.name %}Delete time window “{{ name }}”?{% endblocktranslate %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Delete" %}" data-tip="{% translate "Delete" %}">{% icon "trash" %}</button></form></div></td>{% endif %}
     </tr>{% endfor %}</tbody>
   </table>
-  {% else %}<p class="empty">{% translate "Keine Zeitfenster: Apply ist jederzeit erlaubt" %}</p>{% endif %}
+  {% else %}<p class="empty">{% translate "No time windows: Apply is allowed at any time" %}</p>{% endif %}
 </section>
 {% endblock %}

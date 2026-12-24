@@ -1,4 +1,4 @@
-"""Environments: Variablen und Umgebungsvariablen pro Projekt, einem Job-Template zuweisbar"""
+"""Environments: variables and environment variables per project, can be assigned to a job template"""
 
 import pytest
 from django.urls import reverse
@@ -25,7 +25,7 @@ def login(client, user):
 
 
 def env_data(**kw):
-    d = {"name": "Produktion", "description": "", "variables": "", "env_vars": ""}
+    d = {"name": "Production", "description": "", "variables": "", "env_vars": ""}
     d.update(kw)
     return d
 
@@ -44,9 +44,9 @@ def test_create_and_list(client, mgr):
     assert e.variables_dict() == {"app_version": 2, "ntp": ["a", "b"]}
     assert e.env_vars_dict() == {"HTTPS_PROXY": "http://p:3128"}
     html = client.get(reverse("environments:list", args=["web"])).content.decode()
-    assert "Produktion" in html and "RZ A" in html
+    assert "Production" in html and "RZ A" in html
     ev = AuditEvent.objects.get(action="environment.create")
-    assert ev.target == "Produktion"
+    assert ev.target == "Production"
 
 
 def test_name_unique_per_project(client, mgr):
@@ -56,19 +56,19 @@ def test_name_unique_per_project(client, mgr):
     assert Environment.objects.count() == 1
 
 
-@pytest.mark.parametrize("variables", ["- a\n- b\n", "a: [\n", "nur text"])
+@pytest.mark.parametrize("variables", ["- a\n- b\n", "a: [\n", "text only"])
 def test_variables_must_be_mapping(client, mgr, variables):
     login(client, mgr)
     assert create(client, variables=variables).status_code == 200
     assert not Environment.objects.exists()
 
 
-@pytest.mark.parametrize("variables", ["db_password: geheim", "api:\n  token: abc123", "awsSecretAccessKey: x"])
+@pytest.mark.parametrize("variables", ["db_password: secret", "api:\n  token: abc123", "awsSecretAccessKey: x"])
 def test_variables_reject_plaintext_secrets(client, mgr, variables):
     login(client, mgr)
     r = create(client, variables=variables)
     assert r.status_code == 200
-    assert "Klartext" in r.content.decode()
+    assert "plaintext" in r.content.decode()
     assert not Environment.objects.exists()
 
 
@@ -89,10 +89,10 @@ def test_variables_allow_jinja_reference(client, mgr):
         "ANSIBLE_SSH_COMMON_ARGS=-o StrictHostKeyChecking=no",
         "ANSIBLE_CONFIG=/tmp/a.cfg",
         "TACHYON_GIT_TOKEN=x",
-        "DB_PASSWORD=geheim",
+        "DB_PASSWORD=secret",
         "1ABC=x",
         "A B=x",
-        "OHNE_GLEICH",
+        "WITHOUT_EQUALS",
     ],
 )
 def test_env_vars_rejected(client, mgr, line):
@@ -103,12 +103,12 @@ def test_env_vars_rejected(client, mgr, line):
 
 def test_env_vars_parsing(client, mgr):
     login(client, mgr)
-    r = create(client, env_vars="# Kommentar\n\nNO_PROXY=localhost,.intern\nANSIBLE_STDOUT_CALLBACK=yaml\nLEER=\n")
+    r = create(client, env_vars="# Comment\n\nNO_PROXY=localhost,.internal\nANSIBLE_STDOUT_CALLBACK=yaml\nEMPTY=\n")
     assert r.status_code == 302
     assert Environment.objects.get().env_vars_dict() == {
-        "NO_PROXY": "localhost,.intern",
+        "NO_PROXY": "localhost,.internal",
         "ANSIBLE_STDOUT_CALLBACK": "yaml",
-        "LEER": "",
+        "EMPTY": "",
     }
 
 
@@ -155,20 +155,20 @@ def test_delete_in_use_is_refused(client, mgr, project):
     login(client, mgr)
     r = client.post(reverse("environments:delete", args=["web", e.pk]), follow=True)
     assert Environment.objects.exists()
-    assert "wird noch von Job-Templates verwendet" in r.content.decode()
+    assert "is still used by job templates" in r.content.decode()
 
 
 def test_template_form_offers_only_own_project_environments(client, mgr, project, make_user):
     from projects.models import Project
 
-    other = Project.objects.create(name="Andere", slug="andere")
-    Environment.objects.create(project=other, name="Fremd")
-    own = Environment.objects.create(project=project, name="Eigen")
+    other = Project.objects.create(name="Other", slug="other")
+    Environment.objects.create(project=other, name="Foreign")
+    own = Environment.objects.create(project=project, name="Own")
     t = _template(project)
     login(client, mgr)
     html = client.get(reverse("playbooks:edit", args=["web", t.pk])).content.decode()
-    assert "Eigen" in html and "Fremd" not in html
-    foreign = Environment.objects.get(name="Fremd")
+    assert "Own" in html and "Foreign" not in html
+    foreign = Environment.objects.get(name="Foreign")
     d = {
         "name": "t",
         "repository": t.repository_id,
@@ -225,16 +225,16 @@ def test_run_records_environment_name(client, project, mgr, monkeypatch):
 
 
 def test_run_blocked_when_environment_has_plaintext_secret(client, project, mgr, monkeypatch):
-    """Alt-Daten oder direkt in der DB geänderte Werte: der Start wird trotzdem verweigert"""
+    """Old data or values changed directly in the DB: the start is refused anyway"""
     monkeypatch.setattr("runs.views.enqueue", lambda run: None)
-    e = Environment.objects.create(project=project, name="Prod", variables="db_password: geheim")
+    e = Environment.objects.create(project=project, name="Prod", variables="db_password: secret")
     t = _template(project, environment=e)
     login(client, mgr)
     r = client.post(reverse("runs:start", args=["web", t.pk]), {"mode": "run"}, follow=True)
     from runs.models import Run
 
     assert not Run.objects.exists()
-    assert "Klartext" in r.content.decode()
+    assert "plaintext" in r.content.decode()
 
 
 def test_nav_link(client, mgr):

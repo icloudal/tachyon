@@ -1,4 +1,4 @@
-"""Ende-zu-Ende: Variablen und Umgebungsvariablen aus dem Environment kommen im Playbook an"""
+"""End to end: variables and environment variables from the environment arrive in the playbook"""
 
 import pytest
 
@@ -38,7 +38,7 @@ ROLE_TASKS = """
 
 @pytest.mark.django_db(transaction=True)
 def test_role_template_runs(local_template, tmp_path):
-    """Job-Template mit «Rolle ausführen» über Celery-Task und LocalExecutor"""
+    """Job template with "Run role" through the Celery task and LocalExecutor"""
     import subprocess
 
     t = local_template("- hosts: all\n  tasks: []\n")
@@ -46,7 +46,7 @@ def test_role_template_runs(local_template, tmp_path):
     (work / "roles/firewall/tasks").mkdir(parents=True)
     (work / "roles/firewall/defaults").mkdir(parents=True)
     (work / "roles/firewall/tasks/audit.yml").write_text(ROLE_TASKS)
-    (work / "roles/firewall/defaults/main.yml").write_text("fw_default: ok-aus-rolle\n")
+    (work / "roles/firewall/defaults/main.yml").write_text("fw_default: ok-from-role\n")
     subprocess.run(["git", "-C", str(work), "add", "."], check=True)
     subprocess.run(
         ["git", "-C", str(work), "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "r"], check=True
@@ -56,4 +56,4 @@ def test_role_template_runs(local_template, tmp_path):
     t.save()
     run = Run.objects.create(project=t.project, template=t, template_name=t.name, mode="run")
     assert execute_run(run.pk) == Run.Status.SUCCESS
-    assert (tmp_path / "out.txt").read_text() == "ok-aus-rolle\n"
+    assert (tmp_path / "out.txt").read_text() == "ok-from-role\n"

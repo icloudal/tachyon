@@ -1,4 +1,4 @@
-"""Eingehende Webhooks von GitLab und Azure DevOps. Das Secret wird nur als SHA-256 gespeichert und einmal angezeigt"""
+"""Incoming webhooks from GitLab and Azure DevOps. The secret is stored only as SHA-256 and shown once"""
 
 import hashlib
 import hmac
@@ -26,16 +26,16 @@ class Webhook(models.Model):
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="webhooks")
     uid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     name = models.CharField(_("Name"), max_length=100)
-    kind = models.CharField(_("Quelle"), max_length=20, choices=Kind.choices, default=Kind.GITLAB)
+    kind = models.CharField(_("Source"), max_length=20, choices=Kind.choices, default=Kind.GITLAB)
     template = models.ForeignKey(Template, null=True, blank=True, on_delete=models.CASCADE, related_name="+")
     workflow = models.ForeignKey(
         "workflows.Workflow", null=True, blank=True, on_delete=models.CASCADE, related_name="+"
     )
-    mode = models.CharField(_("Modus"), max_length=10, choices=Run.Mode.choices, default=Run.Mode.RUN)
-    branch = models.CharField(_("Branch"), max_length=200, blank=True, help_text=_("Leer = jeder Branch"))
-    on_push = models.BooleanField(_("Bei Push"), default=True)
-    on_merge = models.BooleanField(_("Bei Merge eines Merge/Pull Requests"), default=False)
-    enabled = models.BooleanField(_("Aktiv"), default=True)
+    mode = models.CharField(_("Mode"), max_length=10, choices=Run.Mode.choices, default=Run.Mode.RUN)
+    branch = models.CharField(_("Branch"), max_length=200, blank=True, help_text=_("Empty = any branch"))
+    on_push = models.BooleanField(_("On push"), default=True)
+    on_merge = models.BooleanField(_("On merge of a merge/pull request"), default=False)
+    enabled = models.BooleanField(_("Active"), default=True)
     secret_hash = models.CharField(max_length=64)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -63,14 +63,14 @@ class Webhook(models.Model):
 
 
 class Delivery(models.Model):
-    """Eingegangene Aufrufe (die letzten pro Webhook), zur Fehlersuche"""
+    """Received calls (the last ones per webhook), for troubleshooting"""
 
     class Result(models.TextChoices):
-        STARTED = "started", _("Gestartet")
-        IGNORED = "ignored", _("Ignoriert")
-        DENIED = "denied", _("Abgelehnt")
-        INVALID = "invalid", _("Ungültig")
-        FAILED = "failed", _("Fehler beim Start")
+        STARTED = "started", _("Started")
+        IGNORED = "ignored", _("Ignored")
+        DENIED = "denied", _("Denied")
+        INVALID = "invalid", _("Invalid")
+        FAILED = "failed", _("Start failed")
 
     webhook = models.ForeignKey(Webhook, on_delete=models.CASCADE, related_name="deliveries")
     received_at = models.DateTimeField(auto_now_add=True)

@@ -15,8 +15,8 @@ class Migration(migrations.Migration):
             name="store_facts",
             field=models.BooleanField(
                 default=False,
-                help_text="Gesammelte Facts (gather_facts) pro Host speichern und in der Hosts-Ansicht zeigen",
-                verbose_name="Facts speichern",
+                help_text="Store the gathered facts (gather_facts) per host and show them in the hosts view",
+                verbose_name="Store facts",
             ),
         ),
     ]

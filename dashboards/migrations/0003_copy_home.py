@@ -2,7 +2,7 @@ from django.db import migrations
 
 
 def copy_home(apps, schema_editor):
-    """Bisheriges Standard-Dashboard wird die Startseite der Person"""
+    """The previous default dashboard becomes the home page of the person"""
     Dashboard = apps.get_model("dashboards", "Dashboard")
     Home = apps.get_model("dashboards", "HomeDashboard")
     for board in Dashboard.objects.filter(is_default=True):

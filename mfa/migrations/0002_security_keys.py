@@ -8,7 +8,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("mfa", "0001_zweiter_faktor"),
+        ("mfa", "0001_second_factor"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 

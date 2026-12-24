@@ -1,8 +1,7 @@
-"""Kennzahlen für Prometheus unter /metrics (Text-Format 0.0.4)
+"""Metrics for Prometheus at /metrics (text format 0.0.4)
 
-Aus der Datenbank berechnet, daher in allen Web-Kopien gleich. Ohne TACHYON_METRICS_TOKEN ausgeschaltet (404);
-sonst nur mit «Authorization: Bearer <Token>»
-"""
+Calculated from the database, therefore the same in all web copies. Switched off without TACHYON_METRICS_TOKEN
+(404); otherwise only with "Authorization: Bearer <token>" """
 
 import hmac
 

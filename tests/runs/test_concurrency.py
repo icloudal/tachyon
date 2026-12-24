@@ -1,4 +1,4 @@
-"""Pro Template: gleichzeitige Läufe erlauben oder warten lassen"""
+"""Per template: allow simultaneous runs or let them wait"""
 
 import pytest
 from django.urls import reverse
@@ -56,4 +56,4 @@ def test_detail_shows_waiting_hint(client, tpl, runner_user):  # noqa: F811
     waiting = _run(tpl)
     client.login(username="runner", password=PW)
     html = client.get(reverse("runs:detail", args=["web", waiting.pk])).content.decode()
-    assert f"Wartet, bis Job #{busy.pk} fertig ist" in html
+    assert f"Waiting until job #{busy.pk} has finished" in html
