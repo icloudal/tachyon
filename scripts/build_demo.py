@@ -225,11 +225,14 @@ def login(page) -> None:
     page.goto(B + "/anmelden")
     page.fill("#id_username", os.environ["TACHYON_USER"])
     page.fill("#id_password", os.environ["TACHYON_PASSWORD"])
-    page.click("button[type=submit]")
+    page.click(".auth-submit")
     page.wait_for_load_state("networkidle")
     if secret := os.environ.get("TACHYON_TOTP_SECRET"):
+        # Mit Security-Key steht zuerst dessen Reiter offen. Sechs Ziffern schicken das Formular von selbst ab
+        app = page.locator("[data-way=app]")
+        if app.is_visible():
+            app.click()
         page.locator("input[name=code]").fill(pyotp.TOTP(secret).now())
-        page.locator("input[name=code]").press("Enter")
         page.wait_for_url(lambda u: "anmelden" not in u, timeout=15000)
 
 

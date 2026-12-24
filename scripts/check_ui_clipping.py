@@ -99,10 +99,11 @@ with sync_playwright() as p:
     pg.goto(B + "/anmelden")
     pg.fill("#id_username", os.environ["TACHYON_USER"])
     pg.fill("#id_password", os.environ["TACHYON_PASSWORD"])
-    pg.click("button[type=submit]")
+    pg.click(".auth-submit")
     pg.wait_for_load_state("networkidle")
+    if pg.locator("[data-way=app]").is_visible():
+        pg.click("[data-way=app]")
     pg.locator("input[name=code]").fill(pyotp.TOTP(os.environ["TACHYON_TOTP_SECRET"]).now())
-    pg.locator("input[name=code]").press("Enter")
     pg.wait_for_url(lambda u: "anmelden" not in u, timeout=15000)
     found = 0
     for w, h in [(1440, 900), (960, 700), (2560, 1400), (390, 800)]:
