@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 10:30+0100\n"
+"POT-Creation-Date: 2026-12-24 12:02+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: zh_Hans\n"
@@ -3123,6 +3123,9 @@ msgstr "来自清单"
 msgid "Ungültiges Host-Muster"
 msgstr "无效的主机模式"
 
+msgid "Dieses Modul läuft nicht auf dem gewählten Zielsystem"
+msgstr "此模块无法在所选目标系统上运行"
+
 msgid "Lege zuerst ein Inventory an"
 msgstr "请先创建清单"
 
@@ -3261,6 +3264,9 @@ msgstr "动态清单 %(name)s：未为来源选择凭据"
 
 msgid "Inventory des Ad-hoc-Befehls wurde gelöscht"
 msgstr "临时命令的清单已被删除"
+
+msgid "Das Credential für die Anmeldung wurde gelöscht"
+msgstr "用于登录的凭据已被删除"
 
 msgid "Das Repository wurde gelöscht"
 msgstr "仓库已被删除"
@@ -6653,8 +6659,23 @@ msgstr "列表"
 msgid "Woche"
 msgstr "周"
 
+msgid "Monat"
+msgstr "月"
+
 msgid "Neuer Zeitplan"
 msgstr "新建计划"
+
+msgid "Startet nicht, Apply ist dann gesperrt"
+msgstr "不会启动，此时 Apply 被阻止"
+
+msgid "Gleichzeitig mit einem anderen Job auf demselben Inventory"
+msgstr "与同一清单上的另一个作业同时进行"
+
+msgid "Sperrzeit"
+msgstr "禁止时段"
+
+msgid "Wartungsfenster"
+msgstr "维护窗口"
 
 msgid "Nächste Termine"
 msgstr "接下来的执行时间"
@@ -6754,12 +6775,6 @@ msgstr "新建时间窗口"
 msgid "Zeit"
 msgstr "时间"
 
-msgid "Sperrzeit"
-msgstr "禁止时段"
-
-msgid "Wartungsfenster"
-msgstr "维护窗口"
-
 #, python-format
 msgid "Aktiv bis %(t)s"
 msgstr "有效至 %(t)s"
@@ -6778,6 +6793,18 @@ msgstr "删除时间窗口“%(name)s”？"
 msgid "Keine Zeitfenster: Apply ist jederzeit erlaubt"
 msgstr "没有时间窗口：可随时执行 Apply"
 
+msgid "Dieser Monat"
+msgstr "本月"
+
+msgid "Voriger Monat"
+msgstr "上个月"
+
+msgid "Nächster Monat"
+msgstr "下个月"
+
+msgid "In diesem Monat startet kein Zeitplan"
+msgstr "本月没有计划启动"
+
 msgid "Diese Woche"
 msgstr "本周"
 
@@ -6795,12 +6822,6 @@ msgstr "多次"
 
 msgid "Keine Starts"
 msgstr "没有启动"
-
-msgid "Startet nicht, Apply ist dann gesperrt"
-msgstr "不会启动，此时 Apply 被阻止"
-
-msgid "Gleichzeitig mit einem anderen Job auf demselben Inventory"
-msgstr "与同一清单上的另一个作业同时进行"
 
 msgid "Zeitfenster"
 msgstr "时间窗口"
@@ -6963,12 +6984,6 @@ msgstr "打开日历"
 
 msgid "Uhrzeit wählen"
 msgstr "选择时间"
-
-msgid "Voriger Monat"
-msgstr "上个月"
-
-msgid "Nächster Monat"
-msgstr "下个月"
 
 msgid "TT.MM.JJJJ"
 msgstr "DD.MM.YYYY"
@@ -7331,11 +7346,28 @@ msgstr ""
 msgid "Ablauf im Überblick"
 msgstr "流程概览"
 
+msgid "Nur nach Fehler"
+msgstr "仅失败后"
+
+msgid "Workflow starten"
+msgstr "启动工作流"
+
+#, python-format
+msgid ""
+"«%(name)s» wird gestartet. Die Job-Templates laufen mit ihren Standardwerten"
+msgstr "将启动「%(name)s」。作业模板使用其默认值运行"
+
 msgid "Startet einen Job und wartet auf das Ergebnis"
 msgstr "启动作业并等待结果"
 
 msgid "Wartet, bis ein Maintainer oder Owner zustimmt"
 msgstr "等待 Maintainer 或 Owner 批准"
+
+msgid "Check-Mode: zeigt, was sich ändern würde"
+msgstr "检查模式：显示将会发生的更改"
+
+msgid "Apply: ändert die Hosts"
+msgstr "Apply：更改主机"
 
 msgid "Workflow abbrechen"
 msgstr "取消工作流"
@@ -7384,10 +7416,8 @@ msgid ""
 " es auf der unteren Linie weiter"
 msgstr "一切成功时沿上方线路运行。失败后沿下方线路继续"
 
-msgid ""
-"Laufen nacheinander. Nach einem Fehler mit «Workflow stoppen» laufen nur "
-"noch Schritte «nach einem Fehler» und «immer»"
-msgstr "依次运行。在“停止工作流”的失败之后，只运行“失败后”和“始终”的步骤"
+msgid "Laufen von oben nach unten. Die Nummern sind dieselben wie im Bild"
+msgstr "从上到下依次运行。编号与图中一致"
 
 msgid "Der Schritt konnte nicht verschoben werden"
 msgstr "无法移动该步骤"
@@ -7398,14 +7428,6 @@ msgstr "移动 %(name)s：拖动或使用方向键"
 
 msgid "Ziehen oder Pfeiltasten"
 msgstr "拖动或使用方向键"
-
-#, python-format
-msgid "Frist %(n)s Stunde"
-msgid_plural "Frist %(n)s Stunden"
-msgstr[0] "期限 %(n)s 小时"
-
-msgid "bei Fehler"
-msgstr "失败时"
 
 msgid "Nach oben"
 msgstr "上移"
@@ -7426,14 +7448,6 @@ msgstr "依次运行作业模板和审批，例如检查模式、审批、应用
 
 msgid "Neuer Workflow"
 msgstr "新建工作流"
-
-msgid "Workflow starten"
-msgstr "启动工作流"
-
-#, python-format
-msgid ""
-"«%(name)s» wird gestartet. Die Job-Templates laufen mit ihren Standardwerten"
-msgstr "将启动「%(name)s」。作业模板使用其默认值运行"
 
 msgid "Workflow löschen? Der Verlauf bleibt erhalten"
 msgstr "删除工作流？历史记录会保留"
@@ -7792,15 +7806,36 @@ msgstr "作业模板已被删除"
 msgid "Diesen Namen gibt es in diesem Projekt schon"
 msgstr "此项目中已存在该名称"
 
+msgid "Prüfen, freigeben, ausführen"
+msgstr "检查、批准、执行"
+
+msgid "Prüfen, dann ausführen"
+msgstr "先检查，再执行"
+
+msgid "Eigener Ablauf"
+msgstr "自定义流程"
+
+msgid "Eine zweite Person sieht das Ergebnis an und gibt frei"
+msgstr "由第二个人查看结果并批准"
+
+msgid "Läuft ohne Freigabe weiter, wenn die Prüfung keinen Fehler zeigt"
+msgstr "如果检查没有错误，则无需批准即可继续"
+
+msgid "Schritte danach selbst hinzufügen, auch aus mehreren Job-Templates"
+msgstr "之后自行添加步骤，也可来自多个作业模板"
+
+msgid "Bitte ein Job-Template wählen"
+msgstr "请选择作业模板"
+
+msgid "Änderungen ausführen?"
+msgstr "执行更改？"
+
 msgid "z. B. Patch auf Produktion ausrollen?"
 msgstr "例如：将补丁部署到生产环境？"
 
 msgid ""
 "Ohne Entscheid bis dann gilt die Freigabe als abgelehnt. 0 = ohne Frist"
 msgstr "到期仍未决定则视为拒绝。0 = 无期限"
-
-msgid "Bitte ein Job-Template wählen"
-msgstr "请选择作业模板"
 
 msgid "Höchstens 30 Tage"
 msgstr "最多 30 天"
@@ -7826,6 +7861,20 @@ msgstr "失败时"
 msgid "Frage"
 msgstr "问题"
 
+#, python-format
+msgid "Frist %(n)s Stunde"
+msgid_plural "Frist %(n)s Stunden"
+msgstr[0] "期限 %(n)s 小时"
+
+msgid "Zweite Person"
+msgstr "第二人"
+
+msgid "Bei Fehler: stoppen"
+msgstr "失败时：停止"
+
+msgid "Bei Fehler: weiter"
+msgstr "失败时：继续"
+
 msgid "Wartet auf Freigabe"
 msgstr "等待审批"
 
@@ -7840,3 +7889,22 @@ msgstr "已过期"
 
 msgid "Übersprungen"
 msgstr "已跳过"
+
+msgid "Ein Workflow startet vorhandene Job-Templates nacheinander"
+msgstr "工作流依次启动现有的作业模板"
+
+msgid "Name und Ablauf"
+msgstr "名称和流程"
+
+msgid "Gib einen Namen ein, wähle den Ablauf und speichere"
+msgstr "输入名称，选择流程并保存"
+
+msgid ""
+"Unten hinzufügen, was nacheinander laufen soll. Zum Ändern auf einen Schritt"
+" klicken"
+msgstr "在下方添加要依次运行的内容。点击步骤即可修改"
+
+msgid ""
+"Oben auf «Starten» klicken. Danach siehst du jeden Schritt mit seinem "
+"Ergebnis"
+msgstr "点击顶部的“启动”。之后可看到每个步骤及其结果"

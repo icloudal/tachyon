@@ -35,7 +35,8 @@ def credential_edit(request, slug, pk=None):
     type_id = request.GET.get("typ", "")
     if (instance and instance.kind == Kind.CUSTOM) or (instance is None and type_id.isdigit()):
         return _custom_edit(request, project, instance, type_id)
-    form = CredentialForm(request.POST or None, instance=instance, project=project)
+    start = None if instance else {"kind": type_id, **_typed(request)}
+    form = CredentialForm(request.POST or None, instance=instance, initial=start, project=project)
     if request.method == "POST" and form.is_valid():
         try:
             obj = form.save(commit=False)
@@ -66,9 +67,15 @@ def credential_edit(request, slug, pk=None):
     )
 
 
+def _typed(request) -> dict:
+    """Name und Beschreibung bleiben, wenn jemand beim Anlegen den Typ wechselt"""
+    return {k: request.GET[k][:500] for k in ("name", "description") if request.GET.get(k)}
+
+
 def _custom_edit(request, project, instance, type_id):
     ctype = instance.credential_type if instance else get_object_or_404(CredentialType, pk=int(type_id))
-    form = CustomCredentialForm(request.POST or None, project=project, ctype=ctype, instance=instance)
+    start = None if instance else _typed(request)
+    form = CustomCredentialForm(request.POST or None, project=project, ctype=ctype, instance=instance, initial=start)
     if request.method == "POST" and form.is_valid():
         is_new = instance is None
         obj = form.save(request.user)

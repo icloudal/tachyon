@@ -1,7 +1,9 @@
-# Collections in the runner image, for dynamic inventories (Proxmox VE, Azure).
+# Collections in the runner image, for dynamic inventories (Proxmox VE, Azure) and ad hoc commands on Windows.
 # Minimum versions = those in the Ansible package 15.1.0; the build takes the latest version that matches.
 # Collections a playbook needs itself still belong in collections/requirements.yml in the repository.
 collections:
+  - name: ansible.windows
+    version: ">=3.0.0,<4.0.0"
   - name: community.proxmox
     version: ">=2.1.0,<3.0.0"
   - name: azure.azcollection

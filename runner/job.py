@@ -992,6 +992,22 @@ def cached_requirements(spec, repo_dir: Path, work: Path, env: dict, deadline: f
     return code
 
 
+WINDOWS_COLLECTION = "collections:\n  - name: ansible.windows\n"
+
+
+def windows_modules(spec, repo_dir: Path, work: Path, env: dict, deadline: float, mask, emit) -> int:
+    """Ad-hoc-Module win_… stehen in der Collection ansible.windows. Fehlt sie im Runner und im Repository, wird sie
+    wie eine Abhängigkeit installiert und im Cache des Projekts behalten"""
+    if not spec["adhoc"]["module"].startswith(("win_", "ansible.windows.")):
+        return 0
+    if any((Path(p) / "ansible_collections/ansible/windows").is_dir() for p in collections_path(work, repo_dir)):
+        return 0
+    wanted = work / "windows"
+    (wanted / "collections").mkdir(parents=True)
+    _write(wanted / "collections/requirements.yml", WINDOWS_COLLECTION)
+    return cached_requirements(spec, wanted, work, env, deadline, mask, emit)
+
+
 def stream(cmd, env, cwd, timeout, mask, emit) -> int:
     proc = subprocess.Popen(  # noqa: S603 (Befehl aus festen Teilen, keine Shell)
         cmd, env=env, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True
@@ -1205,6 +1221,11 @@ def _run(spec: dict, out) -> int:
             if spec.get("install_requirements", True) and not spec.get("adhoc"):
                 code = cached_requirements(spec, repo_dir, work, env, deadline, mask, _soft(emit) if lint else emit)
                 if code != 0 and not lint:
+                    emit("X", str(code))
+                    return code
+            if spec.get("adhoc"):
+                code = windows_modules(spec, repo_dir, work, env, deadline, mask, emit)
+                if code != 0:
                     emit("X", str(code))
                     return code
             if spec["inventory"].get("kind") == "combined" and spec["inventory"].get("pattern"):

@@ -116,6 +116,13 @@ def validate_ssh_private_key(value: str) -> None:
         raise ValidationError(SSH_INVALID) from exc
 
 
+def password_logins(project):
+    """Credentials des Projekts, die ansible_password setzen, z. B. für Windows über WinRM"""
+    return Credential.objects.filter(
+        project=project, kind=Kind.CUSTOM, credential_type__injectors__extra_vars__has_key="ansible_password"
+    )
+
+
 class CredentialType(models.Model):
     """Von Admins definierte Art von Zugangsdaten, z. B. «Fortinet-API» mit URL und Token"""
 

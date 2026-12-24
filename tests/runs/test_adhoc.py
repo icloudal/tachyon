@@ -94,3 +94,63 @@ def test_foreign_credential_not_selectable(client, setup, make_user):
     client.login(username="mgr", password=PW)
     assert post(client, inventory=inv.pk, become_credential=foreign.pk).status_code == 200
     assert not Run.objects.exists()
+
+
+@pytest.fixture
+def windows(project):
+    from credentials.models import CredentialType
+
+    cred = Credential(project=project, name="win", kind="custom", params={"user": "DOM\\svc"})
+    cred.credential_type = CredentialType.objects.get(name="Windows (WinRM)")
+    cred.set_secret('{"password": "win-pw"}')
+    cred.save()
+    return cred
+
+
+def test_windows_signs_in_with_user_and_password(client, setup, windows):
+    mgr, inv, pw, _ = setup
+    client.login(username="mgr", password=PW)
+    page = client.get(reverse("runs:adhoc", args=["web"])).content.decode()
+    assert '<option value="windows" selected>' in page  # nur ein Windows-Login im Projekt, kein SSH-Key
+    data = {"platform": "windows", "module": "win_shell", "args": "Get-Service", "login_credential": windows.pk}
+    assert post(client, inventory=inv.pk, become="on", become_credential=pw.pk, **data).status_code == 302
+    spec = build_spec(Run.objects.get())
+    assert spec["credential_vars"] == {"ansible_user": "DOM\\svc", "ansible_password": "win-pw"}
+    assert "win-pw" in spec["secrets"] and not spec["become"] and "become_password" not in spec
+    assert "win-pw" not in str(Run.objects.get().adhoc)
+
+
+@pytest.mark.parametrize("system,module", [("windows", "ping"), ("linux", "win_ping"), ("macos", "win_ping")])
+def test_module_must_fit_the_system(client, setup, system, module):
+    mgr, inv, pw, _ = setup
+    client.login(username="mgr", password=PW)
+    r = post(client, inventory=inv.pk, platform=system, module=module, args="")
+    assert "läuft nicht auf dem gewählten Zielsystem" in r.content.decode() and not Run.objects.exists()
+
+
+def test_deleted_login_stops_the_job(client, setup, windows):
+    mgr, inv, pw, _ = setup
+    client.login(username="mgr", password=PW)
+    post(client, inventory=inv.pk, platform="windows", module="win_ping", args="", login_credential=windows.pk)
+    windows.delete()
+    with pytest.raises(ValueError, match="gelöscht"):
+        build_spec(Run.objects.get())
+
+
+def test_runner_installs_the_windows_collection_once(tmp_path, monkeypatch):
+    from runner import job
+
+    asked = []
+    monkeypatch.setattr(job, "cached_requirements", lambda spec, folder, *a: asked.append(folder) or 0)
+    monkeypatch.setattr(job, "SYSTEM_COLLECTIONS", str(tmp_path / "image"))
+    repo = tmp_path / "repo"
+    repo.mkdir()
+
+    def go(module):
+        return job.windows_modules({"adhoc": {"module": module}}, repo, tmp_path, {}, 0, str, print)
+
+    assert go("ping") == 0 and not asked
+    assert go("win_ping") == 0
+    assert "ansible.windows" in (asked[0] / "collections/requirements.yml").read_text()
+    (tmp_path / "image/ansible_collections/ansible/windows").mkdir(parents=True)
+    assert go("win_ping") == 0 and len(asked) == 1

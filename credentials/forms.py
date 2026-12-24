@@ -6,6 +6,14 @@ from credentials import custom
 from credentials.models import PARAMS, Credential, CredentialType, Kind
 
 
+def builtin_kinds() -> list[tuple]:
+    return [c for c in Kind.choices if c[0] != Kind.CUSTOM]
+
+
+def own_types() -> list[tuple]:
+    return [(f"typ-{t.pk}", t.name) for t in CredentialType.objects.order_by("name")]
+
+
 class CredentialForm(forms.ModelForm):
     secret = forms.CharField(
         label=_("Geheimnis"),
@@ -32,12 +40,11 @@ class CredentialForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.project = project
         self.fields["secret"].initial = ""
-        self.fields["kind"].choices = [("", _("Bitte wählen")), *[c for c in Kind.choices if c[0] != Kind.CUSTOM]]
+        self.fields["kind"].choices = [("", _("Bitte wählen")), *builtin_kinds()]
         if self.instance.pk is None:
             # Eigene Typen haben ein eigenes Formular, das Skript öffnet es bei der Auswahl. Gespeichert werden kann der
             # Wert hier nicht: das Modell kennt ihn nicht
-            own = [(f"typ-{t.pk}", t.name) for t in CredentialType.objects.order_by("name")]
-            self.fields["kind"].widget.choices = [*self.fields["kind"].choices, *own]
+            self.fields["kind"].widget.choices = [*self.fields["kind"].choices, *own_types()]
         stores = project.secret_stores.order_by("name")
         self.fields["store"].queryset = stores
         self.fields["store"].empty_label = _("Tachyon (verschlüsselt gespeichert)")
@@ -209,6 +216,16 @@ class CustomCredentialForm(forms.Form):
                     widget=forms.TextInput(attrs={"spellcheck": "false", "autocomplete": "off"}),
                 )
             self.fields["f_" + f["id"]] = field
+        if instance is None:
+            # Den Typ auch hier wechseln können: das Skript öffnet das passende Formular
+            self.fields["kind"] = forms.ChoiceField(
+                label=Credential._meta.get_field("kind").verbose_name,
+                choices=[*builtin_kinds(), *own_types()],
+                initial=f"typ-{ctype.pk}",
+                required=False,
+                widget=forms.Select(attrs={"data-own-type": ""}),
+            )
+        self.order_fields(["name", "kind", *["f_" + f["id"] for f in ctype.fields], "description"])
 
     def clean_name(self):
         name = self.cleaned_data["name"].strip()

@@ -3,6 +3,7 @@
 from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext
 
 from playbooks.models import Template
 from projects.models import Project
@@ -60,6 +61,14 @@ class Step(models.Model):
         if self.kind == self.Kind.APPROVAL:
             return self.prompt or str(_("Freigabe"))
         return self.template.name if self.template else "–"
+
+    def facts(self) -> list[str]:
+        """Kurze Angaben unter dem Namen"""
+        if self.kind == self.Kind.APPROVAL:
+            hours = self.timeout_hours
+            limit = ngettext("Frist %(n)s Stunde", "Frist %(n)s Stunden", hours) % {"n": hours}
+            return [_("Zweite Person"), limit if hours else _("ohne Frist")]
+        return [_("Bei Fehler: stoppen") if self.on_failure == self.OnFailure.STOP else _("Bei Fehler: weiter")]
 
 
 class WorkflowRun(models.Model):

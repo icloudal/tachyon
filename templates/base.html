@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false, "allowScriptTags": false, "selfRequestsOnly": true}'>
   <title>{% block title %}{{ APP_NAME }}{% endblock %} · {{ APP_NAME }}</title>
-  <link rel="icon" href="{% static 'brand/favicon.ico' %}">
+  <link rel="icon" href="{% static 'brand/favicon.ico' %}" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="{% static 'brand/logo.svg' %}" media="(prefers-color-scheme: light)">
+  <link rel="icon" type="image/svg+xml" href="{% static 'brand/logo-dark.svg' %}" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="{% static 'css/tachyon.css' %}">
   <script src="{% static 'vendor/htmx-2.0.11.min.js' %}" defer blocking="render"></script>
   <script src="{% static 'js/datepicker.js' %}" defer blocking="render"></script>
@@ -19,7 +21,7 @@
 {% with url=request.resolver_match.url_name app=request.resolver_match.app_name %}
 <header class="appbar">
   <button type="button" id="nav-toggle" class="icon-button" aria-label="{% translate "Navigation minimieren oder erweitern (Strg+B)" %}" data-tip="{% translate "Navigation (Strg+B)" %}" aria-expanded="{% if nav_mini %}false{% else %}true{% endif %}">{% icon "sidebar" %}<span class="nav-menu-icon">{% icon "menu" %}</span></button>
-  <a class="brand" href="{% url 'home' %}"><img src="{% static 'brand/logo.svg' %}" alt="" width="26" height="26"><span>{{ APP_NAME }}</span></a>
+  <a class="brand" href="{% url 'home' %}">{% include "ui/_logo.html" with size=30 only %}<span>{{ APP_NAME }}</span></a>
   <form class="appbar-search" method="get" action="{% url 'search' %}" role="search" aria-label="{% translate "Suche" %}"><span class="appbar-search-icon">{% icon "search" %}</span><input type="search" name="q" id="global-search" placeholder="{% translate "Suchen" %}" aria-label="{% translate "Suchen (Taste /)" %}" data-tip="{% translate "Suchen (Taste /)" %}" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="quick" aria-autocomplete="list"><div id="quick" class="quick" role="listbox" aria-label="{% translate "Suchergebnisse" %}" hidden></div></form>
   <div class="facts">
     {% if current_project %}

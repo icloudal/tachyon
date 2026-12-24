@@ -164,3 +164,21 @@ def test_custom_types_are_in_the_kind_list(client, admin, project, ctype):
     assert f'<option value="typ-{ctype.pk}">{ctype.name}</option>' in client.get(url).content.decode()
     client.post(url, {"name": "x", "kind": f"typ-{ctype.pk}", "secret": "geheim"})
     assert not Credential.objects.exists()
+
+
+def test_help_of_a_field_is_text_not_html(client, ctype, project):
+    client.login(username="owner", password=PW)
+    ctype.fields[0]["help"] = "<img src=x onerror=alert(1)>"
+    ctype.save()
+    html = client.get(reverse("credentials:create", args=["web"]) + f"?typ={ctype.pk}").content.decode()
+    assert "<img src=x" not in html and "&lt;img src=x" in html
+
+
+def test_type_can_be_changed_while_creating(client, ctype, project):
+    client.login(username="owner", password=PW)
+    url = reverse("credentials:create", args=["web"])
+    page = client.get(f"{url}?typ={ctype.pk}&name=fw&description=x").content.decode()
+    assert f'<option value="typ-{ctype.pk}" selected>' in page and '<option value="ssh_key">' in page
+    assert 'value="fw"' in page
+    page = client.get(f"{url}?typ=ssh_key&name=fw").content.decode()
+    assert '<option value="ssh_key" selected>' in page and 'value="fw"' in page

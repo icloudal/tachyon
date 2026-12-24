@@ -15,7 +15,7 @@ First public version.
   ansible-lint, collections and roles from `requirements.yml`
 - **Inventories:** static, from a repository, from Proxmox VE and Azure, combined; scan of SSH host keys
 - **Windows:** credentials for WinRM, target system per job template, a warning for roles that do not fit
-- **Automation:** schedules without cron syntax and with a week calendar, maintenance windows, drift detection, workflows
+- **Automation:** schedules without cron syntax and with a calendar by week and month, maintenance windows, drift detection, workflows
   with approval, webhooks from GitLab and Azure DevOps, provisioning callback, REST API
 - **Overview:** a start page and an own symbol or picture for every project, copying entries to another project, dashboards with widgets and a project filter, chart builder, sharing, alerts and wall display; hosts with history and facts;
   Kanban board per project; global search

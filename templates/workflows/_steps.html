@@ -15,9 +15,9 @@
   <ol class="wf-steps">{% for s in steps %}<li class="wf-step wf-{{ s.status }}">
     <span class="wf-num">{{ s.position }}</span>
     <span class="wf-body">
-      <b>{% if s.kind == "approval" %}{% translate "Freigabe" %}: {% endif %}{{ s.name }}</b>
+      <span>{% include "workflows/_kind.html" %}<b>{{ s.name }}</b>{% include "workflows/_when.html" %}</span>
       <small class="muted">
-        {% if s.kind == "template" %}{% if s.run %}<a href="{% url 'runs:detail' project.slug s.run.pk %}">{% blocktranslate with n=s.run.pk %}Job #{{ n }}{% endblocktranslate %}</a> · {% endif %}{% if s.mode == "check" %}{% translate "Check-Mode" %}{% else %}{% translate "Apply" %}{% endif %}{% endif %}
+        {% if s.kind == "template" %}{% if s.run %}<a href="{% url 'runs:detail' project.slug s.run.pk %}">{% blocktranslate with n=s.run.pk %}Job #{{ n }}{% endblocktranslate %}</a>{% endif %}{% endif %}
         {% if s.status == "waiting" %}{% if s.deadline %}{% blocktranslate with d=s.deadline|date:"d.m.Y H:i" %}Frist bis {{ d }}{% endblocktranslate %}{% else %}{% translate "ohne Frist" %}{% endif %}{% endif %}
         {% if s.decided_by %}{% blocktranslate with u=s.decided_by.get_username d=s.finished_at|date:"d.m.Y H:i" %}von {{ u }} am {{ d }}{% endblocktranslate %}{% if s.comment %}: «{{ s.comment }}»{% endif %}{% endif %}
         {% if s.error %}<span class="c-failed">{{ s.error }}</span>{% endif %}

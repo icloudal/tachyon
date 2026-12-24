@@ -4,12 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ title }} · Tachyon</title>
-  <link rel="icon" href="{% static 'brand/favicon.ico' %}">
+  <link rel="icon" href="{% static 'brand/favicon.ico' %}" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="{% static 'brand/logo.svg' %}" media="(prefers-color-scheme: light)">
+  <link rel="icon" type="image/svg+xml" href="{% static 'brand/logo-dark.svg' %}" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="{% static 'css/tachyon.css' %}">
 </head>
 <body class="error-page">
   <main class="error-box">
-    <div class="error-brand"><img src="{% static 'brand/logo.svg' %}" alt="" width="28" height="28">Tachyon<span class="error-code">{{ code_number }}</span></div>
+    <div class="error-brand">{% include "ui/_logo.html" with size=34 only %}Tachyon<span class="error-code">{{ code_number }}</span></div>
     <h1>{{ title }}</h1>
     <p>{{ text }}</p>
     <div class="error-actions"><a class="btn btn-primary" href="/">{% translate "Zur Startseite" %}</a>{% if retry %}<a class="btn" href="{{ retry }}">{% translate "Noch einmal versuchen" %}</a>{% endif %}</div>

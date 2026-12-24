@@ -38,7 +38,7 @@ def test_login_page_branded(client, db):
 
 
 def test_logo_files_exist():
-    for f in ("logo.svg", "logo-512.png", "logo-192.png", "logo-32.png", "favicon.ico"):
+    for f in ("logo.svg", "logo-dark.svg", "logo-512.png", "logo-192.png", "logo-32.png", "favicon.ico"):
         assert (ROOT / "static" / "brand" / f).stat().st_size > 0
 
 

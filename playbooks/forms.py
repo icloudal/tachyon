@@ -2,7 +2,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 
-from credentials.models import Credential, Kind
+from credentials.models import Credential, Kind, password_logins
 from environments.models import Environment
 from inventories.models import Inventory
 from playbooks.models import Template
@@ -209,7 +209,7 @@ class TemplateForm(forms.ModelForm):
         self.fields["galaxy_credential"].queryset = creds.filter(kind=Kind.GALAXY)
         custom_creds = creds.filter(kind=Kind.CUSTOM)
         # Anmeldungen mit Passwort stehen bei der Anmeldung, nicht unter «Weitere Credentials»
-        logins = custom_creds.filter(credential_type__injectors__extra_vars__has_key="ansible_password")
+        logins = password_logins(project)
         self.fields["login_credential"].queryset = logins
         if self.instance.pk:
             self.initial["login_credential"] = self.instance.extra_credentials.filter(pk__in=logins).first()

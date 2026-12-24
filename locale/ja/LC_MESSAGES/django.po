@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tachyon 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 10:30+0100\n"
+"POT-Creation-Date: 2026-12-24 12:02+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: icloudal\n"
 "Language-Team: ja\n"
@@ -3137,6 +3137,9 @@ msgstr "インベントリから"
 msgid "Ungültiges Host-Muster"
 msgstr "無効なホストパターンです"
 
+msgid "Dieses Modul läuft nicht auf dem gewählten Zielsystem"
+msgstr "このモジュールは選択した対象システムでは動作しません"
+
 msgid "Lege zuerst ein Inventory an"
 msgstr "先にインベントリを作成してください"
 
@@ -3277,6 +3280,9 @@ msgstr "動的インベントリ %(name)s: ソースの認証情報が選択さ�
 
 msgid "Inventory des Ad-hoc-Befehls wurde gelöscht"
 msgstr "アドホックコマンドのインベントリは削除されました"
+
+msgid "Das Credential für die Anmeldung wurde gelöscht"
+msgstr "サインイン用の認証情報は削除されました"
 
 msgid "Das Repository wurde gelöscht"
 msgstr "リポジトリは削除されました"
@@ -6693,8 +6699,23 @@ msgstr "一覧"
 msgid "Woche"
 msgstr "週"
 
+msgid "Monat"
+msgstr "月"
+
 msgid "Neuer Zeitplan"
 msgstr "新しいスケジュール"
+
+msgid "Startet nicht, Apply ist dann gesperrt"
+msgstr "開始されません。その時間は Apply がブロックされています"
+
+msgid "Gleichzeitig mit einem anderen Job auf demselben Inventory"
+msgstr "同じインベントリの別のジョブと同時"
+
+msgid "Sperrzeit"
+msgstr "禁止時間帯"
+
+msgid "Wartungsfenster"
+msgstr "メンテナンス時間帯"
 
 msgid "Nächste Termine"
 msgstr "次回の実行"
@@ -6800,12 +6821,6 @@ msgstr "新しい時間帯"
 msgid "Zeit"
 msgstr "時間"
 
-msgid "Sperrzeit"
-msgstr "禁止時間帯"
-
-msgid "Wartungsfenster"
-msgstr "メンテナンス時間帯"
-
 #, python-format
 msgid "Aktiv bis %(t)s"
 msgstr "%(t)s まで有効"
@@ -6824,6 +6839,18 @@ msgstr "時間帯「%(name)s」を削除しますか？"
 msgid "Keine Zeitfenster: Apply ist jederzeit erlaubt"
 msgstr "時間帯の設定なし：Apply はいつでも可能"
 
+msgid "Dieser Monat"
+msgstr "今月"
+
+msgid "Voriger Monat"
+msgstr "前の月"
+
+msgid "Nächster Monat"
+msgstr "次の月"
+
+msgid "In diesem Monat startet kein Zeitplan"
+msgstr "今月開始するスケジュールはありません"
+
 msgid "Diese Woche"
 msgstr "今週"
 
@@ -6841,12 +6868,6 @@ msgstr "複数回"
 
 msgid "Keine Starts"
 msgstr "開始なし"
-
-msgid "Startet nicht, Apply ist dann gesperrt"
-msgstr "開始されません。その時間は Apply がブロックされています"
-
-msgid "Gleichzeitig mit einem anderen Job auf demselben Inventory"
-msgstr "同じインベントリの別のジョブと同時"
 
 msgid "Zeitfenster"
 msgstr "時間帯"
@@ -7012,12 +7033,6 @@ msgstr "カレンダーを開く"
 
 msgid "Uhrzeit wählen"
 msgstr "時刻を選択"
-
-msgid "Voriger Monat"
-msgstr "前の月"
-
-msgid "Nächster Monat"
-msgstr "次の月"
 
 msgid "TT.MM.JJJJ"
 msgstr "DD.MM.YYYY"
@@ -7381,11 +7396,28 @@ msgstr ""
 msgid "Ablauf im Überblick"
 msgstr "全体の流れ"
 
+msgid "Nur nach Fehler"
+msgstr "失敗後のみ"
+
+msgid "Workflow starten"
+msgstr "ワークフローを開始"
+
+#, python-format
+msgid ""
+"«%(name)s» wird gestartet. Die Job-Templates laufen mit ihren Standardwerten"
+msgstr "「%(name)s」を開始します。ジョブテンプレートは既定値で実行されます"
+
 msgid "Startet einen Job und wartet auf das Ergebnis"
 msgstr "ジョブを開始し、結果を待ちます"
 
 msgid "Wartet, bis ein Maintainer oder Owner zustimmt"
 msgstr "Maintainer または Owner が承認するまで待機します"
+
+msgid "Check-Mode: zeigt, was sich ändern würde"
+msgstr "チェックモード: 何が変わるかを表示します"
+
+msgid "Apply: ändert die Hosts"
+msgstr "Apply: ホストを変更します"
 
 msgid "Workflow abbrechen"
 msgstr "ワークフローを中止"
@@ -7434,10 +7466,8 @@ msgid ""
 " es auf der unteren Linie weiter"
 msgstr "すべて成功している間は上の線に沿って進みます。失敗した後は下の線に進みます"
 
-msgid ""
-"Laufen nacheinander. Nach einem Fehler mit «Workflow stoppen» laufen nur "
-"noch Schritte «nach einem Fehler» und «immer»"
-msgstr "順番に実行されます。「ワークフローを停止」の失敗後は「失敗後」と「常に」のステップのみ実行されます"
+msgid "Laufen von oben nach unten. Die Nummern sind dieselben wie im Bild"
+msgstr "上から順に実行します。番号は図と同じです"
 
 msgid "Der Schritt konnte nicht verschoben werden"
 msgstr "ステップを移動できませんでした"
@@ -7448,14 +7478,6 @@ msgstr "%(name)s を移動: ドラッグまたは矢印キー"
 
 msgid "Ziehen oder Pfeiltasten"
 msgstr "ドラッグまたは矢印キー"
-
-#, python-format
-msgid "Frist %(n)s Stunde"
-msgid_plural "Frist %(n)s Stunden"
-msgstr[0] "期限 %(n)s 時間"
-
-msgid "bei Fehler"
-msgstr "失敗時"
 
 msgid "Nach oben"
 msgstr "上へ移動"
@@ -7476,14 +7498,6 @@ msgstr "ジョブテンプレートと承認を順番に実行します（例：
 
 msgid "Neuer Workflow"
 msgstr "新しいワークフロー"
-
-msgid "Workflow starten"
-msgstr "ワークフローを開始"
-
-#, python-format
-msgid ""
-"«%(name)s» wird gestartet. Die Job-Templates laufen mit ihren Standardwerten"
-msgstr "「%(name)s」を開始します。ジョブテンプレートは既定値で実行されます"
 
 msgid "Workflow löschen? Der Verlauf bleibt erhalten"
 msgstr "ワークフローを削除しますか？履歴は残ります"
@@ -7842,15 +7856,36 @@ msgstr "ジョブテンプレートは削除されました"
 msgid "Diesen Namen gibt es in diesem Projekt schon"
 msgstr "この名前はこのプロジェクトに既に存在します"
 
+msgid "Prüfen, freigeben, ausführen"
+msgstr "確認、承認、実行"
+
+msgid "Prüfen, dann ausführen"
+msgstr "確認してから実行"
+
+msgid "Eigener Ablauf"
+msgstr "独自の流れ"
+
+msgid "Eine zweite Person sieht das Ergebnis an und gibt frei"
+msgstr "別の人が結果を見て承認します"
+
+msgid "Läuft ohne Freigabe weiter, wenn die Prüfung keinen Fehler zeigt"
+msgstr "確認でエラーがなければ承認なしで続行します"
+
+msgid "Schritte danach selbst hinzufügen, auch aus mehreren Job-Templates"
+msgstr "後から自分で手順を追加します。複数のテンプレートも使えます"
+
+msgid "Bitte ein Job-Template wählen"
+msgstr "ジョブテンプレートを選択してください"
+
+msgid "Änderungen ausführen?"
+msgstr "変更を実行しますか？"
+
 msgid "z. B. Patch auf Produktion ausrollen?"
 msgstr "例：本番環境にパッチを適用しますか？"
 
 msgid ""
 "Ohne Entscheid bis dann gilt die Freigabe als abgelehnt. 0 = ohne Frist"
 msgstr "期限までに決定がない場合は却下とみなされます。0 = 期限なし"
-
-msgid "Bitte ein Job-Template wählen"
-msgstr "ジョブテンプレートを選択してください"
 
 msgid "Höchstens 30 Tage"
 msgstr "最大 30 日"
@@ -7876,6 +7911,20 @@ msgstr "失敗時"
 msgid "Frage"
 msgstr "質問"
 
+#, python-format
+msgid "Frist %(n)s Stunde"
+msgid_plural "Frist %(n)s Stunden"
+msgstr[0] "期限 %(n)s 時間"
+
+msgid "Zweite Person"
+msgstr "別の担当者"
+
+msgid "Bei Fehler: stoppen"
+msgstr "失敗時: 停止"
+
+msgid "Bei Fehler: weiter"
+msgstr "失敗時: 続行"
+
 msgid "Wartet auf Freigabe"
 msgstr "承認待ち"
 
@@ -7890,3 +7939,22 @@ msgstr "期限切れ"
 
 msgid "Übersprungen"
 msgstr "スキップ"
+
+msgid "Ein Workflow startet vorhandene Job-Templates nacheinander"
+msgstr "ワークフローは既存のジョブテンプレートを順に開始します"
+
+msgid "Name und Ablauf"
+msgstr "名前と流れ"
+
+msgid "Gib einen Namen ein, wähle den Ablauf und speichere"
+msgstr "名前を入力し、流れを選んで保存します"
+
+msgid ""
+"Unten hinzufügen, was nacheinander laufen soll. Zum Ändern auf einen Schritt"
+" klicken"
+msgstr "順に実行する内容を下で追加します。手順をクリックすると変更できます"
+
+msgid ""
+"Oben auf «Starten» klicken. Danach siehst du jeden Schritt mit seinem "
+"Ergebnis"
+msgstr "上の「開始」をクリックします。各手順とその結果が表示されます"

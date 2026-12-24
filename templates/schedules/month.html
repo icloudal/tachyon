@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load ui i18n %}
+{% block title %}{% translate "Zeitpläne" %}{% endblock %}
+{% block content %}
+{% include "schedules/_head.html" %}
+<section class="card cal-card">
+  <div class="card-head cal-head"><h2>{{ first|date:"F Y" }}</h2>
+    <div class="cal-nav">{% if not is_current %}<a class="btn btn-small" href="{% url 'schedules:month' project.slug %}">{% translate "Dieser Monat" %}</a>{% endif %}
+    {% if previous %}<a class="btn btn-small btn-icon" href="{% url 'schedules:month' project.slug %}?ab={{ previous|date:"Y-m" }}" aria-label="{% translate "Voriger Monat" %}" data-tip="{% translate "Voriger Monat" %}">{% icon "arrow-left" %}</a>{% endif %}
+    {% if next %}<a class="btn btn-small btn-icon" href="{% url 'schedules:month' project.slug %}?ab={{ next|date:"Y-m" }}" aria-label="{% translate "Nächster Monat" %}" data-tip="{% translate "Nächster Monat" %}">{% icon "arrow-right" %}</a>{% endif %}</div></div>
+  <table class="cal cal-month" data-nosort>
+    <thead><tr>{% for d in weeks.0 %}<th scope="col">{{ d.date|date:"D" }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for w in weeks %}<tr>{% for d in w %}<td class="{% if d.today %}is-today{% elif d.past %}is-past{% endif %}{% if d.other %} is-other{% endif %}">{% if d.past %}<span class="cal-day">{{ d.date|date:"j" }}</span>{% else %}<a class="cal-day" href="{% url 'schedules:week' project.slug %}?ab={{ d.date|date:"Y-m-d" }}" aria-label="{{ d.date|date:"l, j. F" }}">{{ d.date|date:"j" }}</a>{% endif %}{% for e in d.shown %}{% include "schedules/_event.html" %}{% endfor %}{% if d.more %}<a class="cal-more" href="{% url 'schedules:week' project.slug %}?ab={{ d.date|date:"Y-m-d" }}">{% blocktranslate count n=d.more %}{{ n }} weiterer{% plural %}{{ n }} weitere{% endblocktranslate %}</a>{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table>
+  <ol class="cal-agenda">{% for d in agenda %}<li{% if d.today %} class="is-today"{% endif %}><h3>{{ d.date|date:"l, j. F" }}</h3>{% for e in d.events %}{% include "schedules/_event.html" %}{% endfor %}</li>{% empty %}<li><p class="muted">{% translate "In diesem Monat startet kein Zeitplan" %}</p></li>{% endfor %}</ol>
+  {% include "schedules/_legend.html" %}
+</section>
+{% endblock %}

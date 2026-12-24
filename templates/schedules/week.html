@@ -17,7 +17,7 @@
     </tbody>
   </table>
   <ol class="cal-agenda">{% for d in agenda %}<li class="{% if d.today %}is-today{% elif d.past %}is-past{% endif %}"><h3>{{ d.date|date:"l, j. F" }}</h3>{% for e in d.events %}{% include "schedules/_event.html" %}{% empty %}<p class="muted">{% translate "Keine Starts" %}</p>{% endfor %}</li>{% endfor %}</ol>
-  <ul class="cal-legend"><li>{% icon "flask" %}{% translate "Check-Mode" %}</li><li>{% icon "play" %}{% translate "Apply" %}</li>{% if has_blocked %}<li class="is-blocked">{% icon "lock" %}{% translate "Startet nicht, Apply ist dann gesperrt" %}</li>{% endif %}{% if has_together %}<li>{% icon "alert" "cal-warn" %}{% translate "Gleichzeitig mit einem anderen Job auf demselben Inventory" %}</li>{% endif %}{% if has_block %}<li class="cal-zone"><i class="is-block"></i>{% translate "Sperrzeit" %}</li>{% endif %}{% if has_maintenance %}<li class="cal-zone"><i class="is-maintenance"></i>{% translate "Wartungsfenster" %}</li>{% endif %}</ul>
+  {% include "schedules/_legend.html" %}
   {% endif %}
 </section>
 {% endblock %}

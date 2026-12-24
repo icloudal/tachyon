@@ -6,6 +6,6 @@
 {% else %}
   {% if field.label %}<div class="label-row">{{ field.label_tag }}{% if field.help_text %}{% info field.help_text|striptags %}{% endif %}</div>{% endif %}
 {% endif %}
-{% if field.help_text %}<div class="helptext{% if field.widget_type != "checkbox" and field.label %} sr-only{% endif %}"{% if field.auto_id %} id="{{ field.auto_id }}_helptext"{% endif %}>{{ field.help_text|safe }}</div>{% endif %}
+{% if field.help_text %}<div class="helptext{% if field.widget_type != "checkbox" and field.label %} sr-only{% endif %}"{% if field.auto_id %} id="{{ field.auto_id }}_helptext"{% endif %}>{{ field.help_text }}</div>{% endif %}
 {{ field.errors }}
 {{ field }}{% if field.use_fieldset %}</fieldset>{% endif %}

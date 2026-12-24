@@ -203,3 +203,47 @@ def test_edit_and_drag_steps(client, env):
     login(client, "op")
     assert client.get(url("step_edit", wf.pk, b.pk)).status_code == 403
     assert client.post(url("step_move", wf.pk, a.pk), {"to": 2}).status_code == 403
+
+
+@pytest.mark.parametrize(
+    "plan,modes", [("approve", ["check", "approval", "run"]), ("check", ["check", "run"]), ("own", [])]
+)
+def test_new_workflow_brings_its_steps(client, env, plan, modes):
+    _, t = env
+    login(client, "mgr")
+    client.post(url("create"), {"name": "Patchday", "plan": plan, "template": t.pk})
+    wf = Workflow.objects.get()
+    assert [s.kind if s.kind == "approval" else s.mode for s in wf.steps.all()] == modes
+    assert [s.position for s in wf.steps.all()] == list(range(1, len(modes) + 1))
+    page = client.get(url("edit", wf.pk)).content.decode()
+    assert "wf-guide" in page and (url("start", wf.pk) in page) == bool(modes)
+    if modes:
+        client.post(url("start", wf.pk))
+        assert "wf-guide" not in client.get(url("edit", wf.pk)).content.decode()
+
+
+def test_new_workflow_needs_a_template_for_a_ready_made_flow(client, env):
+    login(client, "mgr")
+    r = client.post(url("create"), {"name": "Patchday", "plan": "approve"})
+    assert "Bitte ein Job-Template wählen" in r.content.decode() and not Workflow.objects.exists()
+
+
+def test_guide_starts_with_the_job_template(client, env):
+    _, t = env
+    t.delete()
+    login(client, "mgr")
+    page = client.get(url("create")).content.decode()
+    assert reverse("playbooks:create", args=["web"]) in page and 'name="description"' not in page
+
+
+def test_steps_show_their_settings(client, env):
+    _, t = env
+    wf = Workflow.objects.create(project=t.project, name="W")
+    Step.objects.create(workflow=wf, position=1, kind="template", template=t, mode="check")
+    Step.objects.create(workflow=wf, position=2, kind="approval", prompt="Weiter?", timeout_hours=1)
+    Step.objects.create(workflow=wf, position=3, kind="template", template=t, on_failure="continue", run_when="failure")
+    login(client, "mgr")
+    page = client.get(url("edit", wf.pk)).content.decode()
+    for text in ("Bei Fehler: stoppen", "Zweite Person · Frist 1 Stunde<", "Bei Fehler: weiter", "Nur nach Fehler"):
+        assert text in page
+    assert page.count('class="wf-no"') == 3 and page.count(" disabled") == 2
