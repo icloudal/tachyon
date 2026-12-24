@@ -1,8 +1,8 @@
-"""Aktuell gültige Einstellungen: Umgebungsvariable vor Wert aus der Oberfläche vor Standard.
+"""Currently valid settings: environment variable before value from the web interface before default.
 
-Geprüft wird mit denselben Funktionen wie beim Start (tachyon/config.py). Ohne Werte in der Datenbank gelten
-unverändert die Django-Einstellungen. Jeder Prozess merkt sich das Ergebnis und prüft höchstens alle paar
-Sekunden, ob sich in der Datenbank etwas geändert hat; Änderungen gelten also nach wenigen Sekunden überall."""
+Checked with the same functions as at startup (tachyon/config.py). Without values in the database the Django
+settings apply unchanged. Every process remembers the result and checks at most every few seconds whether something
+changed in the database; so changes apply everywhere after a few seconds."""
 
 import hashlib
 import os
@@ -41,7 +41,7 @@ class Runtime:
 
 
 def server_values() -> dict:
-    """Auf dem Server gesetzte Variablen (nicht leer): in der Oberfläche gesperrt"""
+    """Variables set on the server (not empty): locked in the web interface"""
     return {k: os.environ[k] for k in ITEMS if os.environ.get(k, "").strip()}
 
 
@@ -81,7 +81,7 @@ def _from_settings() -> Runtime:
 
 
 def _ca_file(pem: str) -> str:
-    """CA aus der Oberfläche als Datei für OpenLDAP; Name nach Inhalt, nur für diesen Benutzer lesbar"""
+    """CA from the web interface as a file for OpenLDAP; named by content, readable only for this user"""
     digest = hashlib.sha256(pem.encode()).hexdigest()[:16]
     folder = Path(tempfile.gettempdir()) / "tachyon-ca"
     folder.mkdir(mode=0o700, exist_ok=True)
@@ -95,7 +95,7 @@ def _ca_file(pem: str) -> str:
 
 
 def compute(values: dict, mode: str) -> Runtime:
-    """Wirft ImproperlyConfigured mit verständlicher Meldung, wenn die Kombination nicht gültig ist"""
+    """Raises ImproperlyConfigured with an understandable message if the combination is not valid"""
     from tachyon import config as c
 
     env = {**values, **server_values()}
@@ -137,7 +137,7 @@ def _stamp():
 
     try:
         agg = ConfigValue.objects.aggregate(n=Count("key"), t=Max("updated_at"))
-    except Exception:  # noqa: BLE001  Tabelle noch nicht da (vor migrate) oder keine Datenbank: Startwerte
+    except Exception:  # noqa: BLE001  table not there yet (before migrate) or no database: startup values
         return 0, None
     return agg["n"], agg["t"]
 
@@ -154,11 +154,11 @@ def get() -> Runtime:
             _cache["checked"] = now
             return _cache["value"]
     if stamp[0] == 0:
-        return _from_settings()  # ohne Werte in der Datenbank: immer die aktuellen Django-Einstellungen
+        return _from_settings()  # without values in the database: always the current Django settings
     else:
         try:
             value = compute(db_values(), settings.TACHYON_ENV)
-        except Exception:  # noqa: BLE001  ungültig gespeichert (sollte die Oberfläche verhindern): Startwerte
+        except Exception:  # noqa: BLE001  stored invalid (the web interface should prevent that): startup values
             value = _from_settings()
     with _lock:
         _cache.update(stamp=stamp, value=value, checked=now)

@@ -1,22 +1,22 @@
 {% extends "base.html" %}{% load ui i18n %}
-{% block title %}{% translate "Zeitpläne" %}{% endblock %}
+{% block title %}{% translate "Schedules" %}{% endblock %}
 {% block content %}
 {% include "schedules/_head.html" %}
 <section class="card cal-card">
   <div class="card-head cal-head"><h2>{{ start|date:"j. F" }} – {{ end|date:"j. F Y" }}</h2>
-    <div class="cal-nav">{% if not is_current %}<a class="btn btn-small" href="{% url 'schedules:week' project.slug %}">{% translate "Diese Woche" %}</a>{% endif %}
-    {% if previous %}<a class="btn btn-small btn-icon" href="{% url 'schedules:week' project.slug %}?ab={{ previous|date:"Y-m-d" }}" aria-label="{% translate "Vorige Woche" %}" data-tip="{% translate "Vorige Woche" %}">{% icon "arrow-left" %}</a>{% endif %}
-    {% if next %}<a class="btn btn-small btn-icon" href="{% url 'schedules:week' project.slug %}?ab={{ next|date:"Y-m-d" }}" aria-label="{% translate "Nächste Woche" %}" data-tip="{% translate "Nächste Woche" %}">{% icon "arrow-right" %}</a>{% endif %}</div></div>
-  {% if not count %}<p class="empty">{% translate "In dieser Woche startet kein Zeitplan" %}</p>{% else %}
+    <div class="cal-nav">{% if not is_current %}<a class="btn btn-small" href="{% url 'schedules:week' project.slug %}">{% translate "This week" %}</a>{% endif %}
+    {% if previous %}<a class="btn btn-small btn-icon" href="{% url 'schedules:week' project.slug %}?start={{ previous|date:"Y-m-d" }}" aria-label="{% translate "Previous week" %}" data-tip="{% translate "Previous week" %}">{% icon "arrow-left" %}</a>{% endif %}
+    {% if next %}<a class="btn btn-small btn-icon" href="{% url 'schedules:week' project.slug %}?start={{ next|date:"Y-m-d" }}" aria-label="{% translate "Next week" %}" data-tip="{% translate "Next week" %}">{% icon "arrow-right" %}</a>{% endif %}</div></div>
+  {% if not count %}<p class="empty">{% translate "No schedule starts this week" %}</p>{% else %}
   <table class="cal" data-nosort>
     <thead><tr><td></td>{% for d in days %}<th scope="col" class="{% if d.today %}is-today{% elif d.past %}is-past{% endif %}">{{ d.date|date:"D" }} <b>{{ d.date|date:"j." }}</b></th>{% endfor %}</tr></thead>
     <tbody>
-    {% if always %}<tr class="cal-always"><th scope="row">{% translate "Mehrmals" %}</th>{% for list in always %}<td>{% for e in list %}{% include "schedules/_event.html" %}{% endfor %}</td>{% endfor %}</tr>{% endif %}
+    {% if always %}<tr class="cal-always"><th scope="row">{% translate "Repeated" %}</th>{% for list in always %}<td>{% for e in list %}{% include "schedules/_event.html" %}{% endfor %}</td>{% endfor %}</tr>{% endif %}
     {% for r in rows %}{% if r.gap %}<tr class="cal-gap"><th scope="row">{{ r.gap.0|stringformat:"02d" }}–{{ r.gap.1|stringformat:"02d" }}</th><td colspan="7"></td></tr>
-    {% else %}<tr><th scope="row">{{ r.hour|stringformat:"02d" }}:00</th>{% for c in r.cells %}<td class="{% if c.today %}is-today{% endif %}{% if c.block %} is-block{% elif c.maintenance %} is-maintenance{% endif %}"{% if c.block %} data-tip="{% translate "Sperrzeit" %}: {{ c.block }}"{% elif c.maintenance %} data-tip="{% translate "Wartungsfenster" %}: {{ c.maintenance }}"{% endif %}>{% for e in c.events %}{% include "schedules/_event.html" %}{% endfor %}</td>{% endfor %}</tr>{% endif %}{% endfor %}
+    {% else %}<tr><th scope="row">{{ r.hour|stringformat:"02d" }}:00</th>{% for c in r.cells %}<td class="{% if c.today %}is-today{% endif %}{% if c.block %} is-block{% elif c.maintenance %} is-maintenance{% endif %}"{% if c.block %} data-tip="{% translate "Blocked period" %}: {{ c.block }}"{% elif c.maintenance %} data-tip="{% translate "Maintenance window" %}: {{ c.maintenance }}"{% endif %}>{% for e in c.events %}{% include "schedules/_event.html" %}{% endfor %}</td>{% endfor %}</tr>{% endif %}{% endfor %}
     </tbody>
   </table>
-  <ol class="cal-agenda">{% for d in agenda %}<li class="{% if d.today %}is-today{% elif d.past %}is-past{% endif %}"><h3>{{ d.date|date:"l, j. F" }}</h3>{% for e in d.events %}{% include "schedules/_event.html" %}{% empty %}<p class="muted">{% translate "Keine Starts" %}</p>{% endfor %}</li>{% endfor %}</ol>
+  <ol class="cal-agenda">{% for d in agenda %}<li class="{% if d.today %}is-today{% elif d.past %}is-past{% endif %}"><h3>{{ d.date|date:"l, j. F" }}</h3>{% for e in d.events %}{% include "schedules/_event.html" %}{% empty %}<p class="muted">{% translate "No starts" %}</p>{% endfor %}</li>{% endfor %}</ol>
   {% include "schedules/_legend.html" %}
   {% endif %}
 </section>

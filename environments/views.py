@@ -42,7 +42,7 @@ def environment_edit(request, slug, pk=None):
             actor=request.user,
             project=project,
             target=obj.name,
-            # Nur die Namen, nicht die Werte: das Prüfprotokoll ist unveränderlich
+            # Only the names, not the values: the audit log cannot be changed
             data={"variables": sorted(obj.variables_dict()), "env_vars": sorted(obj.env_vars_dict())},
             request=request,
         )
@@ -59,7 +59,7 @@ def environment_delete(request, slug, pk):
     if used_by:
         messages.error(
             request,
-            _("Environment «%(name)s» wird noch von Job-Templates verwendet: %(used)s")
+            _("Environment “%(name)s” is still used by job templates: %(used)s")
             % {"name": obj.name, "used": ", ".join(used_by)},
         )
         return redirect("environments:list", slug=slug)

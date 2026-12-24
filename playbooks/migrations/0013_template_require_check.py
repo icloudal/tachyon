@@ -16,9 +16,10 @@ class Migration(migrations.Migration):
             name="require_check_hours",
             field=models.PositiveIntegerField(
                 default=0,
-                help_text="Apply nur, wenn ein Check-Mode-Lauf seit der letzten Änderung am Template und innerhalb dieser Zeit ohne Fehler durchlief. 0: aus",
+                help_text=("Apply only if a check mode run finished without failures after the last change to the "
+"template and within this time. 0: off"),
                 validators=[django.core.validators.MaxValueValidator(720)],
-                verbose_name="Apply erst nach Check-Mode (Stunden)",
+                verbose_name="Apply only after check mode (hours)",
             ),
         ),
     ]

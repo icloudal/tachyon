@@ -1,7 +1,7 @@
-"""Welche Hosts stehen in den Inventories? Namen werden gespeichert, damit Zähler ohne Git auskommen
+"""Which hosts are in the inventories? Names are stored, so that counters work without Git
 
-Statische Inventories sind beim Speichern bekannt, Dateien aus einem Repository liest ein Task alle 30 Minuten.
-Dynamische und kombinierte kennt erst der Job: dort zählen die Hosts, auf denen in den letzten 30 Tagen ein Job lief."""
+Static inventories are known when saved, files from a repository are read by a task every 30 minutes. Dynamic and
+combined ones are only known by the job: there the hosts count on which a job ran in the last 30 days."""
 
 import logging
 from datetime import timedelta
@@ -20,7 +20,7 @@ DAYS = 30
 
 
 def read(inv, snapshot) -> list[str] | None:
-    """Hostnamen einer Datei, None wenn sie sich nicht lesen lässt"""
+    """Host names of a file, None if it cannot be read"""
     content, fmt = inv.content, inv.fmt
     try:
         if inv.kind == Inventory.Kind.REPO:
@@ -28,19 +28,19 @@ def read(inv, snapshot) -> list[str] | None:
             fmt = "yaml" if inv.path.endswith((".yml", ".yaml")) else "ini"
         return sorted(parse_static(content, fmt).hosts)
     except (InventoryError, GitError) as exc:
-        log.info("Inventory %s nicht gelesen: %s", inv.pk, exc)
+        log.info("Inventory %s not read: %s", inv.pk, exc)
         return None
 
 
 def refresh() -> int:
-    """Alle Inventories nachführen, die sich ohne Job lesen lassen. Nicht erreichbar: der letzte Stand bleibt"""
+    """Update all inventories that can be read without a job. Unreachable: the last state stays"""
     from repos.views import _snapshot
 
     snaps, failed, n = {}, set(), 0
 
     def snapshot(repo):
         if repo.pk in failed:
-            raise GitError("nicht erreichbar")
+            raise GitError("unreachable")
         if repo.pk not in snaps:
             try:
                 snaps[repo.pk] = _snapshot(repo, refresh=True)
@@ -59,7 +59,7 @@ def refresh() -> int:
 
 
 def hosts(projects) -> dict[int, set[str]]:
-    """Pro Projekt die Hosts, die heute in seinen Inventories stehen"""
+    """Per project the hosts that are in its inventories today"""
     from hosts.models import HostResult
 
     found: dict[int, set[str]] = {}

@@ -1,16 +1,16 @@
 {% extends "base.html" %}{% load ui i18n %}
-{% block title %}{% translate "Provisioning-Callback" %}{% endblock %}
+{% block title %}{% translate "Provisioning callback" %}{% endblock %}
 {% block content %}
-<div class="page-title"><a class="crumb" href="{% url 'playbooks:edit' project.slug t.pk %}">{{ t.name }}</a><span class="sep">›</span><h1>{% translate "Provisioning-Callback" %}</h1></div>
-<p class="lead">{% translate "Der Schlüssel wird nur jetzt angezeigt. Tachyon speichert nur einen Hash davon" %}</p>
+<div class="page-title"><a class="crumb" href="{% url 'playbooks:edit' project.slug t.pk %}">{{ t.name }}</a><span class="sep">›</span><h1>{% translate "Provisioning callback" %}</h1></div>
+<p class="lead">{% translate "The key is shown only now. Tachyon stores only a hash of it" %}</p>
 <section class="card form-card">
   <dl class="kv callback-kv">
     <dt>{% translate "URL" %}</dt><dd class="mono">{{ callback_url }}</dd>
-    <dt>{% translate "Schlüssel" %}</dt><dd class="mono" data-callback-key="{{ key }}">{{ key }} <button type="button" class="btn btn-small btn-icon" data-copy="{{ key }}" aria-label="{% translate "Kopieren" %}" data-tip="{% translate "Kopieren" %}">{% icon "copy" %}</button></dd>
+    <dt>{% translate "Key" %}</dt><dd class="mono" data-callback-key="{{ key }}">{{ key }} <button type="button" class="btn btn-small btn-icon" data-copy="{{ key }}" aria-label="{% translate "Copy" %}" data-tip="{% translate "Copy" %}">{% icon "copy" %}</button></dd>
   </dl>
-  <p class="muted">{% translate "Auf dem neuen Host, z. B. am Ende von cloud-init:" %}</p>
+  <p class="muted">{% translate "On the new host, e.g. at the end of cloud-init:" %}</p>
   <pre class="code-sample">curl -fsS -X POST -H "X-Tachyon-Key: {{ key }}" {{ callback_url }}</pre>
-  <p class="muted">{% blocktranslate with inv=t.inventory.name %}Tachyon sucht die IP-Adresse des Aufrufers im Inventory «{{ inv }}» (Hostname oder ansible_host) und startet das Template mit Apply nur für diesen Host. Funktioniert mit statischen Inventories{% endblocktranslate %}</p>
-  <div class="actions"><a class="btn btn-primary" href="{% url 'playbooks:edit' project.slug t.pk %}">{% translate "Fertig" %}</a></div>
+  <p class="muted">{% blocktranslate with inv=t.inventory.name %}Tachyon looks up the caller's IP address in the inventory “{{ inv }}” (host name or ansible_host) and starts the template with apply for that host only. Works with static inventories{% endblocktranslate %}</p>
+  <div class="actions"><a class="btn btn-primary" href="{% url 'playbooks:edit' project.slug t.pk %}">{% translate "Done" %}</a></div>
 </section>
 {% endblock %}

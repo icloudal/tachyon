@@ -1,46 +1,46 @@
 {% extends "base.html" %}{% load ui i18n %}
-{% block title %}{% translate "Alle Jobs" %}{% endblock %}
+{% block title %}{% translate "All jobs" %}{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><div class="page-title">{% if chips or start %}<a class="crumb" href="{% url 'home' %}">{% translate "Dashboards" %}</a><span class="sep">›</span>{% endif %}<h1>{% translate "Alle Jobs" %}</h1></div>
+  <div><div class="page-title">{% if chips or start %}<a class="crumb" href="{% url 'home' %}">{% translate "Dashboards" %}</a><span class="sep">›</span>{% endif %}<h1>{% translate "All jobs" %}</h1></div>
   {% if start and end %}<p class="lead">{{ start|date:"d.m.Y H:i" }} – {{ end|date:"d.m.Y H:i" }}</p>{% endif %}</div>
   <a class="btn btn-md" href="?{{ csv_query }}">{% icon "download" %}CSV</a>
 </div>
 <div class="card toolbar job-filter">
   <span class="lbl">{% translate "Status" %}</span>
   <nav class="seg" aria-label="{% translate "Status" %}">{% for key, label, q in statuses %}<a href="?{{ q }}"{% if stand == key %} class="on" aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}</nav>
-  <span class="lbl">{% translate "Zeitraum" %}</span>
-  <nav class="seg" aria-label="{% translate "Zeitraum" %}">{% for key, label, q in periods %}<a href="?{{ q }}"{% if period == key %} class="on" aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}</nav>
-  <details class="job-search"{% if searching %} open{% endif %}><summary class="btn btn-md">{% icon "search" %}{% translate "Suchen" %}</summary></details>
+  <span class="lbl">{% translate "Period" %}</span>
+  <nav class="seg" aria-label="{% translate "Period" %}">{% for key, label, q in periods %}<a href="?{{ q }}"{% if period == key %} class="on" aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+  <details class="job-search"{% if searching %} open{% endif %}><summary class="btn btn-md">{% icon "search" %}{% translate "Search" %}</summary></details>
   <form method="get" class="job-search-form">{% for k, v in hidden %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
-    <select name="project" aria-label="{% translate "Projekt" %}"><option value="">{% translate "Alle Projekte" %}</option>{% for p in projects %}<option value="{{ p.pk }}"{% if f.project == p.pk %} selected{% endif %}>{{ p.name }}</option>{% endfor %}</select>
-    <input type="search" name="tq" value="{{ f.tq }}" maxlength="100" placeholder="{% translate "Job-Template" %}" aria-label="{% translate "Job-Template enthält" %}">
-    <input type="search" name="iq" value="{{ f.iq }}" maxlength="100" placeholder="{% translate "Inventory" %}" aria-label="{% translate "Inventory enthält" %}">
-    <input type="search" name="hq" value="{{ f.hq }}" maxlength="100" placeholder="{% translate "Host" %}" aria-label="{% translate "Host enthält" %}">
-    <input type="search" name="uq" value="{{ f.uq }}" maxlength="100" placeholder="{% translate "Gestartet von" %}" aria-label="{% translate "Gestartet von" %}">
-    <select name="mode" aria-label="{% translate "Modus" %}"><option value="">{% translate "Alle Modi" %}</option>{% for k, l in modes %}<option value="{{ k }}"{% if f.mode == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
-    <button type="submit" class="btn btn-act btn-primary" aria-label="{% translate "Suchen" %}" data-tip="{% translate "Suchen" %}">{% icon "search" %}</button>
-    {% if searching %}<a class="btn btn-act" href="{% url 'dashboards:jobs' %}" aria-label="{% translate "Suche zurücksetzen" %}" data-tip="{% translate "Suche zurücksetzen" %}">{% icon "x" %}</a>{% endif %}
+    <select name="project" aria-label="{% translate "Project" %}"><option value="">{% translate "All projects" %}</option>{% for p in projects %}<option value="{{ p.pk }}"{% if f.project == p.pk %} selected{% endif %}>{{ p.name }}</option>{% endfor %}</select>
+    <input type="search" name="tq" value="{{ f.tq }}" maxlength="100" placeholder="{% translate "Job template" %}" aria-label="{% translate "Job template contains" %}">
+    <input type="search" name="iq" value="{{ f.iq }}" maxlength="100" placeholder="{% translate "Inventory" %}" aria-label="{% translate "Inventory contains" %}">
+    <input type="search" name="hq" value="{{ f.hq }}" maxlength="100" placeholder="{% translate "Host" %}" aria-label="{% translate "Host contains" %}">
+    <input type="search" name="uq" value="{{ f.uq }}" maxlength="100" placeholder="{% translate "Started by" %}" aria-label="{% translate "Started by" %}">
+    <select name="mode" aria-label="{% translate "Mode" %}"><option value="">{% translate "All modes" %}</option>{% for k, l in modes %}<option value="{{ k }}"{% if f.mode == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    <button type="submit" class="btn btn-act btn-primary" aria-label="{% translate "Search" %}" data-tip="{% translate "Search" %}">{% icon "search" %}</button>
+    {% if searching %}<a class="btn btn-act" href="{% url 'dashboards:jobs' %}" aria-label="{% translate "Reset search" %}" data-tip="{% translate "Reset search" %}">{% icon "x" %}</a>{% endif %}
   </form>
 </div>
-{% if chips %}<p class="filter-chips">{% for c in chips %}<a class="chip" href="?{{ c.without }}" aria-label="{% translate "Filter entfernen" %}: {{ c.name }} {{ c.value }}" data-tip="{% translate "Filter entfernen" %}">{% if c.name %}{{ c.name }}: {% endif %}<b>{{ c.value }}</b>{% icon "x" %}</a>{% endfor %}</p>{% endif %}
+{% if chips %}<p class="filter-chips">{% for c in chips %}<a class="chip" href="?{{ c.without }}" aria-label="{% translate "Remove filter" %}: {{ c.name }} {{ c.value }}" data-tip="{% translate "Remove filter" %}">{% if c.name %}{{ c.name }}: {% endif %}<b>{{ c.value }}</b>{% icon "x" %}</a>{% endfor %}</p>{% endif %}
 <section class="card">
   {% if runs %}
   <table class="table jobs-table">
-    <thead><tr>{% sort_th sorting "job" _("Job") %}{% sort_th sorting "gestartet" _("Gestartet") %}{% sort_th sorting "template" _("Job-Template") %}{% sort_th sorting "projekt" _("Projekt") %}{% sort_th sorting "von" _("Von") %}{% sort_th sorting "modus" _("Modus") "c" %}{% sort_th sorting "dauer" _("Dauer") "c" %}{% sort_th sorting "hosts" _("Hosts") "c" %}{% sort_th sorting "status" _("Status") "c" %}</tr></thead>
+    <thead><tr>{% sort_th sorting "job" _("Job") %}{% sort_th sorting "started" _("Started") %}{% sort_th sorting "template" _("Job template") %}{% sort_th sorting "project" _("Project") %}{% sort_th sorting "from" _("From") %}{% sort_th sorting "mode" _("Mode") "c" %}{% sort_th sorting "duration" _("Duration") "c" %}{% sort_th sorting "hosts" _("Hosts") "c" %}{% sort_th sorting "status" _("Status") "c" %}</tr></thead>
     <tbody>{% for r in runs %}<tr class="{% if r.status == 'failed' or r.status == 'error' %}row-fail{% endif %}">
       <td class="muted nowrap">{% if r.project_id in may_run %}{% include "runs/_pick.html" %}{% endif %}<a href="{% url 'runs:detail' r.project.slug r.pk %}">{{ r.pk }}</a></td>
       <td>{{ r.created_at|date:"d.m.Y H:i" }}</td>
       <td><a href="{% url 'runs:detail' r.project.slug r.pk %}">{{ r.template_name }}</a></td>
       <td>{{ r.project.name }}</td>
-      <td>{% if r.created_by %}{{ r.created_by.get_username }}{% elif r.schedule_id %}{% translate "Zeitplan" %}{% else %}–{% endif %}</td>
+      <td>{% if r.created_by %}{{ r.created_by.get_username }}{% elif r.schedule_id %}{% translate "Schedule" %}{% else %}–{% endif %}</td>
       <td class="c">{% mode_icon r.mode r.get_mode_display %}</td>
       <td class="c num">{{ r.duration|duration }}</td>
       <td class="c">{% host_bar r %}</td>
       <td class="c">{% status_icon r.status r.get_status_display %}</td>
     </tr>{% endfor %}</tbody>
   </table>
-  {% if more %}<p class="muted table-note">{% if sorting.value %}{% blocktranslate with n=page_size %}Gezeigt werden die ersten {{ n }} Jobs in dieser Sortierung. Mehr stehen in der CSV-Datei (höchstens 50’000){% endblocktranslate %}{% else %}{% blocktranslate with n=page_size %}Gezeigt werden die neuesten {{ n }} Jobs. Mehr stehen in der CSV-Datei (höchstens 50’000){% endblocktranslate %}{% endif %}</p>{% endif %}
-  {% else %}<p class="empty">{% translate "Keine Jobs für diesen Filter" %}</p>{% endif %}
+  {% if more %}<p class="muted table-note">{% if sorting.value %}{% blocktranslate with n=page_size %}Showing the first {{ n }} jobs in this order. The CSV file has more (up to 50,000){% endblocktranslate %}{% else %}{% blocktranslate with n=page_size %}Showing the newest {{ n }} jobs. The CSV file has more (at most 50,000){% endblocktranslate %}{% endif %}</p>{% endif %}
+  {% else %}<p class="empty">{% translate "No jobs for this filter" %}</p>{% endif %}
 {% if may_run %}{% include "runs/_bulk.html" %}{% endif %}</section>
 {% endblock %}

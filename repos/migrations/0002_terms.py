@@ -7,7 +7,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("credentials", "0002_begriffe"),
+        ("credentials", "0002_terms"),
         ("repos", "0001_initial"),
     ]
 
@@ -28,7 +28,7 @@ class Migration(migrations.Migration):
             model_name="repository",
             name="ssh_known_hosts",
             field=models.TextField(
-                blank=True, verbose_name="SSH-Host-Key (known_hosts)"
+                blank=True, verbose_name="SSH host key (known_hosts)"
             ),
         ),
     ]

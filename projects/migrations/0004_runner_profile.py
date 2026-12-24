@@ -7,7 +7,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("projects", "0003_begriffe"),
+        ("projects", "0003_terms"),
     ]
 
     operations = [
@@ -30,16 +30,16 @@ class Migration(migrations.Migration):
                 (
                     "slug",
                     models.SlugField(
-                        help_text="Wird als Pod-Label gesetzt",
+                        help_text="Set as a pod label",
                         max_length=40,
                         unique=True,
-                        verbose_name="Kurzname",
+                        verbose_name="Short name",
                     ),
                 ),
                 (
                     "description",
                     models.TextField(
-                        blank=True, max_length=500, verbose_name="Beschreibung"
+                        blank=True, max_length=500, verbose_name="Description"
                     ),
                 ),
                 (
@@ -53,7 +53,7 @@ class Migration(migrations.Migration):
                 (
                     "cpu_limit",
                     models.CharField(
-                        blank=True, max_length=10, verbose_name="CPU pro Job-Pod"
+                        blank=True, max_length=10, verbose_name="CPU per job pod"
                     ),
                 ),
                 (
@@ -61,7 +61,7 @@ class Migration(migrations.Migration):
                     models.CharField(
                         blank=True,
                         max_length=10,
-                        verbose_name="Arbeitsspeicher pro Job-Pod",
+                        verbose_name="Memory per job pod",
                     ),
                 ),
                 ("node_selector", models.JSONField(default=dict, editable=False)),

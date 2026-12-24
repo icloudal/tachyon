@@ -26,7 +26,7 @@ class TachyonLoginView(LoginView):
 
         user = form.get_user()
         if service.has_factor(user):
-            # Passwort stimmt, angemeldet wird erst nach dem zweiten Faktor
+            # The password is right, but the sign-in only happens after the second factor
             views.start_pending(self.request, user, self.get_redirect_url())
             return redirect("mfa:verify")
         return super().form_valid(form)

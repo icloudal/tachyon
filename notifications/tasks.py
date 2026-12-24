@@ -11,13 +11,13 @@ def run_finished(run_id: int) -> int:
 
 
 def queue_run_finished(run: Run) -> None:
-    """Versand im Hintergrund, Fehler beim Einreihen dürfen den Job nicht beeinflussen"""
+    """Sent in the background, errors when queuing must not affect the job"""
     try:
         run_finished.delay(run.pk)
     except Exception:  # noqa: BLE001, S110
         import logging
 
-        logging.getLogger(__name__).warning("Benachrichtigung für Job %s nicht eingereiht", run.pk, exc_info=True)
+        logging.getLogger(__name__).warning("Notification for job %s not queued", run.pk, exc_info=True)
 
 
 @shared_task(name="notifications.run_started", ignore_result=True)
@@ -43,11 +43,11 @@ def _queue(task, pk: int, what: str) -> None:
     except Exception:  # noqa: BLE001
         import logging
 
-        logging.getLogger(__name__).warning("Benachrichtigung (%s %s) nicht eingereiht", what, pk, exc_info=True)
+        logging.getLogger(__name__).warning("Notification (%s %s) not queued", what, pk, exc_info=True)
 
 
 def queue_run_started(run: Run) -> None:
-    """Nur einreihen, wenn ein Kanal das Ereignis will: spart bei vielen Jobs Aufgaben im Broker"""
+    """Queue only if a channel wants the event: saves tasks in the broker when there are many jobs"""
     from notifications.models import Channel
 
     if Channel.objects.filter(project_id=run.project_id, enabled=True, on_start=True).exists():

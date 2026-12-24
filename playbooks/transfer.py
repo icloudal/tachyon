@@ -1,8 +1,7 @@
-"""Job-Templates als JSON-Datei von einem Projekt oder einer Installation in eine andere übertragen
+"""Transfer job templates as a JSON file from one project or installation to another
 
-Die Datei enthält nie Geheimnisse. Repository, Inventory, Environment und Credentials stehen mit ihrem Namen darin und
-werden im Zielprojekt nach diesem Namen gesucht. Beim Laden gilt dieselbe Prüfung wie im Formular
-"""
+The file never contains secrets. Repository, inventory, environment and credentials are written with their name and
+looked up by this name in the target project. The same checks apply for loading as in the form"""
 
 import json
 from dataclasses import dataclass, field
@@ -25,7 +24,7 @@ PLAIN = [f for f in FIELDS if f not in ONE and f not in MANY]
 
 
 def _target(project, name: str):
-    """Woraus im Projekt gewählt werden kann"""
+    """What can be chosen in the project"""
     if name in ("repository", "inventory", "environment"):
         return getattr(project, {"repository": "repositories", "inventory": "inventories"}.get(name, "environments"))
     return project.credentials
@@ -51,36 +50,36 @@ def export(project, templates) -> HttpResponse:
 
 @dataclass
 class Item:
-    """Ein Job-Template aus der Datei und was beim Laden damit geschieht"""
+    """A job template from the file and what happens to it when loading"""
 
     index: int
     name: str
     target: str = ""
     exists: bool = False
-    missing: list = field(default_factory=list)  # fehlt hier, wird leer gelassen
-    errors: list = field(default_factory=list)  # so nicht ladbar
+    missing: list = field(default_factory=list)  # missing here, is left empty
+    errors: list = field(default_factory=list)  # cannot be loaded like this
     form: TemplateForm | None = None
 
 
 def parse(text: str) -> list[dict]:
     if len(text.encode()) > MAX_BYTES:
-        raise ValidationError(_("Die Datei ist zu gross (höchstens 1 MB)"))
+        raise ValidationError(_("The file is too large (1 MB at most)"))
     try:
         data = json.loads(text)
     except (ValueError, RecursionError) as exc:
-        raise ValidationError(_("Die Datei ist kein gültiges JSON")) from exc
+        raise ValidationError(_("The file is not valid JSON")) from exc
     rows = data.get("templates") if isinstance(data, dict) and data.get("type") == KIND else None
     if not isinstance(rows, list) or not rows or not all(isinstance(r, dict) for r in rows):
-        raise ValidationError(_("Die Datei enthält keine Job-Templates von Tachyon"))
+        raise ValidationError(_("The file does not contain job templates from Tachyon"))
     if data.get("version") != VERSION:
-        raise ValidationError(_("Die Datei stammt aus einer neueren Version von Tachyon"))
+        raise ValidationError(_("The file comes from a newer version of Tachyon"))
     if len(rows) > MAX_TEMPLATES:
-        raise ValidationError(_("Höchstens %(n)s Job-Templates pro Datei") % {"n": MAX_TEMPLATES})
+        raise ValidationError(_("At most %(n)s job templates per file") % {"n": MAX_TEMPLATES})
     return rows
 
 
 def _post(project, row: dict, missing: list) -> QueryDict:
-    """Die Angaben der Datei so, wie das Formular sie bekäme"""
+    """The details of the file the way the form would get them"""
     post = QueryDict(mutable=True)
     for name in PLAIN:
         model_field = Template._meta.get_field(name)
@@ -110,7 +109,7 @@ def check(project, rows: list[dict]) -> list[Item]:
         found: list = []
         post = _post(project, row, found)
         form = TemplateForm(post, instance=known.get(name), project=project)
-        # Anmeldungen mit Passwort haben im Formular ein eigenes Feld
+        # Sign-ins with a password have their own field in the form
         field = form.fields.get("login_credential")
         logins = {str(pk) for pk in field.queryset.values_list("pk", flat=True)} if field else set()
         extra = post.getlist("extra_credentials")
@@ -119,9 +118,9 @@ def check(project, rows: list[dict]) -> list[Item]:
             post.setlist("extra_credentials", [pk for pk in extra if pk not in logins])
         needed = [text for key, text in found if key in NEEDED]
         item.missing = [text for key, text in found if key not in NEEDED]
-        item.errors = [_("Fehlt in diesem Projekt: %(what)s") % {"what": text} for text in needed]
+        item.errors = [_("Missing in this project: %(what)s") % {"what": text} for text in needed]
         if name in seen:
-            item.errors.append(_("Der Name kommt in der Datei mehrmals vor"))
+            item.errors.append(_("The name occurs more than once in the file"))
         seen.add(name)
         if not item.errors and not form.is_valid():
             for key, messages in form.errors.items():

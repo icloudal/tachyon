@@ -15,8 +15,8 @@ class Migration(migrations.Migration):
             name="allow_concurrent",
             field=models.BooleanField(
                 default=True,
-                help_text="Aus: ein neuer Job wartet, bis der laufende Job dieses Templates fertig ist",
-                verbose_name="Gleichzeitige Jobs erlauben",
+                help_text="Off: a new job waits until the running job of this template has finished",
+                verbose_name="Allow concurrent jobs",
             ),
         ),
     ]

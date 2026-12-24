@@ -15,13 +15,13 @@ class Migration(migrations.Migration):
             name="kind",
             field=models.CharField(
                 choices=[
-                    ("ssh_key", "SSH-Key"),
-                    ("password", "Passwort"),
-                    ("token", "Access-Token"),
-                    ("vault_password", "Vault-Passwort"),
+                    ("ssh_key", "SSH key"),
+                    ("password", "Password"),
+                    ("token", "Access token"),
+                    ("vault_password", "Vault password"),
                 ],
                 max_length=20,
-                verbose_name="Art",
+                verbose_name="Type",
             ),
         ),
     ]

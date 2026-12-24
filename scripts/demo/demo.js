@@ -1,5 +1,5 @@
-/* Live-Demo: gespeicherte Seiten ohne Server. Alles, was etwas ändern würde, zeigt nur einen Hinweis; ein gestarteter Job
-   spielt den Output eines echten, früheren Laufs ab. Geladen vor den Skripten der App (scripts/build_demo.py) */
+/* Live demo: saved pages without a server. Anything that would change data only shows a note; a started job
+   replays the output of a real, earlier run. Loaded before the scripts of the app (scripts/build_demo.py) */
 (function () {
   "use strict";
   var OFF = "#demo", ROOT = document.currentScript.getAttribute("data-root"), RUNS = JSON.parse(document.currentScript.getAttribute("data-runs") || "{}");
@@ -17,11 +17,11 @@
   window.alert = function () { say(); };
 
   function sent(form) {
-    var run = RUNS[form.getAttribute("data-demo-run")];
+    var run = RUNS[form.getAttribute("data-demo-run") || form.getAttribute("action")];
     if (run) { window.location.href = ROOT + run + "#replay"; return; }
     say(form.method === "get" ? "Live demo: this filter needs the real app" : "");
   }
-  // Zuletzt, damit die Rückfrage «Wirklich ausführen?» der App noch erscheint
+  // Last, so the confirmation dialog of the app still appears
   window.addEventListener("submit", function (e) {
     if (e.defaultPrevented || e.target.method === "dialog") { return; }
     e.preventDefault(); sent(e.target);
@@ -36,7 +36,7 @@
     if (c.verb !== "get" || c.path.indexOf(OFF) >= 0) { e.preventDefault(); say(); }
   });
 
-  // Vorbereitete Widgets: das ähnlichste nehmen und Grösse, Titel und Aussehen anpassen
+  // Prepared widgets: take the most similar one and adjust size, title and appearance
   function widget(body) {
     var want = { type: body.get("type"), w: body.get("w"), h: body.get("h"), title: body.get("title") || "", opts: JSON.parse(body.get("opts") || "{}") };
     library = library || window.__realFetch(ROOT + "demo-widgets.json").then(function (r) { return r.json(); });
@@ -60,13 +60,13 @@
       return String(url).indexOf(OFF) >= 0 ? Promise.resolve(new Response("", { status: 503 })) : window.__realFetch(url, o);
     }
     if (o.body && o.body.get && o.body.get("type") && o.body.get("w")) { return widget(o.body); }
-    // Anheften in der Navigation und Verschieben im Kanban klappen bis zum Neuladen
+    // Pinning in the navigation and moving cards work until the page is reloaded
     if (o.body && o.body.get && (o.body.get("key") || o.body.get("column") || o.body.get("to"))) { return Promise.resolve(new Response(null, { status: 204 })); }
     say();
     return Promise.resolve(new Response("", { status: 503 }));
   };
 
-  // Gestarteter Job: Zeilen nacheinander einblenden, der Status folgt am Schluss
+  // Started job: reveal the lines one by one, the status follows at the end
   function replay() {
     var log = document.getElementById("log"), state = document.getElementById("run-state"), lines = log ? Array.prototype.slice.call(log.querySelectorAll(".ln")) : [];
     if (!lines.length) { return; }

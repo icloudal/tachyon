@@ -27,14 +27,14 @@ def parts(project):
 
 def post(client, user, data):
     assert client.login(username=user.username, password=PW)
-    return client.post(reverse("inventories:create", args=["web"]), {"name": "alle", "kind": "combined", **data})
+    return client.post(reverse("inventories:create", args=["web"]), {"name": "all", "kind": "combined", **data})
 
 
 def test_create_combined(client, project, manager, parts):
     a, b = parts
     r = post(client, manager, {"sources": [a.pk, b.pk], "pattern": "web:db"})
     assert r.status_code == 302
-    inv = Inventory.objects.get(name="alle")
+    inv = Inventory.objects.get(name="all")
     assert inv.kind == "combined" and set(inv.sources.all()) == {a, b} and inv.pattern == "web:db"
     html = client.get(reverse("inventories:detail", args=["web", inv.pk])).content.decode()
     assert ">a</a>" in html and ">b</a>" in html and "web:db" in html
@@ -42,27 +42,27 @@ def test_create_combined(client, project, manager, parts):
 
 def test_combined_needs_source(client, project, manager, parts):
     r = post(client, manager, {"pattern": ""})
-    assert r.status_code == 200 and not Inventory.objects.filter(name="alle").exists()
+    assert r.status_code == 200 and not Inventory.objects.filter(name="all").exists()
 
 
 @pytest.mark.parametrize("pattern", ["web; rm -rf /", "-e x", "a b"])
 def test_combined_pattern_validated(client, project, manager, parts, pattern):
     r = post(client, manager, {"sources": [parts[0].pk], "pattern": pattern})
-    assert r.status_code == 200 and not Inventory.objects.filter(name="alle").exists()
+    assert r.status_code == 200 and not Inventory.objects.filter(name="all").exists()
 
 
 def test_combined_no_nesting_or_foreign_sources(client, project, manager, parts, make_user):
     nested = Inventory.objects.create(project=project, name="n", kind="combined")
-    other = Project.objects.create(name="Andere", slug="andere")
+    other = Project.objects.create(name="Other", slug="other")
     foreign = Inventory.objects.create(project=other, name="f", content="[x]\nx\n")
     for pk in (nested.pk, foreign.pk):
         r = post(client, manager, {"sources": [pk]})
-        assert r.status_code == 200 and not Inventory.objects.filter(name="alle").exists()
+        assert r.status_code == 200 and not Inventory.objects.filter(name="all").exists()
 
 
 def test_spec_and_known_hosts(project, parts):
     a, b = parts
-    inv = Inventory.objects.create(project=project, name="alle", kind="combined", pattern="web", ssh_known_hosts="x k")
+    inv = Inventory.objects.create(project=project, name="all", kind="combined", pattern="web", ssh_known_hosts="x k")
     inv.sources.set([b, a])
     spec = _inventory_spec(inv)
     assert spec["kind"] == "combined" and spec["pattern"] == "web"
@@ -71,7 +71,7 @@ def test_spec_and_known_hosts(project, parts):
 
 
 def test_keyscan_refused_for_combined(client, project, manager):
-    inv = Inventory.objects.create(project=project, name="alle", kind="combined")
+    inv = Inventory.objects.create(project=project, name="all", kind="combined")
     assert client.login(username=manager.username, password=PW)
     r = client.post(reverse("inventories:keyscan", args=["web", inv.pk]))
     assert r.status_code == 302 and inv.ssh_known_hosts == ""

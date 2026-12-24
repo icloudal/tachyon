@@ -1,4 +1,5 @@
-"""REST-API v1: JSON, nur mit Bearer-Token (keine Sitzung, deshalb ohne CSRF), gleiche Rechte wie in der Oberfläche"""
+"""REST API v1: JSON, bearer token only (no session, therefore without CSRF), same permissions as in the web
+interface"""
 
 from functools import wraps
 
@@ -36,14 +37,14 @@ def api(methods=("GET",), write=False):
         @wraps(view)
         def wrapper(request, *args, **kwargs):
             if request.method not in methods:
-                return _error(405, _("Methode nicht erlaubt"), Allow=", ".join(methods))
+                return _error(405, _("Method not allowed"), Allow=", ".join(methods))
             header = request.headers.get("Authorization", "")
             raw = header[7:].strip() if header.startswith("Bearer ") else ""
             token = ApiToken.authenticate(raw)
             if token is None:
-                return _error(401, _("Token fehlt oder ist ungültig"), **{"WWW-Authenticate": "Bearer"})
+                return _error(401, _("Token missing or invalid"), **{"WWW-Authenticate": "Bearer"})
             if write and token.read_only:
-                return _error(403, _("Dieses Token darf nur lesen"))
+                return _error(403, _("This token is read-only"))
             request.user = token.user
             request.api_token = token
             now = timezone.now()
@@ -52,9 +53,9 @@ def api(methods=("GET",), write=False):
             try:
                 return view(request, *args, **kwargs)
             except Http404:
-                return _error(404, _("Nicht gefunden"))
+                return _error(404, _("Not found"))
             except PermissionDenied:
-                return _error(403, _("Keine Berechtigung"))
+                return _error(403, _("Permission denied"))
 
         return wrapper
 
@@ -139,10 +140,10 @@ def start(request, slug, pk):
     try:
         body = json_body(request)
     except (ValueError, UnicodeDecodeError):
-        return _error(400, _("Body muss JSON sein"))
+        return _error(400, _("Body must be JSON"))
     mode = body.get("mode") if isinstance(body, dict) else None
     if mode not in Run.Mode.values:
-        return _error(400, _("mode muss «check» oder «run» sein"))
+        return _error(400, _("mode must be “check” or “run”"))
     keys = ("limit", "tags", "skip_tags", "inventory", "vars", "extra_vars", "options", "environment")
     answers = {k: body[k] for k in keys if k in body}
     try:
@@ -167,12 +168,12 @@ def runs(request, slug):
     status = request.GET.get("status")
     if status:
         if status not in STATUS_FILTER:
-            return _error(400, _("Unbekannter Status"))
+            return _error(400, _("Unknown status"))
         qs = qs.filter(status=status)
     template = request.GET.get("template")
     if template:
         if not template.isdigit():
-            return _error(400, _("template muss eine Zahl sein"))
+            return _error(400, _("template must be a number"))
         qs = qs.filter(template_id=int(template))
     return JsonResponse({"runs": [_run_json(request, r) for r in qs[:MAX_RUNS]]})
 
@@ -241,7 +242,7 @@ def hosts(request, slug):
     project = get_project_or_404(request.user, slug, "view")
     state = request.GET.get("state", "")
     if state and state not in HOST_STATES:
-        return _error(400, _("Unbekannter Zustand"))
+        return _error(400, _("Unknown state"))
     rows = latest_per_host(project, state, request.GET.get("q", "").strip()[:255])
     return JsonResponse(
         {
@@ -277,7 +278,7 @@ def run_output(request, slug, pk):
     try:
         after = max(0, int(request.GET.get("after", "0")))
     except ValueError:
-        return _error(400, _("after muss eine Zahl sein"))
+        return _error(400, _("after must be a number"))
     lines = [{"n": n, "text": t} for n, t in run.lines.filter(n__gt=after).values_list("n", "text")[:MAX_LINES]]
     return JsonResponse(
         {"lines": lines, "last": lines[-1]["n"] if lines else after, "finished": run.is_final, "status": run.status}
@@ -307,5 +308,5 @@ def host_facts(request, slug):
     project = get_project_or_404(request.user, slug, "view")
     f = HostFacts.objects.filter(project=project, host=request.GET.get("name", "")[:255]).first()
     if f is None:
-        return _error(404, _("Keine Facts für diesen Host"))
+        return _error(404, _("No facts for this host"))
     return JsonResponse({"host": f.host, "updated_at": f.updated_at.isoformat(), "run": f.run_id, "facts": f.facts})

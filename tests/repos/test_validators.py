@@ -6,10 +6,10 @@ from repos.validators import git_host, validate_git_url
 
 GOOD = [
     ("https://gitlab.example.com/infra/ansible.git", "gitlab.example.com"),
-    ("https://dev.azure.com/firma/Infra/_git/ansible", "dev.azure.com"),
+    ("https://dev.azure.com/company/Infra/_git/ansible", "dev.azure.com"),
     ("ssh://git@gitlab.example.com:2222/infra/ansible.git", "gitlab.example.com"),
     ("git@gitlab.example.com:infra/ansible.git", "gitlab.example.com"),
-    ("git@ssh.dev.azure.com:v3/firma/Infra/ansible", "ssh.dev.azure.com"),
+    ("git@ssh.dev.azure.com:v3/company/Infra/ansible", "ssh.dev.azure.com"),
 ]
 BAD = [
     "http://gitlab.example.com/infra/ansible.git",
@@ -42,5 +42,5 @@ def test_bad_urls(url):
 @override_settings(TACHYON_GIT_ALLOWED_HOSTS=["gitlab.example.com"])
 def test_allowlist():
     validate_git_url("https://gitlab.example.com/a.git")
-    with pytest.raises(ValidationError, match="nicht freigegeben"):
+    with pytest.raises(ValidationError, match="is not allowed"):
         validate_git_url("https://github.com/a.git")

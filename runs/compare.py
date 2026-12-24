@@ -1,4 +1,4 @@
-"""Zwei Jobs vergleichen: Einstellungen, Ergebnis pro Host und Tasks"""
+"""Compare two jobs: settings, result per host and tasks"""
 
 import difflib
 import re
@@ -20,7 +20,7 @@ MAX_ROWS = 500
 
 
 def previous_good(run: Run):
-    """Letzter erfolgreicher Job desselben Templates vor diesem, im gleichen Modus"""
+    """Last successful job of the same template before this one, in the same mode"""
     if run.template_id is None:
         return None
     return (
@@ -31,7 +31,7 @@ def previous_good(run: Run):
 
 
 def tasks_of(run: Run) -> list[dict]:
-    """Tasks in ihrer Reihenfolge mit Anzahl Hosts pro Ergebnis und Dauer"""
+    """Tasks in their order with number of hosts per result and duration"""
     seconds = run.task_seconds()
     out: list[dict] = []
     current = None
@@ -65,7 +65,7 @@ def _result(task) -> tuple:
 
 
 def compare_tasks(a: list[dict], b: list[dict]) -> list[dict]:
-    """Gleiche Tasks nebeneinander; zusätzliche und fehlende stehen allein in ihrer Spalte"""
+    """Equal tasks next to each other; additional and missing ones stand alone in their column"""
     rows = []
     names = [t["name"] for t in a], [t["name"] for t in b]
     for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, *names, autojunk=False).get_opcodes():
@@ -82,21 +82,21 @@ def _settings(run: Run, full: bool) -> list[tuple[str, str]]:
     opts = {k: v for k, v in (run.options or {}).items() if k not in ("check_run", "check_commit", "extra_vars")}
     rows = [
         (_("Status"), str(run.get_status_display())),
-        (_("Gestartet"), f"{timezone.localtime(run.created_at):%d.%m.%Y %H:%M}"),
-        (_("Dauer"), duration(run.duration) or "–"),
+        (_("Started"), f"{timezone.localtime(run.created_at):%d.%m.%Y %H:%M}"),
+        (_("Duration"), duration(run.duration) or "–"),
         (_("Commit"), run.commit[:8] or "–"),
-        (_("Modus"), str(run.get_mode_display())),
+        (_("Mode"), str(run.get_mode_display())),
         (_("Inventory"), run.inventory_name or "–"),
         (_("Environment"), run.environment_name or "–"),
         (_("Limit"), run.limit or "–"),
         (_("Tags"), run.tags or "–"),
-        (_("Tags überspringen"), run.skip_tags or "–"),
-        (_("Optionen"), ", ".join(f"{k}={v}" for k, v in sorted(opts.items())) or "–"),
+        (_("Skip tags"), run.skip_tags or "–"),
+        (_("Options"), ", ".join(f"{k}={v}" for k, v in sorted(opts.items())) or "–"),
     ]
     if full:
-        # Antworten des Start-Formulars; Passwörter stehen getrennt und verschlüsselt und kommen hier nie vor
+        # Answers of the start form; passwords are kept separately and encrypted and never appear here
         values = {**(run.launch_vars or {}), **((run.options or {}).get("extra_vars") or {})}
-        rows.append((_("Variablen"), ", ".join(f"{k}={v}" for k, v in sorted(values.items()))[:1000] or "–"))
+        rows.append((_("Variables"), ", ".join(f"{k}={v}" for k, v in sorted(values.items()))[:1000] or "–"))
     return rows
 
 
@@ -105,7 +105,7 @@ def _settings(run: Run, full: bool) -> list[tuple[str, str]]:
 def compare_view(request, slug, pk):
     project = get_project_or_404(request.user, slug, "view")
     run = get_object_or_404(project.runs.select_related("template", "created_by"), pk=pk)
-    wanted = request.GET.get("mit", "")
+    wanted = request.GET.get("other", "")
     if wanted:
         if not wanted.isdigit():
             raise Http404
@@ -123,7 +123,7 @@ def compare_view(request, slug, pk):
     if other is not None:
         left, right = _settings(other, full), _settings(run, full)
         ctx["settings"] = [
-            # Zeit und Dauer sind immer verschieden: zeigen, aber nicht hervorheben. In beiden leer: weglassen
+            # Time and duration always differ: show them but do not highlight them. Empty in both: leave out
             {"name": name, "a": x, "b": y, "diff": x != y and i not in (1, 2)}
             for i, ((name, x), (_n, y)) in enumerate(zip(left, right, strict=True))
             if (x, y) != ("–", "–")
@@ -137,7 +137,7 @@ def compare_view(request, slug, pk):
         no_output = run.output_deleted or other.output_deleted
         tasks = [] if no_output else compare_tasks(tasks_of(other), tasks_of(run))
         changed = [t for t in tasks if t["diff"]]
-        show_all = request.GET.get("alle") == "1"
+        show_all = request.GET.get("all") == "1"
         ctx.update(
             hosts=hosts[:MAX_ROWS],
             same_hosts=len(states_a.keys() | states_b.keys()) - len(hosts),

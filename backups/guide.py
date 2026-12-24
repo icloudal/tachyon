@@ -1,60 +1,60 @@
-"""Anleitung neben dem Formular: Schritte zu jedem Backup-Ziel. Menünamen stehen so, wie der Anbieter sie zeigt"""
+"""Guide next to the form: steps for each backup target. Menu names are written the way the provider shows them"""
 
 from django.utils.translation import gettext_lazy as _
 
 from backups.models import BackupTarget, kind_text
 
 K = BackupTarget.Kind
-SAVE = _("Speichern: Tachyon testet die Verbindung mit einer kleinen Datei")
+SAVE = _("Save: Tachyon tests the connection with a small file")
 STEPS = {
     K.AWS: [
-        _("In S3 einen Bucket anlegen und die Region notieren. «Block all public access» bleibt an"),
-        _("In IAM unter «Users» einen eigenen Benutzer anlegen, ohne Zugang zur Konsole"),
-        _("Ihm nur diesen Bucket erlauben: s3:ListBucket, s3:GetObject, s3:PutObject und s3:DeleteObject"),
-        _("Beim Benutzer unter «Security credentials» auf «Create access key» klicken"),
-        _("Region, Bucket und beide Schlüssel hier eintragen. Das Secret zeigt AWS nur einmal"),
+        _("Create a bucket in S3 and note its region. Leave “Block all public access” on"),
+        _("In IAM under “Users”, create a separate user without console access"),
+        _("Allow it only this bucket: s3:ListBucket, s3:GetObject, s3:PutObject and s3:DeleteObject"),
+        _("At the user, under “Security credentials”, click “Create access key”"),
+        _("Enter region, bucket and both keys here. AWS shows the secret only once"),
         SAVE,
     ],
     K.R2: [
-        _("Im Dashboard «Storage & databases › R2» öffnen und mit «Create bucket» einen Bucket anlegen"),
+        _("In the dashboard open “Storage & databases › R2” and create a bucket with “Create bucket”"),
         _(
-            "Auf der R2-Seite rechts bei «Account Details» auf «Manage API Tokens», dann auf «Create Account API "
-            "token» klicken. Die Tokens im Benutzerprofil passen nicht"
+            "On the R2 page, on the right under “Account Details”, click “Manage API Tokens”, then “Create "
+            "Account API token”. The tokens in the user profile do not work here"
         ),
-        _("«Object Read & Write» und «Apply to specific buckets only» wählen, nur diesen Bucket ankreuzen"),
-        _("Access Key ID und Secret Access Key hier eintragen. Das Secret zeigt Cloudflare nur einmal"),
-        _("Als Endpunkt die Adresse bei «Account Details › S3 API» kopieren"),
+        _("Choose “Object Read & Write” and “Apply to specific buckets only”, and tick only this bucket"),
+        _("Enter the Access Key ID and Secret Access Key here. Cloudflare shows the secret only once"),
+        _("Copy the address at “Account Details › S3 API” as the endpoint"),
         SAVE,
     ],
     K.S3: [
-        _("Beim Anbieter einen eigenen Bucket für Tachyon anlegen"),
-        _("Einen Schlüssel erstellen, der nur diesen Bucket lesen, schreiben, auflisten und löschen darf"),
-        _("Als Endpunkt nur Server und Port eintragen, ohne Bucket, z. B. https://s3.example.com:9000"),
-        _("Bei einer internen CA deren Zertifikat unter «Weitere Optionen» einfügen"),
+        _("Create a separate bucket for Tachyon at the provider"),
+        _("Create a key that may only read, write, list and delete in this bucket"),
+        _("Enter only server and port as the endpoint, without the bucket, e.g. https://s3.example.com:9000"),
+        _("With an internal CA, paste its certificate under “More options”"),
         SAVE,
     ],
     K.AZURE: [
-        _("Im Storage Account unter «Containers» einen eigenen, privaten Container anlegen"),
-        _("Beim Container auf «…» und «Generate SAS» klicken, Signing method «Account key» wählen"),
-        _("Bei «Permissions» Read, Create, Write, Delete und List ankreuzen"),
-        _("Ein Ablaufdatum wählen und im Kalender notieren: danach schlagen die Kopien fehl"),
-        _("«Generate SAS token and URL» klicken und die «Blob SAS URL» hier einfügen. Azure zeigt sie nur einmal"),
+        _("In the storage account under “Containers”, create a separate private container"),
+        _("At the container click “…” and “Generate SAS”, and choose the signing method “Account key”"),
+        _("Under “Permissions” tick Read, Create, Write, Delete and List"),
+        _("Choose an expiry date and note it in your calendar: after it the copies fail"),
+        _("Click “Generate SAS token and URL” and paste the “Blob SAS URL” here. Azure shows it only once"),
         SAVE,
     ],
     K.SFTP: [
-        _("Auf dem Server einen eigenen Benutzer und einen Ordner für die Backups anlegen"),
-        _("Der Benutzer braucht Schreibrechte in diesem Ordner, sonst nichts"),
-        _("Server, Benutzer und Passwort eintragen, oder einen privaten SSH-Schlüssel ohne Passphrase"),
-        _("Den Ordner unter «Weitere Optionen» eintragen"),
+        _("On the server, create a separate user and a folder for the backups"),
+        _("The user needs write access to this folder and nothing else"),
+        _("Enter server, user and password, or a private SSH key without a passphrase"),
+        _("Enter the folder under “More options”"),
         SAVE,
-        _("Nach dem Speichern den Fingerprint vergleichen: ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub"),
+        _("After saving, compare the fingerprint: ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub"),
     ],
     K.SMB: [
-        _("Auf dem Windows-Server oder NAS einen Ordner freigeben, z. B. als «backups»"),
-        _("Einen eigenen Benutzer anlegen und ihm «Ändern» geben, auf der Freigabe und auf dem Ordner"),
-        _("Bei Server nur Name oder IP eintragen, bei Freigabe nur «backups», nicht \\\\server\\backups"),
-        _("Benutzer in einer Domäne als DOMÄNE\\benutzer eintragen"),
-        _("Port 445 muss von Tachyon zum Server offen sein"),
+        _("Share a folder on the Windows server or NAS, e.g. as “backups”"),
+        _("Create a separate user and give it “Change/Modify”, on the share and on the folder"),
+        _("For the server enter only the name or IP, for the share only “backups”, not \\\\server\\backups"),
+        _("Enter a domain user as DOMAIN\\user"),
+        _("Port 445 must be open from Tachyon to the server"),
         SAVE,
     ],
 }

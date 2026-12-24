@@ -1,4 +1,4 @@
-"""Jobs hinter einem Diagramm: Liste über alle sichtbaren Projekte mit den Filtern aus der Adresse"""
+"""Jobs behind a chart: list across all visible projects with the filters from the address"""
 
 import csv
 from datetime import datetime, timedelta
@@ -22,11 +22,11 @@ from ui.templatetags.ui import duration
 
 PAGE = 200
 SORT = {k: v for k, v in COLUMNS.items() if k != "inventory"}
-SORT["projekt"] = (sorting.natural("project__name"), False)
+SORT["project"] = (sorting.natural("project__name"), False)
 EXPORT_MAX = 50_000
 TEXTS = ("status", "mode", "template", "inventory", "host", "user", "tq", "iq", "hq", "uq")
-# Diese Filter stehen in der Leiste über der Liste, die übrigen kommen aus Diagrammen und erscheinen als Chips
-BAR = ("stand", "zeitraum", "project", "mode", "tq", "iq", "hq", "uq")
+# These filters are in the bar above the list, the others come from charts and appear as chips
+BAR = ("state", "period", "project", "mode", "tq", "iq", "hq", "uq")
 NUMBERS = {"from": (0, 2**33), "to": (0, 2**33), "project": (1, 2**62), "wd": (1, 7), "h": (0, 23)}
 
 
@@ -36,7 +36,7 @@ class _Echo:
 
 
 def csv_response(rows, name: str) -> StreamingHttpResponse:
-    """CSV mit BOM (Excel erkennt sonst kein UTF-8); Zellen, die Excel als Formel läse, werden entschärft"""
+    """CSV with BOM (Excel does not recognize UTF-8 otherwise); cells that Excel would read as a formula are defused"""
     writer = csv.writer(_Echo())
 
     def lines():
@@ -57,11 +57,11 @@ def read(params) -> dict:
         if raw.isdigit() and low <= int(raw) <= high:
             out[key] = int(raw)
     out.update({k: 1 for k in ("bad", "changed") if params.get(k) == "1"})
-    if FILTERS.get(params.get("stand")):
-        out["stand"] = params["stand"]
-    # Der genaue Zeitraum eines Diagramms geht vor
-    if PERIODS.get(params.get("zeitraum")) and "from" not in out and "to" not in out:
-        out["zeitraum"] = params["zeitraum"]
+    if FILTERS.get(params.get("state")):
+        out["state"] = params["state"]
+    # The exact period of a chart takes precedence
+    if PERIODS.get(params.get("period")) and "from" not in out and "to" not in out:
+        out["period"] = params["period"]
     return out
 
 
@@ -77,10 +77,10 @@ def select(user, f: dict):
         "project": "project_id",
     }  # fmt: skip
     qs = qs.filter(**{field: f[k] for k, field in simple.items() if k in f})
-    if "stand" in f:
-        qs = qs.filter(status__in=FILTERS[f["stand"]])
-    if "zeitraum" in f:
-        qs = qs.filter(created_at__gte=timezone.now() - timedelta(days=PERIODS[f["zeitraum"]]))
+    if "state" in f:
+        qs = qs.filter(status__in=FILTERS[f["state"]])
+    if "period" in f:
+        qs = qs.filter(created_at__gte=timezone.now() - timedelta(days=PERIODS[f["period"]]))
     if "from" in f:
         qs = qs.filter(created_at__gte=_time(f["from"]))
     if "to" in f:
@@ -92,7 +92,7 @@ def select(user, f: dict):
         qs = qs.annotate(wd=ExtractIsoWeekDay("created_at", tzinfo=tz)).filter(wd=f["wd"])
     if "h" in f:
         qs = qs.annotate(hour=ExtractHour("created_at", tzinfo=tz)).filter(hour=f["h"])
-    # Host-Bedingungen in einem Filter: derselbe Host muss alle erfüllen
+    # Host conditions in one filter: the same host must meet all of them
     host = {}
     if "host" in f:
         host["host_results__host"] = f["host"]
@@ -112,8 +112,8 @@ def select(user, f: dict):
 
 def _chips(f: dict, params) -> list[dict]:
     names = {
-        "status": _("Status"), "mode": _("Modus"), "template": _("Job-Template"), "inventory": _("Inventory"),
-        "host": _("Host"), "user": _("Gestartet von"), "wd": _("Wochentag"), "h": _("Stunde"),
+        "status": _("Status"), "mode": _("Mode"), "template": _("Job template"), "inventory": _("Inventory"),
+        "host": _("Host"), "user": _("Started by"), "wd": _("Weekday"), "h": _("Hour"),
     }  # fmt: skip
     out = []
     for key, value in f.items():
@@ -129,8 +129,8 @@ def _chips(f: dict, params) -> list[dict]:
         elif key == "h":
             value = f"{value:02d}:00"
         elif key == "user" and value == "-":
-            value = _("Automatisch")
-        text = {"bad": _("Nur mit Fehlern"), "changed": _("Nur mit Änderungen")}.get(key)
+            value = _("Automatic")
+        text = {"bad": _("Only with errors"), "changed": _("Only with changes")}.get(key)
         out.append({"name": "" if text else names[key], "value": text or value, "without": rest.urlencode()})
     return out
 
@@ -143,8 +143,8 @@ def job_list(request):
     qs = order.order(select(request.user, f))
     if request.GET.get("format") == "csv":
         head = [
-            _("Job"), _("Gestartet"), _("Projekt"), _("Job-Template"), _("Inventory"), _("Von"), _("Modus"), _("Dauer"),
-            _("Status"),
+            _("Job"), _("Started"), _("Project"), _("Job template"), _("Inventory"), _("From"), _("Mode"),
+            _("Duration"), _("Status"),
         ]  # fmt: skip
         rows = (
             [
@@ -183,7 +183,7 @@ def job_list(request):
 
 
 def _bar(params, f: dict) -> dict:
-    """Leiste über der Liste: Links für Status und Zeitraum, alle anderen Filter bleiben beim Suchen erhalten"""
+    """Bar above the list: links for status and period, all other filters stay when searching"""
     rest = params.copy()
     rest.pop("format", None)
 
@@ -193,18 +193,18 @@ def _bar(params, f: dict) -> dict:
             q = rest.copy()
             for name in (key, *drop):
                 q.pop(name, None)
-            if value not in ("alle", "immer"):
+            if value not in ("all", "always"):
                 q[key] = value
             out.append((value, label, q.urlencode()))
         return out
 
     return {
-        "statuses": links("stand", STATUS_LABELS, ("status", "bad")),
-        "periods": links("zeitraum", PERIOD_LABELS, ("from", "to")),
+        "statuses": links("state", STATUS_LABELS, ("status", "bad")),
+        "periods": links("period", PERIOD_LABELS, ("from", "to")),
         "hidden": [(k, v) for k, v in rest.items() if v and k not in ("project", "mode", "tq", "iq", "hq", "uq")],
         "searching": any(k in f for k in ("project", "mode", "tq", "iq", "hq", "uq")),
-        "period": "" if "from" in f or "to" in f else f.get("zeitraum", "immer"),
-        "stand": "" if "status" in f or "bad" in f else f.get("stand", "alle"),
+        "period": "" if "from" in f or "to" in f else f.get("period", "always"),
+        "state": "" if "status" in f or "bad" in f else f.get("state", "all"),
     }
 
 

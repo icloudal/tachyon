@@ -1,8 +1,7 @@
-"""Callback: merkt sich pro Host, ob Systemupdates installiert wurden und ob ein Neustart aussteht
+"""Callback: remembers per host whether system updates were installed and whether a restart is pending
 
-Gelesen werden nur die Ergebnisse bekannter Module (apt, dnf, win_updates, reboot …), nie deren Text: in die Datei
-kommen nur Wahrheitswerte und Zahlen. Aktiv, wenn TACHYON_PATCH_FILE gesetzt ist
-"""
+Only the results of known modules are read (apt, dnf, win_updates, reboot …), never their text: only booleans and
+numbers go into the file. Active if TACHYON_PATCH_FILE is set"""
 
 import json
 import os
@@ -12,12 +11,12 @@ from ansible.plugins.callback import CallbackBase
 DOCUMENTATION = """
 name: tachyon_patch
 type: aggregate
-short_description: Update-Stand pro Host für Tachyon
-description: Schreibt pro Host nach TACHYON_PATCH_FILE, ob Updates installiert wurden und ein Neustart aussteht
+short_description: Update state per host for Tachyon
+description: Writes per host to TACHYON_PATCH_FILE whether updates were installed and a restart is pending
 """
 
 REBOOT_FILES = ("/var/run/reboot-required", "/run/reboot-required")
-# Paketmodule: «alles aktualisieren» ist name "*" mit state latest
+# Package modules: "update everything" is name "*" with state latest
 ALL_LATEST = {"apt", "dnf", "dnf5", "yum", "zypper", "package", "apk", "pacman"}
 
 
@@ -30,7 +29,7 @@ def _names(value) -> list:
 
 
 def is_upgrade(module: str, args: dict) -> bool:
-    """Aktualisiert dieser Aufruf das ganze System (und nicht nur ein einzelnes Paket)?"""
+    """Does this call update the whole system (and not only a single package)?"""
     if module == "win_updates":
         return str(args.get("state") or "installed") != "searched"
     if module == "apt" and str(args.get("upgrade") or "no").lower() in ("yes", "true", "safe", "dist", "full"):
@@ -44,7 +43,7 @@ def is_upgrade(module: str, args: dict) -> bool:
 
 
 def read(module: str, args: dict, result: dict, check: bool) -> dict:
-    """Was dieses Ergebnis über den Update-Stand sagt; leer, wenn nichts"""
+    """What this result says about the update state; empty if nothing"""
     out: dict = {}
     if is_upgrade(module, args):
         out["failed" if result.get("failed") else "patched"] = True
@@ -55,7 +54,7 @@ def read(module: str, args: dict, result: dict, check: bool) -> dict:
                 out[field] = result[key]
     if module == "win_updates" and isinstance(result.get("reboot_required"), bool):
         out["reboot"] = result["reboot_required"]
-        # Windows lehnt neue Updates ab, bis neu gestartet ist: ein offener Neustart, kein fehlgeschlagenes Update
+        # Windows rejects new updates until it has been restarted: a pending restart, not a failed update
         if out["reboot"] and not result.get("failed_update_count"):
             out.pop("failed", None)
     elif module in ("reboot", "win_reboot") and result.get("rebooted") is True:
@@ -76,7 +75,7 @@ class CallbackModule(CallbackBase):
         self._hosts: dict[str, dict] = {}
 
     def _note(self, result, failed: bool = False) -> None:
-        # Ein Fehler hier darf nie einen Job stören
+        # An error here must never disturb a job
         try:
             module = str(getattr(result._task, "action", "")).rsplit(".", 1)[-1]
             data = result._result
@@ -92,7 +91,7 @@ class CallbackModule(CallbackBase):
                 if found.get("failed"):
                     host.pop("patched", None)
                 elif found.get("patched"):
-                    # Mehrere Durchgänge (erst Pakete, dann Kernel) zählen zusammen
+                    # Several passes (packages first, then the kernel) count together
                     found["count"] = host.get("count", 0) + found["count"] if "count" in found else host.get("count")
                     host.pop("failed", None)
                 host.update({k: v for k, v in found.items() if v is not None})

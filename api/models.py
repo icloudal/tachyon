@@ -1,7 +1,6 @@
-"""API-Tokens: zufällig, nur als SHA-256 gespeichert, einmal angezeigt, mit Ablaufdatum und Widerruf
+"""API tokens: random, stored only as SHA-256, shown once, with expiry date and revocation
 
-Format: tch_<prefix>_<secret>. Das Präfix dient der Suche und Anzeige, das Geheimnis hat 256 Bit
-"""
+Format: tch_<prefix>_<secret>. The prefix is for lookup and display, the secret has 256 bits"""
 
 import hashlib
 import hmac
@@ -25,7 +24,7 @@ class ApiToken(models.Model):
     name = models.CharField(_("Name"), max_length=100)
     prefix = models.CharField(max_length=PREFIX_LEN, unique=True)
     token_hash = models.CharField(max_length=64)
-    read_only = models.BooleanField(_("Nur lesen"), default=False)
+    read_only = models.BooleanField(_("Read only"), default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateTimeField(null=True, blank=True)
     last_used_at = models.DateTimeField(null=True, blank=True)
@@ -39,7 +38,7 @@ class ApiToken(models.Model):
 
     @classmethod
     def issue(cls, user, *, name: str, days: int | None = 90, read_only: bool = False):
-        """Neues Token anlegen. Liefert (Token, Klartext); der Klartext wird nirgends gespeichert"""
+        """Create a new token. Returns (token, plain text); the plain text is not stored anywhere"""
         while True:
             prefix = secrets.token_hex(PREFIX_LEN // 2)
             if not cls.objects.filter(prefix=prefix).exists():

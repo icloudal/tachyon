@@ -1,12 +1,11 @@
-"""Ausgabe eines Jobs Zeile für Zeile einordnen
+"""Classify the output of a job line by line
 
-Ein Diff hat mehrere Zeilen: «-rw-r--r--» am Anfang ist nur innerhalb eines Diffs eine entfernte Zeile. Darum merkt sich
-die Klasse, ob gerade ein Diff läuft
-"""
+A diff has several lines: "-rw-r--r--" at the start is only a removed line within a diff. Therefore the class
+remembers whether a diff is going on"""
 
 from ui.templatetags.ui import line_class
 
-# So viele Zeilen zurück wird gesucht, ob ein Diff noch läuft, wenn die Ausgabe in Teilen geladen wird
+# This many lines back are searched for a diff that is still going on when the output is loaded in parts
 LOOK_BACK = 300
 
 
@@ -23,18 +22,18 @@ class Classifier:
             return "l-hunk" if text.startswith("@@") else "l-diff"
         if text.startswith("--- ") and not self.open:
             return "l-diff"
-        # Ergebnis, nächster Task oder Meldung: der Diff ist zu Ende. Seine Zeilen beginnen mit +, - oder Leerzeichen
+        # Result, next task or message: the diff is over. Its lines start with +, - or a space
         if cls != "l-text" and not text.startswith(("+", "-", " ")):
             self.open = False
         if not self.open:
             return cls
-        if text.startswith("--- "):  # nächste Datei im selben Task
+        if text.startswith("--- "):  # next file in the same task
             return "l-diff"
         return {"+": "l-add", "-": "l-del", "\\": "l-diff"}.get(text[:1], "l-text")
 
 
 def classify(run_id: int, rows: list[tuple[int, str]]) -> list[tuple[int, str, str]]:
-    """(Nummer, Text, CSS-Klasse) für aufeinanderfolgende Zeilen eines Jobs"""
+    """(number, text, CSS class) for consecutive lines of a job"""
     from runs.models import RunLine
 
     if not rows:

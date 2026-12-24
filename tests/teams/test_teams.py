@@ -1,4 +1,4 @@
-"""Teams: Rolle pro Projekt für alle Mitglieder, Abgleich mit Gruppen aus OIDC und LDAP"""
+"""Teams: role per project for all members, synchronization with groups from OIDC and LDAP"""
 
 import pytest
 from django.contrib.auth import get_user_model
@@ -10,7 +10,7 @@ from projects.permissions import can, role_of, visible_projects
 from teams.models import Team, TeamGrant, TeamMember
 from teams.sync import sync_user
 
-PW = "Sehr-sicheres-Passwort-42"
+PW = "Very-secure-password-42"
 
 
 @pytest.fixture
@@ -19,8 +19,8 @@ def setup(db):
     admin = U.objects.create_superuser(username="admin", password=PW)
     ana = U.objects.create_user(username="ana", password=PW)
     p = Project.objects.create(name="Web", slug="web")
-    q = Project.objects.create(name="Datenbank", slug="db")
-    t = Team.objects.create(name="Linux-Admins", sso_group="CN=Linux-Admins,OU=Gruppen,DC=firma,DC=local")
+    q = Project.objects.create(name="Database", slug="db")
+    t = Team.objects.create(name="Linux-Admins", sso_group="CN=Linux-Admins,OU=Groups,DC=example,DC=local")
     TeamGrant.objects.create(team=t, project=p, role=Role.MANAGER)
     return admin, ana, p, q, t
 
@@ -44,13 +44,13 @@ def test_highest_role_wins(setup):
 
 def test_sync_adds_and_removes_only_synced(setup):
     _, ana, p, q, t = setup
-    manual = Team.objects.create(name="Von Hand", sso_group="cn=andere")
+    manual = Team.objects.create(name="Von Hand", sso_group="cn=other")
     TeamMember.objects.create(team=manual, user=ana, source="manual")
-    added, removed = sync_user(ana, ["cn=linux-admins,ou=gruppen,dc=firma,dc=local"], "ldap")
+    added, removed = sync_user(ana, ["cn=linux-admins,ou=groups,dc=example,dc=local"], "ldap")
     assert added == ["Linux-Admins"] and TeamMember.objects.get(team=t, user=ana).source == "sync"
     added, removed = sync_user(ana, [], "ldap")
     assert removed == ["Linux-Admins"] and not TeamMember.objects.filter(team=t, user=ana).exists()
-    assert TeamMember.objects.filter(team=manual, user=ana).exists()  # von Hand bleibt
+    assert TeamMember.objects.filter(team=manual, user=ana).exists()  # kept by hand
     assert AuditEvent.objects.filter(action="team.sync").count() == 2
 
 

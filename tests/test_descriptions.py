@@ -1,4 +1,4 @@
-"""Beschreibung (Kommentar) an Repositories, Inventories und Job-Templates, sichtbar in den Listen"""
+"""Description (comment) on repositories, inventories and job templates, visible in the lists"""
 
 import pytest
 from django.contrib.auth import get_user_model
@@ -9,7 +9,7 @@ from playbooks.models import Template
 from projects.models import Membership, Project, Role
 from repos.models import Repository
 
-PW = "Sehr-sicheres-Passwort-42"
+PW = "Very-secure-password-42"
 
 
 @pytest.fixture
@@ -22,10 +22,10 @@ def env(client, db):
         project=p, name="r", url="https://git.example.org/a.git", branch="main", description="Playbooks der Webserver"
     )
     inv = Inventory.objects.create(
-        project=p, name="i", kind="static", fmt="ini", content="h1\n", description="Produktion Rechenzentrum A"
+        project=p, name="i", kind="static", fmt="ini", content="h1\n", description="Production Data center A"
     )
     Template.objects.create(
-        project=p, name="t", repository=repo, playbook="a.yml", inventory=inv, description="Patcht alle Webserver"
+        project=p, name="t", repository=repo, playbook="a.yml", inventory=inv, description="Patches all web servers"
     )
     return p
 
@@ -34,8 +34,8 @@ def env(client, db):
     "url,text",
     [
         ("repos:list", "Playbooks der Webserver"),
-        ("inventories:list", "Produktion Rechenzentrum A"),
-        ("playbooks:list", "Patcht alle Webserver"),
+        ("inventories:list", "Production Data center A"),
+        ("playbooks:list", "Patches all web servers"),
     ],
 )
 def test_description_shown_in_list(client, env, url, text):
@@ -46,11 +46,11 @@ def test_description_editable_in_forms(client, env):
     inv = Inventory.objects.get()
     r = client.post(
         reverse("inventories:edit", args=["web", inv.pk]),
-        {"name": "i", "kind": "static", "fmt": "ini", "content": "h1\n", "description": "Neu"},
+        {"name": "i", "kind": "static", "fmt": "ini", "content": "h1\n", "description": "New"},
     )
     assert r.status_code == 302
     inv.refresh_from_db()
-    assert inv.description == "Neu"
+    assert inv.description == "New"
     repo = Repository.objects.get()
     html = client.get(reverse("repos:edit", args=["web", repo.pk])).content.decode()
     assert 'name="description"' in html

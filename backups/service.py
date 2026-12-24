@@ -1,10 +1,9 @@
-"""Verschlüsselte Datenbank-Backups mit Rotation
+"""Encrypted database backups with rotation
 
-Format einer .tbk-Datei: MAGIC, eine Kopfzeile (JSON, Klartext, durch AES-GCM als AAD geschützt) und danach
-Nonce + Chiffrat des pg_dump (custom format). Der Schlüssel wird per HKDF aus dem aktuellen
-TACHYON_ENCRYPTION_KEYS-Eintrag abgeleitet (eigener Zweck, nicht derselbe Schlüssel wie für Credentials).
-Ohne diesen Schlüssel lässt sich ein Backup weder lesen noch unbemerkt verändern
-"""
+Format of a .tbk file: MAGIC, a header line (JSON, plain text, protected by AES-GCM as AAD), then nonce + ciphertext
+of the pg_dump (custom format). The key is derived with HKDF from the current TACHYON_ENCRYPTION_KEYS entry
+(separate purpose, not the same key as for credentials). Without this key a backup can neither be read nor changed
+unnoticed"""
 
 import json
 import os
@@ -52,23 +51,23 @@ class BackupInfo:
 
     @property
     def reason_label(self) -> str:
-        """Im Kopf der Datei steht der Anlass deutsch, angezeigt wird er in der Sprache der Person"""
-        fixed = {"manuell": _("Manuell"), "automatisch": _("Automatisch")}
-        if self.reason.startswith("vor Wiederherstellung von "):
-            return _("Vor Wiederherstellung von %(name)s") % {"name": self.reason.rpartition(" ")[2]}
+        """The header of the file holds the reason in English, it is shown in the language of the person"""
+        fixed = {"manual": _("Manual"), "automatic": _("Automatic")}
+        if self.reason.startswith("before restoring "):
+            return _("Before restoring %(name)s") % {"name": self.reason.rpartition(" ")[2]}
         return fixed.get(self.reason, self.reason)
 
 
 def backup_dir() -> Path:
     raw = getattr(settings, "TACHYON_BACKUP_DIR", "")
     if not raw:
-        raise BackupError(_("Kein Backup-Ordner konfiguriert (TACHYON_BACKUP_DIR)"))
+        raise BackupError(_("No backup folder configured (TACHYON_BACKUP_DIR)"))
     path = Path(raw)
     path.mkdir(parents=True, exist_ok=True, mode=0o700)
     try:
         os.chmod(path, 0o700)
     except PermissionError:
-        pass  # Volume-Wurzel gehört root (Kubernetes fsGroup): Dateien selbst sind trotzdem 0600
+        pass  # The volume root belongs to root (Kubernetes fsGroup): the files themselves are 0600 anyway
     return path
 
 
@@ -76,7 +75,7 @@ def _key(key_id: str | None = None) -> tuple[str, bytes]:
     keys = parse_keys(settings.TACHYON_ENCRYPTION_KEYS)
     kid = key_id or next(iter(keys))
     if kid not in keys:
-        raise BackupError(_("Schlüssel %(kid)s fehlt in TACHYON_ENCRYPTION_KEYS, Backup nicht lesbar") % {"kid": kid})
+        raise BackupError(_("Key %(kid)s is missing in TACHYON_ENCRYPTION_KEYS, backup cannot be read") % {"kid": kid})
     derived = HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=b"tachyon backup v1").derive(keys[kid])
     return kid, derived
 
@@ -98,20 +97,20 @@ def _pg_env() -> dict:
 def _tool(name: str) -> str:
     found = shutil.which(name)
     if not found:
-        raise BackupError(_("%(name)s nicht gefunden, bitte postgresql-client installieren") % {"name": name})
+        raise BackupError(_("%(name)s not found, please install postgresql-client") % {"name": name})
     return found
 
 
 def _run(cmd: list[str]) -> None:
     try:
-        proc = subprocess.run(  # noqa: S603 (feste Argumente, keine Shell)
+        proc = subprocess.run(  # noqa: S603 (fixed arguments, no shell)
             cmd, env=_pg_env(), capture_output=True, text=True, timeout=DUMP_TIMEOUT
         )
     except subprocess.TimeoutExpired as exc:
-        raise BackupError(_("Zeitüberschreitung bei %(name)s") % {"name": Path(cmd[0]).name}) from exc
+        raise BackupError(_("Timeout while running %(name)s") % {"name": Path(cmd[0]).name}) from exc
     if proc.returncode != 0:
         lines = [ln for ln in (proc.stderr or "").splitlines() if ln.strip()]
-        raise BackupError(_("%(name)s fehlgeschlagen: ") % {"name": Path(cmd[0]).name} + " ".join(lines[-3:])[-400:])
+        raise BackupError(_("%(name)s failed: ") % {"name": Path(cmd[0]).name} + " ".join(lines[-3:])[-400:])
 
 
 def _new_name(directory: Path) -> str:
@@ -165,30 +164,30 @@ def _read_header(path: Path) -> tuple[dict, bytes, int]:
     with path.open("rb") as fh:
         head = fh.read(len(MAGIC) + MAX_HEADER)
     if not head.startswith(MAGIC):
-        raise BackupError(_("Keine Tachyon-Backup-Datei"))
+        raise BackupError(_("Not a Tachyon backup file"))
     rest = head[len(MAGIC) :]
     end = rest.find(b"\n")
     if end < 0:
-        raise BackupError(_("Backup-Kopf ungültig"))
+        raise BackupError(_("Invalid backup header"))
     raw = rest[:end]
     try:
         meta = json.loads(raw)
     except ValueError as exc:
-        raise BackupError(_("Backup-Kopf ungültig")) from exc
+        raise BackupError(_("Invalid backup header")) from exc
     return meta, raw, len(MAGIC) + end + 1
 
 
 def get(name: str) -> BackupInfo:
     if not NAME_RE.fullmatch(name or ""):
-        raise BackupError(_("Ungültiger Backup-Name"))
+        raise BackupError(_("Invalid backup name"))
     path = backup_dir() / name
     if path.is_symlink() or not path.is_file():
-        raise BackupError(_("Backup nicht gefunden"))
+        raise BackupError(_("Backup not found"))
     meta, _off, _hdr = _read_header(path)
     try:
         created = datetime.fromisoformat(meta["created_at"])
     except (KeyError, ValueError) as exc:
-        raise BackupError(_("Backup-Kopf ungültig")) from exc
+        raise BackupError(_("Invalid backup header")) from exc
     return BackupInfo(
         name=name,
         path=path,
@@ -202,8 +201,8 @@ def get(name: str) -> BackupInfo:
 
 
 def due(now: datetime | None = None) -> bool:
-    """Ist das tägliche Backup fällig? Ab der eingestellten Uhrzeit, wenn heute seither keines automatisch lief.
-    Prüft alle 15 Minuten (Celery Beat oder CronJob), deshalb gilt eine neue Uhrzeit ohne Neustart"""
+    """Is the daily backup due? From the configured time on, if none ran automatically since then today. Checked every
+    15 minutes (Celery Beat or CronJob), so a new time applies without a restart"""
     from systemconfig import runtime
 
     now = timezone.localtime(now or timezone.now())
@@ -211,7 +210,7 @@ def due(now: datetime | None = None) -> bool:
     slot = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
     if now < slot:
         return False
-    return not any(b.reason == "automatisch" and b.created_at >= slot for b in list_backups())
+    return not any(b.reason == "automatic" and b.created_at >= slot for b in list_backups())
 
 
 def list_backups() -> list[BackupInfo]:
@@ -246,21 +245,21 @@ def decrypt_to(info: BackupInfo, dest: Path) -> None:
     try:
         plain = AESGCM(key).decrypt(data[:NONCE_BYTES], data[NONCE_BYTES:], MAGIC + raw)
     except (InvalidTag, ValueError) as exc:
-        raise BackupError(_("Backup beschädigt oder mit anderem Schlüssel erstellt")) from exc
+        raise BackupError(_("Backup is damaged or was created with a different key")) from exc
     fd = os.open(dest, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "wb") as fh:
         fh.write(plain)
 
 
 def from_file(path: Path) -> BackupInfo:
-    """Backup-Datei ausserhalb des Backup-Ordners, z. B. von einem anderen Server kopiert"""
+    """Backup file outside the backup folder, e.g. copied from another server"""
     if not path.is_file():
-        raise BackupError(_("Backup nicht gefunden"))
+        raise BackupError(_("Backup not found"))
     meta, _raw, _offset = _read_header(path)
     try:
         created = datetime.fromisoformat(meta["created_at"])
     except (KeyError, ValueError) as exc:
-        raise BackupError(_("Backup-Kopf ungültig")) from exc
+        raise BackupError(_("Invalid backup header")) from exc
     return BackupInfo(
         name=path.name, path=path, size=path.stat().st_size, created_at=created, reason=str(meta.get("reason", "")),
         created_by=str(meta.get("created_by", "")), version=str(meta.get("version", "")),
@@ -268,9 +267,9 @@ def from_file(path: Path) -> BackupInfo:
     )  # fmt: skip
 
 
-# Alles im Schema public entfernen, auch Tabellen, die das Backup noch nicht kennt. «pg_restore --clean» löscht nur,
-# was im Backup steht: nach dem Einspielen eines älteren Standes blieben neue Tabellen stehen, und die Migrationen
-# danach scheiterten daran. Läuft in derselben Transaktion wie das Einspielen
+# Remove everything in the schema public, including tables the backup does not know yet. "pg_restore --clean"
+# deletes only what is in the backup: after restoring an older state, new tables stayed and the migrations failed
+# because of them. Runs in the same transaction as the restore
 CLEAR_SQL = """
 DO $$
 DECLARE r record;
@@ -294,15 +293,15 @@ END $$;
 
 
 def restore(info: BackupInfo, *, database: str | None = None, safety_backup: bool = True, user: str = "") -> None:
-    """Spielt ein Backup ein. Vorher wird der aktuelle Stand gesichert (Sicherheits-Backup), danach laufen die
-    Migrationen, damit auch ein Backup einer älteren Version zur laufenden passt"""
+    """Restores a backup. The current state is saved first (safety backup), then the migrations run, so that a backup
+    of an older version also fits the running one"""
     with tempfile.TemporaryDirectory(prefix="tachyon-restore-") as tmp:
         dump, clear, script = (Path(tmp) / n for n in ("db.dump", "clear.sql", "restore.sql"))
-        decrypt_to(info, dump)  # zuerst prüfen: ein beschädigtes Backup ändert nichts
+        decrypt_to(info, dump)  # check first: a damaged backup changes nothing
         clear.write_text(CLEAR_SQL, encoding="utf-8")
         _run([_tool("pg_restore"), "--no-owner", "--no-privileges", "-f", str(script), str(dump)])
         if safety_backup:
-            create(f"vor Wiederherstellung von {info.name}", user=user)
+            create(f"before restoring {info.name}", user=user)
         target = database or settings.DATABASES["default"]["NAME"]
         _run(
             [
@@ -314,5 +313,5 @@ def restore(info: BackupInfo, *, database: str | None = None, safety_backup: boo
         from django.core.management import call_command
         from django.db import connection
 
-        connection.close()  # alte Verbindung kennt noch die vorherigen Tabellen
+        connection.close()  # the old connection still knows the previous tables
         call_command("migrate", interactive=False, verbosity=0)

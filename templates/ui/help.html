@@ -1,65 +1,65 @@
 {% extends "base.html" %}{% load ui i18n %}
-{% block title %}{% translate "Hilfe" %}{% endblock %}
+{% block title %}{% translate "Help" %}{% endblock %}
 {% block content %}
-<div class="page-head"><div><div class="page-title"><span class="crumb">{% translate "System" %}</span><span class="sep">›</span><h1>{% translate "Hilfe" %}</h1></div><p class="lead">{% translate "Wie die Teile zusammenhängen und wer was darf" %}</p></div><a class="btn btn-md" href="{{ guide_url }}" target="_blank" rel="noopener">{% icon "doc" %}{% translate "Anleitung auf GitHub (Englisch)" %}</a></div>
+<div class="page-head"><div><div class="page-title"><span class="crumb">{% translate "System" %}</span><span class="sep">›</span><h1>{% translate "Help" %}</h1></div><p class="lead">{% translate "How the parts fit together and who may do what" %}</p></div><a class="btn btn-md" href="{{ guide_url }}" target="_blank" rel="noopener">{% icon "doc" %}{% translate "User guide on GitHub" %}</a></div>
 
 <section class="card help-card">
-  <div class="card-head"><h2>{% translate "So entsteht ein Job" %}</h2></div>
-  <div class="flow" role="img" aria-label="{% translate "Repository, Inventory und Credential ergeben zusammen ein Job-Template; daraus entstehen Jobs" %}">
+  <div class="card-head"><h2>{% translate "How a job comes about" %}</h2></div>
+  <div class="flow" role="img" aria-label="{% translate "Repository, inventory and credential together form a job template; jobs are created from it" %}">
     <div class="flow-in">
-      <div class="flow-box">{% icon "git" %}<b>{% translate "Repository" %}</b><small>{% translate "Playbooks und Rollen aus Git" %}</small></div>
-      <div class="flow-box">{% icon "server" %}<b>{% translate "Inventory" %}</b><small>{% translate "Hosts und Gruppen" %}</small></div>
-      <div class="flow-box">{% icon "key" %}<b>{% translate "Credential" %}</b><small>{% translate "Anmeldung mit SSH-Key, Passwort oder Vault" %}</small></div>
-      <div class="flow-box is-optional">{% icon "doc" %}<b>{% translate "Environment" %}</b><small>{% translate "Gemeinsame Variablen, optional" %}</small></div>
+      <div class="flow-box">{% icon "git" %}<b>{% translate "Repository" %}</b><small>{% translate "Playbooks and roles from Git" %}</small></div>
+      <div class="flow-box">{% icon "server" %}<b>{% translate "Inventory" %}</b><small>{% translate "Hosts and groups" %}</small></div>
+      <div class="flow-box">{% icon "key" %}<b>{% translate "Credential" %}</b><small>{% translate "Authentication by SSH key, password or Vault" %}</small></div>
+      <div class="flow-box is-optional">{% icon "doc" %}<b>{% translate "Environment" %}</b><small>{% translate "Shared variables, optional" %}</small></div>
     </div>
     <div class="flow-arrow" aria-hidden="true"></div>
-    <div class="flow-box is-main">{% icon "list" %}<b>{% translate "Job-Template" %}</b><small>{% translate "Playbook, Inventory und Zugangsdaten, startbereit" %}</small></div>
+    <div class="flow-box is-main">{% icon "list" %}<b>{% translate "Job template" %}</b><small>{% translate "Playbook, inventory and credentials, ready to start" %}</small></div>
     <div class="flow-arrow" aria-hidden="true"></div>
     <div class="flow-out">
-      <div class="flow-box is-run">{% icon "play" %}<b>{% translate "Job" %}</b><small>{% translate "Ein Lauf mit Output und Ergebnis pro Host" %}</small></div>
-      <div class="flow-ways"><span>{% translate "gestartet von Hand" %}</span><span>{% translate "per Zeitplan" %}</span><span>{% translate "per Webhook" %}</span><span>{% translate "in einem Workflow" %}</span><span>{% translate "per API" %}</span></div>
+      <div class="flow-box is-run">{% icon "play" %}<b>{% translate "Job" %}</b><small>{% translate "One run with output and a result per host" %}</small></div>
+      <div class="flow-ways"><span>{% translate "started by hand" %}</span><span>{% translate "by schedule" %}</span><span>{% translate "by webhook" %}</span><span>{% translate "in a workflow" %}</span><span>{% translate "by API" %}</span></div>
     </div>
   </div>
 </section>
 
 <div class="help-cols">
 <section class="card help-card">
-  <div class="card-head"><h2>{% translate "Begriffe" %}</h2></div>
+  <div class="card-head"><h2>{% translate "Terms" %}</h2></div>
   <dl class="glossary">
-    <dt>{% translate "Projekt" %}</dt><dd>{% translate "Arbeitsbereich eines Teams. Alles andere gehört zu genau einem Projekt" %}</dd>
-    <dt>{% translate "Check-Mode" %}</dt><dd>{% translate "Probelauf mit --check --diff: zeigt, was sich ändern würde, ändert nichts" %}</dd>
-    <dt>{% translate "Apply" %}</dt><dd>{% translate "Echter Lauf: Änderungen werden auf den Hosts durchgeführt" %}</dd>
-    <dt>{% translate "Drift" %}</dt><dd>{% translate "Ein geplanter Check-Mode meldet changed: der Host weicht vom Soll ab" %}</dd>
-    <dt>{% translate "Survey" %}</dt><dd>{% translate "Fragen beim Start; die Antworten werden zu Variablen" %}</dd>
-    <dt>{% translate "Workflow" %}</dt><dd>{% translate "Mehrere Job-Templates nacheinander, optional mit Freigabe dazwischen" %}</dd>
-    <dt>{% translate "Ad hoc" %}</dt><dd>{% translate "Einzelner Befehl ohne Playbook, z. B. ping oder ein Neustart eines Dienstes" %}</dd>
-    <dt>{% translate "Facts" %}</dt><dd>{% translate "Systeminformationen, die Ansible auf den Hosts sammelt (Betriebssystem, IP, Speicher)" %}</dd>
+    <dt>{% translate "Project" %}</dt><dd>{% translate "A team's workspace. Everything else belongs to exactly one project" %}</dd>
+    <dt>{% translate "Check mode" %}</dt><dd>{% translate "Dry run with --check --diff: shows what would change, changes nothing" %}</dd>
+    <dt>{% translate "Apply" %}</dt><dd>{% translate "Real run: changes are made on the hosts" %}</dd>
+    <dt>{% translate "Drift" %}</dt><dd>{% translate "A scheduled check mode reports changed: the host deviates from the desired state" %}</dd>
+    <dt>{% translate "Survey" %}</dt><dd>{% translate "Questions on launch; the answers become variables" %}</dd>
+    <dt>{% translate "Workflow" %}</dt><dd>{% translate "Several job templates in sequence, optionally with an approval in between" %}</dd>
+    <dt>{% translate "Ad hoc" %}</dt><dd>{% translate "A single command without a playbook, e.g. ping or restarting a service" %}</dd>
+    <dt>{% translate "Facts" %}</dt><dd>{% translate "System information Ansible gathers on the hosts (operating system, IP, memory)" %}</dd>
   </dl>
 </section>
 
 <section class="card help-card">
-  <div class="card-head"><h2>{% translate "Rollen im Projekt" %}</h2></div>
+  <div class="card-head"><h2>{% translate "Roles in the project" %}</h2></div>
   <table class="table roles-table" data-nosort>
-    <thead><tr><th><span class="sr-only">{% translate "Recht" %}</span></th><th class="c">{% translate "Viewer" %}</th><th class="c">{% translate "Operator" %}</th><th class="c">{% translate "Maintainer" %}</th><th class="c">{% translate "Owner" %}</th></tr></thead>
+    <thead><tr><th><span class="sr-only">{% translate "Permission" %}</span></th><th class="c">{% translate "Viewer" %}</th><th class="c">{% translate "Operator" %}</th><th class="c">{% translate "Maintainer" %}</th><th class="c">{% translate "Owner" %}</th></tr></thead>
     <tbody>
-      <tr><td>{% translate "Jobs, Hosts und Output ansehen" %}</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
-      <tr><td>{% translate "Jobs starten und stoppen" %}</td><td class="c">–</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
-      <tr><td>{% translate "Beim Start alle Optionen ändern" %}</td><td class="c">–</td><td class="c">–</td><td class="c">✓</td><td class="c">✓</td></tr>
-      <tr><td>{% translate "Templates, Inventories, Credentials bearbeiten" %}</td><td class="c">–</td><td class="c">–</td><td class="c">✓</td><td class="c">✓</td></tr>
-      <tr><td>{% translate "Mitglieder verwalten, Projekt löschen" %}</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">✓</td></tr>
+      <tr><td>{% translate "View jobs, hosts and output" %}</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+      <tr><td>{% translate "Start and stop jobs" %}</td><td class="c">–</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+      <tr><td>{% translate "Change every option on launch" %}</td><td class="c">–</td><td class="c">–</td><td class="c">✓</td><td class="c">✓</td></tr>
+      <tr><td>{% translate "Edit templates, inventories, credentials" %}</td><td class="c">–</td><td class="c">–</td><td class="c">✓</td><td class="c">✓</td></tr>
+      <tr><td>{% translate "Manage members, delete the project" %}</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">✓</td></tr>
     </tbody>
   </table>
 </section>
 </div>
 
 <section class="card help-card">
-  <div class="card-head"><h2>{% translate "Gut zu wissen" %}</h2></div>
+  <div class="card-head"><h2>{% translate "Good to know" %}</h2></div>
   <ul class="tips">
-    <li>{% translate "Jeder Job läuft isoliert in einem eigenen Container; Secrets sieht nur dieser Job" %}</li>
-    <li>{% translate "Zuerst im Check-Mode starten, dann mit Apply" %}</li>
-    <li>{% translate "Nach einem Fehler startet «X fehlgeschlagene Hosts» nur diese Hosts neu" %}</li>
-    <li>{% translate "Maintainer können über «Mit Optionen starten» Limit, Variablen, Verbosity und mehr nur für einen Job ändern" %}</li>
-    <li>{% translate "YAML-Felder werden beim Tippen geprüft; ein Klick auf den Fehler springt in die Zeile" %}</li>
+    <li>{% translate "Every job runs isolated in its own container; only that job sees the secrets" %}</li>
+    <li>{% translate "Start in check mode first, then with apply" %}</li>
+    <li>{% translate "After a failure, “X failed hosts” reruns only those hosts" %}</li>
+    <li>{% translate "Maintainers can use “Launch with options” to change limit, variables, verbosity and more for a single job" %}</li>
+    <li>{% translate "YAML fields are checked while typing; clicking an error jumps to the line" %}</li>
   </ul>
 </section>
 {% endblock %}

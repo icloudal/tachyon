@@ -1,4 +1,4 @@
-"""Alarme auf Messwerte: alle fünf Minuten geprüft, gemeldet wird nur der Wechsel (ausgelöst, wieder in Ordnung)"""
+"""Alerts on metrics: checked every five minutes, only a change is reported (triggered, back to normal)"""
 
 from datetime import timedelta
 
@@ -38,7 +38,7 @@ def limit(alert: Alert) -> str:
 
 
 def evaluate(alert: Alert, now) -> tuple[str, float | None]:
-    """Neuer Zustand und Wert. Ohne genug Jobs für eine Quote oder Dauer bleibt der bisherige Zustand"""
+    """New state and value. Without enough jobs for a rate or duration the previous state stays"""
     _label, unit, additive, _direction = query.METRICS[alert.metric]
     parts = _query(alert, now).total()
     value = parts.value(alert.metric)
@@ -54,15 +54,15 @@ def message(alert: Alert, now):
     from notifications.service import Message
 
     firing = alert.state == Alert.State.FIRING
-    title = (_("Alarm: %(name)s") if firing else _("Wieder in Ordnung: %(name)s")) % {"name": alert.name}
+    title = (_("Alert: %(name)s") if firing else _("Resolved: %(name)s")) % {"name": alert.name}
     base = settings.TACHYON_BASE_URL
     return Message(
         title=f"Tachyon: {title}",
         facts=[
-            (_("Projekt"), alert.project.name),
+            (_("Project"), alert.project.name),
             (str(query.METRICS[alert.metric][0]), shown(alert, alert.value)),
-            (_("Grenze"), f"{alert.get_direction_display()} {limit(alert)}"),
-            (_("Zeitraum"), str(alert.get_hours_display())),
+            (_("Threshold"), f"{alert.get_direction_display()} {limit(alert)}"),
+            (_("Period"), str(alert.get_hours_display())),
         ],
         url=f"{base}{_query(alert, now).link()}" if base else "",
         color="attention" if firing else "good",
@@ -77,7 +77,7 @@ def message(alert: Alert, now):
 
 
 def check_all(now=None) -> int:
-    """Alle aktiven Alarme prüfen; gibt die Zahl der Zustandswechsel zurück"""
+    """Check all active alerts; returns the number of state changes"""
     from notifications.service import _notify
 
     now = now or timezone.now()
@@ -120,7 +120,7 @@ class AlertForm(forms.ModelForm):
         kwargs.setdefault("label_suffix", "")
         super().__init__(*args, **kwargs)
         self.project = project
-        self.fields["metric"].label = _("Messwert")
+        self.fields["metric"].label = _("Metric")
         self.fields["metric"].choices = [(k, m[0]) for k, m in query.METRICS.items()]
         self.fields["threshold"].validators.append(MinValueValidator(0))
         self.fields["threshold"].widget.attrs.update(min=0, step="any")
@@ -128,7 +128,7 @@ class AlertForm(forms.ModelForm):
     def clean_name(self):
         name = self.cleaned_data["name"].strip()
         if self.project.alerts.filter(name=name).exclude(pk=self.instance.pk).exists():
-            raise ValidationError(_("Name ist in diesem Projekt schon vergeben"))
+            raise ValidationError(_("Name is already used in this project"))
         return name
 
 
@@ -154,7 +154,7 @@ def alert_edit(request, slug, pk=None):
         obj.project = project
         if is_new:
             obj.created_by = request.user
-        # Geänderte Grenze: Zustand neu bestimmen, eine alte Auslösung gilt nicht weiter
+        # Changed threshold: determine the state again, an old trigger no longer counts
         obj.state, obj.value, obj.checked_at, obj.changed_at = Alert.State.OK, None, None, None
         obj.save()
         record(

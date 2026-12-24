@@ -1,7 +1,6 @@
-"""Callback: sammelt die Facts aus setup/gather_facts pro Host und schreibt sie am Ende in eine JSON-Datei
+"""Callback: collects the facts from setup/gather_facts per host and writes them into a JSON file at the end
 
-Nur aktiv, wenn das Job-Template «Facts speichern» hat (TACHYON_FACTS_FILE gesetzt)
-"""
+Only active if the job template has "Store facts" (TACHYON_FACTS_FILE set)"""
 
 import json
 import os
@@ -11,8 +10,8 @@ from ansible.plugins.callback import CallbackBase
 DOCUMENTATION = """
 name: tachyon_facts
 type: aggregate
-short_description: Facts für Tachyon sammeln
-description: Schreibt gesammelte Facts pro Host nach TACHYON_FACTS_FILE
+short_description: Collect facts for Tachyon
+description: Writes the collected facts per host to TACHYON_FACTS_FILE
 """
 
 FACT_ACTIONS = {"setup", "ansible.builtin.setup", "gather_facts", "ansible.builtin.gather_facts"}

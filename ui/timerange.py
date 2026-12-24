@@ -1,9 +1,8 @@
-"""Zeitraum für Auswertungen: feste Vorgaben oder ein eigener Bereich von/bis, wie in einem SIEM
+"""Period for evaluations: fixed presets or an own range from/to, as in a SIEM
 
-Vorgaben in Tagen zählen ganze Kalendertage einschließlich heute. Die Auflösung der Zeitreihe
-richtet sich nach der Länge: Stunden bis 2 Tage, Tage bis 92 Tage, darüber Wochen.
-Ungültige Eingaben fallen auf die Standardvorgabe zurück, nie auf einen ungeprüften Wert.
-"""
+Presets in days count whole calendar days including today. The resolution of the time series depends on the length:
+hours up to 2 days, days up to 92 days, weeks above that. Invalid input falls back to the default preset, never to
+an unchecked value."""
 
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
@@ -13,20 +12,20 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
 PRESETS = {
-    "24h": gettext_lazy("24 Std."),
-    "7": gettext_lazy("7 Tage"),
-    "14": gettext_lazy("14 Tage"),
-    "30": gettext_lazy("30 Tage"),
-    "90": gettext_lazy("90 Tage"),
+    "24h": gettext_lazy("24 h"),
+    "7": gettext_lazy("7 days"),
+    "14": gettext_lazy("14 days"),
+    "30": gettext_lazy("30 days"),
+    "90": gettext_lazy("90 days"),
 }
 LABELS = {
-    "24h": gettext_lazy("letzte 24 Std."),
-    "7": gettext_lazy("letzte 7 Tage"),
-    "14": gettext_lazy("letzte 14 Tage"),
-    "30": gettext_lazy("letzte 30 Tage"),
-    "90": gettext_lazy("letzte 90 Tage"),
+    "24h": gettext_lazy("last 24 h"),
+    "7": gettext_lazy("last 7 days"),
+    "14": gettext_lazy("last 14 days"),
+    "30": gettext_lazy("last 30 days"),
+    "90": gettext_lazy("last 90 days"),
 }
-CUSTOM = "eigen"
+CUSTOM = "custom"
 DEFAULT = "30"
 MAX_DAYS = 366
 
@@ -36,8 +35,8 @@ class Range:
     key: str
     start: datetime
     end: datetime
-    von: date
-    bis: date
+    first: date
+    last: date
 
     @property
     def bucket(self) -> str:
@@ -62,9 +61,9 @@ class Range:
     def label(self) -> str:
         if self.key in PRESETS:
             return str(LABELS[self.key])
-        if self.von == self.bis:
-            return self.von.strftime("%d.%m.%Y")
-        return _("%(von)s bis %(bis)s") % {"von": f"{self.von:%d.%m.%Y}", "bis": f"{self.bis:%d.%m.%Y}"}
+        if self.first == self.last:
+            return self.first.strftime("%d.%m.%Y")
+        return _("%(start)s to %(end)s") % {"start": f"{self.first:%d.%m.%Y}", "end": f"{self.last:%d.%m.%Y}"}
 
 
 def _midnight(d: date, tz) -> datetime:
@@ -89,9 +88,9 @@ def _parse(value) -> date | None:
 
 
 def resolve(params, now: datetime | None = None) -> tuple[Range, str | None]:
-    """Liefert den Zeitraum und, falls ein eigener Bereich ungültig war, eine Fehlermeldung"""
+    """Returns the period and, if an own range was invalid, an error message"""
     now = now or timezone.now()
-    key = params.get("zeitraum") or DEFAULT
+    key = params.get("period") or DEFAULT
     if key in PRESETS:
         return _preset(key, now), None
     if key != CUSTOM:
@@ -99,24 +98,24 @@ def resolve(params, now: datetime | None = None) -> tuple[Range, str | None]:
 
     tz = timezone.get_current_timezone()
     today = timezone.localtime(now, tz).date()
-    von, bis = _parse(params.get("von")), _parse(params.get("bis"))
+    first, last = _parse(params.get("from")), _parse(params.get("to"))
     error = None
-    if not von or not bis:
-        error = _("Bitte Start- und Enddatum angeben")
-    elif von > bis:
-        error = _("Das Startdatum liegt nach dem Enddatum")
-    elif bis > today:
-        error = _("Das Enddatum liegt in der Zukunft")
-    elif (bis - von).days + 1 > MAX_DAYS:
-        error = _("Der Zeitraum darf höchstens %(days)s Tage lang sein") % {"days": MAX_DAYS}
+    if not first or not last:
+        error = _("Please enter start and end date")
+    elif first > last:
+        error = _("The start date is after the end date")
+    elif last > today:
+        error = _("The end date is in the future")
+    elif (last - first).days + 1 > MAX_DAYS:
+        error = _("The period may be at most %(days)s days long") % {"days": MAX_DAYS}
     if error:
         return _preset(DEFAULT, now), error
-    end = min(_midnight(bis + timedelta(days=1), tz), now)
-    return Range(CUSTOM, _midnight(von, tz), end, von, bis), None
+    end = min(_midnight(last + timedelta(days=1), tz), now)
+    return Range(CUSTOM, _midnight(first, tz), end, first, last), None
 
 
 def buckets(r: Range) -> list[tuple[datetime, datetime]]:
-    """Lückenlose Abschnitte [Beginn, Ende) über den ganzen Zeitraum"""
+    """Slices [start, end) without gaps over the whole period"""
     step = {"hour": timedelta(hours=1), "day": timedelta(days=1), "week": timedelta(days=7)}[r.bucket]
     tz = timezone.get_current_timezone()
     out, cur = [], r.start
@@ -124,7 +123,7 @@ def buckets(r: Range) -> list[tuple[datetime, datetime]]:
         if r.bucket == "hour":
             nxt = cur + step
         else:
-            # Kalenderschritte in Ortszeit, damit Sommerzeitwechsel keine Tage verschieben
+            # Calendar steps in local time, so that daylight saving changes do not shift days
             nxt = _midnight(timezone.localtime(cur, tz).date() + step, tz)
         out.append((cur, nxt))
         cur = nxt

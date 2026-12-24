@@ -1,4 +1,4 @@
-"""Kanban-Board pro Projekt: Verbesserungen und Aufgaben sammeln, planen und erledigen"""
+"""Kanban board per project: collect, plan and finish improvements and tasks"""
 
 from django.conf import settings
 from django.db import models
@@ -10,12 +10,12 @@ from projects.models import Project
 
 
 class Board(models.Model):
-    """Einstellungen des Boards. Fehlt der Eintrag, gelten die Standardwerte"""
+    """Settings of the board. Without an entry the defaults apply"""
 
     LIMIT = 3
 
     project = models.OneToOneField(Project, on_delete=models.CASCADE, related_name="board")
-    # So viele Karten dürfen gleichzeitig in Arbeit sein, 0 = ohne Grenze
+    # This many cards may be in progress at the same time, 0 = no limit
     limit = models.PositiveSmallIntegerField(default=LIMIT)
 
     def __str__(self) -> str:
@@ -24,42 +24,42 @@ class Board(models.Model):
 
 class Card(models.Model):
     class Column(models.TextChoices):
-        IDEAS = "ideas", _("Ideen")
-        TODO = "todo", _("Geplant")
-        DOING = "doing", _("In Arbeit")
-        DONE = "done", _("Erledigt")
+        IDEAS = "ideas", _("Ideas")
+        TODO = "todo", _("To do")
+        DOING = "doing", _("In progress")
+        DONE = "done", _("Done")
 
     class Priority(models.IntegerChoices):
-        HIGH = 1, _("Hoch")
+        HIGH = 1, _("High")
         NORMAL = 2, _("Normal")
-        LOW = 3, _("Tief")
+        LOW = 3, _("Low")
 
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="cards")
-    title = models.CharField(_("Titel"), max_length=150)
-    text = models.TextField(_("Beschreibung"), blank=True, max_length=5000)
-    column = models.CharField(_("Spalte"), max_length=8, choices=Column.choices, default=Column.IDEAS)
-    priority = models.PositiveSmallIntegerField(_("Priorität"), choices=Priority.choices, default=Priority.NORMAL)
+    title = models.CharField(_("Title"), max_length=150)
+    text = models.TextField(_("Description"), blank=True, max_length=5000)
+    column = models.CharField(_("Column"), max_length=8, choices=Column.choices, default=Column.IDEAS)
+    priority = models.PositiveSmallIntegerField(_("Priority"), choices=Priority.choices, default=Priority.NORMAL)
     assignee = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        verbose_name=_("Zuständig"),
+        verbose_name=_("Assigned to"),
         null=True,
         blank=True,
         on_delete=models.SET_NULL,
         related_name="+",
     )
-    due = models.DateField(_("Fällig am"), null=True, blank=True)
+    due = models.DateField(_("Due on"), null=True, blank=True)
     template = models.ForeignKey(
         "playbooks.Template",
-        verbose_name=_("Job-Template"),
+        verbose_name=_("Job template"),
         null=True,
         blank=True,
         on_delete=models.SET_NULL,
         related_name="+",
     )
-    # Der Job, aus dem die Karte entstanden ist
+    # The job this card was created from
     run = models.ForeignKey("runs.Run", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     labels = models.CharField(_("Labels"), max_length=200, blank=True, validators=[validate_labels])
-    # Checkliste: [{"text": "…", "done": false}, …]
+    # Checklist: [{"text": "…", "done": false}, …]
     steps = models.JSONField(default=list, blank=True)
     position = models.PositiveIntegerField(default=0)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
@@ -84,7 +84,7 @@ class Card(models.Model):
 
     @property
     def days_here(self) -> int:
-        """Seit wie vielen Tagen die Karte in dieser Spalte liegt"""
+        """For how many days the card has been in this column"""
         return (timezone.localdate() - timezone.localdate(self.moved_at)).days
 
     @property
@@ -92,7 +92,7 @@ class Card(models.Model):
         return bool(self.due and self.column != self.Column.DONE and self.due < timezone.localdate())
 
     def place(self, column: str, before: int | None = None) -> None:
-        """In eine Spalte legen, vor die Karte «before» oder ans Ende. Aufrufer hält die Transaktion"""
+        """Put into a column, in front of the card "before" or at the end. The caller holds the transaction"""
         others = [
             c
             for c in Card.objects.select_for_update().filter(project=self.project_id, column=column)

@@ -92,7 +92,7 @@ Example response of a started job (shortened):
   "mode": "check",
   "status": "queued",
   "finished": false,
-  "url": "https://tachyon.example.org/projekte/infrastructure/laeufe/148/"
+  "url": "https://tachyon.example.org/projects/infrastructure/jobs/148/"
 }
 ```
 

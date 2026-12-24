@@ -19,7 +19,7 @@ def post_json(client, name, payload=None, args=None):
 
 
 def save_codes(client):
-    """Wie die Person: Recovery-Codes herunterladen und bestätigen, erst dann geht es weiter"""
+    """Like the person: download and confirm recovery codes, only then does it continue"""
     if client.session.get("mfa_codes"):
         client.get(reverse("mfa:recovery_download"))
         client.post(reverse("mfa:recovery_ack"))
@@ -40,7 +40,7 @@ def with_key(client, user, name="YubiKey 5C") -> SoftKey:
     return key
 
 
-# Registrieren
+# Register
 
 
 def test_codes_must_be_saved_before_next_key(client, ana):
@@ -114,7 +114,7 @@ def test_existing_key_is_excluded_and_rejected(client, ana):
     assert SecurityKey.objects.count() == 1
 
 
-@pytest.mark.parametrize("name,expected", [("", "Security-Key"), ("  Büro  ", "Büro")])
+@pytest.mark.parametrize("name,expected", [("", "Security key"), ("  Office  ", "Office")])
 def test_key_name_default_and_trim(client, ana, name, expected):
     client.force_login(ana)
     assert register(client, SoftKey(), name=name).status_code == 200
@@ -138,7 +138,7 @@ def test_register_needs_login(client, ana):
     assert client.get(reverse("mfa:key_options")).status_code in (302, 405)
 
 
-# Anmelden
+# Sign in
 
 
 def test_login_with_security_key(client, ana, mfa_required):
@@ -220,17 +220,17 @@ def test_key_only_user_sees_recovery_field_not_totp(client, ana):
     with_key(client, ana)
     password_login(client)
     page = client.get(reverse("mfa:verify")).content.decode()
-    assert "Recovery-Code" in page and "TOTP-Code" not in page
+    assert "Recovery code" in page and "TOTP code" not in page
 
 
-# Verwalten
+# Manage
 
 
 def test_setup_lists_keys(client, ana):
-    with_key(client, ana, "YubiKey Büro")
+    with_key(client, ana, "YubiKey Office")
     client.force_login(ana)
     page = client.get(reverse("mfa:setup")).content.decode()
-    assert "YubiKey Büro" in page and "Noch nie verwendet" in page
+    assert "YubiKey Office" in page and "Never used" in page
 
 
 def test_remove_key_when_other_factor_exists(client, ana, mfa_required):
@@ -281,7 +281,7 @@ def test_user_list_shows_key_only_user_as_active(client, ana, admin):
     client.post(reverse("mfa:verify"), {"code": pyotp.TOTP(secret).now()})
     html = client.get(reverse("accounts:user_list")).content.decode()
     row = html.split(">ana<", 1)[1].split("</tr>", 1)[0]
-    assert "Security-Key" in row and "Fehlt" not in row
+    assert "Security key" in row and "Missing" not in row
 
 
 def test_failed_attempt_burns_the_challenge(client, ana):
@@ -304,7 +304,7 @@ def test_registration_challenge_burns_on_failure(client, ana):
 
 
 def test_only_external_keys_not_windows_hello(client, ana):
-    """Registrierung verlangt einen externen Key (cross-platform); Windows Hello und Co. werden abgelehnt"""
+    """The registration asks for an external key (cross-platform); Windows Hello and the like are rejected"""
     client.force_login(ana)
     opts = post_json(client, "mfa:key_options").json()
     assert opts["authenticatorSelection"]["authenticatorAttachment"] == "cross-platform"

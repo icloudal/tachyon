@@ -1,5 +1,5 @@
-"""Auswahlwerte für Job-Templates aus dem Stand eines Repositorys: Playbooks, Rollen mit Task-Dateien, Tags
-und Gruppen/Hosts eines Inventories. Es wird nur gelesen, nichts ausgeführt"""
+"""Choices for job templates from the state of a repository: playbooks, roles with task files, tags and groups/hosts of
+an inventory. Read only, nothing is run"""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ MAX_TAGS = 300
 MAX_PATTERNS = 5000
 
 
-# Module, die nur auf Unix-Systemen laufen; auf Windows gibt es dafür win_*
+# Modules that only run on Unix systems; on Windows there is win_* for that
 UNIX_MODULES = {
     "apt", "apt_key", "apt_repository", "dnf", "dnf5", "yum", "yum_repository", "zypper", "pacman", "homebrew",
     "package", "systemd", "systemd_service", "service", "user", "group", "cron", "file", "copy", "template",
@@ -24,7 +24,7 @@ UNIX_COLLECTIONS = ("ansible.builtin.", "ansible.posix.", "community.general.")
 
 
 def system_of(modules: set[str]) -> tuple[str, str]:
-    """(System, Beispielmodul): «windows», «unix» oder leer, wenn beides oder nichts Eindeutiges vorkommt"""
+    """(system, example module): "windows", "unix" or empty if both or nothing clear appears"""
     windows = sorted(
         m for m in modules if m.startswith(("win_", "ansible.windows.", "community.windows.", "microsoft."))
     )
@@ -37,7 +37,7 @@ def system_of(modules: set[str]) -> tuple[str, str]:
 
 def template_options(snap: dict) -> dict:
     a = analyze(snap)
-    # Dieselben Rollen wie in der Repository-Ansicht (analyze), damit sich beide nie widersprechen
+    # The same roles as in the repository view (analyze), so that the two never contradict each other
     roles: dict[str, set[str]] = {}
     known = [r for r in a.roles if ROLE_PATH.fullmatch(r)]
     for path, _size in snap["files"]:
@@ -45,7 +45,7 @@ def template_options(snap: dict) -> dict:
         role, sep, tasks = stem.partition("/tasks/")
         if dot and sep and ext in ("yml", "yaml") and role in known and ROLE_TASKS.fullmatch(tasks):
             roles.setdefault(role, set()).add(tasks)
-    # Was jedes Playbook und jede Rolle wirklich benutzt, über alle Verweise hinweg
+    # What every playbook and every role really uses, across all references
     graph = Graph(snap, a)
     found = {(pb["path"], ""): graph.playbook(pb["path"]) for pb in a.playbooks}
     found |= {(r, f): graph.role(r, f) for r, files in sorted(roles.items()) for f in sorted(files)}
@@ -75,7 +75,7 @@ def template_options(snap: dict) -> dict:
 
 
 def _members(tree, name: str) -> list[str]:
-    """Hosts einer Gruppe samt Untergruppen"""
+    """Hosts of a group including subgroups"""
     seen, todo, hosts = set(), [name], set()
     while todo:
         group = tree.groups.get(todo.pop())
@@ -88,8 +88,8 @@ def _members(tree, name: str) -> list[str]:
 
 
 def inventory_patterns(inv, snap_for=None) -> list[dict]:
-    """Gruppen und Hosts für «Limit». Statische Inventories und Dateien aus einem Repository; dynamische und
-    kombinierte erst beim Job bekannt (leere Liste). snap_for(repo) liefert den Stand eines Repositorys"""
+    """Groups and hosts for "Limit". Static inventories and files from a repository; dynamic and combined ones are only
+    known by the job (empty list). snap_for(repo) returns the state of a repository"""
     from django.core.cache import cache
 
     from inventories.parse import InventoryError, parse_static
@@ -102,7 +102,7 @@ def inventory_patterns(inv, snap_for=None) -> list[dict]:
             return []
         try:
             content = snap_for(inv.repository)["texts"].get(inv.path, "")
-        except Exception:  # noqa: BLE001 - Vorschläge sind optional, Fehler zeigt die Repository-Prüfung
+        except Exception:  # noqa: BLE001 - suggestions are optional, the repository check shows errors
             return []
         fmt = "yaml" if inv.path.endswith((".yml", ".yaml")) else "ini"
     key = f"inv-patterns3:{inv.pk}:{hashlib.sha256((content or '').encode()).hexdigest()[:24]}"

@@ -7,7 +7,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("inventories", "0004_beschreibung"),
+        ("inventories", "0004_description"),
         ("runs", "0005_run_schedule"),
     ]
 

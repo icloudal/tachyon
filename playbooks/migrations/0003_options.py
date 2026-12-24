@@ -9,7 +9,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("playbooks", "0002_begriffe"),
+        ("playbooks", "0002_terms"),
     ]
 
     operations = [
@@ -18,7 +18,7 @@ class Migration(migrations.Migration):
             name="become",
             field=models.BooleanField(
                 default=False,
-                help_text="Tasks mit erhöhten Rechten ausführen",
+                help_text="Run tasks with elevated privileges",
                 verbose_name="become (sudo)",
             ),
         ),
@@ -27,10 +27,10 @@ class Migration(migrations.Migration):
             name="become_user",
             field=models.CharField(
                 blank=True,
-                help_text="Leer: root",
+                help_text="Empty: root",
                 max_length=64,
                 validators=[credentials.models.validate_remote_user],
-                verbose_name="become-Benutzer",
+                verbose_name="become user",
             ),
         ),
         migrations.AddField(
@@ -38,7 +38,7 @@ class Migration(migrations.Migration):
             name="diff",
             field=models.BooleanField(
                 default=False,
-                help_text="Änderungen an Dateien im Job-Output zeigen",
+                help_text="Show changes to files in the job output",
                 verbose_name="Diff",
             ),
         ),
@@ -47,7 +47,7 @@ class Migration(migrations.Migration):
             name="forks",
             field=models.PositiveSmallIntegerField(
                 default=5,
-                help_text="Hosts parallel",
+                help_text="Hosts in parallel",
                 validators=[
                     django.core.validators.MinValueValidator(1),
                     django.core.validators.MaxValueValidator(100),
@@ -62,7 +62,7 @@ class Migration(migrations.Migration):
                 blank=True,
                 max_length=500,
                 validators=[playbooks.models.validate_tags],
-                verbose_name="Skip-Tags",
+                verbose_name="Skip tags",
             ),
         ),
         migrations.AddField(

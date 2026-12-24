@@ -12,13 +12,13 @@ PLAYBOOK = """
 - hosts: all
   gather_facts: false
   tasks:
-    - name: Datei schreiben
+    - name: Write file
       ansible.builtin.copy:
         dest: "{{ target }}"
-        content: "hallo\\n"
-    - name: Geheimnis ausgeben
+        content: "hello\\n"
+    - name: Print secret
       ansible.builtin.debug:
-        msg: "Passwort ist {{ ansible_become_password | default('keins') }}"
+        msg: "Password is {{ ansible_become_password | default('nokey') }}"
 """
 
 
@@ -75,7 +75,7 @@ def test_real_run_changes_and_reports(tmp_path):
     target = tmp_path / "out.txt"
     code, ev = execute(spec(bare, target))
     assert code == 0, ev
-    assert target.read_text() == "hallo\n"
+    assert target.read_text() == "hello\n"
     assert len(lines(ev, "C")[0]) == 40
     stats = json.loads(lines(ev, "S")[0])
     assert stats["localhost"]["changed"] == 1
@@ -95,17 +95,17 @@ def test_check_mode_changes_nothing(tmp_path):
 
 def test_secret_masked_in_output(tmp_path):
     bare = make_repo(tmp_path, {"site.yml": PLAYBOOK})
-    code, ev = execute(spec(bare, tmp_path / "o", become_password="Sup3r-Geheim-Passwort"))
+    code, ev = execute(spec(bare, tmp_path / "o", become_password="Sup3r-Secret-Password"))
     out = "\n".join(lines(ev, "L"))
-    assert "Sup3r-Geheim-Passwort" not in out
-    assert "Passwort ist ***" in out
+    assert "Sup3r-Secret-Password" not in out
+    assert "Password is ***" in out
 
 
 def test_symlink_escape_rejected(tmp_path):
     bare = make_repo(tmp_path, {"site.yml": ("link", "/etc/hostname")})
     code, ev = execute(spec(bare, tmp_path / "o"))
     assert code == RUNNER_ERROR
-    assert "nicht im Repository" in lines(ev, "E")[0]
+    assert "not found in the repository" in lines(ev, "E")[0]
 
 
 @pytest.mark.parametrize("pb", ["../x.yml", "/etc/passwd", "-x.yml"])
@@ -119,7 +119,7 @@ def test_failure_reported(tmp_path):
     bare = make_repo(
         tmp_path,
         {
-            "site.yml": "- hosts: all\n  gather_facts: false\n  tasks:\n    - ansible.builtin.fail:\n        msg: kaputt\n"
+            "site.yml": "- hosts: all\n  gather_facts: false\n  tasks:\n    - ansible.builtin.fail:\n        msg: broken\n"
         },
     )
     code, ev = execute(spec(bare, tmp_path / "o"))
@@ -136,7 +136,7 @@ def test_timeout(tmp_path):
     )
     code, ev = execute(spec(bare, tmp_path / "o", timeout=8))
     assert code == 124
-    assert "Zeitüberschreitung" in lines(ev, "E")[0]
+    assert "Timeout" in lines(ev, "E")[0]
 
 
 def test_file_repo_needs_flag(tmp_path):
@@ -153,7 +153,7 @@ def test_masker_multiline():
 
 
 def test_masker_json_output():
-    """Im JSON von Ansible stehen Anführungszeichen, Backslash und Umlaute maskiert"""
+    """In the JSON of Ansible quotes, backslashes and umlauts are escaped"""
     secret = 'pä"ss\\wort'
     m = Masker([secret])
     for ascii_only in (True, False):
@@ -172,13 +172,14 @@ def test_spec_never_in_argv(tmp_path, monkeypatch):
 
     monkeypatch.setattr(job.subprocess, "Popen", spy)
     bare = make_repo(tmp_path, {"site.yml": PLAYBOOK})
-    execute(spec(bare, tmp_path / "o", become_password="Sup3r-Geheim-Passwort", vault_password="Vault-Geheim-123"))
+    execute(spec(bare, tmp_path / "o", become_password="Sup3r-Secret-Password", vault_password="Vault-Secret-123"))
     flat = " ".join(" ".join(c) for c in seen)
-    assert "Sup3r-Geheim-Passwort" not in flat and "Vault-Geheim-123" not in flat
+    assert "Sup3r-Secret-Password" not in flat and "Vault-Secret-123" not in flat
 
 
 def test_missing_program_reported_not_crashed(tmp_path, monkeypatch):
-    # Fehlt ansible-playbook im Image, muss der Lauf eine lesbare Fehlerzeile zeigen statt still abzustürzen
+    # If ansible-playbook is missing in the image, the run must show a readable error line instead of crashing
+    # silently
     import runner.job as job
 
     real = job.subprocess.Popen
@@ -209,14 +210,14 @@ def test_missing_git_reported_not_crashed(tmp_path, monkeypatch):
     assert ev[-1] == ["X", str(RUNNER_ERROR)]
 
 
-VAULT_PW = "pw-fuer-den-test"
+VAULT_PW = "pw-for-the-test"
 DEBUG_SECRET = """
 - hosts: all
   gather_facts: false
   tasks:
-    - name: Geheimnis ausgeben
+    - name: Print secret
       ansible.builtin.debug:
-        msg: "Wert ist {{ geheim }}"
+        msg: "Value is {{ secret }}"
 """
 
 
@@ -237,7 +238,7 @@ def _vault(tmp_path: Path, *args, stdin=None) -> str:
 
 def test_plain_vault_file_blocks_run(tmp_path):
     bare = make_repo(
-        tmp_path, {"site.yml": PLAYBOOK, "group_vars/all/vault.yml": "vault_db_password: KlartextGeheim123\n"}
+        tmp_path, {"site.yml": PLAYBOOK, "group_vars/all/vault.yml": "vault_db_password: plaintextSecret123\n"}
     )
     target = tmp_path / "out.txt"
     code, ev = execute(spec(bare, target))
@@ -245,48 +246,48 @@ def test_plain_vault_file_blocks_run(tmp_path):
     err = " ".join(lines(ev, "E"))
     assert "group_vars/all/vault.yml" in err
     assert "ansible-vault encrypt" in err
-    assert "KlartextGeheim123" not in json.dumps(ev)
+    assert "plaintextSecret123" not in json.dumps(ev)
     assert not target.exists()
 
 
 def test_encrypted_vault_file_values_are_masked(tmp_path):
     plain = tmp_path / "plain.yml"
-    plain.write_text("geheim: Sup3rGeheim!42\n")
+    plain.write_text("secret: Sup3rSecret!42\n")
     _vault(tmp_path, "encrypt", str(plain))
     bare = make_repo(tmp_path, {"site.yml": DEBUG_SECRET, "group_vars/all/vault.yml": plain.read_text()})
     code, ev = execute(spec(bare, tmp_path / "x", vault_password=VAULT_PW))
     assert code == 0, ev
     output = "\n".join(lines(ev, "L"))
-    assert "Sup3rGeheim!42" not in output
-    assert "Wert ist " in output
+    assert "Sup3rSecret!42" not in output
+    assert "Value is " in output
 
 
 def test_inline_vault_value_is_masked(tmp_path):
-    enc = _vault(tmp_path, "encrypt_string", "--stdin-name", "geheim", stdin="Inl1neGeheim#7")
+    enc = _vault(tmp_path, "encrypt_string", "--stdin-name", "secret", stdin="Inl1neSecret#7")
     bare = make_repo(tmp_path, {"site.yml": DEBUG_SECRET, "group_vars/all/vars.yml": enc})
     code, ev = execute(spec(bare, tmp_path / "x", vault_password=VAULT_PW))
     assert code == 0, ev
     output = "\n".join(lines(ev, "L"))
-    assert "Inl1neGeheim#7" not in output
-    assert "Wert ist " in output
+    assert "Inl1neSecret#7" not in output
+    assert "Value is " in output
 
 
 def test_vault_secrets_finds_file_and_inline_values(tmp_path):
     plain = tmp_path / "plain.yml"
-    plain.write_text("db:\n  passwort: DateiGeheim99\n  port: 5432\n")
+    plain.write_text("db:\n  password: FileSecret99\n  port: 5432\n")
     _vault(tmp_path, "encrypt", str(plain))
-    inline = _vault(tmp_path, "encrypt_string", "--stdin-name", "api_token", stdin="Inl1neGeheim#7")
+    inline = _vault(tmp_path, "encrypt_string", "--stdin-name", "api_token", stdin="Inl1neSecret#7")
     repo = tmp_path / "repo"
     (repo / "group_vars" / "all").mkdir(parents=True)
     (repo / "group_vars" / "all" / "vault.yml").write_text(plain.read_text())
-    (repo / "group_vars" / "all" / "vars.yml").write_text("normal: wert\n" + inline)
+    (repo / "group_vars" / "all" / "vars.yml").write_text("normal: value\n" + inline)
     work = tmp_path / "work"
     (work / "tmp").mkdir(parents=True)
     found = vault_secrets(repo, work, VAULT_PW)
-    assert "DateiGeheim99" in found
-    assert "Inl1neGeheim#7" in found
+    assert "FileSecret99" in found
+    assert "Inl1neSecret#7" in found
     assert "5432" not in found
-    assert vault_secrets(repo, work, "falsches-passwort") == []
+    assert vault_secrets(repo, work, "wrong-password") == []
     assert vault_secrets(repo, work, "") == []
     assert list((work / "tmp").iterdir()) == []
 
@@ -297,7 +298,7 @@ def test_remote_user_overrides_inventory_ansible_user(tmp_path):
   gather_facts: false
   tasks:
     - ansible.builtin.debug:
-        msg: "benutzer={{ ansible_user }}"
+        msg: "user={{ ansible_user }}"
 """
     bare = make_repo(tmp_path, {"site.yml": pb})
     sp = spec(bare, tmp_path / "o", remote_user="root")
@@ -305,7 +306,7 @@ def test_remote_user_overrides_inventory_ansible_user(tmp_path):
     code, ev = execute(sp)
     assert code == 0, ev
     out = "\n".join(lines(ev, "L"))
-    assert "benutzer=root" in out and "benutzer=alex" not in out
+    assert "user=root" in out and "user=alex" not in out
 
 
 def test_remote_user_with_dash_rejected(tmp_path):
@@ -361,7 +362,7 @@ authors: [t]
 
 
 def test_requirements_installed_before_playbook(tmp_path):
-    # Eine Collection aus dem Repository selbst (type: dir), damit der Test ohne Internet läuft
+    # A collection from the repository itself (type: dir), so that the test runs without internet
     target = tmp_path / "out.txt"
     bare = make_repo(
         tmp_path,
@@ -371,20 +372,20 @@ def test_requirements_installed_before_playbook(tmp_path):
             "collections/requirements.yml": "collections:\n  - name: ./vendor/acme_demo\n    type: dir\n",
             "vendor/acme_demo/galaxy.yml": GALAXY_YML,
             "vendor/acme_demo/README.md": "demo\n",
-            "vendor/acme_demo/roles/hello/tasks/main.yml": "- ansible.builtin.copy: {dest: '{{ target }}', content: hallo}\n",
+            "vendor/acme_demo/roles/hello/tasks/main.yml": "- ansible.builtin.copy: {dest: '{{ target }}', content: hello}\n",
         },
     )
     code, ev = execute(spec(bare, target))
     assert code == 0, lines(ev, "L") + lines(ev, "E")
-    assert any("Installiere Abhängigkeiten aus collections/requirements.yml" in t for t in lines(ev, "L"))
-    assert target.read_text() == "hallo"
+    assert any("Installing dependencies from collections/requirements.yml" in t for t in lines(ev, "L"))
+    assert target.read_text() == "hello"
 
 
 def test_requirements_failure_stops_job(tmp_path):
     target = tmp_path / "out.txt"
     bare = make_repo(
         tmp_path,
-        {"site.yml": PLAYBOOK, "requirements.yml": "collections:\n  - name: ./gibt/es/nicht\n    type: dir\n"},
+        {"site.yml": PLAYBOOK, "requirements.yml": "collections:\n  - name: ./does/not/exist\n    type: dir\n"},
     )
     code, ev = execute(spec(bare, target))
     assert code != 0 and not target.exists()
@@ -395,7 +396,7 @@ def test_requirements_can_be_disabled(tmp_path):
     target = tmp_path / "out.txt"
     bare = make_repo(
         tmp_path,
-        {"site.yml": PLAYBOOK, "requirements.yml": "collections:\n  - name: ./gibt/es/nicht\n    type: dir\n"},
+        {"site.yml": PLAYBOOK, "requirements.yml": "collections:\n  - name: ./does/not/exist\n    type: dir\n"},
     )
     code, ev = execute(spec(bare, target, install_requirements=False))
     assert code == 0 and target.exists()
@@ -461,14 +462,14 @@ def test_galaxy_env_and_validation():
 
 
 def test_galaxy_token_used_for_requirements_and_masked(tmp_path, monkeypatch):
-    """ansible-galaxy bekommt die Server-Liste mit Token, das Playbook nicht; das Token erscheint nie"""
+    """ansible-galaxy gets the server list with token, the playbook does not; the token never appears"""
     import runner.job as job
 
     seen = []
 
     def fake_stream(cmd, env, cwd, timeout, mask, emit):
         seen.append((cmd[0], env.get("ANSIBLE_GALAXY_SERVER_TACHYON_TOKEN")))
-        emit("L", mask("token=hub-geheim-42"))
+        emit("L", mask("token=hub-secret-42"))
         return 0
 
     monkeypatch.setattr(job, "stream", fake_stream)
@@ -476,14 +477,14 @@ def test_galaxy_token_used_for_requirements_and_masked(tmp_path, monkeypatch):
         tmp_path, {"site.yml": "- hosts: all\n  tasks: []\n", "collections/requirements.yml": "collections: []\n"}
     )
     s = spec(bare, tmp_path / "x")
-    s["galaxy"] = {"url": "https://hub.example.ch/api/galaxy/", "auth_url": "", "token": "hub-geheim-42"}
+    s["galaxy"] = {"url": "https://hub.example.ch/api/galaxy/", "auth_url": "", "token": "hub-secret-42"}
     events = execute(s)
-    assert seen == [("ansible-galaxy", "hub-geheim-42"), ("ansible-playbook", None)]
-    assert "hub-geheim-42" not in json.dumps(events)
+    assert seen == [("ansible-galaxy", "hub-secret-42"), ("ansible-playbook", None)]
+    assert "hub-secret-42" not in json.dumps(events)
 
 
 def test_requirements_retried_after_network_error(tmp_path, monkeypatch):
-    """Galaxy antwortet nicht (Timeout): zweimal neu versuchen, danach normal weiter"""
+    """Galaxy does not answer (timeout): try again twice, then continue normally"""
     import runner.job as job
 
     calls = []
@@ -499,7 +500,7 @@ def test_requirements_retried_after_network_error(tmp_path, monkeypatch):
     )
     code, events = execute(spec(bare, tmp_path / "x"))
     assert calls[:3] == [("ansible-galaxy", "120")] * 3 and calls[3][0] == "ansible-playbook"
-    assert sum("neuer Versuch" in t for _k, t in events) == 2
+    assert sum("attempt" in t for _k, t in events) == 2
 
 
 def test_requirements_give_up_after_three_attempts(tmp_path, monkeypatch):
@@ -524,7 +525,7 @@ def _req_repo(tmp_path):
             "collections/requirements.yml": "collections:\n  - name: ./vendor/acme_demo\n    type: dir\n",
             "vendor/acme_demo/galaxy.yml": GALAXY_YML,
             "vendor/acme_demo/README.md": "demo\n",
-            "vendor/acme_demo/roles/hello/tasks/main.yml": "- ansible.builtin.copy: {dest: '{{ target }}', content: hallo}\n",
+            "vendor/acme_demo/roles/hello/tasks/main.yml": "- ansible.builtin.copy: {dest: '{{ target }}', content: hello}\n",
         },
     )
 
@@ -542,21 +543,21 @@ def test_requirements_cache_reused_only_with_trusted_digest(tmp_path):
     key, digest = reported[0].split()
     assert (cache_dir / "project-1" / key / "collections").is_dir()
 
-    # Mit bekannter Prüfsumme: keine Installation, Playbook läuft trotzdem
+    # With a known checksum: no installation, the playbook runs anyway
     target.unlink()
     code, ev = execute({**spec(bare, target), "requirements_cache": {**cache, "trusted": {key: digest}}})
-    assert code == 0 and target.read_text() == "hallo"
-    assert any("aus dem Cache" in t for t in lines(ev, "L"))
-    assert not any("Installiere" in t for t in lines(ev, "L"))
+    assert code == 0 and target.read_text() == "hello"
+    assert any("from the project cache" in t for t in lines(ev, "L"))
+    assert not any("Installing" in t for t in lines(ev, "L"))
     assert not [t for k, t in ev if k == "Q"]
 
-    # Verändert ein anderer Job den Eintrag, wird neu installiert
+    # If another job changes the entry, it is installed again
     tasks = next((cache_dir / "project-1" / key).rglob("main.yml"))
-    tasks.write_text("- ansible.builtin.fail: {msg: manipuliert}\n")
+    tasks.write_text("- ansible.builtin.fail: {msg: tampered}\n")
     target.unlink()
     code, ev = execute({**spec(bare, target), "requirements_cache": {**cache, "trusted": {key: digest}}})
-    assert code == 0 and target.read_text() == "hallo"
-    assert any("Installiere" in t for t in lines(ev, "L"))
+    assert code == 0 and target.read_text() == "hello"
+    assert any("Installing" in t for t in lines(ev, "L"))
 
 
 def test_requirements_cache_rejects_symlinks(tmp_path):
@@ -569,7 +570,7 @@ def test_requirements_cache_rejects_symlinks(tmp_path):
 
 
 def test_requirements_cache_keeps_relative_symlinks(tmp_path):
-    """Collections wie community.general enthalten relative Symlinks: werden mitkopiert und geprüft"""
+    """Collections such as community.general contain relative symlinks: they are copied and checked too"""
     import os
 
     from runner import reqcache
@@ -585,7 +586,7 @@ def test_requirements_cache_keeps_relative_symlinks(tmp_path):
     assert reqcache.load(tmp_path / "cache", "k", digest, out)
     copied = out / "collections" / "ansible_collections" / "c" / "g" / "plugins"
     assert os.readlink(copied / "modules" / "alias.py") == "real.py" and (copied / "linked" / "real.py").exists()
-    # anderes Ziel nach dem Speichern: Prüfsumme passt nicht mehr
+    # different target after saving: the checksum no longer matches
     entry = tmp_path / "cache" / "k" / "collections" / "ansible_collections" / "c" / "g" / "plugins" / "modules"
     (entry / "alias.py").unlink()
     (entry / "alias.py").symlink_to("other.py")
@@ -637,7 +638,7 @@ def _local(name, group):
     return f"[{group}]\n{name} ansible_connection=local ansible_python_interpreter={sys.executable}\n"
 
 
-COMBINED_PLAY = "- hosts: all\n  gather_facts: false\n  tasks:\n    - ansible.builtin.debug: {msg: 'HIER {{ inventory_hostname }}'}\n"
+COMBINED_PLAY = "- hosts: all\n  gather_facts: false\n  tasks:\n    - ansible.builtin.debug: {msg: 'HERE {{ inventory_hostname }}'}\n"
 
 
 def _combined(pattern="", parts=None):
@@ -651,7 +652,7 @@ def _combined(pattern="", parts=None):
 def _hosts_seen(ev):
     import re as _re
 
-    return sorted({m for t in lines(ev, "L") for m in _re.findall(r"HIER ([\w-]+)", t)})
+    return sorted({m for t in lines(ev, "L") for m in _re.findall(r"HERE ([\w-]+)", t)})
 
 
 def test_combined_inventory_all_parts(tmp_path):
@@ -673,7 +674,7 @@ def test_combined_inventory_filter_matches_nothing(tmp_path):
     bare = make_repo(tmp_path, {"site.yml": COMBINED_PLAY})
     code, ev = execute(spec(bare, tmp_path / "x", inventory=_combined("gibtsnicht")))
     assert code != 0
-    assert any("Keine Hosts" in t for t in lines(ev, "E") + lines(ev, "L"))
+    assert any("No hosts" in t for t in lines(ev, "E") + lines(ev, "L"))
 
 
 def test_combined_inventory_rejects_nested_and_repo(tmp_path):
@@ -683,7 +684,7 @@ def test_combined_inventory_rejects_nested_and_repo(tmp_path):
 
 
 ROLE_PLAY = "- hosts: all\n  gather_facts: false\n  roles:\n    - updates\n"
-ROLE_TASKS = "- ansible.builtin.copy:\n    dest: '{{ target }}'\n    content: rolle\n"
+ROLE_TASKS = "- ansible.builtin.copy:\n    dest: '{{ target }}'\n    content: role\n"
 
 
 @pytest.mark.parametrize(
@@ -694,12 +695,12 @@ ROLE_TASKS = "- ansible.builtin.copy:\n    dest: '{{ target }}'\n    content: ro
     ],
 )
 def test_roles_in_repository_are_found(tmp_path, layout):
-    """Playbook in einem Unterordner, Rollen im Repository (roles/ oder roles_path aus ansible.cfg)"""
+    """Playbook in a subfolder, roles in the repository (roles/ or roles_path from ansible.cfg)"""
     bare = make_repo(tmp_path, {"playbooks/maintenance/updates.yml": ROLE_PLAY, **layout})
     target = tmp_path / "out.txt"
     code, ev = execute({**spec(bare, target), "playbook": "playbooks/maintenance/updates.yml"})
     assert code == 0, lines(ev, "L")[-5:]
-    assert target.read_text() == "rolle"
+    assert target.read_text() == "role"
 
 
 def test_roles_path_stays_inside_repository(tmp_path):
@@ -714,19 +715,19 @@ def test_roles_path_stays_inside_repository(tmp_path):
 
 
 def test_collections_in_repository_are_found(tmp_path):
-    """Collection im Repository (collections/ansible_collections/…), Playbook in einem Unterordner"""
-    play = "- hosts: all\n  gather_facts: false\n  roles:\n    - demo.tst.hallo\n"
+    """Collection in the repository (collections/ansible_collections/…), playbook in a subfolder"""
+    play = "- hosts: all\n  gather_facts: false\n  roles:\n    - demo.tst.hello\n"
     bare = make_repo(
         tmp_path,
         {
             "playbooks/maintenance/updates.yml": play,
-            "collections/ansible_collections/demo/tst/roles/hallo/tasks/main.yml": ROLE_TASKS,
+            "collections/ansible_collections/demo/tst/roles/hello/tasks/main.yml": ROLE_TASKS,
         },
     )
     target = tmp_path / "out.txt"
     code, ev = execute({**spec(bare, target), "playbook": "playbooks/maintenance/updates.yml"})
     assert code == 0, lines(ev, "L")[-5:]
-    assert target.read_text() == "rolle"
+    assert target.read_text() == "role"
 
 
 def test_collections_path_order(tmp_path):
@@ -745,7 +746,8 @@ def test_collections_path_order(tmp_path):
 
 
 def test_patch_state_reported_and_repo_callbacks_kept(tmp_path):
-    """Update-Stand kommt aus den Modulergebnissen; callbacks_enabled aus der ansible.cfg des Repositorys gilt weiter"""
+    """The update state comes from the module results; callbacks_enabled from the ansible.cfg of the repository still
+    applies"""
     play = (
         "- hosts: all\n  gather_facts: false\n  tasks:\n    - ansible.builtin.stat: {path: /var/run/reboot-required}\n"
     )
@@ -754,11 +756,11 @@ def test_patch_state_reported_and_repo_callbacks_kept(tmp_path):
         "from ansible.plugins.callback import CallbackBase\n\n\nclass CallbackModule(CallbackBase):\n"
         "    CALLBACK_VERSION = 2.0\n    CALLBACK_TYPE = 'aggregate'\n    CALLBACK_NAME = 'own_cb'\n"
         "    CALLBACK_NEEDS_ENABLED = True\n\n    def v2_playbook_on_stats(self, stats):\n"
-        "        self._display.display('EIGENER CALLBACK')\n"
+        "        self._display.display('OWN CALLBACK')\n"
     )
     bare = make_repo(tmp_path, {"site.yml": play, "ansible.cfg": cfg, "plugins/own_cb.py": plugin})
     code, ev = execute(spec(bare, tmp_path / "x"))
     assert code == 0, lines(ev, "L") + lines(ev, "E")
     assert [json.loads(t)["host"] for t in lines(ev, "U")] == ["localhost"]
     assert type(json.loads(lines(ev, "U")[0])["reboot"]) is bool
-    assert any("EIGENER CALLBACK" in t for t in lines(ev, "L"))
+    assert any("OWN CALLBACK" in t for t in lines(ev, "L"))

@@ -1,7 +1,7 @@
-"""Mehrere Jobs auf einmal neu starten oder stoppen, auch aus verschiedenen Projekten.
+"""Restart or stop several jobs at once, also from different projects.
 
-Jeder Job wird einzeln geprüft (Rolle im Projekt, Sperrzeiten, Freigabe für Apply) und einzeln protokolliert, genau wie
-beim Knopf auf der Seite des Jobs. Was nicht geht, wird mit dem Grund gemeldet; der Rest läuft"""
+Every job is checked (role in the project, blocked periods, release for Apply) and logged individually, just like
+with the button on the page of the job. What does not work is reported with the reason; the rest runs"""
 
 from collections.abc import Callable
 
@@ -24,40 +24,40 @@ SHOWN = 5
 
 
 def picked(request) -> list[int]:
-    """Nummern aus dem Formular, ohne Doppelte"""
+    """Numbers from the form, without duplicates"""
     ids = [int(v) for v in request.POST.getlist("ids") if v.isascii() and v.isdigit() and len(v) < 19]
     return list(dict.fromkeys(ids))
 
 
 def back(request, default: str):
-    """Zurück zur Liste mit ihren Filtern, nur innerhalb von Tachyon"""
+    """Back to the list with its filters, only within Tachyon"""
     url = request.POST.get("next", "")
     ok = url_has_allowed_host_and_scheme(url, {request.get_host()}, require_https=request.is_secure())
     return redirect(url if ok else default)
 
 
 def runnable(user, projects) -> set[int]:
-    """Projekte, in denen die Person Jobs starten und stoppen darf"""
+    """Projects in which the person may start and stop jobs"""
     return {p.pk for p in projects if can(user, p, "run")}
 
 
 def each(request, rows, act: Callable, name: Callable[[object], str]) -> int:
-    """act für jede Zeile; Fehler gesammelt melden. Ergebnis: Anzahl erfolgreiche"""
+    """act for every row; report errors together. Result: number of successes"""
     done, failed = 0, []
     for row in rows:
         try:
             act(row)
             done += 1
         except PermissionDenied:
-            failed.append(f"{name(row)}: {_('keine Berechtigung')}")
+            failed.append(f"{name(row)}: {_('no permission')}")
         except ValidationError as exc:
             failed.append(f"{name(row)}: {' '.join(exc.messages)}")
     if failed:
         more = len(failed) - SHOWN
         text = "; ".join(failed[:SHOWN])
         if more > 0:
-            text += "; " + ngettext("%(n)s weiterer", "%(n)s weitere", more) % {"n": more}
-        messages.error(request, _("Nicht möglich: %(list)s") % {"list": text})
+            text += "; " + ngettext("%(n)s more", "%(n)s more", more) % {"n": more}
+        messages.error(request, _("Not possible: %(list)s") % {"list": text})
     return done
 
 
@@ -68,9 +68,9 @@ def jobs(request):
     if action not in ("rerun", "cancel"):
         return HttpResponseBadRequest()
     if not ids or len(ids) > MAX:
-        messages.error(request, _("Bitte 1 bis %(n)s Einträge auswählen") % {"n": MAX})
+        messages.error(request, _("Please select 1 to %(n)s entries") % {"n": MAX})
         return back(request, "dashboards:jobs")
-    # Jobs aus Projekten, die die Person nicht sieht, verschwinden hier ohne Meldung (wie 404)
+    # Jobs from projects that the person does not see disappear here without a message (like 404)
     runs = Run.objects.filter(pk__in=ids, project__in=visible_projects(request.user))
     runs = list(runs.select_related("project", "template", "inventory").order_by("pk"))
     allowed = runnable(request.user, {r.project for r in runs})
@@ -82,8 +82,8 @@ def jobs(request):
 
     done = each(request, runs, act, lambda r: f"#{r.pk} {r.template_name}")
     if done and action == "rerun":
-        messages.success(request, ngettext("%(n)s Job gestartet", "%(n)s Jobs gestartet", done) % {"n": done})
+        messages.success(request, ngettext("%(n)s job started", "%(n)s jobs started", done) % {"n": done})
     elif done:
-        text = ngettext("%(n)s Job wird gestoppt", "%(n)s Jobs werden gestoppt", done)
+        text = ngettext("%(n)s job is being stopped", "%(n)s jobs are being stopped", done)
         messages.success(request, text % {"n": done})
     return back(request, "dashboards:jobs")

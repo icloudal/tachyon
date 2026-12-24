@@ -1,23 +1,23 @@
 {% extends "base.html" %}{% load ui i18n %}
-{% block title %}{% translate "Benutzer" context "Mehrzahl" %}{% endblock %}
+{% block title %}{% translate "Users" context "plural" %}{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><div class="page-title"><span class="crumb">{% translate "Administration" %}</span><span class="sep">›</span><h1>{% translate "Benutzer" context "Mehrzahl" %}</h1></div>
-  <p class="lead">{% translate "Wer sich anmelden darf. Zugriff auf Projekte vergibst du im Projekt unter «Mitglieder»" %}</p></div>
-  <a class="btn btn-primary" href="{% url 'accounts:user_create' %}">{% icon "plus" %}{% translate "Neuer Benutzer" %}</a>
+  <div><div class="page-title"><span class="crumb">{% translate "Administration" %}</span><span class="sep">›</span><h1>{% translate "Users" context "plural" %}</h1></div>
+  <p class="lead">{% translate "Who can sign in. Access to projects is granted in the project under “Members”" %}</p></div>
+  <a class="btn btn-primary" href="{% url 'accounts:user_create' %}">{% icon "plus" %}{% translate "New user" %}</a>
 </div>
 <section class="card">
   <table class="table table-users">
-    <thead><tr><th>{% translate "Benutzer" %}</th><th>{% translate "E-Mail" %}</th><th>{% translate "Rechte" %}</th><th>MFA</th><th class="c">{% translate "Projekte" %}</th><th>{% translate "Letzte Anmeldung" %}</th><th class="c">{% translate "Status" %}</th><th class="c nowrap">{% translate "Aktion" %}</th></tr></thead>
+    <thead><tr><th>{% translate "User" %}</th><th>{% translate "E-mail" %}</th><th>{% translate "Rights" %}</th><th>MFA</th><th class="c">{% translate "Projects" %}</th><th>{% translate "Last sign-in" %}</th><th class="c">{% translate "Status" %}</th><th class="c nowrap">{% translate "Action" %}</th></tr></thead>
     <tbody>{% for u in users %}<tr>
       <td data-sort="{{ u.username }}">{% person u.username "tile" %}<a class="row-link" href="{% url 'accounts:user_edit' u.pk %}"><b>{{ u.username }}</b></a>{% if u.display_name %}<span class="key-meta user-meta">{{ u.display_name }}</span>{% endif %}</td>
       <td class="muted">{{ u.email|default:"–" }}</td>
-      <td>{% if u.is_superuser %}<span class="pill pill-owner">{% translate "Administrator" %}</span>{% elif u.is_staff %}<span class="pill">{% translate "Darf Projekte anlegen" %}</span>{% else %}<span class="muted">{% translate "Benutzer" %}</span>{% endif %}</td>
-      <td class="nowrap">{% if u.has_totp or u.has_key or u.has_sso %}<span class="pills">{% if u.has_totp %}<span class="pill pill-ok" data-tip="{% translate "Authenticator (TOTP)" %}">TOTP</span>{% endif %}{% if u.has_key %}<span class="pill pill-ok" data-tip="{% translate "Security-Key" %}">FIDO2</span>{% endif %}{% if u.has_sso %}<span class="pill pill-ok" data-tip="{% translate "Anmeldung über OIDC, den zweiten Faktor prüft der Anmeldedienst" %}">SSO</span>{% endif %}</span>{% else %}<span class="pill pill-wait">{% translate "Fehlt" %}</span>{% endif %}</td>
+      <td>{% if u.is_superuser %}<span class="pill pill-owner">{% translate "Administrator" %}</span>{% elif u.is_staff %}<span class="pill">{% translate "Can create projects" %}</span>{% else %}<span class="muted">{% translate "User" %}</span>{% endif %}</td>
+      <td class="nowrap">{% if u.has_totp or u.has_key or u.has_sso %}<span class="pills">{% if u.has_totp %}<span class="pill pill-ok" data-tip="{% translate "Authenticator (TOTP)" %}">TOTP</span>{% endif %}{% if u.has_key %}<span class="pill pill-ok" data-tip="{% translate "Security key" %}">FIDO2</span>{% endif %}{% if u.has_sso %}<span class="pill pill-ok" data-tip="{% translate "Signs in via OIDC, the sign-in service checks the second factor" %}">SSO</span>{% endif %}</span>{% else %}<span class="pill pill-wait">{% translate "Missing" %}</span>{% endif %}</td>
       <td class="c num">{{ u.project_count }}</td>
-      <td class="muted nowrap" data-sort="{{ u.last_login|date:"U" }}">{% if u.last_login %}{{ u.last_login|date:"d.m.Y H:i" }}{% else %}{% translate "noch nie" %}{% endif %}</td>
-      <td class="c" data-sort="{% if u.is_active %}{{ "active"|status_rank }}{% else %}{{ "locked"|status_rank }}{% endif %}">{% if u.is_active %}{% status_icon "active" _("Aktiv") %}{% else %}{% status_icon "locked" _("Gesperrt") %}{% endif %}</td>
-      <td class="c nowrap"><a class="btn btn-small btn-icon" href="{% url 'accounts:user_edit' u.pk %}" aria-label="{% translate "Bearbeiten" %}" data-tip="{% translate "Bearbeiten" %}">{% icon "edit" %}</a></td>
+      <td class="muted nowrap" data-sort="{{ u.last_login|date:"U" }}">{% if u.last_login %}{{ u.last_login|date:"d.m.Y H:i" }}{% else %}{% translate "never" %}{% endif %}</td>
+      <td class="c" data-sort="{% if u.is_active %}{{ "active"|status_rank }}{% else %}{{ "locked"|status_rank }}{% endif %}">{% if u.is_active %}{% status_icon "active" _("Active") %}{% else %}{% status_icon "locked" _("Locked") %}{% endif %}</td>
+      <td class="c nowrap"><a class="btn btn-small btn-icon" href="{% url 'accounts:user_edit' u.pk %}" aria-label="{% translate "Edit" %}" data-tip="{% translate "Edit" %}">{% icon "edit" %}</a></td>
     </tr>{% endfor %}</tbody>
   </table>
 </section>

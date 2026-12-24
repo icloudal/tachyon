@@ -1,4 +1,4 @@
-"""Zeitpläne in Worten und Vorschau der nächsten Termine"""
+"""Schedules in words and preview of the next dates"""
 
 import pytest
 from django.urls import reverse
@@ -12,26 +12,26 @@ from tests.schedules.conftest import PW
 @pytest.mark.parametrize(
     ("expr", "words"),
     [
-        ("0 3 * * *", "täglich um 03:00"),
-        ("30 6 * * 1-5", "Mo–Fr um 06:30"),
-        ("0 22 * * 0", "So um 22:00"),
-        ("0 22 * * 7", "So um 22:00"),
-        ("0 8 * * 1,4", "Mo, Do um 08:00"),
-        ("0 4 1 * *", "am 1. jedes Monats um 04:00"),
-        ("5 * * * *", "jede Stunde um :05"),
-        ("*/15 * * * *", "alle 15 Minuten"),
-        ("0 * * * *", "jede Stunde"),
-        ("0 */6 * * *", "alle 6 Stunden"),
-        ("*/7 * * * *", ""),  # nicht gleichmässig, darum lieber nichts sagen
+        ("0 3 * * *", "daily at 03:00"),
+        ("30 6 * * 1-5", "Mon–Fri at 06:30"),
+        ("0 22 * * 0", "Sun at 22:00"),
+        ("0 22 * * 7", "Sun at 22:00"),
+        ("0 8 * * 1,4", "Mon, Thu at 08:00"),
+        ("0 4 1 * *", "day 1 of every month at 04:00"),
+        ("5 * * * *", "every hour at :05"),
+        ("*/15 * * * *", "every 15 minutes"),
+        ("0 * * * *", "every hour"),
+        ("0 */6 * * *", "every 6 hours"),
+        ("*/7 * * * *", ""),  # not even, so better say nothing
         ("0 3 1 * 1", ""),
         ("0 3 * 2 *", ""),
         ("0 1-5 * * *", ""),
-        ("kaputt", ""),
+        ("broken", ""),
         ("99 3 * * *", ""),
     ],
 )
 def test_describe(expr, words):
-    with translation.override("de"):
+    with translation.override("en"):
         assert describe(expr) == words
 
 
@@ -39,18 +39,18 @@ def test_preview(client, project):
     client.login(username="owner", password=PW)
     url = reverse("schedules:preview", args=[project.slug])
     html = client.get(url, {"rhythm": "daily", "time": "03:00"}).content.decode()
-    assert "täglich um 03:00" in html and html.count("03:00") == 4
-    assert "mindestens einen Tag" in client.get(url, {"rhythm": "weekly", "time": "03:00"}).content.decode()
+    assert "daily at 03:00" in html and html.count("03:00") == 4
+    assert "at least one day" in client.get(url, {"rhythm": "weekly", "time": "03:00"}).content.decode()
     for bad in ({}, {"rhythm": "<b>"}, {"rhythm": "daily", "time": "x"}, {"rhythm": "keep"}, {"plan": "9" * 40}):
         r = client.get(url, bad)
-        assert r.status_code == 200 and "<b>" not in r.content.decode() and "Nächste Termine" not in r.content.decode()
+        assert r.status_code == 200 and "<b>" not in r.content.decode() and "Next runs" not in r.content.decode()
     page = client.get(reverse("schedules:create", args=[project.slug])).content.decode()
     assert url in page and "Cron" not in page
 
 
 def test_preview_needs_edit_right(client, project, make_user):
-    make_user("fremd")
-    client.login(username="fremd", password=PW)
+    make_user("foreign")
+    client.login(username="foreign", password=PW)
     url = reverse("schedules:preview", args=[project.slug])
     assert client.get(url, {"rhythm": "daily", "time": "03:00"}).status_code == 404
 
@@ -74,12 +74,12 @@ def test_form_to_expression_and_back(data, expr):
 
 
 def test_unusual_expression_is_kept():
-    """Ein alter Ausdruck, den das Formular nicht kennt, darf beim Bearbeiten nicht verloren gehen"""
+    """An old expression that the form does not know must not get lost when editing"""
     form = plain.RhythmForm({"rhythm": "keep"}, current="0 1-5 * 2 *")
     assert form.is_valid() and form.cron == "0 1-5 * 2 *"
     assert not plain.RhythmForm({"rhythm": "keep"}, current="0 3 * * *").is_valid()
     assert not plain.RhythmForm({"rhythm": "often", "interval": "* * * * *"}).is_valid()
-    # Genau bekannte Ausdrücke lassen sich ohne Verlust zurückrechnen
+    # Expressions that are known exactly can be converted back without loss
     for expr in ("0 3 * * *", "0 3 * * 1-5", "0 22 * * 0", "0 4 1 * *", "0 */6 * * *"):
         assert plain.split(expr)["rhythm"] != "keep"
     assert plain.split("0 4 31 * *")["rhythm"] == plain.split("5 * * * *")["rhythm"] == "keep"

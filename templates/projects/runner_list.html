@@ -1,24 +1,24 @@
 {% extends "base.html" %}{% load ui i18n %}
-{% block title %}{% translate "Runner-Profile" %}{% endblock %}
+{% block title %}{% translate "Runner profiles" %}{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><div class="page-title"><span class="crumb">{% translate "Administration" %}</span><span class="sep">›</span><h1>{% translate "Runner-Profile" %}</h1></div>
-  <p class="lead">{% translate "Wo die Jobs eines Projekts in Kubernetes laufen: eigene Knoten, z. B. in der DMZ, und eigene Grenzen" %}</p></div>
-  <a class="btn btn-primary" href="{% url 'runnerprofiles:create' %}">{% icon "plus" %}{% translate "Neues Profil" %}</a>
+  <div><div class="page-title"><span class="crumb">{% translate "Administration" %}</span><span class="sep">›</span><h1>{% translate "Runner profiles" %}</h1></div>
+  <p class="lead">{% translate "Where a project’s jobs run in Kubernetes: dedicated nodes, e.g. in the DMZ, and dedicated limits" %}</p></div>
+  <a class="btn btn-primary" href="{% url 'runnerprofiles:create' %}">{% icon "plus" %}{% translate "New profile" %}</a>
 </div>
 <section class="card">
   {% if profiles %}
   <table class="table">
-    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Knoten" %}</th><th>{% translate "Grenzen" %}</th><th>{% translate "Projekte" %}</th><th class="c">{% translate "Aktion" %}</th></tr></thead>
+    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Nodes" %}</th><th>{% translate "Limits" %}</th><th>{% translate "Projects" %}</th><th class="c">{% translate "Action" %}</th></tr></thead>
     <tbody>{% for p in profiles %}<tr>
       <td data-sort="{{ p.name }}"><a class="row-link" href="{% url 'runnerprofiles:edit' p.pk %}"><b>{{ p.name }}</b></a> <span class="muted mono">{{ p.slug }}</span>{% if p.description %}<div class="muted">{{ p.description }}</div>{% endif %}</td>
-      <td class="mono">{% for k, v in p.node_selector|pairs %}{{ k }}={{ v }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="muted">{% translate "alle" %}</span>{% endfor %}{% if p.tolerations %} <span class="muted">· {% blocktranslate count n=p.tolerations|length %}{{ n }} Toleration{% plural %}{{ n }} Tolerations{% endblocktranslate %}</span>{% endif %}</td>
+      <td class="mono">{% for k, v in p.node_selector|pairs %}{{ k }}={{ v }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="muted">{% translate "all" %}</span>{% endfor %}{% if p.tolerations %} <span class="muted">· {% blocktranslate count n=p.tolerations|length %}{{ n }} toleration{% plural %}{{ n }} tolerations{% endblocktranslate %}</span>{% endif %}</td>
       <td class="mono">{{ p.cpu_limit|default:"–" }} / {{ p.memory_limit|default:"–" }}</td>
       <td>{% for pr in p.projects.all %}<span class="label-chip">{{ pr.name }}</span>{% empty %}<span class="muted">–</span>{% endfor %}</td>
-      <td class="c nowrap"><div class="row-actions"><a class="btn btn-small btn-icon" href="{% url 'runnerprofiles:edit' p.pk %}" aria-label="{% translate "Bearbeiten" %}" data-tip="{% translate "Bearbeiten" %}">{% icon "edit" %}</a>
-        <form method="post" action="{% url 'runnerprofiles:delete' p.pk %}" data-confirm="{% blocktranslate with name=p.name %}Profil «{{ name }}» löschen? Die Projekte laufen danach wieder auf allen Knoten{% endblocktranslate %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Löschen" %}" data-tip="{% translate "Löschen" %}">{% icon "trash" %}</button></form></div></td>
+      <td class="c nowrap"><div class="row-actions"><a class="btn btn-small btn-icon" href="{% url 'runnerprofiles:edit' p.pk %}" aria-label="{% translate "Edit" %}" data-tip="{% translate "Edit" %}">{% icon "edit" %}</a>
+        <form method="post" action="{% url 'runnerprofiles:delete' p.pk %}" data-confirm="{% blocktranslate with name=p.name %}Delete profile “{{ name }}”? The projects will then run on all nodes again{% endblocktranslate %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Delete" %}" data-tip="{% translate "Delete" %}">{% icon "trash" %}</button></form></div></td>
     </tr>{% endfor %}</tbody>
   </table>
-  {% else %}{% include "ui/_empty.html" with icon="server" title=_("Noch keine Runner-Profile") text=_("Ohne Profil laufen Jobs auf allen Knoten mit den Grenzen aus den Einstellungen. Ein Profil legt Knoten (nodeSelector, Tolerations) und Grenzen für ausgewählte Projekte fest") only %}{% endif %}
+  {% else %}{% include "ui/_empty.html" with icon="server" title=_("No runner profiles yet") text=_("Without a profile, jobs run on all nodes with the limits from the settings. A profile sets nodes (nodeSelector, tolerations) and limits for selected projects") only %}{% endif %}
 </section>
 {% endblock %}

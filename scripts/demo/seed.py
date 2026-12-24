@@ -1,8 +1,8 @@
-"""Beispieldaten für die Live-Demo: eine erfundene Firma mit rund 3200 Hosts und 58 000 Jobs in einem halben Jahr
+"""Sample data for the live demo: an invented company with about 3200 hosts and 58,000 jobs in half a year
 
     TACHYON_PASSWORD=... TACHYON_TOTP_SECRET=... python scripts/demo/seed.py
 
-Nur für eine leere Datenbank. Alle Namen, Adressen und Schlüssel sind erfunden"""
+Only for an empty database. All names, addresses and keys are invented"""
 
 import os
 import random
@@ -47,11 +47,11 @@ from webhooks.models import Webhook  # noqa: E402
 from workflows.models import Step, StepRun, Workflow, WorkflowRun  # noqa: E402
 
 DAYS = 180
-rnd = random.Random(7)  # noqa: S311 - Beispieldaten, soll bei jedem Lauf gleich aussehen
+rnd = random.Random(7)  # noqa: S311 - sample data, should look the same on every run
 now = timezone.now()
 
 SITES = ["zrh", "fra", "ams", "lon"]
-# Projekt: Kurzname, Kürzel der Hosts, Anzahl Hosts, Job-Templates
+# Project: short name, prefix of the hosts, number of hosts, job templates
 PROJECTS = {
     "Infrastructure": ("infrastructure", "srv", 420, []),
     "Linux platform": ("linux", "lnx", 960, ["Patch Linux servers", "SSH hardening", "Base configuration",
@@ -112,7 +112,7 @@ def credential(project, name, kind, secret, **kw):
 
 
 def fake_repository(repo) -> None:
-    """Inhalt des Repositorys: es gibt keinen Git-Server, darum steht der Stand direkt im Zwischenspeicher"""
+    """Content of the repository: there is no Git server, so the state is put directly into the cache"""
 
     def tasks(tag):
         return f"- name: Example\n  ansible.builtin.debug:\n    msg: {tag}\n  tags: [{tag}]\n"
@@ -146,7 +146,7 @@ def fake_repository(repo) -> None:
 
 
 def lint_job():
-    """Ein Job von ansible-lint mit einem Befund, als neuster der Liste"""
+    """A job of ansible-lint with a finding, as the newest in the list"""
     repo = Repository.objects.get(name="ansible-infra")
     commit = cache.get(_snapshot_key(repo))["commit"]
     finding = {
@@ -165,7 +165,7 @@ def lint_job():
 
 
 def make_projects(demo, others):
-    """Projekte mit Repository, Inventory und Job-Templates; gibt Templates und Hosts pro Projekt zurück"""
+    """Projects with repository, inventory and job templates; returns templates and hosts per project"""
     templates, hosts = [], {}
     for name, (slug, prefix, count, names) in PROJECTS.items():
         p = Project.objects.create(name=name, slug=slug, created_by=demo)
@@ -199,7 +199,8 @@ def make_projects(demo, others):
 
 
 def infrastructure(p, demo, hosts):
-    """Das Projekt, in dem die Demo alles zeigt: Credentials, Environments, Workflow, Zeitpläne, Kanäle, Webhooks"""
+    """The project in which the demo shows everything: credentials, environments, workflow, schedules, channels,
+    webhooks"""
     p.description = "Servers and network"
     p.save()
     token = credential(p, "gitlab-deploy-token", Kind.TOKEN, "x" * 24, description="Read access to ansible-infra")
@@ -314,7 +315,7 @@ def host_stats(status, hosts):
 
 
 def make_runs(templates, hosts, users):
-    """Ein halbes Jahr Jobs: nachts Zeitpläne, tagsüber Menschen, am Wochenende weniger, dazu einzelne schlechte Tage"""
+    """Half a year of jobs: schedules at night, people during the day, less on weekends, plus a few bad days"""
     profile = {
         t.pk: (
             rnd.choice([1, 2, 3, 5, 8]), rnd.uniform(40, 700), rnd.choice([0.001, 0.002, 0.004, 0.008, 0.025]),
@@ -339,7 +340,7 @@ def make_runs(templates, hosts, users):
             x = rnd.random() / (14 if bad_day and t.project.slug in ("network", "web-services") else 1)
             y = rnd.random()
             status = "failed" if x < error else "error" if y < 0.002 else "canceled" if y < 0.007 else "success"
-            # Vor einem Monat genügen wenige Hosts pro Job, sonst wird die Datenbank unnötig gross
+            # A month ago a few hosts per job are enough, otherwise the database gets unnecessarily large
             pool = rnd.sample(hosts[t.project_id], rnd.choice([6, 12, 24, 40]) if d < 31 else 3)
             if status == "failed" and rnd.random() < 0.7:
                 pool = list(dict.fromkeys(rnd.choices(weak[t.project_id], weights=[8, 5, 3, 2, 1]) + pool))
@@ -355,12 +356,12 @@ def make_runs(templates, hosts, users):
                     exit_code=0 if status == "success" else 2, stats=host_stats(status, pool),
                 )
             )  # fmt: skip
-    # Nummern in der Reihenfolge der Startzeit, wie im echten Betrieb
+    # Numbers in the order of the start time, as in real operation
     runs.sort(key=lambda r: r.created_at)
     Run.objects.bulk_create(runs, batch_size=2000)
     fields = ("run_id", "project_id", "host", "state", "mode", "ok", "changed", "failed", "unreachable", "skipped",
               "finished_at")  # fmt: skip
-    # Spaltennamen sind feste Werte von oben
+    # Column names are fixed values from above
     with connection.cursor() as cur, cur.copy(f"COPY hosts_hostresult ({', '.join(fields)}) FROM STDIN") as copy:
         for r in runs:
             for row in rows_from_run(r):
@@ -369,7 +370,7 @@ def make_runs(templates, hosts, users):
 
 
 def output(run):
-    """Output eines Jobs samt Startzeit der Tasks, passend zu den Zahlen pro Host"""
+    """Output of a job with the start time of the tasks, matching the numbers per host"""
     hosts, stats = sorted(run.stats), run.stats
     playbook = run.template.playbook or run.template.role_path
     lines = [f"[Tachyon] Job #{run.pk}: {playbook} on Production", f"[Tachyon] Commit {run.commit[:8]}", ""]
@@ -408,7 +409,7 @@ def output(run):
 
 
 def add_outputs(templates, runs):
-    """Output nur für die neusten Jobs jedes Templates, die älteren wären «aufgeräumt»"""
+    """Output only for the newest jobs of every template, the older ones would be "cleaned up" """
     todo = []
     for t in templates:
         for status, n in (("success", 9), ("failed", 4)):
@@ -425,7 +426,7 @@ def add_outputs(templates, runs):
 
 
 def link_runs(runs):
-    """Zeitplan und Workflow zeigen auf echte Jobs"""
+    """Schedule and workflow point to real jobs"""
     for s in Schedule.objects.all():
         last = next((r for r in reversed(runs) if r.template_id == s.template_id and r.mode == s.mode), None)
         Schedule.objects.filter(pk=s.pk).update(last_run=last)
@@ -447,7 +448,7 @@ def link_runs(runs):
 
 
 def make_dashboards(demo, colleague):
-    # Grössen in Zwölfteln der Breite
+    # Sizes in twelfths of the width
     def chart(title, w, h, **opts):
         return clean_widget({"type": "chart", "w": 2 * w, "h": 2 * h, "title": title, "opts": opts})
 
@@ -493,7 +494,7 @@ def make_dashboards(demo, colleague):
     add(colleague, "Patch day", [size(8, 7, by_template), size(4, 4, jobs), widget("running", 4, 3),
                                  size(4, 5, failed), size(8, 5, status), table, size(4, 6, changed_hosts)],
         share_project=main)  # fmt: skip
-    # Jedes Projekt mit eigenem Aufbau
+    # Every project with its own layout
     boards = {
         "linux": ("Linux", [*numbers, status, widget("hosts", 4, 5), history, widget("fix", 4, 6), heat, modes]),
         "windows": ("Windows", [size(4, 7, modes), size(8, 7, status), size(3, 4, jobs), size(3, 4, failed),
@@ -509,7 +510,7 @@ def make_dashboards(demo, colleague):
 
 
 def make_patches(runs):
-    """Update-Stand: die meisten Hosts aktuell, einige veraltet, mit offenem Neustart oder fehlgeschlagen"""
+    """Update state: most hosts current, some outdated, with a pending restart or failed"""
     from hosts.models import HostPatch
 
     rows = {}
@@ -524,7 +525,7 @@ def make_patches(runs):
 
 
 def make_cards(project, templates, people):
-    """Kanban-Board mit Beispielkarten. In der Checkliste steht «*» für erledigt"""
+    """Kanban board with sample cards. In the checklist "*" means done"""
     rows = [
         ("ideas", "Rotate SSH keys every quarter", "", 3, None, None, None, "security", []),
         ("ideas", "Show certificate expiry on the wall screen", "Two nearly expired last month", 2, None, None, None,
@@ -558,12 +559,12 @@ def make_cards(project, templates, people):
 
 def main() -> None:
     if settings.TACHYON_ENV == "prod":
-        sys.exit("Beispieldaten nie in Produktion")
+        sys.exit("Sample data never in production")
     if get_user_model().objects.exists():
-        sys.exit("Die Datenbank ist nicht leer")
+        sys.exit("The database is not empty")
     if not settings.TACHYON_REDIS_URL:
-        sys.exit("TACHYON_REDIS_URL fehlt: der Server liest den Inhalt des Beispiel-Repositorys von dort")
-    # Startzeiten in der Vergangenheit setzen
+        sys.exit("TACHYON_REDIS_URL is missing: the server reads the content of the sample repository from there")
+    # Set start times in the past
     Run._meta.get_field("created_at").auto_now_add = False
     demo, others = make_users()
     templates, hosts = make_projects(demo, others)

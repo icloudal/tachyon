@@ -1,4 +1,4 @@
-"""«Rolle ausführen»: der Runner erzeugt im Klon einen minimalen Play mit include_role, das Repository bleibt unverändert"""
+""" "Run role": the runner creates a minimal play with include_role in the clone, the repository stays unchanged"""
 
 import json
 
@@ -9,16 +9,16 @@ from runner.job import RUNNER_ERROR, RunnerError, build_command
 from .test_job import execute, lines, make_repo, spec
 
 AUDIT = """
-- name: Stand schreiben
+- name: Write state
   ansible.builtin.copy:
     dest: "{{ target }}"
     content: "{{ fw_default }} {{ fw_group }} {{ fw_host | default('-') }}\\n"
   tags: [audit]
 """
 MAIN = """
-- name: Konfiguration, darf bei tasks_from audit nicht laufen
+- name: Configuration, must not run with tasks_from audit
   ansible.builtin.fail:
-    msg: main.yml wurde ausgeführt
+    msg: main.yml was run
 """
 
 
@@ -28,8 +28,8 @@ def _repo(tmp_path, base=""):
         {
             f"{base}roles/firewall/tasks/audit.yml": AUDIT,
             f"{base}roles/firewall/tasks/main.yml": MAIN,
-            f"{base}roles/firewall/defaults/main.yml": "fw_default: aus-defaults\nfw_group: aus-defaults\n",
-            f"{base}group_vars/all.yml": "fw_group: aus-group-vars\n",
+            f"{base}roles/firewall/defaults/main.yml": "fw_default: from-defaults\nfw_group: from-defaults\n",
+            f"{base}group_vars/all.yml": "fw_group: from-group-vars\n",
             "README.md": "x\n",
         },
     )
@@ -46,14 +46,14 @@ def test_role_runs_only_tasks_file_with_defaults_and_group_vars(tmp_path):
     bare = _repo(tmp_path)
     code, ev = execute(_role_spec(bare, tmp_path / "out.txt"))
     assert code == 0, lines(ev, "L") + lines(ev, "E")
-    assert (tmp_path / "out.txt").read_text() == "aus-defaults aus-group-vars -\n"
+    assert (tmp_path / "out.txt").read_text() == "from-defaults from-group-vars -\n"
 
 
 def test_role_in_subdirectory(tmp_path):
     bare = _repo(tmp_path, base="ansible/")
     code, ev = execute(_role_spec(bare, tmp_path / "out.txt", path="ansible/roles/firewall"))
     assert code == 0, lines(ev, "L") + lines(ev, "E")
-    assert (tmp_path / "out.txt").read_text() == "aus-defaults aus-group-vars -\n"
+    assert (tmp_path / "out.txt").read_text() == "from-defaults from-group-vars -\n"
 
 
 def test_role_with_tags_still_runs_tagged_tasks(tmp_path):
@@ -111,7 +111,7 @@ def test_invalid_role_spec_rejected(tmp_path, role):
 
 
 def test_role_in_a_folder_per_system(tmp_path):
-    """roles/windows/updates: direkt gestartet und aus einem Playbook aufgerufen"""
+    """roles/windows/updates: started directly and called from a playbook"""
     write = "- ansible.builtin.copy: {dest: '{{ target }}', content: '{{ who }}'}\n"
     files = {
         "playbooks/windows/updates.yml": "- hosts: all\n  gather_facts: false\n  roles: [windows/updates]\n",
@@ -134,7 +134,7 @@ def test_role_in_a_folder_per_system(tmp_path):
 
 
 def test_folders_per_system_with_roles_path(tmp_path):
-    """roles_path = roles/linux:roles/windows: Playbooks rufen die Rollen mit dem kurzen Namen auf"""
+    """roles_path = roles/linux:roles/windows: playbooks call the roles with the short name"""
     write = "- ansible.builtin.copy: {dest: '{{ target }}', content: '{{ role_name }}'}\n"
     bare = make_repo(
         tmp_path,

@@ -1,15 +1,15 @@
 {% extends "base.html" %}{% load ui i18n static %}
-{% block title %}{% translate "Neues Dashboard" %}{% endblock %}
+{% block title %}{% translate "New dashboard" %}{% endblock %}
 {% block scripts %}<script src="{% static 'js/dashboard.js' %}" defer blocking="render"></script>{% endblock %}
 {% block content %}
-<div class="page-head"><div><div class="page-title"><a class="crumb" href="{% url 'home' %}">{% translate "Dashboards" %}</a><span class="sep">›</span><h1>{% translate "Neues Dashboard" %}</h1></div>
-  <p class="lead">{% translate "Vorlage wählen. Danach lässt sich alles ändern" %}</p></div></div>
+<div class="page-head"><div><div class="page-title"><a class="crumb" href="{% url 'home' %}">{% translate "Dashboards" %}</a><span class="sep">›</span><h1>{% translate "New dashboard" %}</h1></div>
+  <p class="lead">{% translate "Choose a template. You can change everything afterwards" %}</p></div></div>
 {% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
-<div class="tpl-cards">{% for t in templates %}<a class="card tpl-card" href="?vorlage={{ t.key }}">
+<div class="tpl-cards">{% for t in templates %}<a class="card tpl-card" href="?template={{ t.key }}">
   <span class="tpl-sketch" aria-hidden="true">{% for b in t.blocks %}<span class="dw-{{ b.w }} dh-{{ b.h }}">{% if b.visual %}<i class="vis vis-{{ b.visual }}"></i>{% else %}{% icon b.icon %}{% endif %}</span>{% empty %}{% icon "plus" %}{% endfor %}</span>
   <b>{{ t.title }}</b><small>{{ t.text }}</small></a>{% endfor %}
   <form class="card tpl-card" method="post" action="{% url 'dashboards:load' %}" enctype="multipart/form-data">{% csrf_token %}
-    <label class="tpl-sketch tpl-file"><input type="file" name="file" accept=".json,application/json" required data-submit-on-change>{% icon "download" %}<span>{% translate "Datei wählen" %}</span></label>
-    <b>{% translate "Aus Datei laden" %}</b><small>{% translate "Ein exportiertes Dashboard (JSON) öffnen, prüfen und als eigenes speichern" %}</small>
-    <noscript><button type="submit" class="btn">{% translate "Laden" %}</button></noscript></form></div>
+    <label class="tpl-sketch tpl-file"><input type="file" name="file" accept=".json,application/json" required data-submit-on-change>{% icon "download" %}<span>{% translate "Choose file" %}</span></label>
+    <b>{% translate "Load from file" %}</b><small>{% translate "Open an exported dashboard (JSON), check it and save it as your own" %}</small>
+    <noscript><button type="submit" class="btn">{% translate "Load" %}</button></noscript></form></div>
 {% endblock %}

@@ -1,4 +1,4 @@
-"""Klick ins Diagramm: die Liste zeigt genau die Jobs, die das Diagramm gezählt hat"""
+"""Click into the chart: the list shows exactly the jobs the chart counted"""
 
 import json
 from datetime import timedelta
@@ -45,7 +45,7 @@ def data(tpl):  # noqa: F811
 @pytest.mark.parametrize("metric", ["jobs", "failed"])
 def test_ranking_links_match_values(data, group, metric):
     owner = data.project.created_by
-    rng = timerange.resolve({"zeitraum": "7"})[0]
+    rng = timerange.resolve({"period": "7"})[0]
     opts = query.clean_opts({"visual": "ranking", "metric": metric, "group": group})
     c = query.build([data.project], rng, opts)["c"]
     assert c["rows"]
@@ -55,7 +55,7 @@ def test_ranking_links_match_values(data, group, metric):
 
 def test_time_heatmap_timeline_and_number_links(data):
     owner = data.project.created_by
-    rng = timerange.resolve({"zeitraum": "7"})[0]
+    rng = timerange.resolve({"period": "7"})[0]
 
     def build(**opts):
         return query.build([data.project], rng, query.clean_opts(opts), data.project_id)
@@ -78,16 +78,16 @@ def test_time_heatmap_timeline_and_number_links(data):
 
 
 def test_page_filters_rights_and_csv(client, data):
-    secret = Project.objects.create(name="Geheim", slug="geheim")
-    Run.objects.create(project=secret, template_name="Fremd", mode="run", status="failed")
+    secret = Project.objects.create(name="Secret", slug="secret")
+    Run.objects.create(project=secret, template_name="Foreign", mode="run", status="failed")
     Run.objects.filter(template_name="T0").update(template_name="=cmd()")
     client.login(username="owner", password=PW)
     url = reverse("dashboards:jobs")
     html = client.get(url).content.decode()
-    assert "Fremd" not in html and "T1" in html
+    assert "Foreign" not in html and "T1" in html
     html = client.get(url + "?template=T1&status=success&user=-&project=999999&h=99&from=x").content.decode()
-    assert "Filter entfernen" in html
-    assert "Fremd" not in client.get(url + f"?project={secret.pk}").content.decode()
+    assert "Remove filter" in html
+    assert "Foreign" not in client.get(url + f"?project={secret.pk}").content.decode()
     r = client.get(url + "?mode=run&format=csv")
     lines = b"".join(r.streaming_content).decode("utf-8-sig").splitlines()
     assert len(lines) == 7 and "'=cmd()" in "\n".join(lines) and "attachment" in r["Content-Disposition"]
@@ -95,19 +95,19 @@ def test_page_filters_rights_and_csv(client, data):
 
 def test_dashboard_csv_has_all_charts(client, data):
     client.login(username="owner", password=PW)
-    r = client.get(reverse("dashboards:csv_standard") + "?zeitraum=7")
+    r = client.get(reverse("dashboards:csv_standard") + "?period=7")
     text = b"".join(r.streaming_content).decode("utf-8-sig")
     assert r["Content-Disposition"].startswith("attachment") and text.count("\r\n\r\n") > 5
     user = get_user_model().objects.get(username="owner")
     layout = [
-        {"type": "chart", "w": 6, "h": 6, "title": "Rang", "opts": {"visual": v, "metric": "jobs", "group": "template"}}
+        {"type": "chart", "w": 6, "h": 6, "title": "Rank", "opts": {"visual": v, "metric": "jobs", "group": "template"}}
         for v in query.VISUALS
     ]
-    board = user.dashboards.create(name="Mein Board", layout=clean_layout(json.dumps(layout)))
-    r = client.get(reverse("dashboards:csv", args=[board.pk]) + "?zeitraum=7")
+    board = user.dashboards.create(name="My board", layout=clean_layout(json.dumps(layout)))
+    r = client.get(reverse("dashboards:csv", args=[board.pk]) + "?period=7")
     blocks = b"".join(r.streaming_content).decode("utf-8-sig").strip().split("\r\n\r\n")
-    assert len(blocks) == len(query.VISUALS) and "tachyon-mein-board-" in r["Content-Disposition"]
+    assert len(blocks) == len(query.VISUALS) and "tachyon-my-board-" in r["Content-Disposition"]
     rank = blocks[list(query.VISUALS).index("ranking")].split("\r\n")
-    assert rank[:2] == ["Rang", "Job-Template,Jobs"] and sorted(rank[2:]) == ["T0,4", "T1,4", "T2,4"]
+    assert rank[:2] == ["Rank", "Job template,Jobs"] and sorted(rank[2:]) == ["T0,4", "T1,4", "T2,4"]
     client.logout()
     assert client.get(reverse("dashboards:csv", args=[board.pk])).status_code == 302

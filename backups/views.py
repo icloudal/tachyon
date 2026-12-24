@@ -15,7 +15,7 @@ from backups import offsite, remote, service
 from backups.forms import BackupTargetForm
 from backups.models import BackupStatus, BackupTarget
 
-CONFIRM_WORD = "WIEDERHERSTELLEN"
+CONFIRM_WORD = "RESTORE"
 
 
 def _info_or_404(name: str) -> service.BackupInfo:
@@ -63,7 +63,7 @@ def backup_list(request):
 @require_POST
 def backup_create(request):
     try:
-        info = service.create("manuell", user=request.user.get_username())
+        info = service.create("manual", user=request.user.get_username())
     except service.BackupError as exc:
         messages.error(request, str(exc))
         return redirect("backups:list")
@@ -71,10 +71,10 @@ def backup_create(request):
         "backup.created",
         actor=request.user,
         target=info.name,
-        data={"reason": "manuell", "size": info.size},
+        data={"reason": "manual", "size": info.size},
         request=request,
     )
-    messages.success(request, _("Backup %(name)s erstellt") % {"name": info.name})
+    messages.success(request, _("Backup %(name)s created") % {"name": info.name})
     only = set(request.POST.getlist("to")) if "choose" in request.POST else None
     _report(request, offsite.copy_all(info, only))
     return redirect("backups:list")
@@ -84,9 +84,9 @@ def _report(request, results) -> None:
     for t, ok in results:
         t.refresh_from_db()
         if ok:
-            messages.success(request, _("Auf «%(name)s» kopiert") % {"name": t.name})
+            messages.success(request, _("Copied to “%(name)s”") % {"name": t.name})
         else:
-            messages.error(request, _("Nicht auf «%(name)s» kopiert: %(err)s") % {"name": t.name, "err": t.last_error})
+            messages.error(request, _("Not copied to “%(name)s”: %(err)s") % {"name": t.name, "err": t.last_error})
 
 
 @never_cache
@@ -103,7 +103,7 @@ def backup_download(request, name):
 
 
 class FileChunks:
-    """Datei in Stücken lesen, synchron (WSGI) und asynchron (ASGI), damit ASGI das Backup nicht ganz puffert"""
+    """Read a file in chunks, sync (WSGI) and async (ASGI), so that ASGI does not buffer the whole backup"""
 
     CHUNK = 256 * 1024
 
@@ -131,7 +131,7 @@ def backup_delete(request, name):
     info = _info_or_404(name)
     service.delete(info.name)
     record("backup.deleted", actor=request.user, target=info.name, request=request)
-    messages.success(request, _("Backup %(name)s gelöscht") % {"name": info.name})
+    messages.success(request, _("Backup %(name)s deleted") % {"name": info.name})
     return redirect("backups:list")
 
 
@@ -142,9 +142,9 @@ def backup_restore(request, name):
     error = ""
     if request.method == "POST":
         if not request.user.check_password(request.POST.get("password", "")):
-            error = _("Passwort falsch")
+            error = _("Wrong password")
         elif request.POST.get("confirm", "").strip() != CONFIRM_WORD:
-            error = _("Zur Bestätigung «%(word)s» eingeben") % {"word": CONFIRM_WORD}
+            error = _("Type “%(word)s” to confirm") % {"word": CONFIRM_WORD}
         else:
             user = request.user
             try:
@@ -153,11 +153,9 @@ def backup_restore(request, name):
                 error = str(exc)
             else:
                 record("backup.restored", actor=user, target=info.name, request=request)
-                # Sitzungen stammen aus dem eingespielten Stand: sauber neu anmelden
+                # Sessions come from the restored state: sign in again cleanly
                 logout(request)
-                messages.success(
-                    request, _("Backup %(name)s wiederhergestellt. Bitte neu anmelden") % {"name": info.name}
-                )
+                messages.success(request, _("Backup %(name)s restored. Please sign in again") % {"name": info.name})
                 return redirect("login")
     return render(
         request, "backups/restore.html", {"b": info, "error": error, "confirm_word": CONFIRM_WORD}, status=200
@@ -169,10 +167,10 @@ def _check(request, t: BackupTarget) -> None:
         note = remote.check(t)
     except remote.TargetError as exc:
         BackupTarget.objects.filter(pk=t.pk).update(last_error=str(exc)[:500])
-        messages.error(request, _("Verbindung zu «%(name)s» fehlgeschlagen: %(err)s") % {"name": t.name, "err": exc})
+        messages.error(request, _("Connection to “%(name)s” failed: %(err)s") % {"name": t.name, "err": exc})
         return
     BackupTarget.objects.filter(pk=t.pk).update(last_error="", last_note=note, alerted_at=None)
-    messages.success(request, _("Verbindung zu «%(name)s» funktioniert") % {"name": t.name})
+    messages.success(request, _("Connection to “%(name)s” works") % {"name": t.name})
     if note:
         messages.warning(request, note)
 
@@ -199,7 +197,7 @@ def target_edit(request, pk=None):
         if form.fetched_key:
             messages.warning(
                 request,
-                _("SSH-Host-Key gespeichert, bitte mit dem Server vergleichen: %(fp)s")
+                _("SSH host key saved, please compare it with the server: %(fp)s")
                 % {"fp": remote.fingerprint(t.host_key)},
             )
         _check(request, t)
@@ -229,7 +227,7 @@ def target_check(request, pk):
 @admin_required
 @require_POST
 def target_copy(request, pk):
-    """Das neuste Backup jetzt kopieren"""
+    """Copy the latest backup now"""
     t = get_object_or_404(BackupTarget, pk=pk)
     backups = service.list_backups()
     if backups:
@@ -237,16 +235,13 @@ def target_copy(request, pk):
         if again and ok:
             messages.info(
                 request,
-                _(
-                    "Das neuste Backup lag schon auf «%(name)s» und wurde ersetzt. "
-                    "Ein neues entsteht mit «Backup erstellen»"
-                )
+                _("The newest backup was already on “%(name)s” and was replaced. Use “Create backup” for a new one")
                 % {"name": t.name},
             )
         else:
             _report(request, [(t, ok)])
     else:
-        messages.error(request, _("Noch keine Backups"))
+        messages.error(request, _("No backups yet"))
     return redirect("backups:list")
 
 
@@ -276,5 +271,5 @@ def target_fetch(request, pk, name):
         messages.error(request, str(exc))
         return redirect("backups:target_files", pk=pk)
     record("backup.fetched", actor=request.user, target=info.name, data={"from": t.name}, request=request)
-    messages.success(request, _("Backup %(name)s geholt") % {"name": info.name})
+    messages.success(request, _("Backup %(name)s fetched") % {"name": info.name})
     return redirect("backups:restore", name=info.name)

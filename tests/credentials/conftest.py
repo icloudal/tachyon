@@ -1,7 +1,7 @@
 import pytest
 from django.contrib.auth import get_user_model
 
-PW = "Sehr-sicheres-Passwort-42"
+PW = "Very-secure-password-42"
 
 
 @pytest.fixture

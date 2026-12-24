@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Sind nach einem Update noch alle Daten da? Vorher «save DATEI» mit der alten Version, nach migrate «compare DATEI»
+"""Is all data still there after an update? First "save FILE" with the old version, after migrate "compare FILE"
 
-Verglichen wird die Zahl der Zeilen jeder Tabelle. Danach muss sich jedes Geheimnis entschlüsseln und jede Seite öffnen
-lassen. Läuft im Ordner der jeweiligen Version (die alte kennt dieses Skript nicht)
-"""
+The number of rows of every table is compared. Then every secret must be decryptable and every page must open. Runs
+in the folder of the respective version (the old one does not know this script)"""
 
 import json
 import os
@@ -18,7 +17,7 @@ django.setup()
 
 from django.db import connection  # noqa: E402
 
-# Verwaltet Django selbst, ändert sich mit jeder Version
+# Managed by Django itself, changes with every version
 IGNORE = {"django_migrations", "django_content_type", "auth_permission", "django_session"}
 
 
@@ -39,7 +38,7 @@ def secrets() -> tuple[int, list[str]]:
     for model, read in ((Credential, "reveal"), (BackupTarget, "reveal_secret")):
         for obj in model.objects.exclude(key_id=""):
             if getattr(obj, "store_id", None):
-                continue  # liegt in einem externen Tresor
+                continue  # is in an external vault
             found += 1
             try:
                 getattr(obj, read)()
@@ -59,26 +58,26 @@ def pages() -> tuple[int, list[str]]:
     settings.ALLOWED_HOSTS = ["testserver"]
     client = Client(raise_request_exception=False)
     client.force_login(get_user_model().objects.filter(is_superuser=True, is_active=True).first())
-    paths = ["/", "/projekte/", "/verwaltung/backups/", "/verwaltung/benutzer/", "/verwaltung/pruefprotokoll/"]
-    parts = ("", "vorlagen/", "laeufe/", "workflows/", "zeitplaene/", "zeitplaene/monat", "inventare/", "kanban/")
-    parts += ("repositories/", "zugangsdaten/", "environments/", "mitglieder", "pruefprotokoll/")
+    paths = ["/", "/projects/", "/admin/backups/", "/admin/users/", "/admin/audit-log/"]
+    parts = ("", "templates/", "jobs/", "workflows/", "schedules/", "schedules/month", "inventories/", "kanban/")
+    parts += ("repositories/", "credentials/", "environments/", "members", "audit-log/")
     for project in Project.objects.all():
-        paths += [f"/projekte/{project.slug}/{part}" for part in parts]
+        paths += [f"/projects/{project.slug}/{part}" for part in parts]
         if run := Run.objects.filter(project=project).order_by("-pk").first():
-            paths.append(f"/projekte/{project.slug}/laeufe/{run.pk}/")
+            paths.append(f"/projects/{project.slug}/jobs/{run.pk}/")
     return len(paths), [f"{p}: HTTP {s}" for p in paths if (s := client.get(p).status_code) != 200]
 
 
 def compare(before: dict[str, int]) -> int:
     now = counts()
-    bad = [f"{t}: vorher {n}, jetzt {now.get(t, 'Tabelle fehlt')}" for t, n in before.items() if now.get(t) != n]
+    bad = [f"{t}: before {n}, now {now.get(t, 'table missing')}" for t, n in before.items() if now.get(t) != n]
     n_secrets, bad_secrets = secrets()
     n_pages, bad_pages = pages()
     bad += bad_secrets + bad_pages
     for line in bad:
         print("✗", line)
     rows = sum(before.values())
-    print(f"{rows} Zeilen in {len(before)} Tabellen, {n_secrets} Geheimnisse, {n_pages} Seiten: {len(bad)} Probleme")
+    print(f"{rows} rows in {len(before)} tables, {n_secrets} secrets, {n_pages} pages: {len(bad)} problems")
     return 1 if bad else 0
 
 

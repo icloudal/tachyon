@@ -1,4 +1,4 @@
-{% load i18n %}<div id="run-hints"{% if oob %} hx-swap-oob="true"{% endif %}>{% if blocked_by %}<p class="alert-note" role="status">{% blocktranslate with n=blocked_by.pk %}Wartet, bis Job #{{ n }} fertig ist; gleichzeitige Jobs sind für dieses Template aus{% endblocktranslate %} <a href="{% url 'runs:detail' project.slug blocked_by.pk %}">{% translate "Job ansehen" %}</a></p>{% endif %}{% if hints %}<section class="card hint-card" role="note">
-  <div class="card-head"><h2>{% translate "Diagnose" %}</h2></div>
+{% load i18n %}<div id="run-hints"{% if oob %} hx-swap-oob="true"{% endif %}>{% if blocked_by %}<p class="alert-note" role="status">{% blocktranslate with n=blocked_by.pk %}Waiting until job #{{ n }} has finished; concurrent jobs are off for this template{% endblocktranslate %} <a href="{% url 'runs:detail' project.slug blocked_by.pk %}">{% translate "View job" %}</a></p>{% endif %}{% if hints %}<section class="card hint-card" role="note">
+  <div class="card-head"><h2>{% translate "Diagnosis" %}</h2></div>
   <ul class="hints">{% for h in hints %}<li>{{ h }}</li>{% endfor %}</ul>
 </section>{% endif %}</div>

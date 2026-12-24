@@ -33,35 +33,35 @@ class Migration(migrations.Migration):
                     models.CharField(
                         blank=True,
                         choices=[
-                            ("", "Zuletzt gewählt"),
-                            ("24h", "24 Std."),
-                            ("7", "7 Tage"),
-                            ("14", "14 Tage"),
-                            ("30", "30 Tage"),
-                            ("90", "90 Tage"),
+                            ("", "Last selected"),
+                            ("24h", "24 h"),
+                            ("7", "7 days"),
+                            ("14", "14 days"),
+                            ("30", "30 days"),
+                            ("90", "90 days"),
                         ],
                         default="",
                         max_length=4,
-                        verbose_name="Zeitraum",
+                        verbose_name="Period",
                     ),
                 ),
                 (
                     "refresh",
                     models.PositiveIntegerField(
                         choices=[
-                            (0, "Aus"),
-                            (30, "30 Sekunden"),
-                            (60, "1 Minute"),
-                            (300, "5 Minuten"),
+                            (0, "Off"),
+                            (30, "30 seconds"),
+                            (60, "1 minute"),
+                            (300, "5 minutes"),
                         ],
                         default=0,
-                        verbose_name="Automatisch aktualisieren",
+                        verbose_name="Refresh automatically",
                     ),
                 ),
                 (
                     "is_default",
                     models.BooleanField(
-                        default=False, verbose_name="Als Startseite verwenden"
+                        default=False, verbose_name="Use as home page"
                     ),
                 ),
                 ("created_at", models.DateTimeField(auto_now_add=True)),

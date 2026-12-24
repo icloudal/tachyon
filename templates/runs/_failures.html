@@ -1,16 +1,16 @@
 {% load ui i18n %}<div id="run-failures"{% if oob %} hx-swap-oob="true"{% endif %}>{% if failure %}<section class="card fail-card">
-  <div class="card-head"><h2>{% translate "Fehlerursachen" %}{% info _("Ein Klick auf einen Eintrag zeigt die Stelle im Job-Output. Fehler, die das Playbook ignoriert oder abfängt, fehlen hier") %}</h2></div>
+  <div class="card-head"><h2>{% translate "Causes of failure" %}{% info _("Click an entry to see its place in the job output. Errors that the playbook ignores or rescues are left out") %}</h2></div>
   {% if failure.entries %}<ul class="fails">{% for f in failure.entries %}<li{% if f.n %} data-log-line="{{ f.n }}" data-log-last="{{ f.last|default:f.n }}"{% endif %}>
     <div class="fail-where">
       {% if f.n %}<button type="button" class="fail-task">{{ f.tasks|join:", "|default:"–" }}{% if f.more_tasks %} +{{ f.more_tasks }}{% endif %}</button>{% else %}<b class="fail-task">{{ f.tasks|join:", " }}</b>{% endif %}
       {% if f.hosts %}<span class="fail-hosts">{{ f.hosts|join:", " }}{% if f.more_hosts %} <b>+{{ f.more_hosts }}</b>{% endif %}</span>{% endif %}
     </div>
     <div class="fail-what">
-      <p class="fail-msg">{% if f.message %}{{ f.message }}{% else %}{% translate "Keine lesbare Meldung, Details im Job-Output" %}{% endif %}</p>
-      <button type="button" class="linkish fail-more" aria-expanded="false" data-more="{% translate "Ganze Meldung" %}" data-less="{% translate "Weniger" %}" hidden>{% translate "Ganze Meldung" %}</button>
+      <p class="fail-msg">{% if f.message %}{{ f.message }}{% else %}{% translate "No readable message, see the job output for details" %}{% endif %}</p>
+      <button type="button" class="linkish fail-more" aria-expanded="false" data-more="{% translate "Full message" %}" data-less="{% translate "Less" %}" hidden>{% translate "Full message" %}</button>
       {% if f.hint %}<p class="fail-hint">{{ f.hint }}</p>{% endif %}
     </div>
   </li>{% endfor %}</ul>{% endif %}
-  {% if failure.more %}<p class="fail-rest">{% blocktranslate count n=failure.more %}{{ n }} weitere Fehlermeldung im Job-Output{% plural %}{{ n }} weitere Fehlermeldungen im Job-Output{% endblocktranslate %}</p>{% endif %}
+  {% if failure.more %}<p class="fail-rest">{% blocktranslate count n=failure.more %}{{ n }} more error message in the job output{% plural %}{{ n }} more error messages in the job output{% endblocktranslate %}</p>{% endif %}
   {% for h in failure.hints %}<p class="fail-rest fail-hint">{{ h }}</p>{% endfor %}
 </section>{% endif %}</div>

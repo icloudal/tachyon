@@ -14,7 +14,7 @@ from ui import sorting
 from . import patches
 from .models import HostFacts, HostResult
 
-STATES = {"alle": _("Alle"), "failed": "failed", "unreachable": "unreachable", "changed": "changed", "ok": "ok"}
+STATES = {"all": _("All"), "failed": "failed", "unreachable": "unreachable", "changed": "changed", "ok": "ok"}
 MAX_HOSTS = 1000
 MAX_HISTORY = 100
 
@@ -22,29 +22,29 @@ MAX_HISTORY = 100
 _ORDER = {"unreachable": 0, "failed": 1, "changed": 2, "ok": 3}
 HOST_COLUMNS = {
     "host": (lambda h: sorting.natural_key(h["host"]), False),
-    "ergebnis": (lambda h: _ORDER[h["state"]], False),
+    "result": (lambda h: _ORDER[h["state"]], False),
     "job": (lambda h: h["run"], True),
-    "beendet": (lambda h: h["finished_at"], True),
+    "finished": (lambda h: h["finished_at"], True),
     "jobs": (lambda h: h["runs"], True),
 }
 _started_by = Case(
     When(run__created_by__isnull=False, then=F("run__created_by__username")),
-    When(run__schedule__isnull=False, then=Value(_("Zeitplan"), output_field=CharField())),
+    When(run__schedule__isnull=False, then=Value(_("Schedule"), output_field=CharField())),
     output_field=CharField(),
 )
 RESULT_COLUMNS = {
     "job": ("run_id", True),
-    "beendet": ("finished_at", True),
+    "finished": ("finished_at", True),
     "template": (sorting.natural("run__template_name"), False),
-    "von": (sorting.natural(_started_by), False),
-    "modus": ("run__mode", False),
-    "ergebnis": (sorting.status("state"), False),
+    "from": (sorting.natural(_started_by), False),
+    "mode": ("run__mode", False),
+    "result": (sorting.status("state"), False),
     **{k: (k, True) for k in ("ok", "changed", "failed", "skipped")},
 }
 
 
 def latest_per_host(project, state: str = "", query: str = "", order: sorting.Sorting | None = None) -> list[dict]:
-    """Letztes Ergebnis jedes Hosts (PostgreSQL DISTINCT ON), dazu Anzahl Jobs und letzter Zeitpunkt"""
+    """Last result of every host (PostgreSQL DISTINCT ON), plus number of jobs and last time"""
     qs = HostResult.objects.filter(project=project)
     if query:
         qs = qs.filter(host__icontains=query)
@@ -78,15 +78,15 @@ def latest_per_host(project, state: str = "", query: str = "", order: sorting.So
 @require_GET
 def host_list(request, slug):
     project = get_project_or_404(request.user, slug, "view")
-    state = request.GET.get("zustand", "alle")
+    state = request.GET.get("state", "all")
     if state not in STATES:
-        state = "alle"
+        state = "all"
     query = request.GET.get("q", "").strip()[:255]
     order = sorting.Sorting(HOST_COLUMNS, request.GET)
-    hosts = latest_per_host(project, "" if state == "alle" else state, query, order)
+    hosts = latest_per_host(project, "" if state == "all" else state, query, order)
     current = known.hosts([project]).get(project.pk, set())
     seen = set(HostResult.objects.filter(project=project).order_by().values_list("host", flat=True).distinct())
-    # Nur wenn alle Inventories bekannt sind, lässt sich sagen, dass ein Host in keinem mehr steht
+    # Only if all inventories are known can we say that a host is no longer in any of them
     sure = not project.inventories.filter(host_names__isnull=True).exists()
     for h in hosts:
         h["gone"] = sure and h["host"] not in current
@@ -137,12 +137,12 @@ def host_detail(request, slug):
 @login_required
 @require_GET
 def patch_list(request, slug):
-    """Update-Stand aller Hosts, auf denen schon ein Job lief"""
+    """Update state of all hosts on which a job has run"""
     project = get_project_or_404(request.user, slug, "view")
     order = sorting.Sorting(patches.COLUMNS, request.GET)
     query = request.GET.get("q", "").strip()[:255]
     rows = patches.rows(project)
-    state = request.GET.get("stand", "")
+    state = request.GET.get("state", "")
     shown = [r for r in rows if r.matches(state) and query.lower() in r.host.lower()]
     shown = (order.order_rows(shown) if order.value else shown)[:MAX_HOSTS]
     return render(

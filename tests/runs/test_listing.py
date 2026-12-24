@@ -1,4 +1,4 @@
-"""Jobliste: Suche und gespeicherte Filter"""
+"""Job list: search and saved filters"""
 
 import pytest
 from django.urls import reverse
@@ -32,26 +32,26 @@ def test_search_fields(client, tpl):  # noqa: F811
     assert pks(client) == {a.pk, b.pk}
     for q, want in {
         "?tq=patch": {a.pk}, "?iq=test": {b.pk}, "?hq=web0": {a.pk}, "?mode=run": {b.pk}, f"?uq={tpl.project.created_by.username[:3]}": {a.pk},
-        "?tq=patch&status=fehler": set(), "?tq=%20&mode=evil&status=x&zeitraum=y": {a.pk, b.pk},
+        "?tq=patch&status=failed": set(), "?tq=%20&mode=evil&status=x&period=y": {a.pk, b.pk},
     }.items():  # fmt: skip
         assert pks(client, q) == want, q
 
 
 def test_saved_filters_are_personal(client, tpl, make_user):  # noqa: F811
-    Membership.objects.create(project=tpl.project, user=make_user("gast"), role=Role.GUEST)
+    Membership.objects.create(project=tpl.project, user=make_user("visitor"), role=Role.GUEST)
     save, url = reverse("runs:filter_save", args=["web"]), reverse("runs:list", args=["web"])
     client.login(username="owner", password=PW)
-    r = client.post(save, {"name": "Prod kaputt", "query": "status=fehler&iq=Prod&zeitraum=7-tage&evil=1"})
+    r = client.post(save, {"name": "Prod broken", "query": "status=failed&iq=Prod&period=7-days&evil=1"})
     f = SavedFilter.objects.get()
-    assert f.query == "status=fehler&iq=Prod" and r.url == url + "?status=fehler&iq=Prod"
-    client.post(save, {"name": "Prod kaputt", "query": "status=fehler"})
-    client.post(save, {"name": "", "query": "status=fehler"})
-    client.post(save, {"name": "nichts", "query": "zeitraum=7-tage"})
-    assert [x.query for x in SavedFilter.objects.all()] == ["status=fehler"]
-    html = client.get(url + "?status=fehler").content.decode()
-    assert "Prod kaputt" in html and 'class="save-filter"' not in html  # schon gespeichert
-    client.login(username="gast", password=PW)
-    assert "Prod kaputt" not in client.get(url).content.decode()
+    assert f.query == "status=failed&iq=Prod" and r.url == url + "?status=failed&iq=Prod"
+    client.post(save, {"name": "Prod broken", "query": "status=failed"})
+    client.post(save, {"name": "", "query": "status=failed"})
+    client.post(save, {"name": "nothing", "query": "period=7-days"})
+    assert [x.query for x in SavedFilter.objects.all()] == ["status=failed"]
+    html = client.get(url + "?status=failed").content.decode()
+    assert "Prod broken" in html and 'class="save-filter"' not in html  # already saved
+    client.login(username="visitor", password=PW)
+    assert "Prod broken" not in client.get(url).content.decode()
     delete = reverse("runs:filter_delete", args=["web", SavedFilter.objects.get().pk])
     assert client.post(delete).status_code == 404
     client.login(username="owner", password=PW)

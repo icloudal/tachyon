@@ -1,56 +1,56 @@
 {% extends "base.html" %}{% load ui i18n %}
-{% block title %}{% translate "Sicherheit" %}{% endblock %}
+{% block title %}{% translate "Security" %}{% endblock %}
 {% block content %}
-<div class="page-title"><span class="crumb">{% translate "Konto" %}</span><span class="sep">›</span><h1>{% translate "Sicherheit" %}</h1></div>
-{% if not status.totp and not status.keys %}<p class="lead">{% translate "MFA ist Pflicht. Registriere mindestens einen Faktor" %}</p>{% endif %}
+<div class="page-title"><span class="crumb">{% translate "Account" %}</span><span class="sep">›</span><h1>{% translate "Security" %}</h1></div>
+{% if not status.totp and not status.keys %}<p class="lead">{% translate "MFA is mandatory. Register at least one factor" %}</p>{% endif %}
 {% include "ui/_recent.html" %}
 <div class="cols-2 mfa-grid">
 <section class="card">
-  <div class="card-head"><h2>{% translate "Authenticator (TOTP)" %}{% info _("Zeitbasierte Einmal-Codes nach RFC 6238. Kompatibel mit Microsoft Authenticator, Google Authenticator, Aegis und 2FAS") %}</h2>{% if status.totp %}<span class="pill pill-ok">{% translate "Aktiv" %}</span>{% else %}<span class="pill pill-wait">{% translate "Nicht eingerichtet" %}</span>{% endif %}</div>
-  {% if status.totp_since %}<dl class="facts-mini"><dt>{% translate "Registriert" %}</dt><dd>{{ status.totp_since|date:"d.m.Y H:i" }}</dd></dl>{% endif %}
+  <div class="card-head"><h2>{% translate "Authenticator (TOTP)" %}{% info _("Time-based one-time codes according to RFC 6238. Compatible with Microsoft Authenticator, Google Authenticator, Aegis and 2FAS") %}</h2>{% if status.totp %}<span class="pill pill-ok">{% translate "Active" %}</span>{% else %}<span class="pill pill-wait">{% translate "Not set up" %}</span>{% endif %}</div>
+  {% if status.totp_since %}<dl class="facts-mini"><dt>{% translate "Registered" %}</dt><dd>{{ status.totp_since|date:"d.m.Y H:i" }}</dd></dl>{% endif %}
   <div class="card-actions">
-    {% if status.totp and status.keys %}<form method="post" action="{% url 'mfa:totp_remove' %}" data-confirm="{% translate "Authenticator entfernen? Danach meldest du dich nur noch mit Security-Key an" %}">{% csrf_token %}<button type="submit"{% if not recent %} disabled{% endif %} class="btn btn-danger btn-icon btn-md" aria-label="{% translate "Authenticator entfernen" %}" data-tip="{% translate "Authenticator entfernen" %}">{% icon "trash" %}</button></form>{% endif %}
-    <form method="post" action="{% url 'mfa:totp_start' %}"{% if status.totp %} data-confirm-title="{% translate "Authenticator neu registrieren" %}" data-confirm="{% translate "Der bisherige Authenticator wird ersetzt, sobald du den neuen bestätigst" %}" data-confirm-ok="{% translate "Weiter" %}" data-confirm-tone="primary"{% endif %}>{% csrf_token %}<button type="submit"{% if not recent %} disabled{% endif %} class="btn btn-primary">{% icon "key" %}{% if status.totp %}{% translate "Authenticator neu registrieren" %}{% else %}{% translate "Authenticator registrieren" %}{% endif %}</button></form>
+    {% if status.totp and status.keys %}<form method="post" action="{% url 'mfa:totp_remove' %}" data-confirm="{% translate "Remove the authenticator? After that you sign in only with a security key" %}">{% csrf_token %}<button type="submit"{% if not recent %} disabled{% endif %} class="btn btn-danger btn-icon btn-md" aria-label="{% translate "Remove authenticator" %}" data-tip="{% translate "Remove authenticator" %}">{% icon "trash" %}</button></form>{% endif %}
+    <form method="post" action="{% url 'mfa:totp_start' %}"{% if status.totp %} data-confirm-title="{% translate "Register authenticator again" %}" data-confirm="{% translate "The current authenticator is replaced as soon as you confirm the new one" %}" data-confirm-ok="{% translate "Continue" %}" data-confirm-tone="primary"{% endif %}>{% csrf_token %}<button type="submit"{% if not recent %} disabled{% endif %} class="btn btn-primary">{% icon "key" %}{% if status.totp %}{% translate "Register authenticator again" %}{% else %}{% translate "Register authenticator" %}{% endif %}</button></form>
   </div>
 </section>
 <section class="card">
-  <div class="card-head"><h2>{% translate "Security-Keys (FIDO2)" %}{% info _("Hardware-Authenticator nach FIDO2/WebAuthn, z. B. YubiKey, über USB oder NFC. Phishing-resistent durch Origin-Bindung") %}</h2>{% if status.keys %}<span class="pill pill-ok">{% blocktranslate with n=status.keys|length %}{{ n }} aktiv{% endblocktranslate %}</span>{% else %}<span class="pill pill-wait">{% translate "Nicht eingerichtet" %}</span>{% endif %}</div>
+  <div class="card-head"><h2>{% translate "Security keys (FIDO2)" %}{% info _("Hardware authenticator according to FIDO2/WebAuthn, e.g. YubiKey, via USB or NFC. Phishing-resistant through origin binding") %}</h2>{% if status.keys %}<span class="pill pill-ok">{% blocktranslate with n=status.keys|length %}{{ n }} active{% endblocktranslate %}</span>{% else %}<span class="pill pill-wait">{% translate "Not set up" %}</span>{% endif %}</div>
   {% if status.keys %}<table class="table keys">
-    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Zuletzt verwendet" %}</th><th class="c"><span class="sr-only">{% translate "Aktion" %}</span></th></tr></thead>
+    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Last used" %}</th><th class="c"><span class="sr-only">{% translate "Action" %}</span></th></tr></thead>
     <tbody>{% for k in status.keys %}<tr>
-      <td data-sort="{{ k.name }}"><span class="key-name">{% icon "fido" %}{{ k.name }}</span><span class="key-meta">{% blocktranslate with d=k.created_at|date:"d.m.Y" %}Registriert am {{ d }}{% endblocktranslate %}</span></td>
-      <td class="muted nowrap" data-sort="{{ k.last_used_at|date:"U" }}">{% if k.last_used_at %}{{ k.last_used_at|date:"d.m.Y H:i" }}{% else %}{% translate "Noch nie verwendet" %}{% endif %}</td>
-      <td class="c"><form method="post" action="{% url 'mfa:key_remove' k.pk %}" data-confirm="{% blocktranslate with name=k.name %}Security-Key «{{ name }}» entfernen?{% endblocktranslate %}">{% csrf_token %}<button type="submit"{% if not recent %} disabled{% endif %} class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Security-Key entfernen" %}" data-tip="{% translate "Security-Key entfernen" %}">{% icon "trash" %}</button></form></td>
+      <td data-sort="{{ k.name }}"><span class="key-name">{% icon "fido" %}{{ k.name }}</span><span class="key-meta">{% blocktranslate with d=k.created_at|date:"d.m.Y" %}Registered on {{ d }}{% endblocktranslate %}</span></td>
+      <td class="muted nowrap" data-sort="{{ k.last_used_at|date:"U" }}">{% if k.last_used_at %}{{ k.last_used_at|date:"d.m.Y H:i" }}{% else %}{% translate "Never used" %}{% endif %}</td>
+      <td class="c"><form method="post" action="{% url 'mfa:key_remove' k.pk %}" data-confirm="{% blocktranslate with name=k.name %}Remove security key «{{ name }}»?{% endblocktranslate %}">{% csrf_token %}<button type="submit"{% if not recent %} disabled{% endif %} class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Remove security key" %}" data-tip="{% translate "Remove security key" %}">{% icon "trash" %}</button></form></td>
     </tr>{% endfor %}</tbody>
   </table>{% endif %}
   <form class="key-add" data-webauthn="register" data-options="{% url 'mfa:key_options' %}" data-submit="{% url 'mfa:key_register' %}">{% csrf_token %}
-    <label for="id_key_name">{% translate "Bezeichnung" %}</label>
+    <label for="id_key_name">{% translate "Key name" %}</label>
     <div class="key-add-row">
-      <input type="text" id="id_key_name" name="name" maxlength="64" placeholder="{% translate "z. B. YubiKey 5C NFC" %}" autocomplete="off">
-      <button type="submit"{% if not recent %} disabled{% endif %} class="btn btn-primary">{% icon "fido" %}{% translate "Security-Key registrieren" %}</button>
+      <input type="text" id="id_key_name" name="name" maxlength="64" placeholder="{% translate "e.g. YubiKey 5C NFC" %}" autocomplete="off">
+      <button type="submit"{% if not recent %} disabled{% endif %} class="btn btn-primary">{% icon "fido" %}{% translate "Register security key" %}</button>
     </div>
     <p class="key-status" role="status" aria-live="polite"></p>
   </form>
 </section>
 <section class="card">
-  <div class="card-head"><h2>{% translate "Recovery-Codes" %}{% info _("Einmal-Codes für den Fall, dass kein Faktor verfügbar ist. Neu erzeugte Codes ersetzen alle bisherigen") %}</h2><span class="muted">{% blocktranslate with left=status.recovery_left total=status.recovery_total %}{{ left }} von {{ total }} verfügbar{% endblocktranslate %}</span></div>
+  <div class="card-head"><h2>{% translate "Recovery codes" %}{% info _("One-time codes in case no factor is available. Newly created codes replace all previous ones") %}</h2><span class="muted">{% blocktranslate with left=status.recovery_left total=status.recovery_total %}{{ left }} of {{ total }} available{% endblocktranslate %}</span></div>
   {% if status.totp or status.keys %}<div class="card-actions">
-    <form method="post" action="{% url 'mfa:recovery_regenerate' %}" data-confirm-title="{% translate "Neue Recovery-Codes" %}" data-confirm="{% translate "Alle bisherigen Recovery-Codes werden sofort ungültig. Speichere die neuen Codes direkt danach" %}" data-confirm-ok="{% translate "Neue Codes erzeugen" %}">{% csrf_token %}<button type="submit"{% if not recent %} disabled{% endif %} class="btn">{% icon "list" %}{% translate "Neue Codes erzeugen" %}</button></form>
+    <form method="post" action="{% url 'mfa:recovery_regenerate' %}" data-confirm-title="{% translate "New recovery codes" %}" data-confirm="{% translate "All previous recovery codes become invalid immediately. Save the new codes right afterwards" %}" data-confirm-ok="{% translate "Create new codes" %}">{% csrf_token %}<button type="submit"{% if not recent %} disabled{% endif %} class="btn">{% icon "list" %}{% translate "Create new codes" %}</button></form>
   </div>{% endif %}
 </section>
 </div>
-{% if password_form %}<details class="card explain" id="passwort"{% if password_form.errors %} open{% endif %}>
-  <summary><h2>{% translate "Passwort ändern" %}</h2>{% info _("Danach sind alle anderen Anmeldungen dieses Kontos beendet, diese hier bleibt") %}</summary>
+{% if password_form %}<details class="card explain" id="password"{% if password_form.errors %} open{% endif %}>
+  <summary><h2>{% translate "Change password" %}</h2>{% info _("All other sign-ins of this account then end, this one stays") %}</summary>
   <div class="explain-body"><form method="post" class="form" autocomplete="off" action="{% url 'mfa:password_change' %}">{% csrf_token %}
     <div class="form-grid">{% for f in password_form %}<div>{{ f.as_field_group }}</div>{% endfor %}</div>
-    <div class="actions"><button type="submit" class="btn btn-primary">{% icon "key" %}{% translate "Passwort ändern" %}</button></div>
+    <div class="actions"><button type="submit" class="btn btn-primary">{% icon "key" %}{% translate "Change password" %}</button></div>
   </form></div>
 </details>{% endif %}
 {% if logins %}<section class="card">
-  <div class="card-head"><h2>{% translate "Letzte Anmeldungen" %}{% info _("Die letzten Anmeldungen mit deinem Konto. Erkennst du eine nicht, ändere sofort dein Passwort und melde dich bei der Administration") %}</h2></div>
+  <div class="card-head"><h2>{% translate "Recent sign-ins" %}{% info _("The most recent sign-ins with your account. If you do not recognize one, change your password right away and contact your administrator") %}</h2></div>
   <table class="table" data-nosort>
-    <thead><tr><th>{% translate "Zeitpunkt" %}</th><th>{% translate "Faktor" %}</th><th>{% translate "IP-Adresse" %}</th><th class="c">{% translate "Ergebnis" %}</th></tr></thead>
-    <tbody>{% for l in logins %}<tr><td class="nowrap">{{ l.at|date:"d.m.Y H:i" }}</td><td>{{ l.how|default:"–" }}</td><td class="mono">{{ l.ip|default:"–" }}</td><td class="c">{% if l.ok %}<span class="pill pill-ok">{% translate "Angemeldet" %}</span>{% else %}<span class="pill pill-warn">{% translate "Faktor falsch" %}</span>{% endif %}</td></tr>{% endfor %}</tbody>
+    <thead><tr><th>{% translate "Time" %}</th><th>{% translate "Factor" %}</th><th>{% translate "IP address" %}</th><th class="c">{% translate "Result" %}</th></tr></thead>
+    <tbody>{% for l in logins %}<tr><td class="nowrap">{{ l.at|date:"d.m.Y H:i" }}</td><td>{{ l.how|default:"–" }}</td><td class="mono">{{ l.ip|default:"–" }}</td><td class="c">{% if l.ok %}<span class="pill pill-ok">{% translate "Signed in" %}</span>{% else %}<span class="pill pill-warn">{% translate "Wrong factor" %}</span>{% endif %}</td></tr>{% endfor %}</tbody>
   </table>
 </section>{% endif %}
 {% endblock %}

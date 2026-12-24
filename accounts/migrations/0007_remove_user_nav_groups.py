@@ -1,4 +1,4 @@
-"""Die Navigation hat keine aufklappbaren Gruppen mehr"""
+"""The navigation no longer has collapsible groups"""
 
 from django.db import migrations
 

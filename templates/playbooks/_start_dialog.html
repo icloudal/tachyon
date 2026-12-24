@@ -1,10 +1,10 @@
 {% load ui i18n %}<dialog id="start-dialog" class="pick-dialog start-dialog" aria-labelledby="start-title">
   <form method="post" class="form" data-no-warn>{% csrf_token %}
     <div class="pick-dialog-head"><h2 id="start-title"></h2><span class="muted" id="start-on"></span></div>
-    <fieldset class="mode-choice"><legend class="sr-only">{% translate "Modus" %}</legend>
-      <label class="mode-option"><input type="radio" name="mode" value="check" checked><span class="mode-icon">{% icon "flask" %}</span><span><b>{% translate "Check-Mode" %}</b><small>{% translate "--check --diff, ändert nichts" %}</small></span></label>
-      <label class="mode-option"><input type="radio" name="mode" value="run"><span class="mode-icon">{% icon "play" %}</span><span><b>{% translate "Apply" %}</b><small data-free="{% translate "Änderungen werden auf den Hosts durchgeführt" %}" data-locked="{% translate "Erst nach einem erfolgreichen Check-Mode mit denselben Werten" %}"></small></span></label>
+    <fieldset class="mode-choice"><legend class="sr-only">{% translate "Mode" %}</legend>
+      <label class="mode-option"><input type="radio" name="mode" value="check" checked><span class="mode-icon">{% icon "flask" %}</span><span><b>{% translate "Check mode" %}</b><small>{% translate "--check --diff, changes nothing" %}</small></span></label>
+      <label class="mode-option"><input type="radio" name="mode" value="run"><span class="mode-icon">{% icon "play" %}</span><span><b>{% translate "Apply" %}</b><small data-free="{% translate "Changes are made on the hosts" %}" data-locked="{% translate "Only after a successful check mode run with the same values" %}"></small></span></label>
     </fieldset>
-    <div class="pick-foot"><a class="start-more" href="#">{% icon "sliders" %}{% translate "Weitere Optionen" %}</a><button type="button" class="btn btn-act" data-close aria-label="{% translate "Abbrechen" %}" data-tip="{% translate "Abbrechen" %}">{% icon "x" %}</button><button type="submit" class="btn btn-primary">{% icon "play" %}{% translate "Starten" %}</button></div>
+    <div class="pick-foot"><a class="start-more" href="#">{% icon "sliders" %}{% translate "More options" %}</a><button type="button" class="btn btn-act" data-close aria-label="{% translate "Cancel" %}" data-tip="{% translate "Cancel" %}">{% icon "x" %}</button><button type="submit" class="btn btn-primary">{% icon "play" %}{% translate "Start" %}</button></div>
   </form>
 </dialog>

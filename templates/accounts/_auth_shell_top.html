@@ -2,4 +2,4 @@
   <svg class="auth-art" id="auth-art" aria-hidden="true" focusable="false"></svg>
   <section class="auth-window{% if oidc_name %} has-sso{% endif %}">
     <header class="auth-head">{% include "ui/_logo.html" with size=52 only %}<b>{{ APP_NAME }}</b>{% include "ui/_language.html" %}</header>
-    <div class="auth-steps" role="img" aria-label="{% blocktranslate %}Schritt {{ step }} von 2{% endblocktranslate %}"><i class="on"></i><i{% if step == 2 %} class="on"{% endif %}></i></div>
+    <div class="auth-steps" role="img" aria-label="{% blocktranslate %}Step {{ step }} of 2{% endblocktranslate %}"><i class="on"></i><i{% if step == 2 %} class="on"{% endif %}></i></div>

@@ -32,11 +32,11 @@ from tachyon.branding import APP_NAME
 
 PENDING = "mfa_pending"
 PENDING_MAX_AGE = 300
-WRONG_CODE = gettext_lazy("Code ungültig oder schon verwendet")
+WRONG_CODE = gettext_lazy("Code invalid or already used")
 
 
 def start_pending(request, user, next_url: str) -> None:
-    """Nach korrektem Passwort: noch nicht anmelden, nur merken, wer den zweiten Faktor bestätigen muss"""
+    """After the right password: do not sign in yet, only remember who has to confirm the second factor"""
     request.session.cycle_key()
     request.session[PENDING] = {"uid": user.pk, "ts": time.time(), "next": next_url, "backend": user.backend}
 
@@ -58,7 +58,7 @@ def _safe_next(request, url: str) -> str:
 
 
 def _mfa_key(username: str) -> str:
-    """Eigener Zähler für den zweiten Faktor: eine erneute Passwort-Anmeldung setzt ihn nicht zurück"""
+    """Separate counter for the second factor: signing in with the password again does not reset it"""
     return "mfa:" + username
 
 
@@ -66,7 +66,7 @@ def _mfa_key(username: str) -> str:
 @sensitive_post_parameters("code")
 @require_http_methods(["GET", "POST"])
 def verify(request):
-    # login.js schickt den Code im Hintergrund und zeigt das Ergebnis an, ohne die Seite neu zu laden
+    # login.js sends the code in the background and shows the result without reloading the page
     quiet = "application/json" in request.headers.get("Accept", "")
     data = _pending(request)
     user = get_user_model().objects.filter(pk=data["uid"], is_active=True).first() if data else None
@@ -93,7 +93,7 @@ def verify(request):
                 record("login.mfa", actor=user, target=username, data={"factor": factor}, request=request)
                 if factor == "recovery_code":
                     left = service.remaining_recovery_codes(user)
-                    messages.warning(request, _("Recovery-Code verwendet, noch %(n)s übrig") % {"n": left})
+                    messages.warning(request, _("Recovery code used, %(n)s left") % {"n": left})
                 target = _safe_next(request, data.get("next", ""))
                 return JsonResponse({"redirect": target}) if quiet else redirect(target)
             record("login.mfa_failed", actor=user, target=username, request=request)
@@ -117,7 +117,7 @@ KEY_REG = "mfa_key_reg"
 KEY_AUTH = "mfa_key_auth"
 KEY_CHALLENGE_MAX_AGE = 120
 KEY_NAME_MAX = 64
-KEY_FAILED = gettext_lazy("Security-Key nicht akzeptiert")
+KEY_FAILED = gettext_lazy("Security key not accepted")
 
 
 def _json_body(request) -> dict:
@@ -133,7 +133,7 @@ def _store_challenge(request, slot: str, challenge: bytes) -> None:
 
 
 def _take_challenge(request, slot: str) -> bytes | None:
-    """Jede Challenge gilt genau einmal und nur kurz"""
+    """Every challenge is valid exactly once and only for a short time"""
     data = request.session.pop(slot, None)
     if not data or time.time() - data.get("ts", 0) > KEY_CHALLENGE_MAX_AGE:
         return None
@@ -171,11 +171,11 @@ def key_register(request):
     data = _json_body(request)
     challenge = _take_challenge(request, KEY_REG)
     if challenge is None:
-        return _fail(_("Registrierung abgelaufen, bitte erneut starten"))
+        return _fail(_("Registration expired, please start again"))
     name = data.get("name") if isinstance(data.get("name"), str) else ""
-    name = " ".join(name.split()) or "Security-Key"
+    name = " ".join(name.split()) or "Security key"
     if len(name) > KEY_NAME_MAX:
-        return _fail(_("Name höchstens %(n)s Zeichen") % {"n": KEY_NAME_MAX})
+        return _fail(_("Name at most %(n)s characters") % {"n": KEY_NAME_MAX})
     first = not service.has_factor(request.user)
     try:
         key = service.register_key(request.user, data.get("credential"), challenge, name)
@@ -189,9 +189,9 @@ def key_register(request):
         request=request,
     )
     if first:
-        stash_codes(request, service.new_recovery_codes(request.user), _("Security-Key registriert"))
+        stash_codes(request, service.new_recovery_codes(request.user), _("Security key registered"))
         return JsonResponse({"redirect": resolve_url("mfa:recovery_show")})
-    messages.success(request, _("Security-Key «%(name)s» registriert") % {"name": key.name})
+    messages.success(request, _("Security key “%(name)s” registered") % {"name": key.name})
     return JsonResponse({"redirect": resolve_url("mfa:setup")})
 
 
@@ -201,7 +201,7 @@ def key_register(request):
 def key_remove(request, pk):
     key = get_object_or_404(SecurityKey, pk=pk, user=request.user)
     if settings.TACHYON_MFA_REQUIRED and service.factor_count(request.user) <= 1:
-        messages.error(request, _("MFA ist Pflicht. Registriere zuerst einen weiteren Faktor, dann entferne diesen"))
+        messages.error(request, _("MFA is mandatory. Register another factor first, then remove this one"))
         return redirect("mfa:setup")
     service.remove_key(request.user, key.pk)
     record(
@@ -211,7 +211,7 @@ def key_remove(request, pk):
         data={"name": key.name},
         request=request,
     )
-    messages.success(request, _("Security-Key «%(name)s» entfernt") % {"name": key.name})
+    messages.success(request, _("Security key “%(name)s” removed") % {"name": key.name})
     return redirect("mfa:setup")
 
 
@@ -226,12 +226,12 @@ def _pending_user(request):
 def verify_key_options(request):
     data, user = _pending_user(request)
     if user is None:
-        return _fail(_("Anmeldung abgelaufen, bitte neu anmelden"))
+        return _fail(_("Sign-in expired, please sign in again"))
     if throttle.is_locked(_mfa_key(user.get_username()), client_ip(request)):
         return _fail(LOCKED, 429)
     result = service.key_authentication_options(user)
     if result is None:
-        return _fail(_("Für dieses Konto ist kein Security-Key registriert"))
+        return _fail(_("No security key is registered for this account"))
     options_json, challenge = result
     _store_challenge(request, KEY_AUTH, challenge)
     return _options_response(options_json)
@@ -242,7 +242,7 @@ def verify_key_options(request):
 def verify_key(request):
     data, user = _pending_user(request)
     if user is None:
-        return _fail(_("Anmeldung abgelaufen, bitte neu anmelden"))
+        return _fail(_("Sign-in expired, please sign in again"))
     ip = client_ip(request)
     username = user.get_username()
     if not throttle.acquire(_mfa_key(username), ip):
@@ -276,7 +276,7 @@ def _setup_page(request, password_form=None, status=200):
         {
             "status": service.status(user),
             "logins": _logins(user),
-            # Bei Single Sign-on und LDAP liegt das Passwort beim Anmeldedienst
+            # With single sign-on and LDAP the password is kept by the sign-in service
             "password_form": (password_form or PasswordChangeForm(user=user)) if user.has_usable_password() else None,
         },
         status=status,
@@ -287,7 +287,7 @@ def _setup_page(request, password_form=None, status=200):
 @login_required
 @require_POST
 def password_change(request):
-    """Eigenes Passwort ändern. Andere Sitzungen dieses Kontos werden dadurch abgemeldet"""
+    """Change your own password. This signs out other sessions of this account"""
     user = request.user
     if not user.has_usable_password():
         raise Http404
@@ -298,7 +298,7 @@ def password_change(request):
     user.save(update_fields=["password"])
     update_session_auth_hash(request, user)
     record("user.password_change", actor=user, target=user.get_username(), request=request)
-    messages.success(request, _("Passwort geändert. Andere Anmeldungen dieses Kontos sind beendet"))
+    messages.success(request, _("Password changed. Other sign-ins of this account have ended"))
     return redirect("mfa:setup")
 
 
@@ -306,20 +306,20 @@ LOGINS = 10
 
 
 def _logins(user) -> list[dict]:
-    """Letzte Anmeldungen dieses Kontos aus dem Prüfprotokoll, damit fremde Zugriffe auffallen"""
+    """Last sign-ins of this account from the audit log, so that access by others gets noticed"""
     from audit.models import AuditEvent
 
     names = {
         "totp": _("Authenticator"),
-        "recovery_code": _("Recovery-Code"),
-        "security_key": _("Security-Key"),
+        "recovery_code": _("Recovery code"),
+        "security_key": _("Security key"),
     }
     rows = AuditEvent.objects.filter(
         actor_id=user.pk, action__in=["login.mfa", "login.mfa_failed", "login.oidc"]
     ).order_by("-created_at", "-id")[:LOGINS]
     out = []
     for e in rows:
-        how = _("Single Sign-on") if e.action == "login.oidc" else names.get(e.data.get("factor"), "")
+        how = _("Single sign-on") if e.action == "login.oidc" else names.get(e.data.get("factor"), "")
         if device := e.data.get("device"):
             how = f"{how}: {device}"
         out.append({"at": e.created_at, "how": how, "ip": e.ip, "ok": e.action != "login.mfa_failed"})
@@ -341,7 +341,7 @@ def _aad(user) -> bytes:
 
 
 def stash_codes(request, codes: list[str], title: str) -> None:
-    """Codes bis zum Herunterladen oder Drucken verschlüsselt in der Sitzung halten, nie im Klartext"""
+    """Keep codes encrypted in the session until they are downloaded or printed, never in plain text"""
     key_id, blob = crypto.encrypt(json.dumps(codes).encode(), aad=_aad(request.user))
     request.session[CODES] = {"k": key_id, "c": base64.b64encode(blob).decode(), "t": title, "saved": False}
 
@@ -376,9 +376,9 @@ def recovery_download(request):
     data["saved"] = True
     request.session[CODES] = data
     lines = [
-        _("%(app)s Recovery-Codes für %(user)s") % {"app": APP_NAME, "user": request.user.get_username()},
-        _("Erstellt am %(when)s") % {"when": f"{timezone.localtime():%d.%m.%Y %H:%M}"},
-        _("Jeder Code gilt einmal. Sicher aufbewahren, zum Beispiel im Passwort-Manager"),
+        _("%(app)s recovery codes for %(user)s") % {"app": APP_NAME, "user": request.user.get_username()},
+        _("Created on %(when)s") % {"when": f"{timezone.localtime():%d.%m.%Y %H:%M}"},
+        _("Each code works once. Keep them safe, for example in a password manager"),
         "",
         *codes,
         "",
@@ -396,7 +396,7 @@ def recovery_ack(request):
     if codes is None:
         return redirect("mfa:setup")
     if not (data["saved"] or request.POST.get("printed") == "1"):
-        messages.error(request, _("Lade die Codes zuerst herunter oder drucke sie aus"))
+        messages.error(request, _("Download or print the codes first"))
         return redirect("mfa:recovery_show")
     request.session.pop(CODES, None)
     record("mfa.recovery_saved", actor=request.user, target=request.user.get_username(), request=request)
@@ -418,7 +418,7 @@ def totp_start(request):
 @require_POST
 def totp_confirm(request):
     if service.confirm_totp(request.user, request.POST.get("code", "")):
-        stash_codes(request, service.new_recovery_codes(request.user), _("Authenticator registriert"))
+        stash_codes(request, service.new_recovery_codes(request.user), _("Authenticator registered"))
         record("mfa.totp_enabled", actor=request.user, target=request.user.get_username(), request=request)
         return redirect("mfa:recovery_show")
     dev = TotpDevice.objects.filter(user=request.user).first()
@@ -431,7 +431,7 @@ def totp_confirm(request):
 @fresh_login("mfa:setup")
 @require_POST
 def recovery_regenerate(request):
-    stash_codes(request, service.new_recovery_codes(request.user), _("Neue Recovery-Codes"))
+    stash_codes(request, service.new_recovery_codes(request.user), _("New recovery codes"))
     record("mfa.recovery_regenerated", actor=request.user, target=request.user.get_username(), request=request)
     return redirect("mfa:recovery_show")
 
@@ -441,7 +441,7 @@ def recovery_regenerate(request):
 @require_POST
 def totp_remove(request):
     if settings.TACHYON_MFA_REQUIRED and service.factor_count(request.user) <= 1:
-        messages.error(request, _("MFA ist Pflicht. Registriere einen neuen Authenticator, statt ihn zu entfernen"))
+        messages.error(request, _("MFA is mandatory. Register a new authenticator instead of removing it"))
         return redirect("mfa:setup")
     service.remove_totp(request.user)
     record("mfa.totp_removed", actor=request.user, target=request.user.get_username(), request=request)
@@ -457,7 +457,6 @@ def admin_reset(request, pk):
     record("mfa.reset", actor=request.user, target=target.get_username(), request=request)
     messages.success(
         request,
-        _("MFA von %(user)s zurückgesetzt, bei der nächsten Anmeldung neu registrieren")
-        % {"user": target.get_username()},
+        _("MFA of %(user)s reset, they register again at the next sign-in") % {"user": target.get_username()},
     )
     return redirect("accounts:user_edit", pk=target.pk)

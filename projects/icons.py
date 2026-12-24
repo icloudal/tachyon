@@ -1,7 +1,7 @@
-"""Symbol eines Projekts: Anfangsbuchstaben, eines aus der Auswahl oder ein eigenes Bild
+"""Icon of a project: initials, one from the selection or an own picture
 
-Das Bild verkleinert der Browser auf ein kleines PNG (static/js/tachyon.js). Hier wird nur geprüft, was ankommt: so
-braucht Tachyon keine Bildbibliothek und öffnet keine fremden Formate."""
+The browser reduces the picture to a small PNG (static/js/tachyon.js). Here only what arrives is checked: that way
+Tachyon needs no image library and opens no foreign formats."""
 
 import base64
 import binascii
@@ -19,17 +19,17 @@ SYMBOLS = (
 PREFIX = "data:image/png;base64,"
 MAX_BYTES, MAX_SIDE = 200 * 1024, 256
 SIGNATURE = b"\x89PNG\r\n\x1a\n"
-KEEP = (b"IHDR", b"PLTE", b"tRNS", b"IDAT", b"IEND")  # ohne Metadaten wie Ort oder Programm
+KEEP = (b"IHDR", b"PLTE", b"tRNS", b"IDAT", b"IEND")  # without metadata such as location or program
 
 
 def read_image(text: str) -> bytes:
-    """Geprüftes PNG aus dem Formular, ohne Metadaten"""
+    """Checked PNG from the form, without metadata"""
     try:
         if not text.startswith(PREFIX) or len(text) > MAX_BYTES * 4 // 3 + len(PREFIX) + 4:
             raise ValueError
         return _clean(base64.b64decode(text[len(PREFIX) :], validate=True))
     except (ValueError, binascii.Error, struct.error) as exc:
-        raise ValidationError(_("Das Bild konnte nicht gelesen werden")) from exc
+        raise ValidationError(_("The picture could not be read")) from exc
 
 
 def _clean(raw: bytes) -> bytes:
@@ -54,5 +54,5 @@ def _clean(raw: bytes) -> bytes:
 
 
 def key(png: bytes) -> str:
-    """Wert für Project.icon. Ändert sich mit dem Bild, darum darf der Browser es behalten"""
+    """Value for Project.icon. Changes with the picture, so the browser may keep it"""
     return "img-" + hashlib.sha256(png).hexdigest()[:12]

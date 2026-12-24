@@ -1,7 +1,6 @@
-"""Globale Suche über alle Projekte, die die Person sehen darf
+"""Global search across all projects the person may see
 
-Durchsucht nur Namen und Kennungen, nie Inhalte (Variablen, Inventories, Ausgaben) und nie Secrets
-"""
+Searches only names and IDs, never content (variables, inventories, output) and never secrets"""
 
 from dataclasses import dataclass
 
@@ -30,7 +29,7 @@ def _edit_or_list(user, project, edit_name: str, list_name: str, pk) -> str:
 
 
 def search(user, query: str) -> list[tuple[str, str, list[Hit], bool]]:
-    """[(Gruppe, Symbol, Treffer, mehr vorhanden)] in fester Reihenfolge; leere Gruppen fehlen"""
+    """[(group, icon, matches, more available)] in a fixed order; empty groups are missing"""
     from urllib.parse import urlencode
 
     from environments.models import Environment
@@ -69,13 +68,13 @@ def search(user, query: str) -> list[tuple[str, str, list[Hit], bool]]:
             ),
         )
     add(
-        _("Projekte"),
+        _("Projects"),
         "folder",
         visible_projects(user).filter(name__icontains=q).order_by("name"),
         lambda p: Hit(p.name, p.slug, reverse("projects:detail", args=[p.slug]), ""),
     )
     add(
-        _("Job-Templates"),
+        _("Job templates"),
         "doc",
         Template.objects.filter(project__in=projects, name__icontains=q).order_by("name"),
         lambda t: Hit(

@@ -1,7 +1,6 @@
-"""Sperre nach zu vielen Fehlanmeldungen, pro Benutzername und pro IP
+"""Lockout after too many failed sign-ins, per username and per IP
 
-Benutzernamen werden gehasht, damit im Cache keine Klartext-Namen landen
-"""
+Usernames are hashed, so that no plain names end up in the cache"""
 
 import hashlib
 
@@ -32,15 +31,15 @@ def _bump(key: str) -> int:
 
 
 def acquire(username: str, ip: str) -> bool:
-    """Versuch zuerst zählen, dann prüfen (atomar über incr): parallele Anfragen können das Limit nicht
-    umgehen. False: gesperrt. Nach Erfolg succeeded() aufrufen, sonst bleibt der Versuch als Fehlversuch gezählt"""
+    """Count the attempt first, then check (atomic with incr): parallel requests cannot get around the limit. False:
+    locked out. Call succeeded() after a success, otherwise the attempt stays counted as a failure"""
     per_user = _bump(_key("user", username))
     per_ip = _bump(_key("ip", ip))
     return per_user <= MAX_PER_USER and per_ip <= MAX_PER_IP
 
 
 def succeeded(username: str, ip: str) -> None:
-    """Erfolgreiche Anmeldung: Zähler des Benutzers löschen und den eigenen Versuch beim IP-Zähler zurücknehmen"""
+    """Successful sign-in: clear the counter of the user and take back the own attempt from the IP counter"""
     cache.delete(_key("user", username))
     try:
         if cache.decr(_key("ip", ip)) < 0:
@@ -53,7 +52,7 @@ def is_locked(username: str, ip: str) -> bool:
     return _count(_key("user", username)) >= MAX_PER_USER or _count(_key("ip", ip)) >= MAX_PER_IP
 
 
-# Maschinen-Endpunkte (Webhooks, Provisioning-Callback): Fehlversuche pro IP
+# Machine endpoints (webhooks, provisioning callback): failed attempts per IP
 MAX_KEY_FAILURES = 30
 
 

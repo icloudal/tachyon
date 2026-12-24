@@ -12,10 +12,10 @@ OK = """
 - hosts: all
   gather_facts: false
   tasks:
-    - name: Datei schreiben
+    - name: Write file
       ansible.builtin.copy:
         dest: "{{ target }}"
-        content: "hallo\\n"
+        content: "hello\\n"
 """
 SLOW = """
 - hosts: all
@@ -114,7 +114,7 @@ def test_prod_config_requires_kubernetes_and_redis():
 
 @pytest.mark.django_db(transaction=True)
 def test_local_executor_finds_ansible_next_to_python(local_template, monkeypatch):
-    # Worker ohne aktiviertes venv: ansible-playbook liegt neben dem Python-Interpreter
+    # Worker without an activated venv: ansible-playbook is next to the Python interpreter
     monkeypatch.setenv("PATH", "/usr/bin:/bin")
     t = local_template(OK)
     assert execute_run(new_run(t).pk) == Run.Status.SUCCESS
@@ -122,7 +122,7 @@ def test_local_executor_finds_ansible_next_to_python(local_template, monkeypatch
 
 @pytest.mark.django_db(transaction=True)
 def test_execute_adhoc_end_to_end(local_template):
-    """Ad-hoc-Jobs haben kein Template und dürfen trotzdem nicht als abgebrochen enden"""
+    """Ad hoc jobs have no template and still must not end as canceled"""
     t = local_template(OK)
     run = Run.objects.create(
         project=t.project,

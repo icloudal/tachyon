@@ -12,7 +12,7 @@ def test_alias_bomb_rejected_fast():
     import time
 
     start = time.monotonic()
-    with pytest.raises(yaml.YAMLError, match="zu gross"):
+    with pytest.raises(yaml.YAMLError, match="too large"):
         safeyaml.safe_load(BOMB)
     assert time.monotonic() - start < 2
 
@@ -23,7 +23,7 @@ def test_normal_anchors_still_work():
 
 
 def test_depth_limit():
-    with pytest.raises(yaml.YAMLError, match="tief"):
+    with pytest.raises(yaml.YAMLError, match="deep"):
         safeyaml.safe_load("[" * 100 + "]" * 100)
 
 

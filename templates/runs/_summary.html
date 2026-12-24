@@ -1,1 +1,1 @@
-{% load ui i18n %}<b id="run-duration"{% if oob %} hx-swap-oob="true"{% endif %}>{% if run.duration %}{{ run.duration|duration }}{% elif run.is_final %}–{% else %}<span class="muted">{% translate "läuft noch" %}</span>{% endif %}</b>
+{% load ui i18n %}<b id="run-duration"{% if oob %} hx-swap-oob="true"{% endif %}>{% if run.duration %}{{ run.duration|duration }}{% elif run.is_final %}–{% else %}<span class="muted">{% translate "still running" %}</span>{% endif %}</b>

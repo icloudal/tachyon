@@ -8,7 +8,7 @@ from .results import parse
 
 
 class HostResult(models.Model):
-    """Ergebnis eines Hosts in einem abgeschlossenen Job. Grundlage für die Hosts-Ansicht"""
+    """Result of a host in a finished job. Basis for the hosts view"""
 
     class State(models.TextChoices):
         OK = "ok", "ok"
@@ -53,14 +53,14 @@ def rows_from_run(run: Run) -> list[HostResult]:
 
 
 def store(run: Run) -> None:
-    """Ergebnisse eines abgeschlossenen Jobs speichern (ersetzt frühere Zeilen desselben Jobs)"""
+    """Save the results of a finished job (replaces earlier rows of the same job)"""
     with transaction.atomic():
         HostResult.objects.filter(run=run).delete()
         HostResult.objects.bulk_create(rows_from_run(run))
 
 
 class HostFacts(models.Model):
-    """Zuletzt gesammelte Facts eines Hosts (Job-Template mit «Facts speichern»)"""
+    """Facts of a host collected last (job template with "Store facts")"""
 
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="+")
     host = models.CharField(_("Host"), max_length=255)
@@ -75,7 +75,7 @@ class HostFacts(models.Model):
         return self.host
 
     def get(self, name: str, default=""):
-        """Fact mit oder ohne Präfix ansible_"""
+        """Fact with or without the prefix ansible_"""
         f = self.facts
         return f.get(f"ansible_{name}", f.get(name, default))
 
@@ -85,11 +85,11 @@ class HostFacts(models.Model):
         rows = [
             (_("System"), " ".join(str(x) for x in (self.get("distribution"), self.get("distribution_version")) if x)),
             (_("Kernel"), self.get("kernel")),
-            (_("Architektur"), self.get("architecture")),
+            (_("Architecture"), self.get("architecture")),
             ("FQDN", self.get("fqdn")),
             (_("IPv4"), ipv4.get("address", "") if isinstance(ipv4, dict) else ""),
             (_("CPUs"), self.get("processor_vcpus")),
-            (_("Arbeitsspeicher"), f"{mem} MB" if mem else ""),
+            (_("Memory"), f"{mem} MB" if mem else ""),
             (
                 _("Python"),
                 (self.get("python", {}) or {}).get("executable", "")
@@ -101,7 +101,7 @@ class HostFacts(models.Model):
 
 
 class HostPatch(models.Model):
-    """Update-Stand eines Hosts, wie ihn die Jobs gemeldet haben (hosts/patches.py)"""
+    """Update state of a host as reported by the jobs (hosts/patches.py)"""
 
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="+")
     host = models.CharField(_("Host"), max_length=255)
@@ -109,7 +109,7 @@ class HostPatch(models.Model):
     count = models.PositiveIntegerField(null=True, blank=True)
     failed = models.BooleanField(default=False)
     reboot = models.BooleanField(null=True, blank=True)
-    # Job mit dem letzten Update oder dem letzten Versuch
+    # Job with the last update or the last attempt
     run = models.ForeignKey(Run, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -121,7 +121,7 @@ class HostPatch(models.Model):
 
 
 def store_facts(run: Run, text: str) -> None:
-    """Zeile «F» des Runners: {"host": …, "facts": {…}}"""
+    """Line "F" of the runner: {"host": …, "facts": {…}}"""
     import json
 
     try:

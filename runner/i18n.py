@@ -1,14 +1,23 @@
-# ruff: noqa: E501 - Katalog, ein Text pro Zeile ist lesbarer
-"""Übersetzungen der Runner-Meldungen. Der Runner läuft ohne Django (Pod), deshalb ein eigener kleiner Katalog.
-Schlüssel ist der deutsche Text mit {platzhaltern}; die Sprache kommt aus der Job-Spezifikation (spec["lang"])"""
+# ruff: noqa: E501 - catalog, one text per line is easier to read
+"""Translations of the runner messages. The runner works without Django (pod), therefore a small catalog of its own.
+The key is the English text with {placeholders}; the language comes from the job specification (spec["lang"])"""
 
 from __future__ import annotations
 
-LANG = "de"
+LANG = "en"
 
 CATALOG: dict[str, dict[str, str]] = {
-    "Name ungültig (Buchstaben, Ziffern, _; nicht mit Ziffer beginnen)": {
-        "en": "Invalid name (letters, digits, _; must not start with a digit)",
+    "[Tachyon] Failed (exit {code}), attempt {n}/{all} in {wait} s": {
+        "de": "[Tachyon] Fehlgeschlagen (Exit {code}), Versuch {n}/{all} in {wait} s",
+        "es": "[Tachyon] Ha fallado (salida {code}), intento {n}/{all} en {wait} s",
+        "fr": "[Tachyon] Échec (code {code}), tentative {n}/{all} dans {wait} s",
+        "it": "[Tachyon] Non riuscito (uscita {code}), tentativo {n}/{all} tra {wait} s",
+        "pt-br": "[Tachyon] Falhou (saída {code}), tentativa {n}/{all} em {wait} s",
+        "zh-hans": "[Tachyon] 失败（退出码 {code}），{wait} 秒后进行第 {n}/{all} 次尝试",
+        "ja": "[Tachyon] 失敗しました（終了コード {code}）。{wait} 秒後に再試行します（{n}/{all}）",
+    },
+    "Invalid name (letters, digits, _; must not start with a digit)": {
+        "de": "Name ungültig (Buchstaben, Ziffern, _; nicht mit Ziffer beginnen)",
         "es": "Nombre no válido (letras, dígitos, _; no puede empezar por un dígito)",
         "fr": "Nom invalide (lettres, chiffres, _ ; ne doit pas commencer par un chiffre)",
         "it": "Nome non valido (lettere, cifre, _; non può iniziare con una cifra)",
@@ -16,8 +25,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "名称无效（字母、数字、_；不能以数字开头）",
         "ja": "名前が無効です（英字・数字・_、先頭は数字以外）",
     },
-    "von Tachyon festgelegt oder sicherheitsrelevant": {
-        "en": "set by Tachyon or security-relevant",
+    "set by Tachyon or security-relevant": {
+        "de": "von Tachyon festgelegt oder sicherheitsrelevant",
         "es": "lo fija Tachyon o es relevante para la seguridad",
         "fr": "défini par Tachyon ou sensible pour la sécurité",
         "it": "impostato da Tachyon o rilevante per la sicurezza",
@@ -25,8 +34,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "由 Tachyon 设置或与安全相关",
         "ja": "Tachyon が設定するか、セキュリティ上重要です",
     },
-    "Ungültige Umgebungsvariablen": {
-        "en": "Invalid environment variables",
+    "Invalid environment variables": {
+        "de": "Ungültige Umgebungsvariablen",
         "es": "Variables de entorno no válidas",
         "fr": "Variables d'environnement invalides",
         "it": "Variabili d'ambiente non valide",
@@ -34,8 +43,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "环境变量无效",
         "ja": "環境変数が無効です",
     },
-    "Umgebungsvariable {name} nicht erlaubt: {problem}": {
-        "en": "Environment variable {name} not allowed: {problem}",
+    "Environment variable {name} not allowed: {problem}": {
+        "de": "Umgebungsvariable {name} nicht erlaubt: {problem}",
         "es": "Variable de entorno {name} no permitida: {problem}",
         "fr": "Variable d'environnement {name} non autorisée : {problem}",
         "it": "Variabile d'ambiente {name} non consentita: {problem}",
@@ -43,8 +52,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "不允许的环境变量 {name}：{problem}",
         "ja": "環境変数 {name} は使用できません: {problem}",
     },
-    "Ungültiger Wert für Umgebungsvariable {name}": {
-        "en": "Invalid value for environment variable {name}",
+    "Invalid value for environment variable {name}": {
+        "de": "Ungültiger Wert für Umgebungsvariable {name}",
         "es": "Valor no válido para la variable de entorno {name}",
         "fr": "Valeur invalide pour la variable d'environnement {name}",
         "it": "Valore non valido per la variabile d'ambiente {name}",
@@ -52,8 +61,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "环境变量 {name} 的值无效",
         "ja": "環境変数 {name} の値が無効です",
     },
-    "Ungültiger Pfad: {path}": {
-        "en": "Invalid path: {path}",
+    "Invalid path: {path}": {
+        "de": "Ungültiger Pfad: {path}",
         "es": "Ruta no válida: {path}",
         "fr": "Chemin invalide : {path}",
         "it": "Percorso non valido: {path}",
@@ -61,8 +70,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "路径无效：{path}",
         "ja": "パスが無効です: {path}",
     },
-    "Datei nicht im Repository gefunden: {path}": {
-        "en": "File not found in the repository: {path}",
+    "File not found in the repository: {path}": {
+        "de": "Datei nicht im Repository gefunden: {path}",
         "es": "Archivo no encontrado en el repositorio: {path}",
         "fr": "Fichier introuvable dans le dépôt : {path}",
         "it": "File non trovato nel repository: {path}",
@@ -70,8 +79,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "仓库中未找到文件：{path}",
         "ja": "リポジトリにファイルがありません: {path}",
     },
-    "Zeitüberschreitung beim Klonen": {
-        "en": "Timeout while cloning",
+    "Timeout while cloning": {
+        "de": "Zeitüberschreitung beim Klonen",
         "es": "Tiempo de espera agotado al clonar",
         "fr": "Délai dépassé lors du clonage",
         "it": "Timeout durante la clonazione",
@@ -79,8 +88,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "克隆超时",
         "ja": "クローン中にタイムアウトしました",
     },
-    "Der Branch steht nicht mehr auf dem geprüften Commit {expected} (jetzt {commit}). Bitte zuerst erneut im Check-Mode starten": {
-        "en": "The branch is no longer at the checked commit {expected} (now {commit}). Please run in check mode again first",
+    "The branch is no longer at the checked commit {expected} (now {commit}). Please run in check mode again first": {
+        "de": "Der Branch steht nicht mehr auf dem geprüften Commit {expected} (jetzt {commit}). Bitte zuerst erneut im Check-Mode starten",
         "es": "La rama ya no está en el commit comprobado {expected} (ahora {commit}). Ejecuta primero de nuevo en modo check",
         "fr": "La branche n'est plus sur le commit vérifié {expected} (maintenant {commit}). Relancez d'abord en mode check",
         "it": "Il branch non è più sul commit verificato {expected} (ora {commit}). Riesegui prima in check mode",
@@ -88,8 +97,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "分支已不在已检查的提交 {expected}（现在为 {commit}）。请先重新以检查模式运行",
         "ja": "ブランチは確認済みのコミット {expected} ではなくなりました（現在 {commit}）。先にチェックモードで再実行してください",
     },
-    "Unverschlüsselte Vault-Datei im Repository: {files}. Verschlüssele sie mit «ansible-vault encrypt {first}» und committe neu. Der Klartext bleibt in der Git-Historie, rotiere die betroffenen Secrets": {
-        "en": "Unencrypted vault file in the repository: {files}. Encrypt it with «ansible-vault encrypt {first}» and commit again. The plain text stays in the Git history, rotate the affected secrets",
+    "Unencrypted vault file in the repository: {files}. Encrypt it with «ansible-vault encrypt {first}» and commit again. The plain text stays in the Git history, rotate the affected secrets": {
+        "de": "Unverschlüsselte Vault-Datei im Repository: {files}. Verschlüssele sie mit «ansible-vault encrypt {first}» und committe neu. Der Klartext bleibt in der Git-Historie, rotiere die betroffenen Secrets",
         "es": "Archivo vault sin cifrar en el repositorio: {files}. Cífralo con «ansible-vault encrypt {first}» y vuelve a hacer commit. El texto plano queda en el historial de Git, rota los secretos afectados",
         "fr": "Fichier vault non chiffré dans le dépôt : {files}. Chiffrez-le avec « ansible-vault encrypt {first} » et recommitez. Le texte clair reste dans l'historique Git, renouvelez les secrets concernés",
         "it": "File vault non cifrato nel repository: {files}. Cifralo con «ansible-vault encrypt {first}» e fai di nuovo commit. Il testo in chiaro resta nella cronologia Git, ruota i segreti coinvolti",
@@ -97,8 +106,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "仓库中有未加密的 Vault 文件：{files}。请用「ansible-vault encrypt {first}」加密后重新提交。明文仍保留在 Git 历史中，请轮换相关密钥",
         "ja": "リポジトリに暗号化されていない Vault ファイルがあります: {files}。「ansible-vault encrypt {first}」で暗号化して再コミットしてください。平文は Git 履歴に残るため、該当するシークレットを更新してください",
     },
-    "Submodul {name} liegt auf einem anderen Git-Server und wird nicht geladen": {
-        "en": "Submodule {name} is on a different Git server and is not loaded",
+    "Submodule {name} is on a different Git server and is not loaded": {
+        "de": "Submodul {name} liegt auf einem anderen Git-Server und wird nicht geladen",
         "es": "El submódulo {name} está en otro servidor Git y no se carga",
         "fr": "Le sous-module {name} se trouve sur un autre serveur Git et n'est pas chargé",
         "it": "Il sottomodulo {name} si trova su un altro server Git e non viene caricato",
@@ -106,8 +115,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "子模块 {name} 位于其他 Git 服务器上，不会加载",
         "ja": "サブモジュール {name} は別の Git サーバーにあるため読み込まれません",
     },
-    "Zu viele Submodule (höchstens {n})": {
-        "en": "Too many submodules (at most {n})",
+    "Too many submodules (at most {n})": {
+        "de": "Zu viele Submodule (höchstens {n})",
         "es": "Demasiados submódulos (máximo {n})",
         "fr": "Trop de sous-modules (maximum {n})",
         "it": "Troppi sottomoduli (massimo {n})",
@@ -115,8 +124,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "子模块过多（最多 {n} 个）",
         "ja": "サブモジュールが多すぎます（最大 {n}）",
     },
-    "Git LFS: .lfsconfig verweist auf einen anderen Server": {
-        "en": "Git LFS: .lfsconfig points to a different server",
+    "Git LFS: .lfsconfig points to a different server": {
+        "de": "Git LFS: .lfsconfig verweist auf einen anderen Server",
         "es": "Git LFS: .lfsconfig apunta a otro servidor",
         "fr": "Git LFS : .lfsconfig pointe vers un autre serveur",
         "it": "Git LFS: .lfsconfig punta a un altro server",
@@ -124,8 +133,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "Git LFS：.lfsconfig 指向其他服务器",
         "ja": "Git LFS: .lfsconfig が別のサーバーを指しています",
     },
-    "Git LFS ist im Runner nicht installiert (Paket git-lfs)": {
-        "en": "Git LFS is not installed in the runner (package git-lfs)",
+    "Git LFS is not installed in the runner (package git-lfs)": {
+        "de": "Git LFS ist im Runner nicht installiert (Paket git-lfs)",
         "es": "Git LFS no está instalado en el runner (paquete git-lfs)",
         "fr": "Git LFS n'est pas installé dans le runner (paquet git-lfs)",
         "it": "Git LFS non è installato nel runner (pacchetto git-lfs)",
@@ -133,8 +142,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "Runner 中未安装 Git LFS（软件包 git-lfs）",
         "ja": "Runner に Git LFS がインストールされていません（パッケージ git-lfs）",
     },
-    "Ungültiger Wert für {name}": {
-        "en": "Invalid value for {name}",
+    "Invalid value for {name}": {
+        "de": "Ungültiger Wert für {name}",
         "es": "Valor no válido para {name}",
         "fr": "Valeur invalide pour {name}",
         "it": "Valore non valido per {name}",
@@ -142,8 +151,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "{name} 的值无效",
         "ja": "{name} の値が無効です",
     },
-    "Variablen zu tief verschachtelt": {
-        "en": "Variables nested too deeply",
+    "Variables nested too deeply": {
+        "de": "Variablen zu tief verschachtelt",
         "es": "Variables anidadas demasiado profundamente",
         "fr": "Variables trop imbriquées",
         "it": "Variabili annidate troppo in profondità",
@@ -151,8 +160,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "变量嵌套过深",
         "ja": "変数の入れ子が深すぎます",
     },
-    "ungültiger Variablenname: {name}": {
-        "en": "invalid variable name: {name}",
+    "invalid variable name: {name}": {
+        "de": "ungültiger Variablenname: {name}",
         "es": "nombre de variable no válido: {name}",
         "fr": "nom de variable invalide : {name}",
         "it": "nome di variabile non valido: {name}",
@@ -160,8 +169,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "变量名无效：{name}",
         "ja": "変数名が無効です: {name}",
     },
-    "Ungültige Skip-Tags": {
-        "en": "Invalid skip tags",
+    "Invalid skip tags": {
+        "de": "Ungültige Skip-Tags",
         "es": "Skip tags no válidos",
         "fr": "Skip tags invalides",
         "it": "Skip tag non validi",
@@ -169,8 +178,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "跳过标签无效",
         "ja": "スキップタグが無効です",
     },
-    "Ungültiger become-Benutzer": {
-        "en": "Invalid become user",
+    "Invalid become user": {
+        "de": "Ungültiger become-Benutzer",
         "es": "Usuario become no válido",
         "fr": "Utilisateur become invalide",
         "it": "Utente become non valido",
@@ -178,8 +187,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "become 用户无效",
         "ja": "become ユーザーが無効です",
     },
-    "Ungültige Angabe der Rolle": {
-        "en": "Invalid role",
+    "Invalid role": {
+        "de": "Ungültige Angabe der Rolle",
         "es": "Rol no válido",
         "fr": "Rôle invalide",
         "it": "Ruolo non valido",
@@ -187,8 +196,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "角色无效",
         "ja": "ロールの指定が無効です",
     },
-    "Ungültiger Pfad zur Rolle: {path}": {
-        "en": "Invalid role path: {path}",
+    "Invalid role path: {path}": {
+        "de": "Ungültiger Pfad zur Rolle: {path}",
         "es": "Ruta del rol no válida: {path}",
         "fr": "Chemin du rôle invalide : {path}",
         "it": "Percorso del ruolo non valido: {path}",
@@ -196,8 +205,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "角色路径无效：{path}",
         "ja": "ロールのパスが無効です: {path}",
     },
-    "Ungültige Task-Datei der Rolle": {
-        "en": "Invalid task file of the role",
+    "Invalid task file of the role": {
+        "de": "Ungültige Task-Datei der Rolle",
         "es": "Archivo de tareas del rol no válido",
         "fr": "Fichier de tâches du rôle invalide",
         "it": "File di task del ruolo non valido",
@@ -205,8 +214,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "角色的任务文件无效",
         "ja": "ロールのタスクファイルが無効です",
     },
-    "Task-Datei {path} nicht im Repository gefunden": {
-        "en": "Task file {path} not found in the repository",
+    "Task file {path} not found in the repository": {
+        "de": "Task-Datei {path} nicht im Repository gefunden",
         "es": "Archivo de tareas {path} no encontrado en el repositorio",
         "fr": "Fichier de tâches {path} introuvable dans le dépôt",
         "it": "File di task {path} non trovato nel repository",
@@ -214,8 +223,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "仓库中未找到任务文件 {path}",
         "ja": "リポジトリにタスクファイル {path} がありません",
     },
-    "Tachyon: Rolle {name} ({tasks})": {
-        "en": "Tachyon: role {name} ({tasks})",
+    "Tachyon: role {name} ({tasks})": {
+        "de": "Tachyon: Rolle {name} ({tasks})",
         "es": "Tachyon: rol {name} ({tasks})",
         "fr": "Tachyon : rôle {name} ({tasks})",
         "it": "Tachyon: ruolo {name} ({tasks})",
@@ -223,8 +232,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "Tachyon：角色 {name}（{tasks}）",
         "ja": "Tachyon: ロール {name}（{tasks}）",
     },
-    "Rolle {name}, Tasks aus {tasks}": {
-        "en": "Role {name}, tasks from {tasks}",
+    "Role {name}, tasks from {tasks}": {
+        "de": "Rolle {name}, Tasks aus {tasks}",
         "es": "Rol {name}, tareas de {tasks}",
         "fr": "Rôle {name}, tâches de {tasks}",
         "it": "Ruolo {name}, task da {tasks}",
@@ -232,8 +241,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "角色 {name}，任务来自 {tasks}",
         "ja": "ロール {name}、{tasks} のタスク",
     },
-    "Modul nicht erlaubt: {module}": {
-        "en": "Module not allowed: {module}",
+    "Module not allowed: {module}": {
+        "de": "Modul nicht erlaubt: {module}",
         "es": "Módulo no permitido: {module}",
         "fr": "Module non autorisé : {module}",
         "it": "Modulo non consentito: {module}",
@@ -241,8 +250,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "不允许的模块：{module}",
         "ja": "使用できないモジュールです: {module}",
     },
-    "Ungültiges Host-Muster": {
-        "en": "Invalid host pattern",
+    "Invalid host pattern": {
+        "de": "Ungültiges Host-Muster",
         "es": "Patrón de hosts no válido",
         "fr": "Motif d'hôtes invalide",
         "it": "Pattern di host non valido",
@@ -250,8 +259,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "主机模式无效",
         "ja": "ホストパターンが無効です",
     },
-    "Ungültige Modul-Argumente": {
-        "en": "Invalid module arguments",
+    "Invalid module arguments": {
+        "de": "Ungültige Modul-Argumente",
         "es": "Argumentos del módulo no válidos",
         "fr": "Arguments du module invalides",
         "it": "Argomenti del modulo non validi",
@@ -259,8 +268,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "模块参数无效",
         "ja": "モジュール引数が無効です",
     },
-    "Ungültiger SSH-Benutzer im Credential": {
-        "en": "Invalid SSH user in the credential",
+    "Invalid SSH user in the credential": {
+        "de": "Ungültiger SSH-Benutzer im Credential",
         "es": "Usuario SSH no válido en la credencial",
         "fr": "Utilisateur SSH invalide dans l'identifiant",
         "it": "Utente SSH non valido nella credenziale",
@@ -268,8 +277,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "凭据中的 SSH 用户无效",
         "ja": "認証情報の SSH ユーザーが無効です",
     },
-    "Inventory-Plugin nicht erlaubt: {plugin}": {
-        "en": "Inventory plugin not allowed: {plugin}",
+    "Inventory plugin not allowed: {plugin}": {
+        "de": "Inventory-Plugin nicht erlaubt: {plugin}",
         "es": "Plugin de inventario no permitido: {plugin}",
         "fr": "Plugin d'inventaire non autorisé : {plugin}",
         "it": "Plugin di inventario non consentito: {plugin}",
@@ -277,8 +286,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "不允许的清单插件：{plugin}",
         "ja": "使用できないインベントリプラグインです: {plugin}",
     },
-    "Die Konfiguration passt nicht zum Inventory-Plugin": {
-        "en": "The configuration does not match the inventory plugin",
+    "The configuration does not match the inventory plugin": {
+        "de": "Die Konfiguration passt nicht zum Inventory-Plugin",
         "es": "La configuración no corresponde al plugin de inventario",
         "fr": "La configuration ne correspond pas au plugin d'inventaire",
         "it": "La configurazione non corrisponde al plugin di inventario",
@@ -286,8 +295,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "配置与清单插件不匹配",
         "ja": "設定がインベントリプラグインと一致しません",
     },
-    "Ungültige Zugangsdaten für das Inventory-Plugin": {
-        "en": "Invalid credentials for the inventory plugin",
+    "Invalid credentials for the inventory plugin": {
+        "de": "Ungültige Zugangsdaten für das Inventory-Plugin",
         "es": "Credenciales no válidas para el plugin de inventario",
         "fr": "Identifiants invalides pour le plugin d'inventaire",
         "it": "Credenziali non valide per il plugin di inventario",
@@ -295,8 +304,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "清单插件的凭据无效",
         "ja": "インベントリプラグインの認証情報が無効です",
     },
-    "Kombiniertes Inventory ohne Quellen": {
-        "en": "Combined inventory without sources",
+    "Combined inventory without sources": {
+        "de": "Kombiniertes Inventory ohne Quellen",
         "es": "Inventario combinado sin fuentes",
         "fr": "Inventaire combiné sans sources",
         "it": "Inventario combinato senza fonti",
@@ -304,8 +313,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "组合清单没有来源",
         "ja": "ソースのない結合インベントリ",
     },
-    "Zwei dynamische Quellen derselben Art mit verschiedenen Zugangsdaten": {
-        "en": "Two dynamic sources of the same kind with different credentials",
+    "Two dynamic sources of the same kind with different credentials": {
+        "de": "Zwei dynamische Quellen derselben Art mit verschiedenen Zugangsdaten",
         "es": "Dos fuentes dinámicas del mismo tipo con credenciales distintas",
         "fr": "Deux sources dynamiques du même type avec des identifiants différents",
         "it": "Due fonti dinamiche dello stesso tipo con credenziali diverse",
@@ -313,8 +322,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "两个同类动态来源使用了不同的凭据",
         "ja": "同じ種類の動的ソースが異なる認証情報を使っています",
     },
-    "Kombiniertes Inventory: nur statische und dynamische Quellen": {
-        "en": "Combined inventory: static and dynamic sources only",
+    "Combined inventory: static and dynamic sources only": {
+        "de": "Kombiniertes Inventory: nur statische und dynamische Quellen",
         "es": "Inventario combinado: solo fuentes estáticas y dinámicas",
         "fr": "Inventaire combiné : sources statiques et dynamiques uniquement",
         "it": "Inventario combinato: solo fonti statiche e dinamiche",
@@ -322,8 +331,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "组合清单：仅限静态和动态来源",
         "ja": "結合インベントリ: 静的・動的ソースのみ",
     },
-    "Ungültiger Filter im kombinierten Inventory": {
-        "en": "Invalid filter in the combined inventory",
+    "Invalid filter in the combined inventory": {
+        "de": "Ungültiger Filter im kombinierten Inventory",
         "es": "Filtro no válido en el inventario combinado",
         "fr": "Filtre invalide dans l'inventaire combiné",
         "it": "Filtro non valido nell'inventario combinato",
@@ -331,8 +340,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "组合清单中的筛选条件无效",
         "ja": "結合インベントリのフィルターが無効です",
     },
-    "Ungültiges Limit": {
-        "en": "Invalid limit",
+    "Invalid limit": {
+        "de": "Ungültiges Limit",
         "es": "Límite no válido",
         "fr": "Limite invalide",
         "it": "Limite non valido",
@@ -340,8 +349,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "限制无效",
         "ja": "制限が無効です",
     },
-    "Keine Hosts: Filter des kombinierten Inventories und Limit treffen keinen Host": {
-        "en": "No hosts: the filter of the combined inventory and the limit match no host",
+    "No hosts: the filter of the combined inventory and the limit match no host": {
+        "de": "Keine Hosts: Filter des kombinierten Inventories und Limit treffen keinen Host",
         "es": "Sin hosts: el filtro del inventario combinado y el límite no coinciden con ningún host",
         "fr": "Aucun hôte : le filtre de l'inventaire combiné et la limite ne correspondent à aucun hôte",
         "it": "Nessun host: il filtro dell'inventario combinato e il limite non corrispondono ad alcun host",
@@ -349,8 +358,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "没有主机：组合清单的筛选条件和限制未匹配任何主机",
         "ja": "ホストなし: 結合インベントリのフィルターと制限に一致するホストがありません",
     },
-    "Ungültige URL im Galaxy-Credential": {
-        "en": "Invalid URL in the Galaxy credential",
+    "Invalid URL in the Galaxy credential": {
+        "de": "Ungültige URL im Galaxy-Credential",
         "es": "URL no válida en la credencial de Galaxy",
         "fr": "URL invalide dans l'identifiant Galaxy",
         "it": "URL non valido nella credenziale Galaxy",
@@ -358,8 +367,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "Galaxy 凭据中的 URL 无效",
         "ja": "Galaxy 認証情報の URL が無効です",
     },
-    "Ungültiges Token im Galaxy-Credential": {
-        "en": "Invalid token in the Galaxy credential",
+    "Invalid token in the Galaxy credential": {
+        "de": "Ungültiges Token im Galaxy-Credential",
         "es": "Token no válido en la credencial de Galaxy",
         "fr": "Jeton invalide dans l'identifiant Galaxy",
         "it": "Token non valido nella credenziale Galaxy",
@@ -367,8 +376,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "Galaxy 凭据中的令牌无效",
         "ja": "Galaxy 認証情報のトークンが無効です",
     },
-    "[Tachyon] Installiere Abhängigkeiten aus {path}": {
-        "en": "[Tachyon] Installing dependencies from {path}",
+    "[Tachyon] Installing dependencies from {path}": {
+        "de": "[Tachyon] Installiere Abhängigkeiten aus {path}",
         "es": "[Tachyon] Instalando dependencias de {path}",
         "fr": "[Tachyon] Installation des dépendances depuis {path}",
         "it": "[Tachyon] Installazione delle dipendenze da {path}",
@@ -376,8 +385,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "[Tachyon] 正在从 {path} 安装依赖项",
         "ja": "[Tachyon] {path} から依存関係をインストールしています",
     },
-    "Zeitüberschreitung beim Installieren der Abhängigkeiten": {
-        "en": "Timeout while installing the dependencies",
+    "Timeout while installing the dependencies": {
+        "de": "Zeitüberschreitung beim Installieren der Abhängigkeiten",
         "es": "Tiempo agotado al instalar las dependencias",
         "fr": "Délai dépassé lors de l'installation des dépendances",
         "it": "Timeout durante l'installazione delle dipendenze",
@@ -385,8 +394,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "安装依赖项超时",
         "ja": "依存関係のインストール中にタイムアウトしました",
     },
-    "Abhängigkeiten aus {path} konnten nicht installiert werden (Exit {code})": {
-        "en": "Dependencies from {path} could not be installed (exit {code})",
+    "Dependencies from {path} could not be installed (exit {code})": {
+        "de": "Abhängigkeiten aus {path} konnten nicht installiert werden (Exit {code})",
         "es": "No se pudieron instalar las dependencias de {path} (salida {code})",
         "fr": "Impossible d'installer les dépendances de {path} (code {code})",
         "it": "Impossibile installare le dipendenze da {path} (uscita {code})",
@@ -394,8 +403,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "无法安装 {path} 中的依赖项（退出码 {code}）",
         "ja": "{path} の依存関係をインストールできませんでした（終了コード {code}）",
     },
-    "[Tachyon] Abhängigkeiten aus dem Cache des Projekts (geprüft), keine neue Installation": {
-        "en": "[Tachyon] Dependencies from the project cache (verified), no new installation",
+    "[Tachyon] Dependencies from the project cache (verified), no new installation": {
+        "de": "[Tachyon] Abhängigkeiten aus dem Cache des Projekts (geprüft), keine neue Installation",
         "es": "[Tachyon] Dependencias de la caché del proyecto (verificadas), sin nueva instalación",
         "fr": "[Tachyon] Dépendances depuis le cache du projet (vérifiées), pas de nouvelle installation",
         "it": "[Tachyon] Dipendenze dalla cache del progetto (verificate), nessuna nuova installazione",
@@ -403,8 +412,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "[Tachyon] 依赖项来自项目缓存（已校验），无需重新安装",
         "ja": "[Tachyon] プロジェクトのキャッシュから依存関係を使用（検証済み）、再インストールなし",
     },
-    "[Tachyon] Cache nicht geschrieben: {reason}": {
-        "en": "[Tachyon] Cache not written: {reason}",
+    "[Tachyon] Cache not written: {reason}": {
+        "de": "[Tachyon] Cache nicht geschrieben: {reason}",
         "es": "[Tachyon] Caché no escrita: {reason}",
         "fr": "[Tachyon] Cache non écrit : {reason}",
         "it": "[Tachyon] Cache non scritta: {reason}",
@@ -412,8 +421,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "[Tachyon] 未写入缓存：{reason}",
         "ja": "[Tachyon] キャッシュは書き込まれませんでした: {reason}",
     },
-    "Lauf abgebrochen": {
-        "en": "Job canceled",
+    "Job canceled": {
+        "de": "Lauf abgebrochen",
         "es": "Job cancelado",
         "fr": "Job annulé",
         "it": "Job annullato",
@@ -421,8 +430,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "作业已取消",
         "ja": "ジョブを中止しました",
     },
-    "Zeitüberschreitung nach {seconds} Sekunden": {
-        "en": "Timeout after {seconds} seconds",
+    "Timeout after {seconds} seconds": {
+        "de": "Zeitüberschreitung nach {seconds} Sekunden",
         "es": "Tiempo agotado tras {seconds} segundos",
         "fr": "Délai dépassé après {seconds} secondes",
         "it": "Timeout dopo {seconds} secondi",
@@ -430,8 +439,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "{seconds} 秒后超时",
         "ja": "{seconds} 秒でタイムアウトしました",
     },
-    "Interner Fehler im Runner: {error}": {
-        "en": "Internal runner error: {error}",
+    "Internal runner error: {error}": {
+        "de": "Interner Fehler im Runner: {error}",
         "es": "Error interno del runner: {error}",
         "fr": "Erreur interne du runner : {error}",
         "it": "Errore interno del runner: {error}",
@@ -439,8 +448,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "Runner 内部错误：{error}",
         "ja": "Runner の内部エラー: {error}",
     },
-    "Vorbereitung fehlgeschlagen: {error} ({file})": {
-        "en": "Preparation failed: {error} ({file})",
+    "Preparation failed: {error} ({file})": {
+        "de": "Vorbereitung fehlgeschlagen: {error} ({file})",
         "es": "Falló la preparación: {error} ({file})",
         "fr": "Échec de la préparation : {error} ({file})",
         "it": "Preparazione non riuscita: {error} ({file})",
@@ -448,8 +457,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "准备失败：{error}（{file}）",
         "ja": "準備に失敗しました: {error}（{file}）",
     },
-    "{cmd} konnte nicht gestartet werden: {error}": {
-        "en": "{cmd} could not be started: {error}",
+    "{cmd} could not be started: {error}": {
+        "de": "{cmd} konnte nicht gestartet werden: {error}",
         "es": "No se pudo iniciar {cmd}: {error}",
         "fr": "Impossible de démarrer {cmd} : {error}",
         "it": "Impossibile avviare {cmd}: {error}",
@@ -457,8 +466,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "无法启动 {cmd}：{error}",
         "ja": "{cmd} を起動できませんでした: {error}",
     },
-    "Symlink mit absolutem Ziel im Cache": {
-        "en": "Symlink with an absolute target in the cache",
+    "Symlink with an absolute target in the cache": {
+        "de": "Symlink mit absolutem Ziel im Cache",
         "es": "Enlace simbólico con destino absoluto en la caché",
         "fr": "Lien symbolique avec cible absolue dans le cache",
         "it": "Link simbolico con destinazione assoluta nella cache",
@@ -466,8 +475,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "缓存中有指向绝对路径的符号链接",
         "ja": "キャッシュ内に絶対パスを指すシンボリックリンクがあります",
     },
-    "Symlink zeigt aus dem Cache hinaus": {
-        "en": "Symlink points outside the cache",
+    "Symlink points outside the cache": {
+        "de": "Symlink zeigt aus dem Cache hinaus",
         "es": "El enlace simbólico apunta fuera de la caché",
         "fr": "Le lien symbolique pointe hors du cache",
         "it": "Il link simbolico punta fuori dalla cache",
@@ -475,8 +484,8 @@ CATALOG: dict[str, dict[str, str]] = {
         "zh-hans": "符号链接指向缓存之外",
         "ja": "シンボリックリンクがキャッシュの外を指しています",
     },
-    "Sonderdatei im Cache": {
-        "en": "Special file in the cache",
+    "Special file in the cache": {
+        "de": "Sonderdatei im Cache",
         "es": "Archivo especial en la caché",
         "fr": "Fichier spécial dans le cache",
         "it": "File speciale nella cache",
@@ -493,10 +502,10 @@ def set_lang(lang) -> None:
 
 
 def _norm(lang) -> str:
-    return str(lang or "de").lower().replace("_", "-")
+    return str(lang or "en").lower().replace("_", "-")
 
 
 def t(text: str, lang=None, **values) -> str:
-    """Übersetzter Text, Platzhalter mit str.format. Unbekannte Sprache oder Text: Deutsch"""
+    """Translated text, placeholders with str.format. Unknown language or text: English"""
     found = CATALOG.get(text, {}).get(_norm(lang) if lang else LANG, text)
     return found.format(**values) if values else found

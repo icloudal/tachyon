@@ -1,7 +1,6 @@
-"""Karte «Was ist schiefgelaufen»: Fehler eines Jobs aus dem gespeicherten Output, nach Meldung gruppiert
+"""Card "What went wrong": errors of a job from the stored output, grouped by message
 
-Gelesen werden nur Zeilen, die auch im Output stehen; Secrets hat der Runner dort bereits maskiert
-"""
+Only lines that are also in the output are read; the runner has already masked secrets there"""
 
 import json
 import re
@@ -18,7 +17,7 @@ MAX_GROUPS = 5
 MAX_HOSTS = 5
 MAX_TASKS = 2
 MAX_MESSAGE = 4000
-# Obergrenzen für sehr grosse Jobs: Fehlerzeilen, mehrzeilige Ergebnisse (-vvv, YAML, Ad-hoc) und Zeilen je Ergebnis
+# Upper limits for very large jobs: error lines, multi-line results (-vvv, YAML, ad hoc) and lines per result
 MAX_FAILURES = 5000
 MAX_BLOCKS = 50
 BLOCK_LINES = 120
@@ -32,12 +31,12 @@ FATAL = re.compile(
 ADHOC = re.compile(r"^(?P<host>\S+) \| (?P<kind>FAILED|UNREACHABLE)(?:! =>|.*?>>)(?P<data>.*)$", re.S)
 ADHOC_END = re.compile(r"\S+ \| [A-Z]+|\[(?:ERROR|WARNING|Tachyon)\]")
 IGNORED = "...ignoring"
-# Sagt nichts über die Ursache, dann ist stderr aufschlussreicher
+# Says nothing about the cause, then stderr tells more
 GENERIC = re.compile(r"^(?:(?:The command exited with a )?non-zero return code\.?|MODULE FAILURE.*)$", re.S)
-# Zusammenfassung nach einer Schleife, die einzelnen Fehler stehen darüber
+# Summary after a loop, the individual errors are above it
 LOOP_END = ("All items completed", "One or more items failed")
 KEYS = ("msg", "stderr", "module_stderr", "stdout", "module_stdout", "censored")
-# Angaben, die bei gleicher Ursache pro Host verschieden sind (SSH-Meldungen)
+# Details that differ per host with the same cause (SSH messages)
 PER_HOST = re.compile(r"\S+@\S+|\b\d{1,3}(?:\.\d{1,3}){3}\b|(?<=connect to host )\S+|(?<=resolve hostname )\S+")
 CONTROL = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]|[\x00-\x08\x0b-\x1f\x7f]")
 
@@ -51,7 +50,7 @@ def _text(value) -> str:
 
 
 def _field(raw: str, key: str) -> str:
-    """Ein Textfeld aus kaputtem oder abgeschnittenem JSON (oder YAML)"""
+    """A text field from broken or cut off JSON (or YAML)"""
     if m := re.search(rf'"{key}": ?"((?:[^"\\]|\\.)*)', raw, re.S):
         value = re.sub(r"\\u[0-9a-fA-F]{0,3}$", "", m[1])
         try:
@@ -74,7 +73,7 @@ def _result(raw: str) -> dict:
             except (yaml.YAMLError, ValueError, RecursionError):
                 data = None
             if isinstance(data, dict):
-                # Nur Text übernehmen: verschachtelte YAML-Verweise könnten beim Ausschreiben explodieren
+                # Only take over text: nested YAML references could explode when written out
                 return {k: _text(v) for k, v in data.items() if k in KEYS and isinstance(v, str)}
     if isinstance(data, dict):
         return {k: _text(data.get(k)) for k in KEYS}
@@ -82,21 +81,21 @@ def _result(raw: str) -> dict:
 
 
 def message_of(raw: str) -> str:
-    """Eigentliche Meldung eines Ergebnisses; leer, wenn keine zu finden ist"""
+    """Actual message of a result; empty if none can be found"""
     data = _result(raw)
     msg = data.get("msg", "")
     if not msg or GENERIC.match(msg):
         msg = next((data[key] for key in KEYS[1:] if data.get(key)), msg)
     if msg.startswith("Traceback (most recent call last)") and "\n" in msg:
-        # Die Ursache steht bei Python zuletzt; nach vorne, sonst fehlt sie in der gekürzten Ansicht
+        # With Python the cause comes last; move it to the front, otherwise it is missing in the shortened view
         trace, cause = msg.rsplit("\n", 1)
         msg = f"{cause}\n{trace}"
     return msg
 
 
 def _blocks(run: Run, starts: list[int], adhoc: bool = False) -> dict[int, str]:
-    """Folgezeilen mehrzeiliger Ergebnisse in einer Abfrage: eingerückt bis zur schliessenden Klammer, bei
-    Ad-hoc-Befehlen («host | FAILED | rc=1 >>») bis zum nächsten Host"""
+    """Following lines of multi-line results in one query: indented up to the closing bracket, for ad hoc commands
+    ("host | FAILED | rc=1 >>") up to the next host"""
     where = Q()
     for n in starts:
         where |= Q(n__gt=n, n__lte=n + BLOCK_LINES)
@@ -116,7 +115,7 @@ def _blocks(run: Run, starts: list[int], adhoc: bool = False) -> dict[int, str]:
 
 
 def _collect(run: Run) -> tuple[list[dict], bool]:
-    """Fehlerzeilen mit Host und Task, ohne ignorierte; dazu, ob es überhaupt Fehlerzeilen gibt"""
+    """Error lines with host and task, without ignored ones; plus whether there are any error lines at all"""
     where = Q(text__startswith="fatal: [") | Q(text__startswith="failed: [") | Q(text__startswith=IGNORED)
     if run.adhoc:
         where |= Q(text__contains=" | FAILED") | Q(text__contains=" | UNREACHABLE!")
@@ -126,7 +125,7 @@ def _collect(run: Run) -> tuple[list[dict], bool]:
             rows.append((n, None))
         elif m := FATAL.match(text) or (run.adhoc and ADHOC.match(text)):
             data = m["data"].strip()
-            # Nur die Meldung behalten, eine Zeile kann 10 000 Zeichen lang sein
+            # Keep only the message, a line can be 10,000 characters long
             row = {
                 "n": n,
                 "host": m["host"].split(" -> ")[0],
@@ -156,7 +155,7 @@ def _collect(run: Run) -> tuple[list[dict], bool]:
         if pos != current:
             current, per_host, last = pos, {}, ""
         if row is None:
-            # Gilt für den Host der letzten Fehlerzeile, bei Schleifen für alle seine Einträge in diesem Task
+            # Applies to the host of the last error line, for loops to all its entries in this task
             for f in per_host.pop(last, []):
                 f["ignored"] = True
             continue
@@ -170,7 +169,7 @@ def _collect(run: Run) -> tuple[list[dict], bool]:
 
 
 def _without_rescued(run: Run, found: list[dict]) -> list[dict]:
-    """Mit rescue abgefangene Fehler weglassen. Ansible zählt sie nur pro Host: die übrigen sind seine letzten"""
+    """Leave out errors caught with rescue. Ansible only counts them per host: the remaining ones are its last"""
     stats = run.stats if isinstance(run.stats, dict) else {}
     tasks: dict[str, list[int]] = {}
     for f in found:
@@ -193,12 +192,12 @@ def _key(f: dict) -> tuple:
     text = re.sub(rf"(?<![\w.-]){re.escape(f['host'])}(?![\w-])", "·", f["message"])
     if f["unreachable"]:
         text = PER_HOST.sub("·", text)
-    # Ohne stderr ist «non-zero return code» in zwei Tasks nicht derselbe Fehler
+    # Without stderr, "non-zero return code" in two tasks is not the same error
     return (text, f["pos"] if GENERIC.match(f["message"]) else None)
 
 
 def _error_lines(run: Run) -> list[dict]:
-    """Ohne Fehler auf einem Host: Meldungen von Ansible selbst (Syntax, fehlende Rolle …)"""
+    """Without an error on a host: messages of Ansible itself (syntax, missing role …)"""
     where = Q(text__startswith="ERROR! ") | Q(text__startswith="[ERROR]: ")
     out = {}
     for n, text in run.lines.filter(where).order_by("n").values_list("n", "text")[: MAX_GROUPS * 10]:
@@ -209,14 +208,14 @@ def _error_lines(run: Run) -> list[dict]:
 
 
 def _job_error(run: Run) -> dict:
-    """Fehler des Runners selbst (Timeout, Klonen …), steht als «[Tachyon] Fehler: …» auch im Output"""
+    """Error of the runner itself (timeout, cloning …), also in the output as "[Tachyon] Error: …" """
     where = Q(text__startswith="[Tachyon]", text__contains=run.error.strip())
     n = run.lines.filter(where).order_by("-n").values_list("n", flat=True).first()
     return {"n": n, "tasks": ["Tachyon"], "hosts": [], "message": _text(run.error)}
 
 
 def failures(run: Run) -> dict | None:
-    """Inhalt der Karte, None ohne Fehler: Einträge, Anzahl weiterer Meldungen und übrige Lösungshinweise"""
+    """Content of the card, None without errors: entries, number of further messages and remaining solution hints"""
     if run.status not in BAD:
         return None
     found, any_host = _collect(run)
@@ -241,7 +240,7 @@ def failures(run: Run) -> dict | None:
     if run.error.strip():
         entries.insert(0, _job_error(run))
 
-    # Jeder Lösungshinweis nur einmal, beim ersten passenden Eintrag
+    # Every solution hint only once, at the first matching entry
     used, rest = [], []
     for i, e in enumerate(entries):
         hint = hint_for(e["message"])

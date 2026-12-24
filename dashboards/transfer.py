@@ -1,8 +1,7 @@
-"""Dashboards als JSON-Datei weitergeben
+"""Share dashboards as a JSON file
 
-Die Datei enthält nur Aufbau und Einstellungen, nie Messwerte. Projekte stehen mit ihrem Kürzel darin, weil die Nummer
-in einer anderen Installation etwas anderes bedeutet. Beim Laden gilt dieselbe Prüfung wie beim Speichern
-"""
+The file contains only layout and settings, never measured values. Projects are written with their short name,
+because the number means something else in another installation. The same checks apply for loading as for saving"""
 
 import json
 
@@ -27,7 +26,7 @@ SETTINGS = {
 
 
 def finer(widget: dict) -> dict:
-    """Grösse und Platz aus dem früheren Raster mit 12 Spalten"""
+    """Size and place from the previous grid with 12 columns"""
     return {**widget, **{k: 2 * widget[k] for k in ("x", "y", "w", "h") if type(widget.get(k)) is int}}
 
 
@@ -37,7 +36,7 @@ def export(board, user) -> HttpResponse:
     for w in board.layout:
         out = {k: v for k, v in w.items() if k != "project" and v not in ("", None, {})}
         if w.get("project"):
-            out["project"] = slugs.get(w["project"], "")  # leer: Projekt, das diese Person nicht sieht
+            out["project"] = slugs.get(w["project"], "")  # empty: project that this person does not see
         widgets.append(out)
     data = {
         "type": KIND,
@@ -53,19 +52,19 @@ def export(board, user) -> HttpResponse:
 
 
 def load(upload, user) -> tuple[dict, list[dict], int]:
-    """(Einstellungen, geprüfte Anordnung, Anzahl Widgets, deren Projekt hier fehlt)"""
+    """(settings, checked layout, number of widgets whose project is missing here)"""
     if upload is None:
-        raise ValidationError(_("Bitte eine Datei wählen"))
+        raise ValidationError(_("Please choose a file"))
     if upload.size > MAX_BYTES:
-        raise ValidationError(_("Die Datei ist zu gross (höchstens 256 KB)"))
+        raise ValidationError(_("The file is too large (at most 256 KB)"))
     try:
         data = json.loads(upload.read().decode("utf-8-sig"))
     except (UnicodeDecodeError, ValueError, RecursionError) as exc:
-        raise ValidationError(_("Die Datei ist kein gültiges JSON")) from exc
+        raise ValidationError(_("The file is not valid JSON")) from exc
     if not isinstance(data, dict) or data.get("type") != KIND or not isinstance(data.get("widgets"), list):
-        raise ValidationError(_("Die Datei enthält kein Tachyon-Dashboard"))
+        raise ValidationError(_("The file does not contain a Tachyon dashboard"))
     if data.get("version") not in (1, VERSION):
-        raise ValidationError(_("Die Datei stammt aus einer neueren Version von Tachyon"))
+        raise ValidationError(_("The file comes from a newer version of Tachyon"))
     pks = dict(visible_projects(user).values_list("slug", "pk"))
     widgets, missing = [], 0
     for w in data["widgets"]:
@@ -80,7 +79,7 @@ def load(upload, user) -> tuple[dict, list[dict], int]:
     start = {"name": name.strip()[:60] if isinstance(name, str) else ""}
     for key, choices in SETTINGS.items():
         value = data.get(key)
-        # bool ist in Python auch eine Zahl: True == 1
+        # bool is a number in Python too: True == 1
         if not isinstance(value, bool | list | dict) and value in [c for c, _label in choices]:
             start[key] = value
     return start, clean_layout(json.dumps(widgets)), missing

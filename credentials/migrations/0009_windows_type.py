@@ -1,4 +1,5 @@
-"""Fertiger Credential-Typ für Windows-Hosts über WinRM. Ein gleichnamiger, selbst angelegter Typ bleibt unverändert"""
+"""Ready-made credential type for Windows hosts over WinRM. An existing custom type with the same name stays
+unchanged"""
 
 from django.db import migrations
 

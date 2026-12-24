@@ -1,4 +1,4 @@
-"""Formular für Backup-Ziele: jede Art zeigt nur, was sie braucht"""
+"""Form for backup targets: every kind shows only what it needs"""
 
 import pytest
 
@@ -7,7 +7,7 @@ from backups.forms import BackupTargetForm
 pytestmark = pytest.mark.django_db
 
 
-@pytest.mark.parametrize("kind,label", [("smb", "Passwort"), ("aws", "Secret Access Key"), ("azure", "SAS-URL")])
+@pytest.mark.parametrize("kind,label", [("smb", "Password"), ("aws", "Secret Access Key"), ("azure", "SAS URL")])
 def test_secret_is_named_after_the_kind(kind, label):
     form = BackupTargetForm(initial={"kind": kind})
     assert str(form.fields["secret"].label).startswith(label)
@@ -41,7 +41,7 @@ def test_endpoint_copied_with_the_bucket():
     form = BackupTargetForm({**data, "keep_months": 0, "endpoint": "https://x.r2.cloudflarestorage.com/tachyon-test"})
     assert form.is_valid(), form.errors
     assert form.cleaned_data["endpoint"] == "https://x.r2.cloudflarestorage.com"
-    form = BackupTargetForm({**data, "keep_months": 0, "endpoint": "https://x.r2.cloudflarestorage.com/anderer"})
+    form = BackupTargetForm({**data, "keep_months": 0, "endpoint": "https://x.r2.cloudflarestorage.com/other"})
     assert "endpoint" in form.errors
 
 

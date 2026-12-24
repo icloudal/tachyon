@@ -1,7 +1,6 @@
-"""Wer darf was in einem Projekt
+"""Who may do what in a project
 
-Nicht-Mitglieder bekommen 404 statt 403, damit sich Projektnamen nicht erraten lassen
-"""
+Non-members get a 404 instead of a 403, so that project names cannot be guessed"""
 
 from django.core.exceptions import PermissionDenied
 from django.http import Http404
@@ -23,7 +22,7 @@ RANK = {Role.GUEST: 1, Role.RUNNER: 2, Role.MANAGER: 3, Role.OWNER: 4}
 
 
 def role_of(user, project) -> str | None:
-    """Höchste Rolle aus direkter Mitgliedschaft und den Teams der Person"""
+    """Highest role from direct membership and the teams of the person"""
     if not getattr(user, "is_authenticated", False) or not user.is_active:
         return None
     from teams.models import TeamGrant
@@ -35,7 +34,7 @@ def role_of(user, project) -> str | None:
 
 def can(user, project, action: str) -> bool:
     if action not in ACTIONS:
-        raise ValueError(f"Unbekannte Aktion: {action}")
+        raise ValueError(f"Unknown action: {action}")
     if not getattr(user, "is_authenticated", False) or not user.is_active:
         return False
     if user.is_superuser:
@@ -45,7 +44,7 @@ def can(user, project, action: str) -> bool:
 
 
 def find(slug: str) -> Project | None:
-    """Projekt zu einem Kurznamen, auch zu einem früheren. Prüft keine Rechte"""
+    """Project for a short name, also for a previous one. Does not check permissions"""
     project = Project.objects.filter(slug=slug).first()
     if project is None:
         alias = ProjectAlias.objects.filter(slug=slug).select_related("project").first()
@@ -56,7 +55,7 @@ def find(slug: str) -> Project | None:
 def get_project_or_404(user, slug: str, action: str) -> Project:
     project = find(slug)
     if project is None or not can(user, project, "view"):
-        raise Http404(_("Projekt nicht gefunden"))
+        raise Http404(_("Project not found"))
     if not can(user, project, action):
         raise PermissionDenied
     return project

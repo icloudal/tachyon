@@ -13,7 +13,7 @@ from .conftest import PW
 def enroll(user) -> str:
     secret = service.start_totp(user)
     assert service.confirm_totp(user, pyotp.TOTP(secret).now())
-    # wie eine ältere Anmeldung: der nächste Code darf wieder gelten
+    # like an older sign-in: the next code may be valid again
     TotpDevice.objects.filter(user=user).update(last_timecode=0)
     return secret
 
@@ -116,7 +116,7 @@ def test_not_required_lets_through(client, ana, settings):
 
 
 def test_code_in_the_background(client, ana):
-    """login.js schickt den Code ohne Neuladen: Fehler und Ziel kommen als JSON, die Regeln bleiben dieselben"""
+    """login.js sends the code without reloading: error and target come as JSON, the rules stay the same"""
     secret = enroll(ana)
     json = {"headers": {"accept": "application/json"}}
     assert client.post(reverse("mfa:verify"), {"code": "1"}, **json).json() == {"redirect": reverse("login")}

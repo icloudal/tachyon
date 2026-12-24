@@ -58,20 +58,20 @@ class Migration(migrations.Migration):
                         choices=[
                             ("aws", "AWS S3"),
                             ("r2", "Cloudflare R2"),
-                            ("s3", "S3-kompatibel (MinIO, Wasabi, Backblaze B2 …)"),
+                            ("s3", "S3-compatible (MinIO, Wasabi, Backblaze B2 …)"),
                             ("azure", "Azure Blob Storage"),
-                            ("sftp", "SFTP (Linux-Server, NAS, Storage Box)"),
-                            ("smb", "SMB (Windows-Freigabe, NAS)"),
+                            ("sftp", "SFTP (Linux server, NAS, Storage Box)"),
+                            ("smb", "SMB (Windows share, NAS)"),
                         ],
                         default="aws",
                         max_length=10,
-                        verbose_name="Art",
+                        verbose_name="Type",
                     ),
                 ),
                 (
                     "endpoint",
                     models.CharField(
-                        blank=True, max_length=300, verbose_name="Endpunkt"
+                        blank=True, max_length=300, verbose_name="Endpoint"
                     ),
                 ),
                 (
@@ -101,46 +101,46 @@ class Migration(migrations.Migration):
                 (
                     "share",
                     models.CharField(
-                        blank=True, max_length=100, verbose_name="Freigabe"
+                        blank=True, max_length=100, verbose_name="Share"
                     ),
                 ),
                 (
                     "login",
                     models.CharField(
-                        blank=True, max_length=200, verbose_name="Benutzer"
+                        blank=True, max_length=200, verbose_name="User"
                     ),
                 ),
                 (
                     "folder",
-                    models.CharField(blank=True, max_length=300, verbose_name="Ordner"),
+                    models.CharField(blank=True, max_length=300, verbose_name="Folder"),
                 ),
                 (
                     "host_key",
                     models.TextField(
-                        blank=True, max_length=2000, verbose_name="SSH-Host-Key"
+                        blank=True, max_length=2000, verbose_name="SSH host key"
                     ),
                 ),
                 (
                     "ca_pem",
                     models.TextField(
-                        blank=True, max_length=20000, verbose_name="CA-Zertifikat (PEM)"
+                        blank=True, max_length=20000, verbose_name="CA certificate (PEM)"
                     ),
                 ),
                 (
                     "keep",
                     models.PositiveIntegerField(
-                        default=30, verbose_name="Anzahl aufbewahrter Backups"
+                        default=30, verbose_name="Number of backups to keep"
                     ),
                 ),
                 (
                     "keep_months",
                     models.PositiveSmallIntegerField(
-                        default=12, verbose_name="Zusätzlich monatliche Backups"
+                        default=12, verbose_name="Monthly backups in addition"
                     ),
                 ),
                 ("ciphertext", models.BinaryField(default=b"")),
                 ("key_id", models.CharField(blank=True, editable=False, max_length=40)),
-                ("enabled", models.BooleanField(default=True, verbose_name="Aktiv")),
+                ("enabled", models.BooleanField(default=True, verbose_name="Active")),
                 (
                     "last_backup",
                     models.CharField(blank=True, editable=False, max_length=60),

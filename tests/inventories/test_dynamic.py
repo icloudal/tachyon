@@ -1,4 +1,4 @@
-"""Dynamische Inventories (Proxmox VE, Azure): Konfiguration, Credential, Übergabe an den Job"""
+"""Dynamic inventories (Proxmox VE, Azure): configuration, credential, handover to the job"""
 
 import pytest
 from django.core.exceptions import ValidationError
@@ -43,7 +43,7 @@ def test_examples_are_valid(source):
     ("source", "content", "msg"),
     [
         ("proxmox", "plugin: community.general.proxmox\n", "plugin:"),
-        ("proxmox", "- a\n", "YAML-Objekt"),
+        ("proxmox", "- a\n", "YAML mapping"),
         ("proxmox", "plugin: community.proxmox.proxmox\ntoken_secret: x\n", "token_secret"),
         ("proxmox", "plugin: community.proxmox.proxmox\npassword: x\n", "password"),
         (
@@ -56,7 +56,7 @@ def test_examples_are_valid(source):
         ("azure", "plugin: azure.azcollection.azure_rm\nauth_source: cli\n", "auth_source"),
         ("azure", "plugin: azure.azcollection.azure_rm\nauth_source: msi\n", "auth_source"),
         ("azure", "plugin: [unclosed\n", "YAML"),
-        ("vmware", "plugin: x\n", "Quelle"),
+        ("vmware", "plugin: x\n", "source"),
     ],
 )
 def test_invalid_configs(source, content, msg):
@@ -158,5 +158,5 @@ def test_spec_fails_clearly_without_credential(project):
     run = Run.objects.create(
         project=project, template=t, template_name="T", inventory=inv, inventory_name="az", mode="run"
     )
-    with pytest.raises(ValueError, match="Credential"):
+    with pytest.raises(ValueError, match="credential"):
         build_spec(run)

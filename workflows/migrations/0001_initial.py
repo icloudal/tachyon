@@ -11,7 +11,7 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ("playbooks", "0007_template_install_requirements"),
-        ("projects", "0003_begriffe"),
+        ("projects", "0003_terms"),
         ("runs", "0007_run_adhoc"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
@@ -33,7 +33,7 @@ class Migration(migrations.Migration):
                 (
                     "description",
                     models.TextField(
-                        blank=True, max_length=500, verbose_name="Beschreibung"
+                        blank=True, max_length=500, verbose_name="Description"
                     ),
                 ),
                 ("updated_at", models.DateTimeField(auto_now=True)),
@@ -67,42 +67,42 @@ class Migration(migrations.Migration):
                     "kind",
                     models.CharField(
                         choices=[
-                            ("template", "Job-Template"),
-                            ("approval", "Freigabe"),
+                            ("template", "Job template"),
+                            ("approval", "Approval"),
                         ],
                         max_length=10,
-                        verbose_name="Art",
+                        verbose_name="Type",
                     ),
                 ),
                 (
                     "mode",
                     models.CharField(
-                        choices=[("check", "Check-Mode"), ("run", "Apply")],
+                        choices=[("check", "Check mode"), ("run", "Apply")],
                         default="run",
                         max_length=10,
-                        verbose_name="Modus",
+                        verbose_name="Mode",
                     ),
                 ),
                 (
                     "on_failure",
                     models.CharField(
                         choices=[
-                            ("stop", "Workflow stoppen"),
-                            ("continue", "Weiter mit dem nächsten Schritt"),
+                            ("stop", "Stop the workflow"),
+                            ("continue", "Continue with the next step"),
                         ],
                         default="stop",
                         max_length=10,
-                        verbose_name="Bei Fehler",
+                        verbose_name="On failure",
                     ),
                 ),
                 (
                     "prompt",
-                    models.CharField(blank=True, max_length=300, verbose_name="Frage"),
+                    models.CharField(blank=True, max_length=300, verbose_name="Question"),
                 ),
                 (
                     "timeout_hours",
                     models.PositiveIntegerField(
-                        default=24, verbose_name="Frist in Stunden"
+                        default=24, verbose_name="Deadline in hours"
                     ),
                 ),
                 (
@@ -113,7 +113,7 @@ class Migration(migrations.Migration):
                         on_delete=django.db.models.deletion.SET_NULL,
                         related_name="+",
                         to="playbooks.template",
-                        verbose_name="Job-Template",
+                        verbose_name="Job template",
                     ),
                 ),
                 (
@@ -146,12 +146,12 @@ class Migration(migrations.Migration):
                     "status",
                     models.CharField(
                         choices=[
-                            ("running", "Läuft"),
-                            ("waiting", "Wartet auf Freigabe"),
-                            ("success", "Erfolgreich"),
-                            ("failed", "Fehlgeschlagen"),
-                            ("denied", "Abgelehnt"),
-                            ("canceled", "Abgebrochen"),
+                            ("running", "Running"),
+                            ("waiting", "Waiting for approval"),
+                            ("success", "Successful"),
+                            ("failed", "Failed"),
+                            ("denied", "Denied"),
+                            ("canceled", "Canceled"),
                         ],
                         db_index=True,
                         default="running",
@@ -208,8 +208,8 @@ class Migration(migrations.Migration):
                     "kind",
                     models.CharField(
                         choices=[
-                            ("template", "Job-Template"),
-                            ("approval", "Freigabe"),
+                            ("template", "Job template"),
+                            ("approval", "Approval"),
                         ],
                         max_length=10,
                     ),
@@ -218,7 +218,7 @@ class Migration(migrations.Migration):
                 (
                     "mode",
                     models.CharField(
-                        choices=[("check", "Check-Mode"), ("run", "Apply")],
+                        choices=[("check", "Check mode"), ("run", "Apply")],
                         default="run",
                         max_length=10,
                     ),
@@ -227,8 +227,8 @@ class Migration(migrations.Migration):
                     "on_failure",
                     models.CharField(
                         choices=[
-                            ("stop", "Workflow stoppen"),
-                            ("continue", "Weiter mit dem nächsten Schritt"),
+                            ("stop", "Stop the workflow"),
+                            ("continue", "Continue with the next step"),
                         ],
                         default="stop",
                         max_length=10,
@@ -239,16 +239,16 @@ class Migration(migrations.Migration):
                     "status",
                     models.CharField(
                         choices=[
-                            ("pending", "Ausstehend"),
-                            ("running", "Läuft"),
-                            ("waiting", "Wartet auf Freigabe"),
-                            ("success", "Erfolgreich"),
-                            ("failed", "Fehlgeschlagen"),
-                            ("approved", "Freigegeben"),
-                            ("denied", "Abgelehnt"),
-                            ("expired", "Frist abgelaufen"),
-                            ("skipped", "Übersprungen"),
-                            ("canceled", "Abgebrochen"),
+                            ("pending", "Pending"),
+                            ("running", "Running"),
+                            ("waiting", "Waiting for approval"),
+                            ("success", "Successful"),
+                            ("failed", "Failed"),
+                            ("approved", "Approved"),
+                            ("denied", "Denied"),
+                            ("expired", "Deadline expired"),
+                            ("skipped", "Skipped"),
+                            ("canceled", "Canceled"),
                         ],
                         default="pending",
                         max_length=10,

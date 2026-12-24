@@ -16,10 +16,11 @@ class Migration(migrations.Migration):
             name="extra_ssh_credentials",
             field=models.ManyToManyField(
                 blank=True,
-                help_text="Für Hosts mit anderem Schlüssel, höchstens 4. SSH probiert alle Schlüssel der Reihe nach. Der Benutzer dieser Credentials zählt nicht: bei verschiedenen Benutzern ansible_user im Inventory setzen",
+                help_text=("For hosts with a different key, at most 4. SSH tries all keys in turn. The user of "
+"these credentials is not used: for different users set ansible_user in the inventory"),
                 related_name="+",
                 to="credentials.credential",
-                verbose_name="Weitere SSH-Keys",
+                verbose_name="More SSH keys",
             ),
         ),
     ]

@@ -1,9 +1,8 @@
-"""Struktur eines Repositorys verstehen, ohne etwas auszuführen
+"""Understand the structure of a repository without running anything
 
-Erkennt Playbooks, Rollen, Collections, Inventories, requirements.yml und ansible.cfg und prüft, ob jede Rolle,
-die ein Playbook verwendet, beim Job gefunden wird. Die Suchreihenfolge ist dieselbe wie im Runner
-(runner/job.py: roles_path, collections_path).
-"""
+Recognizes playbooks, roles, collections, inventories, requirements.yml and ansible.cfg and checks whether every
+role a playbook uses is found by the job. The search order is the same as in the runner (runner/job.py: roles_path,
+collections_path)."""
 
 import configparser
 import posixpath
@@ -23,7 +22,7 @@ ROLE_ACTIONS = {
     "ansible.legacy.include_role", "ansible.legacy.import_role",
 }  # fmt: skip
 TASK_LISTS = ("tasks", "pre_tasks", "post_tasks", "handlers", "block", "rescue", "always")
-# Diese Einstellungen in ansible.cfg setzt Tachyon selbst (Sicherheit, Isolation)
+# Tachyon sets these settings in ansible.cfg itself (security, isolation)
 CFG_OVERRIDDEN = {
     "host_key_checking", "ssh_args", "ssh_common_args", "retry_files_enabled", "local_tmp", "remote_tmp",
     "nocolor", "force_color", "inventory",
@@ -55,7 +54,7 @@ class Analysis:
     collections_search: list = field(default_factory=list)
     findings: list = field(default_factory=list)
     truncated: bool = False
-    # find_role(name, ordner_des_playbooks): wo Ansible diese Rolle findet, siehe _resolve_role
+    # find_role(name, playbook_folder): where Ansible finds this role, see _resolve_role
     find_role: object = field(default=None, repr=False, compare=False)
 
     @property
@@ -75,7 +74,7 @@ def _load(text: str):
 
 
 def build_tree(files: list[tuple[str, int]]) -> list:
-    """Verschachtelte Liste für die Anzeige: Ordner zuerst, dann Dateien, jeweils alphabetisch"""
+    """Nested list for display: folders first, then files, each in alphabetical order"""
     root: dict = {}
     for path, size in files:
         node = root
@@ -106,7 +105,7 @@ def _dirs(files) -> set[str]:
 
 
 def _cfg_paths(raw: str) -> tuple[list[str], list[str]]:
-    """(im Repository, ignoriert) wie runner.job._repo_search_paths"""
+    """(in the repository, ignored) like runner.job._repo_search_paths"""
     inside, ignored = [], []
     for part in raw.replace(",", ":").split(":"):
         part = part.strip()
@@ -124,7 +123,7 @@ def _cfg_paths(raw: str) -> tuple[list[str], list[str]]:
 
 
 def _role_refs(data) -> list[str]:
-    """Rollennamen aus Plays: roles:, include_role/import_role in allen Task-Listen"""
+    """Role names from plays: roles:, include_role/import_role in all task lists"""
     refs: list[str] = []
 
     def tasks(items):
@@ -160,7 +159,7 @@ def _role_refs(data) -> list[str]:
 
 
 def _requirement_names(data) -> tuple[list[str], list[str]]:
-    """(Collections, Rollen) aus einer requirements.yml"""
+    """(collections, roles) from a requirements.yml"""
     cols, roles = [], []
 
     def name_of(item, key):
@@ -170,7 +169,7 @@ def _requirement_names(data) -> tuple[list[str], list[str]]:
             return item.get("name") or item.get(key) or ""
         return ""
 
-    if isinstance(data, list):  # alte Form: nur Rollen
+    if isinstance(data, list):  # old form: roles only
         roles = [name_of(i, "src") for i in data]
     elif isinstance(data, dict):
         cols = [name_of(i, "name") for i in data.get("collections") or []]
@@ -185,7 +184,7 @@ def analyze(snap: dict) -> Analysis:
     dirs = _dirs(files)
     a = Analysis(commit=snap["commit"], files=files, tree=build_tree(files), truncated=snap.get("truncated", False))
 
-    # ansible.cfg: nur die im Hauptordner gilt
+    # ansible.cfg: only the one in the main folder applies
     roles_cfg, cols_cfg = [], []
     if "ansible.cfg" in texts:
         parser = configparser.ConfigParser(interpolation=None, strict=False)
@@ -194,20 +193,20 @@ def analyze(snap: dict) -> Analysis:
             defaults = dict(parser.items("defaults")) if parser.has_section("defaults") else {}
         except configparser.Error as exc:
             defaults = {}
-            a.findings.append(Finding("error", _("ansible.cfg ist ungültig: %(e)s") % {"e": exc}, "ansible.cfg"))
+            a.findings.append(Finding("error", _("ansible.cfg is invalid: %(e)s") % {"e": exc}, "ansible.cfg"))
         roles_cfg, ignored_r = _cfg_paths(defaults.get("roles_path", ""))
         raw_cols = defaults.get("collections_path", "") or defaults.get("collections_paths", "")
         cols_cfg, ignored_c = _cfg_paths(raw_cols)
         a.cfg = {"settings": sorted(defaults.items()), "overridden": sorted(k for k in defaults if k in CFG_OVERRIDDEN)}
         for p in roles_cfg:
             if p and p not in dirs:
-                text = _("Den Ordner %(p)s aus roles_path gibt es im Repository nicht")
+                text = _("The folder %(p)s from roles_path does not exist in the repository")
                 a.findings.append(Finding("warn", text % {"p": p}, "ansible.cfg"))
         for p in ignored_r + ignored_c:
             a.findings.append(
                 Finding(
                     "warn",
-                    _("Pfad %(p)s in ansible.cfg liegt ausserhalb des Repositorys und wird ignoriert") % {"p": p},
+                    _("Path %(p)s in ansible.cfg is outside the repository and is ignored") % {"p": p},
                     "ansible.cfg",
                 )
             )
@@ -215,25 +214,24 @@ def analyze(snap: dict) -> Analysis:
             a.findings.append(
                 Finding(
                     "warn",
-                    _("Diese Einstellungen in ansible.cfg legt Tachyon selbst fest: %(k)s")
-                    % {"k": ", ".join(a.cfg["overridden"])},
+                    _("Tachyon sets these ansible.cfg settings itself: %(k)s") % {"k": ", ".join(a.cfg["overridden"])},
                     "ansible.cfg",
                 )
             )
     for p in sorted(paths):
         if p.endswith("/ansible.cfg"):
             a.findings.append(
-                Finding("warn", _("%(p)s wird nicht gelesen: nur die ansible.cfg im Hauptordner gilt") % {"p": p}, p)
+                Finding("warn", _("%(p)s is not read: only the ansible.cfg in the top folder applies") % {"p": p}, p)
             )
 
-    # Submodule und Git LFS: geladen wird nur, was beim Repository eingeschaltet ist
+    # Submodules and Git LFS: only what is switched on for the repository is loaded
     modules = snap.get("submodules") or []
     loaded = tuple(modules) if snap.get("load_submodules") else ()
     if modules and not loaded:
         a.findings.append(
             Finding(
                 "warn",
-                _("Git-Submodule werden nicht geladen (beim Repository einschalten): %(m)s")
+                _("Git submodules are not loaded (enable them in the repository): %(m)s")
                 % {"m": ", ".join(modules[:5]) + (" …" if len(modules) > 5 else "")},
                 ".gitmodules",
             )
@@ -243,7 +241,7 @@ def analyze(snap: dict) -> Analysis:
     ]
     if uses_lfs and not snap.get("load_lfs"):
         a.findings.append(
-            Finding("warn", _("Git-LFS-Dateien werden nicht geladen (beim Repository einschalten)"), uses_lfs[0])
+            Finding("warn", _("Git LFS files are not loaded (enable them in the repository)"), uses_lfs[0])
         )
 
     # requirements.yml
@@ -259,19 +257,21 @@ def analyze(snap: dict) -> Analysis:
             req_roles += roles
             a.requirements.append({"path": rel, "collections": cols, "roles": roles, "valid": data is not None})
             if data is None:
-                a.findings.append(Finding("error", _("%(p)s ist kein gültiges YAML") % {"p": rel}, rel))
+                a.findings.append(Finding("error", _("%(p)s is not valid YAML") % {"p": rel}, rel))
 
-    # Suchpfade wie im Runner
-    a.roles_search = [_("Rollen aus requirements.yml")] + (["roles/"] if "roles" in dirs else [])
+    # Search paths as in the runner
+    a.roles_search = [_("Roles from requirements.yml")] + (["roles/"] if "roles" in dirs else [])
     a.roles_search += [f"{p}/" if p else "./" for p in roles_cfg if p != "roles"]
-    a.collections_search = [_("Collections aus requirements.yml")] + (["collections/"] if "collections" in dirs else [])
+    a.collections_search = [_("Collections from requirements.yml")] + (
+        ["collections/"] if "collections" in dirs else []
+    )
     a.collections_search += [f"{p}/" if p else "./" for p in cols_cfg if p != "collections"]
-    a.collections_search.append(_("Collections des Runner-Images"))
+    a.collections_search.append(_("Collections of the runner image"))
 
-    # Rollen: Ordner mit tasks/, meta/, handlers/ … unterhalb eines Ordners «roles»
+    # Roles: folders with tasks/, meta/, handlers/ … below a folder "roles"
     def is_role(d: str) -> bool:
         if loaded and any(d == m or d.startswith(m + "/") for m in loaded):
-            return True  # liegt in einem Submodul, das der Job lädt; hier nicht einsehbar
+            return True  # is in a submodule that the job loads; not visible here
         return any(x in dirs for x in (f"{d}/tasks", f"{d}/meta", f"{d}/handlers", f"{d}/defaults"))
 
     role_parents = {"roles", *(p for p in roles_cfg if p)}
@@ -284,7 +284,7 @@ def analyze(snap: dict) -> Analysis:
     }
     a.roles = sorted(role_dirs)
 
-    # Collections im Repository: <pfad>/ansible_collections/<ns>/<name>
+    # Collections in the repository: <path>/ansible_collections/<ns>/<name>
     for d in sorted(dirs):
         parts = d.split("/")
         if len(parts) >= 3 and parts[-3] == "ansible_collections":
@@ -296,7 +296,7 @@ def analyze(snap: dict) -> Analysis:
 
     a.find_role = find_role
 
-    # Inventories, group_vars/host_vars, Vault-Dateien
+    # Inventories, group_vars/host_vars, vault files
     for p in sorted(paths):
         base = p.rsplit("/", 1)[-1]
         if "/roles/" in f"/{p}" or "ansible_collections/" in p:
@@ -312,7 +312,7 @@ def analyze(snap: dict) -> Analysis:
             a.vault_files.append(p)
     a.vars_dirs = sorted(d for d in dirs if d.rsplit("/", 1)[-1] in ("group_vars", "host_vars"))
 
-    # Playbooks und ihre Rollen prüfen
+    # Check playbooks and their roles
     for p in sorted(paths):
         if not p.endswith((".yml", ".yaml")) or p not in texts:
             continue
@@ -332,14 +332,14 @@ def analyze(snap: dict) -> Analysis:
             if ref["state"] == "missing":
                 a.findings.append(
                     Finding(
-                        "error", _("Rolle %(r)s aus %(p)s wird beim Job nicht gefunden") % {"r": ref["name"], "p": p}, p
+                        "error", _("Role %(r)s from %(p)s is not found during the job") % {"r": ref["name"], "p": p}, p
                     )
                 )
             elif ref["state"] == "image":
                 a.findings.append(
                     Finding(
                         "warn",
-                        _("Collection für %(r)s steht nicht in requirements.yml: muss im Runner-Image sein")
+                        _("The collection for %(r)s is not in requirements.yml: it must be in the runner image")
                         % {"r": ref["name"]},
                         p,
                     )
@@ -347,15 +347,13 @@ def analyze(snap: dict) -> Analysis:
     _duplicates(a, texts)
     _unused_group_vars(a, texts)
     if not a.playbooks:
-        a.findings.append(
-            Finding("warn", _("Kein Playbook gefunden (YAML-Datei mit einer Liste von Plays mit hosts:)"))
-        )
+        a.findings.append(Finding("warn", _("No playbook found (YAML file with a list of plays with hosts:)")))
     if not a.findings:
-        a.findings.append(Finding("ok", _("Alles gefunden: jede Rolle, die ein Playbook verwendet, ist erreichbar")))
+        a.findings.append(Finding("ok", _("Everything found: every role used by a playbook can be reached")))
     return a
 
 
-# Module, die fast überall vorkommen: gleiche davon sagen nichts über doppelten Code
+# Modules that appear almost everywhere: sharing them says nothing about duplicate code
 COMMON_MODULES = {
     "apt", "assert", "async_status", "blockinfile", "command", "copy", "debug", "dnf", "dnf5", "fail", "fetch",
     "file", "find", "gather_facts", "get_url", "group", "import_playbook", "import_role", "import_tasks",
@@ -377,7 +375,7 @@ TASK_WORDS = {
 
 
 def _modules(tasks) -> set[str]:
-    """Module einer Task-Liste mit ihrem kurzen Namen, auch in Blöcken"""
+    """Modules of a task list with their short name, also in blocks"""
     found: set[str] = set()
     for task in tasks if isinstance(tasks, list) else ():
         if not isinstance(task, dict):
@@ -391,7 +389,7 @@ def _modules(tasks) -> set[str]:
 
 
 def _duplicates(a: Analysis, texts: dict) -> None:
-    """Playbook, das dieselbe Arbeit selbst macht wie eine Rolle im selben Repository"""
+    """Playbook that does the same work itself as a role in the same repository"""
     roles = {}
     for role in a.roles:
         own = set()
@@ -408,16 +406,16 @@ def _duplicates(a: Analysis, texts: dict) -> None:
         used = {r["where"] for r in pb["roles"]}
         for role, special in roles.items():
             shared = sorted(own & special)
-            # Mindestens die Hälfte der besonderen Module der Rolle, sonst ist es wohl Zufall
+            # At least half of the special modules of the role, otherwise it is probably a coincidence
             if role in used or not shared or 2 * len(shared) < len(special):
                 continue
-            text = _("Doppelt: %(p)s nutzt %(m)s selbst wie die Rolle %(r)s. Besser ruft das Playbook die Rolle auf")
+            text = _("Duplicate: %(p)s uses %(m)s itself, like the role %(r)s. Better let the playbook call the role")
             values = {"p": pb["path"].rsplit("/", 1)[-1], "m": ", ".join(shared[:3]), "r": role.rsplit("/", 1)[-1]}
             a.findings.append(Finding("warn", text % values, pb["path"]))
 
 
 def _groups(path: str, text: str) -> set[str] | None:
-    """Gruppen eines statischen Inventorys; None, wenn es sich nicht lesen lässt oder dynamisch ist"""
+    """Groups of a static inventory; None if it cannot be read or is dynamic"""
     if path.endswith((".yml", ".yaml")):
         data = _load(text)
         if not isinstance(data, dict) or "plugin" in data:
@@ -435,7 +433,7 @@ def _groups(path: str, text: str) -> set[str] | None:
 
 
 def _unused_group_vars(a: Analysis, texts: dict) -> None:
-    """group_vars/x.yml ohne Gruppe x im Inventory daneben: Ansible liest die Datei nie"""
+    """group_vars/x.yml without a group x in the inventory next to it: Ansible never reads the file"""
     for folder in (d for d in a.vars_dirs if d.rsplit("/", 1)[-1] == "group_vars"):
         base = posixpath.dirname(folder)
         beside = [p for p in a.inventories if posixpath.dirname(p) == base and p in texts]
@@ -450,7 +448,7 @@ def _unused_group_vars(a: Analysis, texts: dict) -> None:
                 names.setdefault(re.sub(r"\.(ya?ml|json)$", "", first), path)
         for name, path in sorted(names.items()):
             if name not in groups and not name.startswith("."):
-                text = _("Wird nie gelesen: im Inventory gibt es keine Gruppe «%(g)s»")
+                text = _("Never read: the inventory has no group “%(g)s”")
                 a.findings.append(Finding("warn", text % {"g": name}, path))
 
 
@@ -458,7 +456,7 @@ JINJA = re.compile(r"{{|{%")
 
 
 def _resolve_role(name, base_dir, is_role, roles_cfg, req_roles, req_cols, repo_cols) -> dict:
-    """Wo findet Ansible die Rolle? state: ok (Pfad), requirements, collection, image, dynamic, missing"""
+    """Where does Ansible find the role? state: ok (path), requirements, collection, image, dynamic, missing"""
     if JINJA.search(name):
         return {"state": "dynamic", "where": ""}
     if name in req_roles or any(name == r.rsplit("/", 1)[-1].removesuffix(".git") for r in req_roles):

@@ -83,7 +83,7 @@ def inventory_edit(request, slug, pk=None):
 @login_required
 @require_GET
 def inventory_files(request, slug):
-    """Inventory-Dateien des gewählten Repositorys als Vorschläge für den Pfad (htmx)"""
+    """Inventory files of the chosen repository as suggestions for the path (htmx)"""
     from repos.browse import analyze
     from repos.git import GitError
     from repos.models import Repository
@@ -96,7 +96,7 @@ def inventory_files(request, slug):
         try:
             files = analyze(_snapshot(repo, refresh=False)).inventories
         except GitError:
-            files = []  # Vorschläge sind freiwillig, den Fehler zeigt das Speichern
+            files = []  # Suggestions are optional, saving shows the error
     return render(request, "inventories/_files.html", {"files": files})
 
 
@@ -125,10 +125,10 @@ def inventory_keyscan(request, slug, pk):
     project = get_project_or_404(request.user, slug, "edit")
     inv = get_object_or_404(Inventory, pk=pk, project=project)
     if inv.kind == Inventory.Kind.COMBINED:
-        messages.error(request, _("Host-Keys bitte in den einzelnen Quellen scannen"))
+        messages.error(request, _("Please scan host keys in the individual sources"))
         return redirect("inventories:detail", slug=slug, pk=inv.pk)
     if inv.kind == Inventory.Kind.PLUGIN:
-        messages.error(request, _("Bei dynamischen Inventories die Host-Keys bitte unter «Bearbeiten» eintragen"))
+        messages.error(request, _("For dynamic inventories, please enter the host keys under “Edit”"))
         return redirect("inventories:detail", slug=slug, pk=inv.pk)
     try:
         tree = parse_saved(inv.content, inv.fmt) if inv.kind == Inventory.Kind.STATIC else load_repo_inventory(inv)
@@ -137,7 +137,7 @@ def inventory_keyscan(request, slug, pk):
         messages.error(request, str(exc))
         return redirect("inventories:detail", slug=slug, pk=inv.pk)
     except subprocess.TimeoutExpired:
-        messages.error(request, _("Timeout beim Scannen der SSH-Host-Keys"))
+        messages.error(request, _("Timeout while scanning the SSH host keys"))
         return redirect("inventories:detail", slug=slug, pk=inv.pk)
     request.session[_keyscan_key(inv)] = [f.line for f in found]
     reached = {f.host for f in found}
@@ -175,14 +175,14 @@ def inventory_keyscan_apply(request, slug, pk):
     inv = get_object_or_404(Inventory, pk=pk, project=project)
     lines = request.session.pop(_keyscan_key(inv), None)
     if not lines:
-        messages.error(request, _("Keine gescannten Host-Keys vorhanden, bitte erneut scannen"))
+        messages.error(request, _("No scanned host keys available, please scan again"))
         return redirect("inventories:detail", slug=slug, pk=inv.pk)
-    if request.POST.get("auswahl") == "1":
-        # Nur die angehakten Hosts übernehmen
+    if request.POST.get("selection") == "1":
+        # Take over only the ticked hosts
         chosen = set(request.POST.getlist("host"))
         lines = [ln for ln in lines if ln.split()[0] in chosen]
         if not lines:
-            messages.error(request, _("Kein Host ausgewählt, nichts übernommen. Bitte erneut scannen"))
+            messages.error(request, _("No host selected, nothing was saved. Please scan again"))
             return redirect("inventories:detail", slug=slug, pk=inv.pk)
     inv.ssh_known_hosts = keyscan.merge(inv.ssh_known_hosts, lines)
     inv.save(update_fields=["ssh_known_hosts"])
@@ -195,7 +195,5 @@ def inventory_keyscan_apply(request, slug, pk):
         data={"added": added},
         request=request,
     )
-    messages.success(
-        request, ngettext("%(n)s SSH-Host-Key übernommen", "%(n)s SSH-Host-Keys übernommen", added) % {"n": added}
-    )
+    messages.success(request, ngettext("%(n)s SSH host key saved", "%(n)s SSH host keys saved", added) % {"n": added})
     return redirect("inventories:detail", slug=slug, pk=inv.pk)

@@ -1,4 +1,4 @@
-"""Punkt 7: Job-Template kopieren, Labels, Galaxy-/Automation-Hub-Token"""
+"""Copy a job template, labels, Galaxy/Automation Hub token"""
 
 import pytest
 from django.urls import reverse
@@ -29,7 +29,7 @@ def setup(project, make_user):
         playbook="site.yml",
         inventory=inv,
         limit="web*",
-        labels="linux, wartung",
+        labels="linux, maintenance",
         survey_spec="- var: x\n  type: text\n",
     )
     return project, repo, inv, t
@@ -48,10 +48,10 @@ def test_copy_template(client, setup):
     r = client.post(reverse("playbooks:copy", args=["web", t.pk]))
     copy = Template.objects.exclude(pk=t.pk).get()
     assert r.status_code == 302 and r["Location"] == reverse("playbooks:edit", args=["web", copy.pk])
-    assert copy.name == "Patch (Kopie)" and copy.limit == "web*" and copy.survey_spec == t.survey_spec
+    assert copy.name == "Patch (copy)" and copy.limit == "web*" and copy.survey_spec == t.survey_spec
     assert copy.labels == t.labels
     client.post(reverse("playbooks:copy", args=["web", t.pk]))
-    assert Template.objects.filter(name="Patch (Kopie 2)").exists()
+    assert Template.objects.filter(name="Patch (copy 2)").exists()
     assert AuditEvent.objects.filter(action="template.copy").count() == 2
     client.login(username="op", password=PW)
     assert client.post(reverse("playbooks:copy", args=["web", t.pk])).status_code == 403
@@ -60,7 +60,7 @@ def test_copy_template(client, setup):
 @pytest.mark.parametrize(
     ("raw", "expected"),
     [
-        ("Linux, Wartung ,linux", "linux, wartung"),
+        ("Linux, Maintenance ,linux", "linux, maintenance"),
         ("", ""),
         (" a ,, b ", "a, b"),
         ("prod-db, ws_2025", "prod-db, ws_2025"),
@@ -75,15 +75,15 @@ def test_label_validation_and_filter(client, setup):
     client.login(username="mgr", password=PW)
     r = client.post(reverse("playbooks:create", args=["web"]), data(repo, inv, name="X", labels="ok, <script>"))
     assert r.status_code == 200
-    r = client.post(reverse("playbooks:create", args=["web"]), data(repo, inv, name="Y", labels="Windows, wartung"))
+    r = client.post(reverse("playbooks:create", args=["web"]), data(repo, inv, name="Y", labels="Windows, maintenance"))
     assert r.status_code == 302
-    assert Template.objects.get(name="Y").labels == "windows, wartung"
+    assert Template.objects.get(name="Y").labels == "windows, maintenance"
     lst = reverse("playbooks:list", args=["web"])
     page = client.get(lst)
-    assert page.context["labels"] == ["linux", "wartung", "windows"]
+    assert page.context["labels"] == ["linux", "maintenance", "windows"]
     assert [x.name for x in client.get(lst + "?label=linux").context["templates"]] == ["Patch"]
-    assert {x.name for x in client.get(lst + "?label=wartung").context["templates"]} == {"Patch", "Y"}
-    assert len(client.get(lst + "?label=nix").context["templates"]) == 0
+    assert {x.name for x in client.get(lst + "?label=maintenance").context["templates"]} == {"Patch", "Y"}
+    assert len(client.get(lst + "?label=nothing").context["templates"]) == 0
 
 
 def test_galaxy_credential_in_spec(client, setup):
@@ -105,11 +105,11 @@ def test_galaxy_credential_form(client, setup):
     client.login(username="mgr", password=PW)
     url = reverse("credentials:create", args=["web"])
     base = {"name": "hub", "kind": "galaxy", "secret": "tok"}
-    assert client.post(url, {**base, "param_url": "http://hub.example.ch/"}).status_code == 200  # nur https
+    assert client.post(url, {**base, "param_url": "http://hub.example.ch/"}).status_code == 200  # https only
     assert client.post(url, {**base, "param_url": "https://hub.example.ch/api/galaxy/"}).status_code == 302
     c = Credential.objects.get(name="hub")
     assert c.params == {"url": "https://hub.example.ch/api/galaxy/", "auth_url": ""}
-    # im Template wählbar, andere Arten nicht
+    # can be chosen in the template, other kinds cannot
     r = client.post(
         reverse("playbooks:edit", args=["web", t.pk]), data(repo, inv, name="Patch", galaxy_credential=c.pk)
     )
@@ -135,7 +135,7 @@ def test_as_role(path, expected):
 
 
 def test_migration_converts_old_role_file_templates(setup):
-    """Vorlage aus einer älteren Version: Task-Datei als Playbook gespeichert (heute verhindert das Formular das)"""
+    """Template from an older version: task file saved as a playbook (today the form prevents that)"""
     import importlib
 
     from django.apps import apps

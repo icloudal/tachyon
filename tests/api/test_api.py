@@ -1,4 +1,4 @@
-"""REST-API: Tokens pro Benutzer, gleiche Rechte wie in der Oberfläche, nur JSON"""
+"""REST API: tokens per user, same permissions as in the web interface, JSON only"""
 
 import json
 from datetime import timedelta
@@ -16,7 +16,7 @@ from projects.models import Membership, Project, Role
 from repos.models import Repository
 from runs.models import Run, RunLine
 
-PW = "Sehr-sicheres-Passwort-42"
+PW = "Very-secure-password-42"
 
 
 @pytest.fixture
@@ -26,7 +26,7 @@ def setup(db, monkeypatch):
     op = U.objects.create_user(username="op", password=PW)
     viewer = U.objects.create_user(username="viewer", password=PW)
     p = Project.objects.create(name="Web", slug="web")
-    Project.objects.create(name="Geheim", slug="geheim")
+    Project.objects.create(name="Secret", slug="secret")
     Membership.objects.create(project=p, user=op, role=Role.RUNNER)
     Membership.objects.create(project=p, user=viewer, role=Role.GUEST)
     repo = Repository.objects.create(project=p, name="r", url="https://gitlab.example.com/a.git", branch="main")
@@ -49,21 +49,21 @@ def test_token_is_hashed_and_shown_once(setup):
     assert obj.prefix in raw
     assert ApiToken.authenticate(raw) == obj
     assert ApiToken.authenticate(raw + "x") is None
-    assert ApiToken.authenticate("tch_nix_nix") is None
+    assert ApiToken.authenticate("tch_nothing_nothing") is None
     assert ApiToken.authenticate("") is None
 
 
 def test_no_or_bad_token_401(client, setup):
     url = reverse("api:projects")
     assert client.get(url).status_code == 401
-    assert client.get(url, HTTP_AUTHORIZATION="Bearer falsch").status_code == 401
+    assert client.get(url, HTTP_AUTHORIZATION="Bearer wrong").status_code == 401
     r = client.get(url, HTTP_AUTHORIZATION="Basic abc")
     assert r.status_code == 401 and r["WWW-Authenticate"] == "Bearer"
-    assert r.json() == {"error": "Token fehlt oder ist ungültig"}
+    assert r.json() == {"error": "Token missing or invalid"}
 
 
 def test_session_login_is_not_enough(client, setup):
-    """Nur Tokens: eine Browser-Sitzung darf die API nicht nutzen (kein CSRF-Risiko)"""
+    """Tokens only: a browser session may not use the API (no CSRF risk)"""
     client.login(username="op", password=PW)
     assert client.get(reverse("api:projects")).status_code == 401
 
@@ -111,7 +111,7 @@ def test_templates(client, setup):
         "inventory": "prod",
         "environment": None,
     }
-    assert client.get(reverse("api:templates", args=["geheim"]), **h).status_code == 404
+    assert client.get(reverse("api:templates", args=["secret"]), **h).status_code == 404
 
 
 def test_start_run(client, setup):
@@ -132,7 +132,7 @@ def test_start_run(client, setup):
     assert ev.data["via"] == "api" and ev.data["client"] == "ci"
 
 
-@pytest.mark.parametrize("body", [{}, {"mode": "kaputt"}, "kein json"])
+@pytest.mark.parametrize("body", [{}, {"mode": "broken"}, "not json"])
 def test_start_run_bad_body(client, setup, body):
     op, _, _, t = setup
     _, h = token_for(op)
@@ -159,30 +159,30 @@ def test_read_only_token_cannot_write(client, setup):
         reverse("api:start", args=["web", t.pk]), data='{"mode":"run"}', content_type="application/json", **h
     )
     assert r.status_code == 403
-    assert r.json()["error"] == "Dieses Token darf nur lesen"
+    assert r.json()["error"] == "This token is read-only"
 
 
 def test_start_blocked_by_plaintext_secret(client, setup):
     op, _, _, t = setup
-    Template.objects.filter(pk=t.pk).update(extra_vars="db_password: geheim")
+    Template.objects.filter(pk=t.pk).update(extra_vars="db_password: secret")
     _, h = token_for(op)
     r = client.post(
         reverse("api:start", args=["web", t.pk]), data='{"mode":"run"}', content_type="application/json", **h
     )
     assert r.status_code == 400
-    assert "Klartext" in r.json()["error"]
+    assert "plaintext" in r.json()["error"]
 
 
 def test_run_detail_output_cancel(client, setup):
     op, _, p, t = setup
     run = Run.objects.create(project=p, template=t, template_name=t.name, mode="run", status="running")
-    RunLine.objects.bulk_create([RunLine(run=run, n=i, text=f"Zeile {i}") for i in range(1, 6)])
+    RunLine.objects.bulk_create([RunLine(run=run, n=i, text=f"Line {i}") for i in range(1, 6)])
     Run.objects.filter(pk=run.pk).update(line_count=5)
     _, h = token_for(op)
     d = client.get(reverse("api:run", args=["web", run.pk]), **h).json()
     assert d["status"] == "running" and d["template"] == "Patch" and d["finished"] is False
     out = client.get(reverse("api:output", args=["web", run.pk]), {"after": 3}, **h).json()
-    assert out["lines"] == [{"n": 4, "text": "Zeile 4"}, {"n": 5, "text": "Zeile 5"}]
+    assert out["lines"] == [{"n": 4, "text": "Line 4"}, {"n": 5, "text": "Line 5"}]
     assert out["last"] == 5
     lst = client.get(reverse("api:runs", args=["web"]), {"status": "running"}, **h).json()
     assert [x["id"] for x in lst["runs"]] == [run.pk]
@@ -212,7 +212,7 @@ def test_methods_and_csrf(client, setup):
     _, h = token_for(op)
     assert client.post(reverse("api:projects"), **h).status_code == 405
     assert client.get(reverse("api:start", args=["web", t.pk]), **h).status_code == 405
-    # POST ohne CSRF-Token geht, weil nur Bearer-Tokens zählen
+    # POST works without a CSRF token because only bearer tokens count
     from django.test import Client
 
     c = Client(enforce_csrf_checks=True)
@@ -234,7 +234,7 @@ def test_token_ui(client, setup):
     assert "tch_" in html and tok.name == "GitLab CI" and not tok.read_only
     assert (tok.expires_at - timezone.now()).days in (89, 90)
     assert AuditEvent.objects.filter(action="api_token.create").exists()
-    # danach nie wieder sichtbar
+    # never visible again afterwards
     import re
 
     raw = re.search(r"tch_[0-9a-f]{8}_[A-Za-z0-9_-]{40,}", html).group(0)

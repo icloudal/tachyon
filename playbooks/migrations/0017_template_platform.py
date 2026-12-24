@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("playbooks", "0016_weitere_ssh_keys"),
+        ("playbooks", "0016_more_ssh_keys"),
     ]
 
     operations = [
@@ -19,12 +19,12 @@ class Migration(migrations.Migration):
                     ("linux", "Linux"),
                     ("windows", "Windows"),
                     ("macos", "macOS"),
-                    ("network", "Netzwerkgeräte"),
-                    ("", "Gemischt"),
+                    ("network", "Network devices"),
+                    ("", "Mixed"),
                 ],
                 default="",
                 max_length=10,
-                verbose_name="Zielsystem",
+                verbose_name="Target system",
             ),
         ),
     ]

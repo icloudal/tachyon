@@ -1,4 +1,4 @@
-"""Job-Templates als Datei: Export ohne Geheimnisse, Vorschau, Laden in ein anderes Projekt"""
+"""Job templates as a file: export without secrets, preview, loading into another project"""
 
 import json
 
@@ -23,7 +23,7 @@ def _project(slug, user, role=Role.OWNER, key="ssh"):
     Inventory.objects.create(project=p, name="prod", kind="static", fmt="ini", content="web1\n")
     Credential.objects.create(project=p, name=key, kind=Kind.SSH_KEY)
     vault = Credential(project=p, name="vault", kind=Kind.VAULT_PASSWORD)
-    vault.set_secret("SEHR-GEHEIM")
+    vault.set_secret("VERY-SECRET")
     vault.save()
     return p
 
@@ -32,7 +32,7 @@ def _project(slug, user, role=Role.OWNER, key="ssh"):
 def two(client):
     user = get_user_model().objects.create_user("ana", password="x" * 14)
     client.force_login(user)
-    a, b = _project("test", user), _project("prod", user, key="anderer")
+    a, b = _project("test", user), _project("prod", user, key="other")
     t = Template.objects.create(
         project=a, name="Updates", repository=a.repositories.get(), inventory=a.inventories.get(),
         playbook="playbooks/updates.yml", ssh_credential=a.credentials.get(name="ssh"), vault_credential=a.credentials.get(name="vault"), labels="linux", forks=7, become=True,
@@ -57,7 +57,7 @@ def test_export_has_names_but_no_secrets(client, two):
     text = _export(client, a)
     row = json.loads(text)["templates"][0]
     assert row["repository"] == "infra" and row["ssh_credential"] == "ssh" and row["forks"] == 7
-    assert "GEHEIM" not in text and "callback" not in text
+    assert "SECRET" not in text and "callback" not in text
     assert json.loads(_export(client, a, "?label=windows"))["templates"] == []
 
 
@@ -65,8 +65,8 @@ def test_preview_saves_nothing_then_import(client, two):
     a, b, _t = two
     text = _export(client, a)
     page = _load(client, b, text)
-    assert page.status_code == 200 and "Neu" in page.content.decode() and not b.templates.exists()
-    assert "SSH-Key für die Hosts: ssh" in page.content.decode()  # heisst hier anders: bleibt leer
+    assert page.status_code == 200 and "New" in page.content.decode() and not b.templates.exists()
+    assert "SSH key for the hosts: ssh" in page.content.decode()  # has another name here: stays empty
     _load(client, b, text, save="1", pick="0")
     new = b.templates.get()
     assert (new.name, new.forks, new.become, new.allow_concurrent) == ("Updates", 7, True, False)

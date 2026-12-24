@@ -4,13 +4,13 @@
     <div class="{% if field.field.widget.input_type == 'textarea' or field.name == 'TACHYON_LDAP_CA_PEM' %}form-wide{% endif %}">
       <div class="label-row">{{ field.label_tag }}{% with tip=form.tips|get_item:field.name %}{% if tip %}{% info tip %}{% endif %}{% endwith %}</div>
       {{ field }}
-      {% if form.locked|get_item:field.name %}<div class="helptext locked">{% icon "lock" %}{% translate "vom Server gesetzt" %} <code>{{ field.name }}</code></div>
+      {% if form.locked|get_item:field.name %}<div class="helptext locked">{% icon "lock" %}{% translate "set on the server" %} <code>{{ field.name }}</code></div>
       {% elif field.help_text %}<div class="helptext">{{ field.help_text }}</div>{% endif %}
       {% for e in field.errors %}<div class="errorlist">{{ e }}</div>{% endfor %}
     </div>{% endif %}{% endfor %}
     {% for field in form %}{% if field.name|slice:":6" == "clear_" %}<label class="toggle form-wide">{{ field }} {{ field.label }}: {{ field.name|slice:"6:" }}</label>{% endif %}{% endfor %}
     <div class="actions">
-      {% if form.group == "smtp" %}<button type="submit" class="btn" formaction="{% url 'systemconfig:smtp_test' %}" formnovalidate>{% icon "send" %}{% translate "Test-Mail an mich" %}</button>{% endif %}
-      {% if not recent %}<button type="submit" form="relogin" class="btn btn-primary">{% icon "lock" %}{% translate "Zum Ändern neu anmelden" %}</button>{% else %}<button type="submit" class="btn btn-act btn-primary" aria-label="{% translate "Speichern" %}" data-tip="{% translate "Speichern" %}">{% icon "save" %}</button>{% endif %}
+      {% if form.group == "smtp" %}<button type="submit" class="btn" formaction="{% url 'systemconfig:smtp_test' %}" formnovalidate>{% icon "send" %}{% translate "Test e-mail to me" %}</button>{% endif %}
+      {% if not recent %}<button type="submit" form="relogin" class="btn btn-primary">{% icon "lock" %}{% translate "Sign in again to change" %}</button>{% else %}<button type="submit" class="btn btn-act btn-primary" aria-label="{% translate "Save" %}" data-tip="{% translate "Save" %}">{% icon "save" %}</button>{% endif %}
     </div>
   </form>

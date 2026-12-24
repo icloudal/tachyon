@@ -39,9 +39,9 @@ def schedule_list(request, slug):
 @login_required
 @require_GET
 def schedule_week(request, slug):
-    """Die Starts einer Woche als Kalender"""
+    """The starts of a week as a calendar"""
     project = get_project_or_404(request.user, slug, "view")
-    start = calendar.monday(request.GET.get("ab", ""))
+    start = calendar.monday(request.GET.get("start", ""))
     context = {"project": project, "start": start, "may_edit": can(request.user, project, "edit")}
     return render(request, "schedules/week.html", {**context, **calendar.week(project, start), "view": "week"})
 
@@ -49,9 +49,9 @@ def schedule_week(request, slug):
 @login_required
 @require_GET
 def schedule_month(request, slug):
-    """Die Starts eines Monats als Kalender"""
+    """The starts of a month as a calendar"""
     project = get_project_or_404(request.user, slug, "view")
-    first = calendar.first_of_month(request.GET.get("ab", ""))
+    first = calendar.first_of_month(request.GET.get("start", ""))
     context = {"project": project, "first": first, "may_edit": can(request.user, project, "edit")}
     return render(request, "schedules/month.html", {**context, **calendar.month(project, first), "view": "month"})
 
@@ -79,7 +79,7 @@ def _window_data(w) -> dict:
 @login_required
 @require_http_methods(["GET", "POST"])
 def window_edit(request, slug, pk=None):
-    """Nur Owner: wer Apply ausführt, soll die Sperre nicht selbst aufheben können"""
+    """Owners only: whoever runs Apply should not be able to lift the block themselves"""
     project = get_project_or_404(request.user, slug, "manage_members")
     instance = get_object_or_404(Window, pk=pk, project=project) if pk else None
     form = WindowForm(request.POST or None, instance=instance, project=project)
@@ -144,7 +144,7 @@ def schedule_edit(request, slug, pk=None):
 @login_required
 @require_GET
 def schedule_preview(request, slug):
-    """Die nächsten drei Termine zur Auswahl im Formular"""
+    """The next three dates for the choice in the form"""
     project = get_project_or_404(request.user, slug, "edit")
     pk = request.GET.get("plan", "")
     known = project.schedules.filter(pk=pk).first() if pk.isdecimal() and len(pk) < 18 else None
@@ -175,7 +175,7 @@ def schedule_delete(request, slug, pk):
 @login_required
 @require_POST
 def schedule_bulk(request, slug):
-    """Mehrere Zeitpläne pausieren oder wieder einschalten"""
+    """Pause several schedules or switch them on again"""
     project = get_project_or_404(request.user, slug, "edit")
     action = request.POST.get("action")
     if action not in ("on", "off"):
@@ -183,7 +183,7 @@ def schedule_bulk(request, slug):
     done = 0
     for obj in project.schedules.select_related("template").filter(pk__in=picked(request), enabled=action == "off"):
         obj.enabled = action == "on"
-        # Nach einer Pause ab jetzt rechnen, verpasste Termine nicht nachholen
+        # After a pause calculate from now on, do not make up for missed dates
         obj.next_run_at = None
         obj.save()
         record(
@@ -196,18 +196,18 @@ def schedule_bulk(request, slug):
         )
         done += 1
     if not done:
-        messages.info(request, _("Nichts geändert"))
+        messages.info(request, _("Nothing changed"))
     elif action == "on":
-        text = ngettext("%(n)s Zeitplan eingeschaltet", "%(n)s Zeitpläne eingeschaltet", done)
+        text = ngettext("%(n)s schedule turned on", "%(n)s schedules turned on", done)
         messages.success(request, text % {"n": done})
     else:
-        text = ngettext("%(n)s Zeitplan pausiert", "%(n)s Zeitpläne pausiert", done)
+        text = ngettext("%(n)s schedule paused", "%(n)s schedules paused", done)
         messages.success(request, text % {"n": done})
     return redirect("schedules:list", slug=slug)
 
 
 def latest_checks(project) -> dict:
-    """Pro Job-Template der letzte abgeschlossene Check-Mode-Lauf (abgebrochene zählen nicht)"""
+    """Per job template the last finished check mode run (canceled ones do not count)"""
     checks = (
         Run.objects.filter(project=project, mode=Run.Mode.CHECK, template__isnull=False)
         .filter(status__in=[Run.Status.SUCCESS, Run.Status.FAILED, Run.Status.ERROR])
@@ -223,7 +223,7 @@ def drift_count(project) -> int:
 
 
 def _applied_since(checks) -> dict[int, dict[str, int]]:
-    """Pro Template: Hosts, auf denen nach der Prüfung ein Apply mit denselben Tags fehlerfrei lief → Job-Nummer"""
+    """Per template: hosts on which an Apply with the same tags ran without errors after the check → job number"""
     drifted = {tid: r for tid, r in checks.items() if r.drift_hosts()}
     out: dict[int, dict[str, int]] = {}
     if not drifted:
@@ -246,7 +246,7 @@ def _applied_since(checks) -> dict[int, dict[str, int]]:
 
 
 def drift_rows(project) -> list[dict]:
-    """Pro Job-Template der letzte Check-Mode-Lauf und seine Hosts mit Abweichung"""
+    """Per job template the last check mode run and its hosts with drift"""
     latest = latest_checks(project)
     applied = _applied_since(latest)
     rows = []

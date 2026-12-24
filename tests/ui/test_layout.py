@@ -9,7 +9,7 @@ from django.urls import reverse
 from projects.models import Membership, Project, Role
 
 ROOT = Path(__file__).resolve().parents[2]
-PW = "Sehr-sicheres-Passwort-42"
+PW = "Very-secure-password-42"
 ICONS = [
     "home",
     "folder",
@@ -38,7 +38,7 @@ ICONS = [
 @pytest.fixture
 def member(client, db):
     u = get_user_model().objects.create_user(username="ana", password=PW)
-    p = Project.objects.create(name="Webserver", slug="web")
+    p = Project.objects.create(name="Web server", slug="web")
     Membership.objects.create(project=p, user=u, role=Role.OWNER)
     client.login(username="ana", password=PW)
     return u
@@ -63,20 +63,20 @@ def _tabs(html):
 
 
 def test_pages_of_an_area_are_tabs(client, member):
-    """Das Menü bleibt kurz, jede Seite ist über die Reiter ihres Bereichs erreichbar"""
+    """The menu stays short, every page can be reached through the tabs of its area"""
     html = client.get(reverse("workflows:list", args=["web"])).content.decode()
     menu = re.search(r'<nav class="nav".*?</nav>', html, re.S).group(0)
-    assert menu.count('class="nav-item"') == 8 and 'data-label="Ausführen" aria-current="page"' in menu
+    assert menu.count('class="nav-item"') == 8 and 'data-label="Run" aria-current="page"' in menu
     tabs = _tabs(html)
     assert [u for u, _on in tabs] == [
         reverse(n, args=["web"]) for n in ("playbooks:list", "workflows:list", "runs:adhoc")
     ]
     assert [bool(on) for _u, on in tabs] == [False, True, False]
-    # Unterseite: gleicher Reiter, dafür der Pfad zurück zur Liste
+    # Subpage: same tab, but with the path back to the list
     assert 'class="content is-tab"' in html
     html = client.get(reverse("workflows:create", args=["web"])).content.decode()
     assert dict(_tabs(html))[reverse("workflows:list", args=["web"])] and "is-tab" not in html
-    # Der Kalender hat zwei Ansichten, beide gehören zum selben Reiter
+    # The calendar has two views, both belong to the same tab
     for view in ("week", "month"):
         html = client.get(reverse(f"schedules:{view}", args=["web"])).content.decode()
         assert dict(_tabs(html))[reverse("schedules:month", args=["web"])] and "is-tab" in html
@@ -91,7 +91,7 @@ def test_tabs_follow_the_role(client, member):
 
 
 def test_every_page_belongs_to_one_area(client, member):
-    """Jede Seite steht genau einmal in der Navigation, und ihr eigener Reiter ist aktiv"""
+    """Every page is in the navigation exactly once, and its own tab is active"""
     from types import SimpleNamespace
 
     from django.urls import resolve
@@ -114,24 +114,24 @@ def test_every_page_belongs_to_one_area(client, member):
 
 def test_search_finds_pages(client, member):
     def hits(q):
-        html = client.get(reverse("search"), {"q": q, "kurz": "1"}).content.decode()
+        html = client.get(reverse("search"), {"q": q, "short": "1"}).content.decode()
         return re.findall(r'class="quick-item" role="option" href="([^"]+)"', html)
 
     assert reverse("api:tokens") in hits("tokens")
-    assert not any("vorlagen" in u for u in hits("templates"))
+    assert not any("templates" in u for u in hits("templates"))
     client.get(reverse("projects:detail", args=["web"]))
     assert hits("Drift")[0] == reverse("schedules:drift", args=["web"])
-    # Wer den Bereich eintippt, sieht seine Seiten; fremde Bereiche erscheinen nie
+    # Whoever types the area sees its pages; areas without permission never appear
     assert {reverse("hosts:list", args=["web"]), reverse("inventories:list", args=["web"])} <= set(hits("Server"))
-    assert not hits("Prüfprotokoll")
+    assert not hits("Audit log")
 
 
 def test_project_context_in_nav_header_and_crumb(client, member):
     html = client.get(reverse("projects:detail", args=["web"])).content.decode()
     assert 'data-sec="project"' in html
     assert reverse("repos:list", args=["web"]) in html
-    assert 'class="project-button"' in html and "Webserver" in html
-    assert re.search(r'class="crumb"[^>]*>Projekte</', html)
+    assert 'class="project-button"' in html and "Web server" in html
+    assert re.search(r'class="crumb"[^>]*>Projects</', html)
 
 
 def test_header_shows_user(client, member):
@@ -158,7 +158,7 @@ def test_nav_mini_mode_rendered_from_cookie(client, member):
 
 def test_nav_links_carry_labels_for_mini_mode(client, member):
     html = client.get(reverse("projects:detail", args=["web"])).content.decode()
-    assert 'data-label="Jobs"' in html and 'data-label="Quellen"' in html
+    assert 'data-label="Jobs"' in html and 'data-label="Sources"' in html
 
 
 def test_nav_marks_recent_failed_jobs(client, member):
@@ -177,11 +177,11 @@ def test_nav_marks_recent_failed_jobs(client, member):
     Run.objects.create(project=p, template_name="T", mode="run", status=Run.Status.ERROR)
     html = client.get(reverse("projects:detail", args=["web"])).content.decode()
     assert re.search(r'class="nav-badge"[^>]*>1<', html)
-    assert "1 fehlgeschlagener Job in 24 h" in html
+    assert "1 failed job in 24 h" in html
 
 
 def test_project_nav_stays_on_overview(client, member):
-    get_user_model().objects.update(onboarding_hidden=True)  # Erste Schritte verlinken ebenfalls ins Projekt
+    get_user_model().objects.update(onboarding_hidden=True)  # The first steps link into the project too
     tpl_url = reverse("playbooks:list", args=["web"])
     assert tpl_url not in client.get(reverse("home")).content.decode()
     client.get(reverse("projects:detail", args=["web"]))
@@ -199,7 +199,7 @@ def test_remembered_project_dropped_without_access(client, member):
 
 
 def test_login_fields_never_hidden_by_animation():
-    """Eingabefelder dürfen nie unsichtbar sein, sonst tippt man blind (Autofokus, Passwortmanager, schnelles Tippen)"""
+    """Input fields must never be invisible, otherwise people type blindly (autofocus, password manager, fast typing)"""
     css = (settings.BASE_DIR / "static" / "css" / "login.css").read_text()
     rules = [
         ln for ln in css.splitlines() if ln.startswith((".auth-form", ".auth-field", ".auth-submit", ".auth-window"))
@@ -210,13 +210,13 @@ def test_login_fields_never_hidden_by_animation():
 def test_log_line_classes():
     from ui.templatetags.ui import line_class
 
-    assert line_class("[Tachyon] Abhängigkeiten aus dem Cache") == "l-info"
-    assert line_class("[Tachyon] Fehler: git nicht erreichbar") == "l-failed"
+    assert line_class("[Tachyon] Dependencies from the project cache") == "l-info"
+    assert line_class("[Tachyon] Error: git unreachable") == "l-failed"
     assert line_class("[ERROR]: The role 'x' was not found") == "l-failed"
     assert line_class("[WARNING]: Platform linux") == "l-warn"
     assert line_class("failed: [web01] (item=a) => ") == line_class("fatal: [web01]: FAILED! => ") == "l-failed"
     assert line_class("changed: [web01]") == "l-changed" and line_class("ok: [web01] => (item=a)") == "l-ok"
-    # Werte in der Ausgabe eines erfolgreichen Tasks sind kein Ergebnis
+    # Values in the output of a successful task are not a result
     for value in ("        failed: false", "    changed: false", "    ok: true", "failed: 0"):
         assert line_class(value) == "l-text", value
 
@@ -225,7 +225,7 @@ def test_pinned_pages(client, member):
     url, jobs = reverse("nav_pin"), reverse("runs:list", args=["web"])
     item = 'class="nav-item" data-key="runs:list"'
     html = client.get(jobs).content.decode()
-    # Nur die Vorlage für das Skript, noch nichts im Menü
+    # Only the template for the script, nothing in the menu yet
     assert 'data-sec="pins" hidden' in html and html.count(item) == 1
     assert 'class="area-pin nav-pin" aria-pressed="false"' in html
     assert client.post(url, {"key": "runs:list", "on": "1"}).status_code == 204
@@ -235,7 +235,7 @@ def test_pinned_pages(client, member):
     assert client.get(reverse("help")).content.decode().count(item) == 1
     assert client.post(url, {"key": "x" * 80, "on": "1"}).status_code == 400
     assert client.post(url, {"key": "evil", "on": "1"}).status_code == 400
-    # Seiten ohne Recht und Seiten, die selbst im Menü stehen, erscheinen nie
+    # Pages without permission and pages that are in the menu themselves never appear
     for key in ("accounts:user_list", "projects:list"):
         client.post(url, {"key": key, "on": "1"})
         assert f'data-key="{key}"' not in client.get(reverse("help")).content.decode()
@@ -250,7 +250,7 @@ def test_pinned_pages(client, member):
 def test_language_menu_works_without_script(client, db):
     html = client.get(reverse("login")).content.decode()
     assert '<details class="lang-menu">' in html and "German" not in html
-    assert re.search(r'<button type="submit" name="language" value="de" lang="de" aria-current="true">Deutsch', html)
+    assert re.search(r'<button type="submit" name="language" value="en" lang="en" aria-current="true">English', html)
     assert html.count('name="language"') == 8
     client.post(reverse("set_language"), {"language": "es", "next": reverse("login")})
     assert "Contraseña" in client.get(reverse("login")).content.decode()

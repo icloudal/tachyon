@@ -26,7 +26,7 @@ class EnvironmentForm(forms.ModelForm):
         if self.instance.pk:
             qs = qs.exclude(pk=self.instance.pk)
         if qs.exists():
-            raise ValidationError(_("Name ist in diesem Projekt schon vergeben"))
+            raise ValidationError(_("Name is already used in this project"))
         return name
 
     def save(self, commit=True):

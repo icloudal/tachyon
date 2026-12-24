@@ -37,13 +37,13 @@ class Migration(migrations.Migration):
                     "kind",
                     models.CharField(
                         choices=[
-                            ("ssh_key", "SSH-Schlüssel"),
-                            ("password", "Passwort"),
+                            ("ssh_key", "SSH key"),
+                            ("password", "Password"),
                             ("token", "Token"),
-                            ("vault_password", "Vault-Passwort"),
+                            ("vault_password", "Vault password"),
                         ],
                         max_length=20,
-                        verbose_name="Art",
+                        verbose_name="Type",
                     ),
                 ),
                 ("ciphertext", models.BinaryField()),

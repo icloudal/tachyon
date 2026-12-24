@@ -1,4 +1,4 @@
-"""Externe Secrets: HashiCorp Vault / OpenBao (KV v2) und Azure Key Vault"""
+"""External secrets: HashiCorp Vault / OpenBao (KV v2) and Azure Key Vault"""
 
 import json
 
@@ -15,7 +15,7 @@ from secretstores.models import SecretStore
 
 from .conftest import PW
 
-VAULT = "https://vault.firma.ch:8200"
+VAULT = "https://vault.example.com:8200"
 AZURE = "https://tachyon-kv.vault.azure.net"
 
 
@@ -30,7 +30,7 @@ class Resp:
 
 @pytest.fixture
 def http(monkeypatch):
-    """Simuliert Vault und Azure; merkt sich jede Anfrage"""
+    """Simulates Vault and Azure; remembers every request"""
     calls = []
     routes = {}
 
@@ -99,16 +99,16 @@ def test_vault_token_read(vault_store, http):
     c = http["calls"][0]
     assert c["headers"]["X-Vault-Token"] == "hvs.root-token" and c["headers"]["X-Vault-Namespace"] == "team-a"
     assert c["allow_redirects"] is False and c["timeout"]
-    with pytest.raises(client.SecretStoreError, match="fehlt"):
+    with pytest.raises(client.SecretStoreError, match="missing"):
         client.read(vault_store, "tachyon/db#user")
 
 
 def test_vault_errors_do_not_leak(vault_store, http):
     http["routes"][("GET", f"{VAULT}/v1/kv/data/x")] = Resp(403, {"errors": ["permission denied"]})
-    with pytest.raises(client.SecretStoreError, match="keine Berechtigung") as exc:
+    with pytest.raises(client.SecretStoreError, match="permission") as exc:
         client.read(vault_store, "x#k")
     assert "hvs." not in str(exc.value)
-    with pytest.raises(client.SecretStoreError, match="nicht gefunden"):
+    with pytest.raises(client.SecretStoreError, match="not found"):
         client.read(vault_store, "y#k")
 
 
@@ -144,7 +144,7 @@ def test_credential_reveal_and_project_release(project, vault_store, http, make_
     )
     assert cred.reveal() == "sudo-pw" and not cred.key_id
     vault_store.projects.clear()
-    with pytest.raises(client.SecretStoreError, match="nicht freigegeben"):
+    with pytest.raises(client.SecretStoreError, match="not enabled"):
         Credential.objects.get(pk=cred.pk).reveal()
 
 
@@ -160,9 +160,9 @@ def test_external_ssh_key_is_validated(project, vault_store, http):
     )
     value = cred.reveal()
     assert "\r" not in value and value.endswith("\n")
-    http["routes"][("GET", f"{VAULT}/v1/kv/data/bad")] = kv({"key": "kein schlüssel"})
+    http["routes"][("GET", f"{VAULT}/v1/kv/data/bad")] = kv({"key": "not a key"})
     cred.external_ref = "bad#key"
-    with pytest.raises(Exception):  # noqa: B017 (ValidationError des SSH-Schlüssels)
+    with pytest.raises(Exception):  # noqa: B017 (ValidationError of the SSH key)
         cred.reveal()
 
 
@@ -177,23 +177,23 @@ def test_credential_form_with_store(client, project, manager, vault_store):
     client.login(username="mgr", password=PW)
     url = reverse("credentials:create", args=["web"])
     base = {"name": "db", "kind": "password", "store": vault_store.pk}
-    assert client.post(url, {**base, "external_ref": "ohne-schluessel"}).status_code == 200
-    assert client.post(url, {**base, "external_ref": "web/db#pw", "secret": "doppelt"}).status_code == 200
+    assert client.post(url, {**base, "external_ref": "without-key"}).status_code == 200
+    assert client.post(url, {**base, "external_ref": "web/db#pw", "secret": "twice"}).status_code == 200
     assert client.post(url, {**base, "external_ref": "web/db#pw"}).status_code == 302
     c = Credential.objects.get()
     assert c.store == vault_store and c.external_ref == "web/db#pw" and not c.key_id
     ev = AuditEvent.objects.get(action="credential.create")
     assert ev.data["store"] == "Vault"
-    # Zurück zu lokal: Geheimnis ist dann Pflicht
+    # Back to local: the secret is then required
     edit = reverse("credentials:edit", args=["web", c.pk])
     assert client.post(edit, {"name": "db", "kind": "password", "store": ""}).status_code == 200
-    assert client.post(edit, {"name": "db", "kind": "password", "store": "", "secret": "lokal"}).status_code == 302
+    assert client.post(edit, {"name": "db", "kind": "password", "store": "", "secret": "local"}).status_code == 302
     c.refresh_from_db()
-    assert c.store is None and c.reveal() == "lokal"
+    assert c.store is None and c.reveal() == "local"
 
 
 def test_form_offers_only_released_stores(client, project, manager, vault_store):
-    other = SecretStore(name="Fremd", kind="vault", address="https://vault2.firma.ch", auth="token")
+    other = SecretStore(name="Foreign", kind="vault", address="https://vault2.example.com", auth="token")
     other.set_secret("t")
     other.save()
     client.login(username="mgr", password=PW)
@@ -221,29 +221,29 @@ def test_create_store_secret_encrypted(client, admin, project):
         {
             "name": "Bao",
             "kind": "vault",
-            "address": "https://bao.firma.ch/",
+            "address": "https://bao.example.com/",
             "auth": "approle",
             "mount": "secret",
             "role_id": "r1",
-            "secret": "geheime-secret-id",
+            "secret": "confidential-secret-id",
             "projects": [project.pk],
         },
     )
     assert r.status_code == 302, r.content.decode()
     s = SecretStore.objects.get()
-    assert s.address == "https://bao.firma.ch" and s.reveal_secret() == "geheime-secret-id"
-    assert b"geheime" not in bytes(s.ciphertext) and list(s.projects.all()) == [project]
+    assert s.address == "https://bao.example.com" and s.reveal_secret() == "confidential-secret-id"
+    assert b"confidential" not in bytes(s.ciphertext) and list(s.projects.all()) == [project]
     ev = AuditEvent.objects.get(action="secretstore.create")
-    assert "geheime" not in json.dumps(ev.data)
-    assert "geheime-secret-id" not in client.get(reverse("secretstores:edit", args=[s.pk])).content.decode()
+    assert "confidential" not in json.dumps(ev.data)
+    assert "confidential-secret-id" not in client.get(reverse("secretstores:edit", args=[s.pk])).content.decode()
 
 
 @pytest.mark.parametrize(
     "kind,address",
     [
-        ("vault", "http://vault.firma.ch"),
+        ("vault", "http://vault.example.com"),
         ("azure", "https://evil.example.com"),
-        ("vault", "https://u:p@vault.firma.ch"),
+        ("vault", "https://u:p@vault.example.com"),
     ],
 )
 def test_address_rules(client, admin, kind, address):
@@ -267,7 +267,7 @@ def test_delete_protected_and_check(client, admin, project, vault_store, http):
     Credential.objects.create(project=project, name="c", kind="password", store=vault_store, external_ref="a#b")
     client.login(username="admin", password=PW)
     r = client.post(reverse("secretstores:delete", args=[vault_store.pk]), follow=True)
-    assert SecretStore.objects.filter(pk=vault_store.pk).exists() and "noch von Credentials" in r.content.decode()
+    assert SecretStore.objects.filter(pk=vault_store.pk).exists() and "still used by credentials" in r.content.decode()
     http["routes"][("GET", f"{VAULT}/v1/auth/token/lookup-self")] = Resp(200, {"data": {"ttl": 3600}})
     client.post(reverse("secretstores:check", args=[vault_store.pk]))
     vault_store.refresh_from_db()

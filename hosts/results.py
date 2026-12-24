@@ -1,11 +1,11 @@
-"""Ergebnis pro Host aus der Job-Statistik (PLAY RECAP). Ohne Modelle, damit es auch die Datenmigration nutzen kann"""
+"""Result per host from the job statistics (PLAY RECAP). Without models, so that the data migration can use it too"""
 
 COUNTS = ("ok", "changed", "failed", "unreachable", "skipped")
 MAX_HOST = 255
 
 
 def state_of(stats: dict) -> str:
-    """unreachable > failed > changed > ok, wie in der Job-Liste"""
+    """unreachable > failed > changed > ok, as in the job list"""
     if stats.get("unreachable"):
         return "unreachable"
     if stats.get("failed"):
@@ -16,7 +16,7 @@ def state_of(stats: dict) -> str:
 
 
 def parse(stats) -> list[tuple[str, str, dict]]:
-    """(Host, Zustand, Zähler) für jeden gültigen Eintrag; Unbrauchbares wird übersprungen"""
+    """(host, state, counters) for every valid entry; unusable ones are skipped"""
     out = []
     for host, s in sorted((stats or {}).items()):
         if not isinstance(host, str) or not host or len(host) > MAX_HOST or not isinstance(s, dict):

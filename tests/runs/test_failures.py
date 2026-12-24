@@ -1,4 +1,4 @@
-"""Karte «Was ist schiefgelaufen» auf der Job-Seite"""
+"""Card "What went wrong" on the job page"""
 
 import json
 
@@ -43,52 +43,52 @@ def test_groups_same_message_with_task_and_line(tpl):  # noqa: F811
     run = make(
         tpl,
         [
-            "TASK [nginx : Prüfen [neu]] ******",
-            fatal("a", msg="kaputt", cmd="geheim-roh"),
+            "TASK [nginx : Check [new]] ******",
+            fatal("a", msg="broken", cmd="secret-roh"),
             "ok: [x]",
-            fatal("b -> c", msg="kaputt"),
-            fatal("d", msg="anders"),
-            "RUNNING HANDLER [Neustart] ****",
-            fatal("e", msg="kaputt"),
+            fatal("b -> c", msg="broken"),
+            fatal("d", msg="different"),
+            "RUNNING HANDLER [Restart] ****",
+            fatal("e", msg="broken"),
         ],
     )
     first, second = entries(run)
-    assert first["message"] == "kaputt" and first["hosts"] == ["a", "b", "e"]
-    assert first["tasks"] == ["nginx : Prüfen [neu]", "Neustart"] and (first["n"], first["last"]) == (2, 7)
-    assert second["message"] == "anders" and second["n"] == 5
+    assert first["message"] == "broken" and first["hosts"] == ["a", "b", "e"]
+    assert first["tasks"] == ["nginx : Check [new]", "Restart"] and (first["n"], first["last"]) == (2, 7)
+    assert second["message"] == "different" and second["n"] == 5
 
 
 def test_ignored_errors_are_left_out(tpl):  # noqa: F811
     run = make(
         tpl,
         [
-            "TASK [Einzeln] ***",
-            fatal("a", msg="egal"),
+            "TASK [Single] ***",
+            fatal("a", msg="whatever"),
             "...ignoring",
-            fatal("b", msg="echt"),
-            # Schleife: Einträge der Hosts gemischt, «...ignoring» gilt für alle Einträge von a
-            "TASK [Schleife] ***",
-            'failed: [a] (item=1) => {"msg": "a eins"}',
-            'failed: [c] (item=1) => {"msg": "c eins"}',
-            'failed: [a] (item=2) => {"msg": "a zwei"}',
+            fatal("b", msg="real"),
+            # Loop: entries of the hosts mixed, "...ignoring" applies to all entries of a
+            "TASK [Loop] ***",
+            'failed: [a] (item=1) => {"msg": "a one"}',
+            'failed: [c] (item=1) => {"msg": "c one"}',
+            'failed: [a] (item=2) => {"msg": "a two"}',
             "...ignoring",
             fatal("c", msg="One or more items failed"),
         ],
     )
-    assert [(e["message"], e["hosts"]) for e in entries(run)] == [("echt", ["b"]), ("c eins", ["c"])]
+    assert [(e["message"], e["hosts"]) for e in entries(run)] == [("real", ["b"]), ("c one", ["c"])]
 
 
 def test_only_ignored_errors_show_no_card(tpl, client, runner_user):  # noqa: F811
-    run = make(tpl, ["TASK [x] ***", "[ERROR]: Task failed: egal", fatal("a", msg="egal"), "...ignoring"])
+    run = make(tpl, ["TASK [x] ***", "[ERROR]: Task failed: whatever", fatal("a", msg="whatever"), "...ignoring"])
     assert failures(run) is None
     assert CARD not in page(client, run)
 
 
 def test_rescued_errors_are_left_out(tpl):  # noqa: F811
-    lines = ["TASK [Eins] ***", fatal("a", msg="gerettet"), fatal("b", msg="gerettet")]
-    lines += ["TASK [Zwei] ***", fatal("a", msg="echt")]
+    lines = ["TASK [One] ***", fatal("a", msg="rescued"), fatal("b", msg="rescued")]
+    lines += ["TASK [Two] ***", fatal("a", msg="real")]
     stats = {"a": {"rescued": 1, "failed": 1}, "b": {"rescued": 1, "failed": 0}}
-    assert [(e["message"], e["hosts"]) for e in entries(make(tpl, lines, stats=stats))] == [("echt", ["a"])]
+    assert [(e["message"], e["hosts"]) for e in entries(make(tpl, lines, stats=stats))] == [("real", ["a"])]
 
 
 def test_unreachable_grouped_despite_addresses_and_hint_once(tpl, client, runner_user):  # noqa: F811
@@ -99,31 +99,31 @@ def test_unreachable_grouped_despite_addresses_and_hint_once(tpl, client, runner
     (entry,) = entries(run)
     assert entry["hosts"] == ["web1", "web2", "web3"] and entry["message"] == msg.format("10.0.0.1")
     html = page(client, run)
-    assert html.count("Connection timed out: ansible_host") == 1 and "hint-card" not in html
+    assert html.count("Connection timed out: check ansible_host") == 1 and "hint-card" not in html
 
 
 def test_stderr_instead_of_generic_message(tpl):  # noqa: F811
-    lines = ["TASK [a] ***", fatal("x", msg="non-zero return code", rc=1, stderr="nginx: [emerg] Fehler", stdout="s")]
+    lines = ["TASK [a] ***", fatal("x", msg="non-zero return code", rc=1, stderr="nginx: [emerg] Error", stdout="s")]
     lines += ["TASK [b] ***", fatal("y", msg="non-zero return code", stderr="", stdout="")]
     lines += ["TASK [c] ***", fatal("z", msg="non-zero return code", stderr="", stdout="")]
     lines += ["TASK [d] ***", fatal("z", censored="hidden due to no_log")]
-    trace = "Traceback (most recent call last):\n  File x\nValueError: Ursache"
+    trace = "Traceback (most recent call last):\n  File x\nValueError: Cause"
     lines += ["TASK [e] ***", fatal("z", msg="MODULE FAILURE: See stdout/stderr", module_stderr=trace)]
     *messages, cause = [e["message"] for e in entries(make(tpl, lines))]
-    assert cause.startswith("ValueError: Ursache\nTraceback")
-    assert messages == ["nginx: [emerg] Fehler"] + ["non-zero return code"] * 2 + ["hidden due to no_log"]
+    assert cause.startswith("ValueError: Cause\nTraceback")
+    assert messages == ["nginx: [emerg] Error"] + ["non-zero return code"] * 2 + ["hidden due to no_log"]
 
 
 @pytest.mark.parametrize(
     ("data", "expected"),
     [
-        ('{"changed": false, "msg": "Zeile 1\\nmit \\"Zitat\\" und abgeschn', 'Zeile 1\nmit "Zitat" und abgeschn'),
-        ('{"msg": "am Escape abgeschnitten\\u00', "am Escape abgeschnitten"),
+        ('{"changed": false, "msg": "Line 1\\nwith \\"Quote\\" and cut o', 'Line 1\nwith "Quote" and cut o'),
+        ('{"msg": "cut off at the escape\\u00', "cut off at the escape"),
         ('{"msg": "am Backslash\\', "am Backslash"),
-        ('{"changed": false, kaputt, "stderr": "nur stderr"}', "nur stderr"),
-        ('{"msg": ["eins", "zwei"]}', "eins\nzwei"),
-        ('{"msg": "farbig \\u001b[31mrot\\u001b[0m\\u0000"}', "farbig rot"),
-        ('{"cmd": "ohne Meldung', ""),
+        ('{"changed": false, broken, "stderr": "only stderr"}', "only stderr"),
+        ('{"msg": ["one", "two"]}', "one\ntwo"),
+        ('{"msg": "colorful \\u001b[31mred\\u001b[0m\\u0000"}', "colorful red"),
+        ('{"cmd": "without message', ""),
         ("[1, 2]", ""),
         ("[" * 9000, ""),
         ("", ""),
@@ -134,27 +134,27 @@ def test_broken_json(tpl, client, runner_user, data, expected):  # noqa: F811
     (entry,) = entries(run)
     assert entry["message"] == expected
     if not expected:
-        assert "Keine lesbare Meldung" in page(client, run)
+        assert "No readable message" in page(client, run)
 
 
 def test_multiline_results_vvv_yaml_and_adhoc(tpl):  # noqa: F811
-    vvv = ["TASK [x] ***", "fatal: [a]: FAILED! => {", '    "changed": false,', '    "msg": "aus vvv"', "}"]
-    vvv += ["ok: [b] => {", '    "msg": "gehört nicht dazu"', "}"]
-    assert [e["message"] for e in entries(make(tpl, vvv))] == ["aus vvv"]
+    vvv = ["TASK [x] ***", "fatal: [a]: FAILED! => {", '    "changed": false,', '    "msg": "from vvv"', "}"]
+    vvv += ["ok: [b] => {", '    "msg": "does not belong here"', "}"]
+    assert [e["message"] for e in entries(make(tpl, vvv))] == ["from vvv"]
     yml = [
         "TASK [x] ***",
         "fatal: [a]: FAILED! => ",
         "    changed: false",
         "    msg: |-",
-        "        eins",
-        "        zwei",
+        "        one",
+        "        two",
     ]
-    assert [e["message"] for e in entries(make(tpl, yml))] == ["eins\nzwei"]
-    adhoc = ["a | UNREACHABLE! => {", '    "msg": "weg"', "}", "b | FAILED | rc=1 >>", "Ausgabe", "c | SUCCESS => {"]
+    assert [e["message"] for e in entries(make(tpl, yml))] == ["one\ntwo"]
+    adhoc = ["a | UNREACHABLE! => {", '    "msg": "gone"', "}", "b | FAILED | rc=1 >>", "Output", "c | SUCCESS => {"]
     found = entries(make(tpl, adhoc, adhoc={"module": "command"}))
     assert [(e["message"], e["hosts"], e["tasks"]) for e in found] == [
-        ("weg", ["a"], ["command"]),
-        ("Ausgabe", ["b"], ["command"]),
+        ("gone", ["a"], ["command"]),
+        ("Output", ["b"], ["command"]),
     ]
 
 
@@ -168,8 +168,8 @@ def test_output_is_escaped_and_masks_stay(tpl, client, runner_user):  # noqa: F8
 
 
 def test_limits_hosts_groups_and_length(tpl, client, runner_user):  # noqa: F811
-    lines = ["TASK [x] ***"] + [fatal(f"h{i}", msg="gleich") for i in range(8)]
-    lines += [fatal("z", msg=f"Meldung {i}") for i in range(6)] + [fatal("z", msg="x" * 6000)]
+    lines = ["TASK [x] ***"] + [fatal(f"h{i}", msg="same") for i in range(8)]
+    lines += [fatal("z", msg=f"Message {i}") for i in range(6)] + [fatal("z", msg="x" * 6000)]
     lines[10] = fatal("z", msg="y" * 6000)
     run = make(tpl, lines)
     result = failures(run)
@@ -178,7 +178,7 @@ def test_limits_hosts_groups_and_length(tpl, client, runner_user):  # noqa: F811
     assert first["hosts"] == ["h0", "h1", "h2", "h3", "h4"] and first["more_hosts"] == 3
     assert max(len(e["message"]) for e in result["entries"]) == MAX_MESSAGE + 2
     html = page(client, run)
-    assert "<b>+3</b>" in html and "3 weitere Fehlermeldungen" in html
+    assert "<b>+3</b>" in html and "3 more error messages" in html
 
 
 @pytest.mark.parametrize("status", ["success", "canceled", "running"])
@@ -187,12 +187,12 @@ def test_no_card_unless_failed(tpl, client, runner_user, status):  # noqa: F811
     assert failures(run) is None
     html = page(client, run)
     assert CARD not in html and 'id="run-failures"' in html
-    # Abgebrochene Jobs behalten die bisherige Diagnose
+    # Canceled jobs keep the previous diagnosis
     assert ("hint-card" in html) == (status == "canceled")
 
 
 def test_status_endpoint_delivers_card_out_of_band(tpl, client, runner_user):  # noqa: F811
-    run = make(tpl, ["TASK [x] ***", fatal("a", msg="kaputt")], status=Run.Status.RUNNING)
+    run = make(tpl, ["TASK [x] ***", fatal("a", msg="broken")], status=Run.Status.RUNNING)
     assert CARD not in page(client, run, "status")
     Run.objects.filter(pk=run.pk).update(status=Run.Status.FAILED)
     html = page(client, run, "status")
@@ -202,12 +202,12 @@ def test_status_endpoint_delivers_card_out_of_band(tpl, client, runner_user):  #
 
 def test_runner_error_shown_once_with_line_and_hint(tpl, client, runner_user):  # noqa: F811
     error = "git: ssh: Could not resolve hostname git.example.com"
-    run = make(tpl, ["Start", f"[Tachyon] Fehler: {error}"], status=Run.Status.ERROR, error=error)
+    run = make(tpl, ["Start", f"[Tachyon] Error: {error}"], status=Run.Status.ERROR, error=error)
     (entry,) = entries(run)
     assert entry["n"] == 2 and entry["message"] == error and entry["hint"]
     html = page(client, run)
-    assert 'role="alert">git' not in html and html.count("DNS-Auflösung fehlgeschlagen") == 1
-    lost = make(tpl, ["Start"], status=Run.Status.ERROR, error="Worker verloren")
+    assert 'role="alert">git' not in html and html.count("DNS resolution failed") == 1
+    lost = make(tpl, ["Start"], status=Run.Status.ERROR, error="worker lost")
     assert entries(lost)[0]["n"] is None and "data-log-line" not in page(client, lost)
 
 
@@ -218,7 +218,7 @@ def test_ansible_errors_without_host(tpl):  # noqa: F811
 
 
 def test_only_lines_of_this_run(tpl):  # noqa: F811
-    make(tpl, ["TASK [x] ***", fatal("a", msg="fremd")])
+    make(tpl, ["TASK [x] ***", fatal("a", msg="foreign")])
     assert failures(make(tpl, ["TASK [x] ***", "ok: [a]"])) is None
 
 

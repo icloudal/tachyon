@@ -26,15 +26,13 @@ def run(project):
 def test_store_and_update(run):
     store_facts(run, json.dumps({"host": "web-01", "facts": FACTS}))
     store_facts(run, json.dumps({"host": "web-01", "facts": {**FACTS, "ansible_kernel": "6.13"}}))
-    store_facts(run, "kein json")
+    store_facts(run, "not json")
     store_facts(run, json.dumps({"host": "", "facts": {}}))
     store_facts(run, json.dumps({"host": "x", "facts": []}))
     f = HostFacts.objects.get()
     assert f.get("kernel") == "6.13" and f.run_id == run.pk
     summary = dict(f.summary())
-    assert (
-        summary["System"] == "Debian 13" and summary["IPv4"] == "10.0.0.5" and summary["Arbeitsspeicher"] == "2048 MB"
-    )
+    assert summary["System"] == "Debian 13" and summary["IPv4"] == "10.0.0.5" and summary["Memory"] == "2048 MB"
 
 
 def test_handle_event_stores_facts(run):

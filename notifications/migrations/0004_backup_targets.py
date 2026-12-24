@@ -14,7 +14,7 @@ class Migration(migrations.Migration):
             model_name="channel",
             name="on_backup",
             field=models.BooleanField(
-                default=False, verbose_name="Backup fehlgeschlagen"
+                default=False, verbose_name="Backup failed"
             ),
         ),
     ]

@@ -7,7 +7,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("credentials", "0002_begriffe"),
+        ("credentials", "0002_terms"),
     ]
 
     operations = [
@@ -15,7 +15,7 @@ class Migration(migrations.Migration):
             model_name="credential",
             name="description",
             field=models.TextField(
-                blank=True, max_length=500, verbose_name="Beschreibung"
+                blank=True, max_length=500, verbose_name="Description"
             ),
         ),
         migrations.AddField(
@@ -23,10 +23,11 @@ class Migration(migrations.Migration):
             name="username",
             field=models.CharField(
                 blank=True,
-                help_text="Benutzer auf den Hosts, z. B. root. Hat Vorrang vor ansible_user im Inventory. Leer: Wert aus dem Inventory",
+                help_text=("User on the hosts, e.g. root. Takes precedence over ansible_user in the inventory. "
+"Empty: value from the inventory"),
                 max_length=64,
                 validators=[credentials.models.validate_remote_user],
-                verbose_name="SSH-Benutzer",
+                verbose_name="SSH user",
             ),
         ),
     ]

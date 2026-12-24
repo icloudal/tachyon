@@ -8,7 +8,7 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ("credentials", "0006_credential_params_alter_credential_kind"),
-        ("inventories", "0004_beschreibung"),
+        ("inventories", "0004_description"),
     ]
 
     operations = [
@@ -21,7 +21,7 @@ class Migration(migrations.Migration):
                 on_delete=django.db.models.deletion.PROTECT,
                 related_name="+",
                 to="credentials.credential",
-                verbose_name="Credential für die Quelle",
+                verbose_name="Credential for the source",
             ),
         ),
         migrations.AddField(
@@ -31,7 +31,7 @@ class Migration(migrations.Migration):
                 blank=True,
                 choices=[("proxmox", "Proxmox VE"), ("azure", "Azure")],
                 max_length=10,
-                verbose_name="Quelle",
+                verbose_name="Source",
             ),
         ),
         migrations.AlterField(
@@ -39,13 +39,13 @@ class Migration(migrations.Migration):
             name="kind",
             field=models.CharField(
                 choices=[
-                    ("static", "Statisch (hier gepflegt)"),
-                    ("repo", "Datei im Repository"),
-                    ("plugin", "Dynamisch (Proxmox VE, Azure)"),
+                    ("static", "Static (maintained here)"),
+                    ("repo", "File in the repository"),
+                    ("plugin", "Dynamic (Proxmox VE, Azure)"),
                 ],
                 default="static",
                 max_length=10,
-                verbose_name="Art",
+                verbose_name="Type",
             ),
         ),
     ]

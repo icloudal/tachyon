@@ -1,25 +1,25 @@
 {% extends "base.html" %}{% load ui i18n %}
-{% block title %}{% translate "Suche" %}{% endblock %}
+{% block title %}{% translate "Search" %}{% endblock %}
 {% block content %}
-<div class="page-title"><a class="crumb" href="{% url 'home' %}">{% translate "Start" %}</a><span class="sep">›</span><h1>{% translate "Suche" %}</h1></div>
-<form class="search-page" method="get" action="{% url 'search' %}" role="search" aria-label="{% translate "Suchergebnisse" %}">
-  <input type="search" name="q" value="{{ query }}" placeholder="{% translate "Name eines Templates, Hosts, Inventories … oder #Jobnummer" %}" aria-label="{% translate "Suchbegriff" %}" autofocus>
-  <button type="submit" class="btn btn-primary">{% icon "search" %}{% translate "Suchen" %}</button>
+<div class="page-title"><a class="crumb" href="{% url 'home' %}">{% translate "Start" %}</a><span class="sep">›</span><h1>{% translate "Search" %}</h1></div>
+<form class="search-page" method="get" action="{% url 'search' %}" role="search" aria-label="{% translate "Search results" %}">
+  <input type="search" name="q" value="{{ query }}" placeholder="{% translate "Name of a template, host, inventory … or #job number" %}" aria-label="{% translate "Search term" %}" autofocus>
+  <button type="submit" class="btn btn-primary">{% icon "search" %}{% translate "Search" %}</button>
 </form>
 {% if too_short %}
-<p class="muted">{% blocktranslate %}Bitte mindestens {{ min_length }} Zeichen eingeben{% endblocktranslate %}</p>
+<p class="muted">{% blocktranslate %}Please enter at least {{ min_length }} characters{% endblocktranslate %}</p>
 {% elif query and not groups %}
-<section class="card"><p class="empty">{% blocktranslate %}Nichts gefunden für «{{ query }}»{% endblocktranslate %}</p></section>
+<section class="card"><p class="empty">{% blocktranslate %}Nothing found for “{{ query }}”{% endblocktranslate %}</p></section>
 {% elif groups %}
 <div class="search-groups">
 {% for title, icon_name, hits, more in groups %}
 <section class="card search-group">
-  <div class="card-head"><h2>{% icon icon_name %}{{ title }}</h2><span class="muted">{% if more %}{% blocktranslate count n=hits|length %}erste {{ n }}{% plural %}erste {{ n }}{% endblocktranslate %}{% else %}{{ hits|length }}{% endif %}</span></div>
-  <ul class="search-hits">{% for h in hits %}<li><a href="{{ h.url }}"><b>{{ h.title }}</b>{% if h.detail %}<span class="muted">{{ h.detail }}</span>{% endif %}</a>{% if h.project %}<span class="pill">{{ h.project }}</span>{% endif %}{% if h.start %}<a class="btn btn-small btn-icon hit-start" href="{{ h.start }}" aria-label="{% blocktranslate with name=h.title %}{{ name }} starten{% endblocktranslate %}" data-tip="{% translate "Starten" %}">{% icon "play" %}</a>{% endif %}</li>{% endfor %}</ul>
+  <div class="card-head"><h2>{% icon icon_name %}{{ title }}</h2><span class="muted">{% if more %}{% blocktranslate count n=hits|length %}first {{ n }}{% plural %}first {{ n }}{% endblocktranslate %}{% else %}{{ hits|length }}{% endif %}</span></div>
+  <ul class="search-hits">{% for h in hits %}<li><a href="{{ h.url }}"><b>{{ h.title }}</b>{% if h.detail %}<span class="muted">{{ h.detail }}</span>{% endif %}</a>{% if h.project %}<span class="pill">{{ h.project }}</span>{% endif %}{% if h.start %}<a class="btn btn-small btn-icon hit-start" href="{{ h.start }}" aria-label="{% blocktranslate with name=h.title %}Start {{ name }}{% endblocktranslate %}" data-tip="{% translate "Start" %}">{% icon "play" %}</a>{% endif %}</li>{% endfor %}</ul>
 </section>
 {% endfor %}
 </div>
 {% else %}
-<p class="muted">{% translate "Sucht in Namen von Projekten, Job-Templates, Workflows, Hosts, Inventories, Repositories und Environments aller Projekte, die du sehen darfst. Inhalte und Secrets werden nicht durchsucht" %}</p>
+<p class="muted">{% translate "Searches the names of projects, job templates, workflows, hosts, inventories, repositories and environments in all projects you may see. Contents and secrets are not searched" %}</p>
 {% endif %}
 {% endblock %}

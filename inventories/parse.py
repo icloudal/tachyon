@@ -1,8 +1,7 @@
-"""Auswertung statischer Inventare mit ansible-inventory
+"""Evaluate static inventories with ansible-inventory
 
-Nur die Plugins ini und yaml sind erlaubt (keine Skripte, keine dynamischen Plugins). ansible-inventory --list gibt
-Variablen roh aus und wertet kein Jinja aus. Eigener Arbeitsordner, leere Umgebung, Zeitlimit
-"""
+Only the plugins ini and yaml are allowed (no scripts, no dynamic plugins). ansible-inventory --list prints
+variables raw and evaluates no Jinja. Own working folder, empty environment, time limit"""
 
 import json
 import os
@@ -37,7 +36,7 @@ class Group:
 class InventoryTree:
     groups: dict[str, Group]
     hosts: list[str]
-    # Host -> (Adresse, Port) für SSH, aus ansible_host und ansible_port
+    # Host -> (address, port) for SSH, from ansible_host and ansible_port
     targets: dict[str, tuple[str, int]] = field(default_factory=dict)
 
     @property
@@ -49,15 +48,15 @@ def _check_yaml(content: str) -> None:
     try:
         data = safeyaml.safe_load(content)
     except yaml.YAMLError as exc:
-        raise InventoryError(_("YAML ungültig: %(error)s") % {"error": exc}) from exc
+        raise InventoryError(_("Invalid YAML: %(error)s") % {"error": exc}) from exc
     if isinstance(data, dict) and "plugin" in data:
-        raise InventoryError(_("Plugins sind in statischen Inventories nicht erlaubt"))
+        raise InventoryError(_("Plugins are not allowed in static inventories"))
 
 
 def _run(path: Path, work: Path) -> str:
     binary = getattr(settings, "TACHYON_INVENTORY_BINARY", "ansible-inventory")
     timeout = int(getattr(settings, "TACHYON_INVENTORY_TIMEOUT", 20))
-    # ansible-inventory liegt neben dem Interpreter (venv), auch wenn der Webserver es nicht aktiviert hat
+    # ansible-inventory is next to the interpreter (venv), even if the web server did not activate it
     search_path = os.pathsep.join([os.path.dirname(sys.executable), os.environ.get("PATH", "/usr/bin:/bin")])
     env = {
         "PATH": search_path,
@@ -74,8 +73,8 @@ def _run(path: Path, work: Path) -> str:
     }
     resolved = shutil.which(binary, path=search_path)
     if resolved is None:
-        raise InventoryError(_("%(name)s nicht gefunden, ist ansible-core installiert?") % {"name": binary})
-    proc = subprocess.Popen(  # noqa: S603 (feste Argumente, keine Shell)
+        raise InventoryError(_("%(name)s not found, is ansible-core installed?") % {"name": binary})
+    proc = subprocess.Popen(  # noqa: S603 (fixed arguments, no shell)
         [resolved, "-i", str(path), "--list"],
         env=env,
         cwd=work,
@@ -89,10 +88,10 @@ def _run(path: Path, work: Path) -> str:
     except subprocess.TimeoutExpired as exc:
         os.killpg(proc.pid, signal.SIGKILL)
         proc.communicate()
-        raise InventoryError(_("Zeitüberschreitung nach %(n)s Sekunden") % {"n": timeout}) from exc
+        raise InventoryError(_("Timeout after %(n)s seconds") % {"n": timeout}) from exc
     if proc.returncode != 0:
         lines = [ln for ln in (err or "").splitlines() if ln.strip() and "Warning" not in ln]
-        raise InventoryError(_("Inventory ungültig: ") + (" ".join(lines)[-400:] or f"Code {proc.returncode}"))
+        raise InventoryError(_("Invalid inventory: ") + (" ".join(lines)[-400:] or f"Code {proc.returncode}"))
     return out
 
 
@@ -106,9 +105,9 @@ def check_connection_vars(var_sets) -> None:
 
 def parse_static(content: str, fmt: str) -> InventoryTree:
     if not (content or "").strip():
-        raise InventoryError(_("Das Inventory ist leer"))
+        raise InventoryError(_("The inventory is empty"))
     if fmt not in ("ini", "yaml"):
-        raise InventoryError(_("Format muss ini oder yaml sein"))
+        raise InventoryError(_("Format must be ini or yaml"))
     if fmt == "yaml":
         _check_yaml(content)
     with tempfile.TemporaryDirectory(prefix="tachyon-inv-") as tmp:
@@ -122,10 +121,9 @@ def parse_static(content: str, fmt: str) -> InventoryTree:
 
 @lru_cache(maxsize=32)
 def parse_saved(content: str, fmt: str) -> InventoryTree:
-    """Wie parse_static, für gespeicherte Inventories: gleicher Inhalt wird nur einmal ausgewertet (0,4 Sekunden)
+    """Like parse_static, for saved inventories: equal content is evaluated only once (0.4 seconds)
 
-    Das Ergebnis nicht verändern, es wird geteilt. Fehler merkt sich der Zwischenspeicher nicht
-    """
+    Do not change the result, it is shared. The cache does not remember errors"""
     return parse_static(content, fmt)
 
 
@@ -138,7 +136,7 @@ def tree_from_json(out: str) -> InventoryTree:
     try:
         data = json.loads(out)
     except json.JSONDecodeError as exc:
-        raise InventoryError(_("Antwort von ansible-inventory nicht lesbar")) from exc
+        raise InventoryError(_("Output of ansible-inventory could not be read")) from exc
     groups: dict[str, Group] = {}
     hosts: set[str] = set()
     for name, body in data.items():

@@ -15,8 +15,9 @@ class Migration(migrations.Migration):
             name="install_requirements",
             field=models.BooleanField(
                 default=True,
-                help_text="Vor dem Playbook collections/requirements.yml, roles/requirements.yml und requirements.yml aus dem Repository mit ansible-galaxy installieren",
-                verbose_name="Abhängigkeiten installieren",
+                help_text=("Install collections/requirements.yml, roles/requirements.yml and requirements.yml "
+"from the repository with ansible-galaxy before the playbook"),
+                verbose_name="Install dependencies",
             ),
         ),
     ]

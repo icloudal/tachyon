@@ -1,11 +1,11 @@
-/* Übersicht: automatische Aktualisierung und Bearbeiten-Modus (Widgets ziehen, vergrössern, hinzufügen) */
+/* Overview: automatic refresh and edit mode (drag, enlarge and add widgets) */
 (function () {
   "use strict";
 
   var COLS = 24, MAX_H = 40, ROW = 16, GAP = 12;
-  var SLOT_W = 3, SLOT_H = 4;  // kleinstes Widget (Zahl)
+  var SLOT_W = 3, SLOT_H = 4;  // smallest widget (number)
 
-  var PART = { 3: "⅛ · ", 4: "⅙ · ", 6: "¼ · ", 8: "⅓ · ", 12: "½ · ", 16: "⅔ · ", 18: "¾ · ", 24: "1/1 · " };  // Anteil an der Breite
+  var PART = { 3: "⅛ · ", 4: "⅙ · ", 6: "¼ · ", 8: "⅓ · ", 12: "½ · ", 16: "⅔ · ", 18: "¾ · ", 24: "1/1 · " };  // Share of the width
 
   function word(key, fallback) {
     var el = document.getElementById("i18n");
@@ -16,16 +16,17 @@
 
   var TV_REFRESH = 60;
 
-  // ---- Listen passend zur Höhe des Widgets: überzählige Zeilen ausblenden statt innen scrollen
-  var COUNTED = ["fix", "hosts", "running", "approvals", "drift", "projects", "cards", "chart"];  // hier zählt, was fehlt
-  // Punkte nur, wenn jeder genug Abstand hat, sonst verdecken sie die Linie. Beschriftungen, die sich berühren, weglassen
+  // ---- Lists that match the height of the widget: hide surplus rows instead of scrolling inside
+  var COUNTED = ["fix", "hosts", "running", "approvals", "drift", "projects", "cards", "chart"];  // here it counts what is missing
+  // Points only if every one has enough distance, otherwise they cover the line. Leave out labels that touch each
+  // other
   function tidy(body) {
     body.querySelectorAll(".trend-dots, .chart-dots").forEach(function (box) {
       var xs = Array.prototype.map.call(box.querySelectorAll("circle"), function (c) { return parseFloat(c.getAttribute("cx")); });
       var steps = xs.filter(function (x, i) { return xs.indexOf(x) === i; }).length;
       box.classList.toggle("is-dense", steps > 1 && box.getBoundingClientRect().width / steps < 34);
     });
-    // Legende auf mehreren Zeilen nimmt in einem kleinen Widget dem Diagramm den Platz weg: dann nur im Tooltip
+    // A legend on several lines takes the space from the chart in a small widget: then only in the tooltip
     var legend = body.querySelector(".chart-legend");
     if (legend) {
       legend.classList.remove("is-off");
@@ -43,10 +44,10 @@
       });
     });
   }
-  // Listen, in denen man innen scrollen kann. Diagramme und Verläufe nicht: dort gehören Achse und Legende ins Bild
+  // Lists in which you can scroll inside. Not charts and histories: there axis and legend belong in the picture
   var LISTS = ["fix", "hosts", "recent", "running", "templates", "slow", "drift", "schedules", "approvals", "cards", "projects"];
   function scrolls(el) {
-    if (document.body.classList.contains("dash-tv")) { return false; }  // am Wandbildschirm scrollt niemand
+    if (document.body.classList.contains("dash-tv")) { return false; }  // nobody scrolls on a wall display
     return LISTS.indexOf(el.getAttribute("data-type")) >= 0 || el.classList.contains("is-v-table") || el.classList.contains("is-v-ranking");
   }
   function atEnd(body) { body.parentNode.classList.toggle("is-end", body.scrollTop + body.clientHeight >= body.scrollHeight - 2); }
@@ -73,14 +74,14 @@
       atEnd(body);
       return;
     }
-    // «+3» braucht unten eine eigene Zeile, darum vor dem Messen reservieren
+    // "+3" needs its own row at the bottom, so reserve it before measuring
     el.classList.toggle("has-more", counted);
-    // Halbieren statt Zeile für Zeile, das spart Layout-Durchläufe
+    // Halving instead of row by row, that saves layout passes
     var lo = 1, hi = rows.length;
     function keep(n) {
       rows.forEach(function (r, i) { r.classList.toggle("is-over", i >= n); });
       if (body.scrollHeight > body.clientHeight + 1) { return false; }
-      // Zeilen dürfen auch nicht in den Platz ragen, der für «+3» frei bleibt
+      // Rows must also not reach into the space that is kept free for "+3"
       var b = body.getBoundingClientRect(), z = b.width / body.offsetWidth || 1, last = rows[n - 1].getBoundingClientRect();
       return !counted || last.bottom <= b.bottom - (parseFloat(window.getComputedStyle(body).paddingBottom) - 6) * z;
     }
@@ -90,21 +91,21 @@
       var left = rows.length - lo + (note ? parseInt((/\d+/.exec(note.textContent) || ["0"])[0], 10) : 0);
       var more = document.createElement("button");
       more.type = "button"; more.className = "dash-more";
-      more.textContent = word(left === 1 ? "more-one" : "more-many", "{n} weitere").replace("{n}", left);
-      // Alle Zeilen zeigen, das Widget scrollt dann innen; nochmals klicken stellt es zurück
+      more.textContent = word(left === 1 ? "more-one" : "more-many", "{n} more").replace("{n}", left);
+      // Show all rows, the widget then scrolls inside; clicking again puts it back
       more.addEventListener("click", function () {
         if (el.classList.contains("is-all")) { fit(el); return; }
         rows.forEach(function (r) { r.classList.remove("is-over"); });
         el.classList.add("is-all");
-        more.textContent = word("more-less", "Weniger");
+        more.textContent = word("more-less", "Less");
       });
       var legend = body.querySelector(".tl > .chart-legend");
       more.classList.toggle("is-left", !!legend && !legend.offsetParent);
       el.appendChild(more);
     }
   }
-  // Hervorheben: die Reihe, das Stück oder der Abschnitt unter der Maus bleibt kräftig, der Rest wird blasser. Legende und
-  // Diagramm gehören zusammen; in der Mitte eines Rings steht dann der Wert des Stücks
+  // Highlight: the series, the piece or the slice below the mouse stays strong, the rest fades. Legend and chart
+  // belong together; in the middle of a ring the value of the piece is shown then
   function setupFocus() {
     var MARKS = ".donut-arc, .chart-plot .fill, .chart-plot .line, .chart-dots circle, .chart-legend li, .donut-legend li, .kpi-grid > div";
     var widget = null, lit = "";
@@ -131,7 +132,7 @@
       list.forEach(function (el) { el.classList.add("is-hot"); });
       box.classList.add("is-focus");
     }
-    // Welcher Abschnitt der Zeitachse gehört zu einem Balken oder Punkt?
+    // Which slice of the time axis belongs to a bar or point?
     function slot(el, n) {
       if (el.tagName === "rect") { return Math.floor((parseFloat(el.getAttribute("x")) + parseFloat(el.getAttribute("width")) / 2) / 1000 * n); }
       return Math.floor(parseFloat(el.getAttribute("cx")) / 100 * n);
@@ -143,13 +144,13 @@
       var cell = t.closest(".tl-row a, .tl-row i, .heat-row > a, .heat-row > i"), step = t.closest(".heat-scale i");
       var grid = box.querySelector(".tl, .heat");
       if (grid && (step || (mark && mark.closest(".tl")))) {
-        // Legende: alle Kästchen dieser Farbe
+        // Legend: all boxes of this color
         var kind = key(step || mark);
         if (widget === box && lit === "k" + kind) { return; }
         light(box, "k" + kind, [step || mark].concat(Array.prototype.slice.call(grid.querySelectorAll(".tl-row, .tl-row ." + kind + ", .heat-row > ." + kind))));
         box.classList.add("is-kind");
       } else if (cell) {
-        // Kästchen: seine Zeile und seine Farbe in der Legende
+        // Box: its row and its color in the legend
         var kc = key(cell), line = cell.closest(".tl-row"), rows = line ? Array.prototype.indexOf.call(line.parentElement.children, line) : "";
         if (widget === box && lit === "z" + rows + kc) { return; }
         var on = Array.prototype.filter.call(box.querySelectorAll(".chart-legend li, .heat-scale i"), function (el) { return key(el) === kc; });
@@ -158,23 +159,23 @@
         var k = key(mark), id = "g" + k;
         if (!k || (widget === box && lit === id)) { return; }
         var same = Array.prototype.filter.call(box.querySelectorAll(MARKS), function (el) { return key(el) === k; });
-        // Zähler ohne Stück im Ring (z. B. «Läuft 0») lassen den Ring in Ruhe
+        // Counters without a piece in the ring (e.g. "Running 0") leave the ring alone
         if (mark.matches(".kpi-grid > div") && same.length < 2) { clear(); return; }
         light(box, id, same);
         var arc = box.querySelector(".donut-arc.is-hot[data-tip]"), mid = box.querySelector(".donut-rate");
         if (arc && mid) { mid.setAttribute("data-idle", mid.textContent); mid.textContent = arc.getAttribute("data-tip").split("\n")[1].split(": ").pop(); }
-        // Unter der Zahl steht, was sie zählt
+        // Below the number is what it counts
         var under = box.querySelector(".donut-center span");
         if (arc && under) { under.setAttribute("data-idle", under.textContent); under.textContent = arc.getAttribute("data-tip").split("\n")[0]; }
       } else if (col) {
         var cols = col.parentElement.children, i = Array.prototype.indexOf.call(cols, col);
         if (widget === box && lit === "c" + i) { return; }
         var hot = Array.prototype.filter.call(box.querySelectorAll(".chart-plot rect.fill, .trend-chart rect, .chart-dots circle, .trend-dots circle"), function (el) { return slot(el, cols.length) === i; });
-        // In der Legende bleiben die Reihen kräftig, die in diesem Abschnitt vorkommen
+        // In the legend the series that appear in this slice stay strong
         var marks = (col.getAttribute("data-marks") || "").split(" ");
         box.querySelectorAll(".chart-legend li").forEach(function (li) { if (marks.indexOf(key(li)) >= 0) { hot.push(li); } });
         light(box, "c" + i, hot);
-        // Linien und Flächen bleiben sichtbar, nur Balken treten zurück
+        // Lines and areas stay visible, only bars step back
         if (!hot.some(function (el) { return el.tagName === "rect"; })) { box.classList.remove("is-focus"); }
       } else if (row) {
         if (widget === box && lit === "r" && row.classList.contains("is-hot")) { return; }
@@ -187,7 +188,7 @@
     document.addEventListener("dash-shown", clear);
   }
 
-  // Name im aktiven Tab anklicken und ändern: Enter speichert, Esc bricht ab
+  // Click the name in the active tab and change it: Enter saves, Esc cancels
   function setupRename() {
     document.addEventListener("click", function (e) {
       var tab = e.target.closest("#dash-tabs a[data-rename]");
@@ -223,7 +224,7 @@
     });
   }
 
-  // Handy: Zeitraum und Knöpfe hinter einem Schalter, Dashboards als Auswahlliste.
+  // Phone: period and buttons behind a switch, dashboards as a select list.
   function setupPhone() {
     var toggle = document.getElementById("dash-actions");
     if (toggle) {
@@ -235,8 +236,8 @@
     document.addEventListener("change", function (e) { if (e.target.id === "dash-pick" && e.target.value) { window.location.assign(e.target.value); } });
   }
 
-  // Wandbildschirm: Zeilenhöhe so wählen, dass das Dashboard den Bildschirm füllt und möglichst nichts scrollt
-  // Lücken füllen: Widgets nach rechts, links und unten vergrössern, wo sonst nichts steht
+  // Wall display: choose the row height so that the dashboard fills the screen and nothing scrolls if possible.
+  // Fill gaps: enlarge widgets to the right, left and down where there is nothing else
   function closeGaps(items, most) {
     var taken = [], rows = 0;
     function free(r, c, h, w) {
@@ -248,7 +249,7 @@
       rows = Math.max(rows, r + h);
     }
     function order(a, b) { return a.r - b.r || a.c - b.c; }
-    // Gewählter Platz, sonst wie «grid-auto-flow: row dense» der erste freie von oben links
+    // Chosen place, otherwise like "grid-auto-flow: row dense" the first free one from the top left
     var boxes = items.map(function (i) {
       if (i.x >= 0) { take(i.y, i.x, i.h, i.w); return { el: i.el, r: i.y, c: i.x, w: i.w, h: i.h }; }
       for (var r = 0; ; r++) { for (var c = 0; c + i.w <= COLS; c++) { if (free(r, c, i.h, i.w)) { take(r, c, i.h, i.w); return { el: i.el, r: r, c: c, w: i.w, h: i.h }; } } }
@@ -261,8 +262,8 @@
     boxes.forEach(function (b) { while (b.h < most && b.r + b.h < rows && free(b.r + b.h, b.c, 1, b.w)) { take(b.r + b.h, b.c, 1, b.w); b.h++; } });
     return boxes.sort(order);
   }
-  // Ansicht: jedes Widget an seinem Platz. Nur ohne festen Platz oder auf schmalen Fenstern wachsen sie in Lücken hinein
-  var READABLE = 52;  // so viele Punkte braucht eine Spalte der kleinsten Breite
+  // View: every widget at its place. Only without a fixed place or on narrow windows do they grow into gaps
+  var READABLE = 52;  // this many points a column of the smallest width needs
   function closeView() {
     var grid = document.getElementById("dash-grid");
     if (!grid || grid.classList.contains("is-editing")) { return; }
@@ -271,11 +272,11 @@
     if (window.getComputedStyle(grid).display !== "grid") { return; }
     function span(v) { return clamp(parseInt(v.replace("span ", ""), 10) || 1, 1, 100); }
     var items = els.map(function (el) { var s = window.getComputedStyle(el); return { el: el, w: Math.min(COLS, span(s.gridColumnEnd === "auto" ? s.gridColumnStart : s.gridColumnEnd)), h: span(s.gridRowEnd === "auto" ? s.gridRowStart : s.gridRowEnd) }; });
-    // Auf einem kleineren Fenster als beim Einrichten: kein Widget wird schmaler, als es lesbar ist
+    // On a smaller window than during setup: no widget gets narrower than it is readable
     var col = (grid.clientWidth + GAP) / COLS;
     items.forEach(function (i) { i.w = Math.min(COLS, Math.max(i.w, Math.ceil(Number(i.el.getAttribute("data-min-w")) * READABLE / col))); });
-    // Der gewählte Platz gilt genau. Ein zu schmales Widget wächst dafür in die Lücke daneben. Nur wenn dort nichts frei ist
-    // oder ein Platz fehlt, ordnet die Seite neu an
+    // The chosen place applies exactly. A widget that is too narrow grows into the gap next to it. Only if nothing
+    // is free there or a place is missing does the page rearrange
     var fixed = items.map(function (i) { return { x: parseInt(i.el.getAttribute("data-x"), 10), y: parseInt(i.el.getAttribute("data-y"), 10), w: Number(i.el.getAttribute("data-w")), h: i.h }; });
     function blocked(b) { return b.x < 0 || b.x + b.w > COLS || fixed.some(function (o) { return o !== b && b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h; }); }
     var exact = items.every(function (i, n) {
@@ -297,13 +298,13 @@
     if (!grid) { return; }
     grid.style.gridAutoRows = "";
     var tv = document.body.classList.contains("dash-tv");
-    // Beim Bearbeiten gilt genau die gewählte Grösse, sonst wächst ein kurzes Dashboard bis zum unteren Rand
+    // When editing exactly the chosen size applies, otherwise a short dashboard grows down to the bottom edge
     if (grid.classList.contains("is-editing") || window.getComputedStyle(grid).display !== "grid") { return; }
     var rows = window.getComputedStyle(grid).gridTemplateRows.split(" ").length, box = grid.getBoundingClientRect();
     var z = box.width / grid.offsetWidth || 1, free = window.innerHeight / z - (box.top + window.scrollY) / z - (tv ? 28 : bottom());
     var height = Math.floor((free - (rows - 1) * GAP) / rows);
-    // Unter 38 Punkten wird es unleserlich: dann lieber normal gross und scrollen
-    if (!tv) { height = Math.min(height, ROW + 8); }  // im Fenster nur wenig strecken, sonst werden kleine Widgets riesig
+    // Below 38 points it becomes unreadable: then rather normal size and scrolling
+    if (!tv) { height = Math.min(height, ROW + 8); }  // stretch only a little in the window, otherwise small widgets become huge
     if (height >= (tv ? 13 : ROW + 1)) { grid.style.gridAutoRows = height + "px"; }
   }
   function fitAll() { closeView(); fillScreen(); document.querySelectorAll(".dash-widget").forEach(fit); }
@@ -320,7 +321,7 @@
     var last = Date.now();
     if (!document.querySelector("#dash-grid[data-refresh]") || !window.htmx) { return; }
     document.addEventListener("dash-shown", function () { last = Date.now(); });
-    // Wer in einer Liste gescrollt hat, bleibt nach dem Aktualisieren an derselben Stelle
+    // Whoever scrolled in a list stays at the same place after the refresh
     var tops = [];
     function lists() { return Array.prototype.slice.call(document.querySelectorAll("#dash-grid .dash-body")); }
     document.body.addEventListener("htmx:beforeSwap", function (e) { if (e.target.id === "dash-grid") { tops = lists().map(function (b) { return b.scrollTop; }); } });
@@ -331,28 +332,30 @@
     });
     window.setInterval(function () {
       var grid = document.getElementById("dash-grid"), every = grid ? parseInt(grid.getAttribute("data-refresh") || "0", 10) : 0;
-      // Auf dem Wandbildschirm immer aktualisieren, auch wenn das Dashboard es sonst nicht tut
+      // Always refresh on the wall display, even if the dashboard does not do so otherwise
       var wanted = every || (document.body.classList.contains("dash-tv") ? TV_REFRESH : 0);
       if (!wanted || Date.now() - last < wanted * 1000) { return; }
-      // Nur wenn die Seite sichtbar ist und gerade niemand etwas bestätigt
+      // Only if the page is visible and nobody is confirming something
       if (document.hidden || document.querySelector("dialog[open]")) { return; }
       last = Date.now();
       window.htmx.trigger(document.getElementById("dash-grid"), "dash-refresh");
     }, 5000);
   }
 
-  // Wandbildschirm: nur Tabs und Widgets, auf Wunsch als Diashow durch alle Dashboards. Mit ?tv=1 oder ?tv=slides startet
-  // die Seite direkt so (ohne Vollbild des Browsers). Ein Wechsel tauscht nur den Inhalt: eine neue Seite würde das Vollbild beenden
+  // Wall display: only tabs and widgets, on request as a slideshow through all dashboards. With ?tv=1 or ?tv=slides
+  // the page starts like this directly (without full screen of the browser). A change only swaps the content: a new
+  // page would end the full screen
   function setupTv() {
     if (!document.getElementById("dash-tabs")) { return; }
     var body = document.body, param = (/[?&]tv=(1|slides)(&|$)/.exec(window.location.search) || [])[1];
     var playing = false, loading = false;
 
-    // In der Reihenfolge der Seite, auch wenn ein Teil gerade im Menü «+N» steckt
+    // In the order of the page, even if a part is currently in the menu "+N"
     function tabs() { return Array.prototype.slice.call(document.querySelectorAll("#dash-tabs a[data-slide]")).sort(function (a, b) { return a.getAttribute("data-i") - b.getAttribute("data-i"); }); }
     function active() { return document.querySelector("#dash-tabs a[aria-current]"); }
-    // Dauer aus der Leiste im Vollbild oder aus der Adresse (&sek=20); sonst gilt die Einstellung jedes Dashboards
-    var own = parseInt((/[?&]sek=(\d{1,4})(&|$)/.exec(window.location.search) || [])[1] || "0", 10);
+    // Duration from the bar in full screen or from the address (&sec=20); otherwise the setting of each dashboard
+    // applies
+    var own = parseInt((/[?&]sec=(\d{1,4})(&|$)/.exec(window.location.search) || [])[1] || "0", 10);
     var fixed = own > 0;
     if (!own) { try { own = parseInt(window.localStorage.getItem("tachyon-slide-seconds") || "0", 10) || 0; } catch (e) { own = 0; } }
     if (own) { own = clamp(own, 3, 3600); }
@@ -366,11 +369,11 @@
     document.addEventListener("change", function (e) {
       if (!e.target.matches("[data-tv-secs]")) { return; }
       own = parseInt(e.target.value, 10) || 0; fixed = false;
-      try { window.localStorage.setItem("tachyon-slide-seconds", String(own)); } catch (err) { /* privat */ }
+      try { window.localStorage.setItem("tachyon-slide-seconds", String(own)); } catch (err) { /* private */ }
       e.target.blur(); restart();
     });
-    // Der Balken im Tab ist zugleich die Uhr: er läuft gleichmässig durch, und wenn er voll ist, kommt das nächste Dashboard
-    // Das nächste Dashboard wird vorher geladen, damit das Laden die eingestellte Dauer nicht verlängert
+    // The bar in the tab is also the clock: it runs through evenly, and when it is full the next dashboard comes.
+    // The next dashboard is loaded in advance, so that loading does not extend the configured duration
     var clock = null, ahead = null, AHEAD = 4000, FADE = 260, moved = 0;
     document.addEventListener("pointermove", function () { moved = Date.now(); }, { passive: true });
     function get(tab) {
@@ -389,7 +392,7 @@
       clock.onfinish = function () { if (playing) { step(1); } };
       hold();
     }
-    // Anhalten und weiterlaufen, ohne zu springen
+    // Pause and continue without jumping
     function hold() {
       if (!clock || clock.playState === "finished") { return; }
       var wait = loading || document.hidden || busy();
@@ -397,13 +400,13 @@
       var next = follow(1);
       if (!wait && !ahead && next && next !== active() && clock.effect.getTiming().duration - clock.currentTime < AHEAD) {
         ahead = { href: next.href, page: get(next) };
-        ahead.page.catch(function () { /* wird beim Wechsel behandelt */ });
+        ahead.page.catch(function () { /* is handled when changing */ });
       }
     }
     function play(on) {
       playing = on;
       body.classList.toggle("dash-playing", on);
-      // Im normalen Fenster verschwindet die Leiste beim Anhalten, im Vollbild bleibt sie zum Fortsetzen
+      // In the normal window the bar disappears when pausing, in full screen it stays for continuing
       if (on || !body.classList.contains("dash-tv")) { body.classList.toggle("dash-slides", on); }
       fitTabs();
       restart();
@@ -420,13 +423,13 @@
       loading = true;
       (ahead && ahead.href === tab.href ? ahead.page : get(tab)).then(function (got) {
         var r = got.r;
-        // Sitzung abgelaufen oder nicht mehr geteilt: die normale Seite zeigt, warum
+        // Session expired or no longer shared: the normal page shows why
         if (r.redirected || r.status === 404) { window.location.reload(); }
         if (!r.ok || r.redirected) { throw new Error(String(r.status)); }
         return got.text;
       }).then(function (html) {
         var page = new DOMParser().parseFromString(html, "text/html"), old = document.getElementById("dash-grid");
-        // Weicher Übergang: ausblenden, tauschen, einblenden. Wer weniger Bewegung eingestellt hat, sieht nur den Wechsel
+        // Soft transition: fade out, swap, fade in. Whoever has set less motion only sees the change
         var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (old && !calm) { old.classList.add("is-leaving"); }
         return new Promise(function (done) { window.setTimeout(function () { done({ page: page, calm: calm }); }, old && !calm ? FADE : 0); });
@@ -439,7 +442,7 @@
         fitTabs();
         document.title = page.title;
         showSeconds();
-        window.history.replaceState(null, "", tab.href + (param ? "?tv=" + param + (fixed ? "&sek=" + own : "") : ""));
+        window.history.replaceState(null, "", tab.href + (param ? "?tv=" + param + (fixed ? "&sec=" + own : "") : ""));
         var grid = document.getElementById("dash-grid");
         if (!got.calm) {
           grid.classList.add("is-entering");
@@ -448,15 +451,15 @@
         if (window.htmx) { window.htmx.process(grid); window.htmx.trigger(grid, "htmx:afterSettle"); }
         document.dispatchEvent(new Event("dash-shown"));
         window.scrollTo(0, 0);
-      }).catch(function () { /* Server kurz nicht erreichbar: das Dashboard stehen lassen und es später wieder versuchen */ })
+      }).catch(function () { /* Server unreachable for a moment: leave the dashboard and try again later */ })
         .then(function () {
           var stuck = document.querySelector("#dash-grid.is-leaving");
           if (stuck) { stuck.classList.remove("is-leaving"); }
           loading = false; restart();
         });
     }
-    // Im normalen Fenster wartet die Diashow, solange jemand wählt, schreibt oder die Maus über den Widgets bewegt.
-    // Eine Maus, die dort nur liegt, hält sie nicht an
+    // In the normal window the slideshow waits as long as someone chooses, writes or moves the mouse over the
+    // widgets. A mouse that just rests there does not stop it
     function busy() {
       if (document.querySelector("dialog[open], .tab-name, .range-pick[open], .tab-more[open]")) { return true; }
       return !body.classList.contains("dash-tv") && Date.now() - moved < 3000 && !!document.querySelector("#dash-grid:hover");
@@ -506,7 +509,8 @@
     document.addEventListener("keydown", function (e) { var d = document.querySelector(".tab-more[open]"); if (e.key === "Escape" && d) { d.open = false; d.querySelector("summary").focus(); } });
   }
 
-  // Viele Dashboards: die Tabs bleiben auf einer Zeile, was nicht passt, kommt ins Menü «+N». Das gezeigte ist immer sichtbar
+  // Many dashboards: the tabs stay on one row, what does not fit goes into the menu "+N". The one shown is always
+  // visible
   function fitTabs() {
     var nav = document.querySelector("#dash-tabs nav");
     if (!nav || !nav.offsetParent) { return; }
@@ -555,7 +559,7 @@
     var setDialog = document.getElementById("dash-settings");
     var token = form.querySelector("input[name=csrfmiddlewaretoken]").value;
     var dirty = false, leaving = false, current = null;
-    // «Als Dashboard-Farbe» gilt sofort
+    // "As dashboard color" applies immediately
     var tone = form.querySelector("[name=color]");
     if (tone) { tone.addEventListener("change", function () { grid.className = grid.className.replace(/\bcol-\d+\b/, "col-" + tone.value); recolor(); }); }
     grid.querySelectorAll(".dash-body a, .dash-body button, .dash-body input").forEach(function (f) { f.tabIndex = -1; });
@@ -563,12 +567,12 @@
     function widgets() { return Array.prototype.slice.call(grid.querySelectorAll(".dash-widget")); }
     function num(el, name) { return parseInt(el.getAttribute(name), 10); }
 
-    // ---- Raster: jedes Widget hat einen festen Platz (Spalte x, Zeile y)
+    // ---- Grid: every widget has a fixed place (column x, row y)
     function box(el) { return { el: el, x: num(el, "data-x"), y: num(el, "data-y"), w: num(el, "data-w"), h: num(el, "data-h") }; }
     function boxes() { return widgets().map(box); }
     function hit(a, b) { return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h; }
     function byPlace(a, b) { return a.y - b.y || a.x - b.x; }
-    // «one» bleibt genau dort, wo man es hinsetzt, auch mit einer Lücke darüber. Nur was es überdeckt, weicht nach unten aus
+    // "one" stays exactly where it is put, even with a gap above it. Only what it covers moves down
     function arrange(others, one) {
       var fixed = [one];
       others.sort(byPlace).forEach(function (o) {
@@ -593,14 +597,14 @@
         if ((Math.abs(dx) > 2 || Math.abs(dy) > 2) && before[i].width) { b.el.animate([{ transform: "translate(" + dx + "px," + dy + "px)" }, { transform: "none" }], { duration: 140, easing: "ease-out" }); }
       });
     }
-    // Reihenfolge im Dokument wie auf dem Bildschirm: für Tastatur, Handy und die Farben
+    // Order in the document as on the screen: for keyboard, phone and the colors
     function sortDom() {
       var focus = document.activeElement, list = boxes().sort(byPlace), now = widgets();
       if (list.every(function (b, i) { return b.el === now[i]; })) { return; }
       list.forEach(function (b) { grid.appendChild(b.el); });
       if (grid.contains(focus)) { focus.focus({ preventScroll: true }); }
     }
-    // Widgets ohne Platz (neu oder aus einer älteren Version): der erste freie
+    // Widgets without a place (new or from an older version): the first free one
     function settle() {
       var list = boxes(), open = list.filter(function (b) { return isNaN(b.x) || isNaN(b.y); });
       if (!open.length) { return; }
@@ -634,7 +638,7 @@
       el.setAttribute("data-w", w); el.setAttribute("data-h", h);
     }
 
-    // Automatische Farben wie query.auto_colors: jede kommt erst wieder vor, wenn alle vergeben sind
+    // Automatic colors like query.auto_colors: each one only comes again when all have been used
     function paint(el, color) { el.className = el.className.replace(/ ?\bcol-\w+\b/, "") + (color ? " col-" + color : ""); }
     function recolor() {
       var lead = (/\bcol-(\d+)\b/.exec(grid.className) || ["", "1"])[1], taken = {}, used = 0, red = false;
@@ -648,7 +652,7 @@
         if (rule === "bad" && !red) { red = true; paint(el, "bad"); } else { paint(el, free[used++ % free.length]); }
       });
     }
-    // Das wievielte Diagramm dieses Typs: danach richtet sich die automatische Variante
+    // The ordinal position of the chart of this type: the automatic style depends on it
     function turnOf(visual, el) {
       var n = 1;
       widgets().some(function (w) { if (w === el) { return true; } if (values(w).opts.visual === visual) { n++; } return false; });
@@ -670,13 +674,13 @@
         });
     }
 
-    // ---- Leere Stellen: ein Feld mit «+», das neue Widget kommt genau dorthin. Dazu immer eines ganz unten
+    // ---- Empty places: a field with "+", the new widget goes exactly there. Plus always one at the very bottom
     var spot = null;
     function holes(list) {
       var rows = list.reduce(function (n, b) { return Math.max(n, b.y + b.h); }, 0), taken = [], out = [];
       for (var y = 0; y < rows; y++) { taken.push(new Array(COLS).fill(false)); }
       function fill(b) { for (var r = b.y; r < b.y + b.h; r++) { for (var c = b.x; c < b.x + b.w; c++) { taken[r][c] = true; } } }
-      // Das grösste freie Rechteck, dann das nächste, solange noch ein Widget hineinpasst
+      // The largest free rectangle, then the next one, as long as a widget still fits
       function largest() {
         var best = null, high = new Array(COLS).fill(0);
         for (var r = 0; r < rows; r++) {
@@ -710,13 +714,13 @@
         grid.appendChild(s);
       });
     }
-    // Ein kleines Loch füllt das Widget ganz aus, in einem grossen behält es seine übliche Grösse
+    // A widget fills a small gap completely, in a large one it keeps its usual size
     function intoSpot(b, w, h) {
       if (b.last) { return { x: 0, y: b.y, w: w, h: h }; }
       return { x: b.x, y: b.y, w: b.w <= Math.max(12, w) ? b.w : w, h: b.h <= Math.max(14, h) ? b.h : h };
     }
 
-    // ---- Rückgängig: jede Änderung merkt sich Reihenfolge und Grösse der Widgets; entfernte Elemente bleiben so erhalten
+    // ---- Undo: every change remembers order and size of the widgets; removed elements are kept that way
     var history = [], at = -1;
     function commit() {
       settle(); show(boxes()); sortDom(); recolor(); showSlots();
@@ -749,12 +753,13 @@
           if (replace) { replace.replaceWith(el); } else {
             var empty = grid.querySelector(".dash-empty");
             if (empty) { empty.remove(); }
-            // Schon vor dem ersten Zeigen an den Zielplatz, sonst scrollt die Seite zum Ende, wo es sonst landen würde
+            // To the target place before showing it for the first time, otherwise the page scrolls to the end,
+            // where it would land otherwise
             var to = place || (after && { x: num(after, "data-x"), y: num(after, "data-y") + num(after, "data-h") });
             if (to) { el.style.gridArea = (to.y + 1) + " / " + (to.x + 1) + " / span " + num(el, "data-h") + " / span " + num(el, "data-w"); }
             grid.appendChild(el);
           }
-          // Kopie: direkt unter das Original
+          // Copy: directly below the original
           if (after) { el.setAttribute("data-x", num(after, "data-x")); el.setAttribute("data-y", num(after, "data-y")); moveTo(el, num(after, "data-x"), num(after, "data-y") + num(after, "data-h")); }
           if (place) { el.setAttribute("data-x", place.x); el.setAttribute("data-y", place.y); moveTo(el, place.x, place.y); }
           dirty = true;
@@ -772,14 +777,14 @@
         opts: JSON.parse(el.getAttribute("data-opts") || "{}") };
     }
 
-    // Nur auf Knopfdruck: beim Bearbeiten gilt sonst immer die gewählte Grösse
+    // Only on request: otherwise the chosen size always applies when editing
     function fillGaps() {
       show(closeGaps(boxes(), MAX_H).map(function (b) { return { el: b.el, x: b.c, y: b.r, w: b.w, h: b.h }; }));
       dirty = true;
       fitAll(); commit();
     }
 
-    // ---- Verschieben mit Maus, Finger oder Stift
+    // ---- Moving with mouse, finger or pen
     function scroller() {
       for (var el = grid.parentElement; el; el = el.parentElement) {
         if (/(auto|scroll)/.test(window.getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight) { return el; }
@@ -800,7 +805,7 @@
         if (window.getComputedStyle(grid).display === "grid") {
           to = [Math.round(px / ((grid.clientWidth + GAP) / COLS)), Math.round(py / (ROW + GAP))];
         } else {
-          // Handy, alles untereinander: vor oder hinter das Widget unter dem Finger
+          // Phone, everything in one column: before or after the widget below the finger
           var over = document.elementFromPoint(x, y), target = over && over.closest(".dash-widget");
           if (!target || target === el || !grid.contains(target)) { return; }
           var r = target.getBoundingClientRect();
@@ -823,7 +828,7 @@
       place();
     }
 
-    // Mauswege sind in Bildschirmpunkten, das Raster in CSS-Punkten: auf grossen Bildschirmen ist die Seite vergrössert
+    // Mouse movements are in screen points, the grid in CSS points: on large screens the page is enlarged
     function scale() { return grid.getBoundingClientRect().width / grid.offsetWidth || 1; }
 
     function startResize(e, el, axis) {
@@ -841,7 +846,7 @@
         window.clearInterval(timer);
         el.classList.remove("is-sizing"); el.removeAttribute("data-size"); document.body.classList.remove("dash-sizing"); fitAll(); commit();
       });
-      // Am unteren Rand scrollt die Seite mit, damit ein Widget höher als das Fenster werden kann
+      // At the bottom edge the page scrolls along, so that a widget can become higher than the window
       timer = window.setInterval(function () {
         if (axis !== "x" && y > window.innerHeight - 60 && num(el, "data-h") < MAX_H) { box.scrollTop += 10; apply(); }
       }, 16);
@@ -872,7 +877,7 @@
       }
     });
 
-    // ---- Tastatur: Pfeile verschieben, Umschalt und Pfeile ändern die Grösse
+    // ---- Keyboard: arrows move, Shift and arrows change the size
     grid.addEventListener("keydown", function (e) {
       var grip = e.target.closest(".dash-grip");
       if (!grip || e.key.indexOf("Arrow") !== 0) { return; }
@@ -891,12 +896,12 @@
       el.scrollIntoView({ block: "nearest" });
     });
 
-    // Im Bearbeiten-Modus zeigen Diagramme ihre Werte, aber Links und Knöpfe darin tun nichts
+    // In edit mode charts show their values, but links and buttons in them do nothing
     document.addEventListener("click", function (e) {
       if (e.target.closest(".dash-body a, .dash-body button, .dash-body input")) { e.preventDefault(); e.stopPropagation(); }
     }, true);
 
-    // ---- Knöpfe
+    // ---- Buttons
     document.addEventListener("click", function (e) {
       var btn = e.target.closest("[data-dash]");
       if (!btn) { return; }
@@ -928,7 +933,7 @@
           setDialog.querySelectorAll("[data-opt]").forEach(function (f) { var o = v.opts[f.getAttribute("data-opt")]; f.value = o === null || o === undefined ? "" : o; });
         }
         fitOptions();
-        // Die eigenen Auswahlfelder (tachyon.js) zeigen den neuen Wert erst nach einem change-Ereignis
+        // The own select fields (tachyon.js) only show the new value after a change event
         setDialog.querySelectorAll("select").forEach(function (f) { f.dispatchEvent(new Event("change", { bubbles: true })); });
         setDialog.returnValue = "";
         setDialog.showModal();
@@ -946,7 +951,7 @@
         title: b.getAttribute("data-name") || "" }, null, null, place)
         .then(function (el) { if (el && b.hasAttribute("data-open")) { el.querySelector("[data-dash=settings]").click(); } });
     });
-    // Suche und Themen im Katalog; Themen ohne Treffer verschwinden
+    // Search and topics in the catalog; topics without matches disappear
     var find = document.getElementById("dash-filter"), topic = "";
     function filterCatalog() {
       var q = find.value.trim().toLowerCase(), hits = 0;
@@ -972,9 +977,9 @@
       filterCatalog();
       addDialog.querySelector(".dash-catalog").scrollTop = 0;
     });
-    // Mitgelieferte Widgets, die eine eigene Farbe haben können (wie widgets.COLORED)
+    // Built-in widgets that can have their own color (like widgets.COLORED)
     function colored(type) { return type === "note" || type === "slow"; }
-    // Nur Felder zeigen, die zur Darstellung passen
+    // Show only fields that fit the display
     function fitOptions() {
       var type = current ? current.getAttribute("data-type") : "chart";
       if (type !== "chart") {
@@ -991,10 +996,10 @@
       function need(name, on) { setDialog.querySelectorAll("[data-need=" + name + "]").forEach(function (f) { f.hidden = !on; }); }
       var split = lines && group.value !== "";
       need("line", lines);
-      need("stroke", lines && !(visual === "area" && split));  // gestapelte Flächen haben keine Linie
+      need("stroke", lines && !(visual === "area" && split));  // stacked areas have no line
       need("fill", lines && !(visual === "line" && split));
       need("metric", visual !== "timeline" && visual !== "table");
-      // Mehr als sieben Farben lassen sich nicht unterscheiden
+      // More than seven colors cannot be told apart
       var few = lines || visual === "bars" || visual === "donut", top = document.getElementById("ds-top");
       Array.prototype.forEach.call(top.options, function (o) { o.disabled = few && Number(o.value) > 7; });
       if (few && Number(top.value) > 7) { top.value = "7"; top.dispatchEvent(new Event("change", { bubbles: true })); }
@@ -1009,7 +1014,7 @@
       if (looks < 3 && third.selected) { third.parentNode.value = ""; third.parentNode.dispatchEvent(new Event("change", { bubbles: true })); }
       need("legend", lines || visual === "bars" || visual === "donut");
       need("style", visual !== "table");
-      // Bei Status hat jede Farbe ihre Bedeutung
+      // For status every color has its meaning
       need("color", visual !== "table" && visual !== "timeline" && !(grouped && group.value === "status"));
       var must = ["ranking", "donut", "timeline", "table"].indexOf(visual) >= 0;
       group.options[0].disabled = must;
@@ -1028,14 +1033,14 @@
         title: document.getElementById("ds-title").value, project: document.getElementById("ds-project").value, text: document.getElementById("ds-text").value,
         period: document.getElementById("ds-period").value, opts: type === "chart" ? readOptions() : colored(type) ? { color: document.getElementById("ds-color").value } : {} };
     }
-    // Vorschau: kurz nach der letzten Eingabe, nur die neueste Antwort zählt
+    // Preview: shortly after the last input, only the newest answer counts
     var previewBox = document.getElementById("ds-preview"), previewTimer, previewNo = 0;
     function preview() {
       var no = ++previewNo;
       fetchWidget(chosen(), current).then(function (el) {
         if (no !== previewNo || !setDialog.open) { return; }
         previewBox.className = (/\bcol-\d+\b/.exec(grid.className) || [""])[0];
-        // Die automatische Farbe hängt von den anderen Widgets ab: die nehmen, die es hier schon hat
+        // The automatic color depends on the other widgets: take the one it already has here
         if (el.getAttribute("data-auto")) { paint(el, (/\bcol-(\w+)\b/.exec(current.className) || [])[1]); }
         previewBox.replaceChildren(el);
         fit(el);
@@ -1060,7 +1065,7 @@
       var key = e.key.toLowerCase();
       if (key === "z") { e.preventDefault(); go(e.shiftKey ? 1 : -1); } else if (key === "y") { e.preventDefault(); go(1); }
     });
-    // Einstellungen: Klick daneben oder Esc schliesst, ein Fehler darin öffnet
+    // Settings: a click next to it or Esc closes, an error in it opens
     var options = form.querySelector(".dash-options");
     options.open = !!options.querySelector(".errorlist");
     document.addEventListener("click", function (e) { if (options.open && !options.contains(e.target) && e.target.isConnected) { options.open = false; } });

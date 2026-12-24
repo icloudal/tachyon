@@ -1,9 +1,9 @@
 {% load ui i18n %}{% if x.rows %}<table class="table dash-table" data-nosort>
-  <thead><tr><th>{% translate "Job-Template" %}</th><th class="w-proj">{% translate "Projekt" %}</th><th class="c">{% translate "Hosts" %}</th><th class="opt">{% translate "Geprüft" %}</th></tr></thead>
+  <thead><tr><th>{% translate "Job template" %}</th><th class="w-proj">{% translate "Project" %}</th><th class="c">{% translate "Hosts" %}</th><th class="opt">{% translate "Checked" %}</th></tr></thead>
   <tbody>{% for r in x.rows %}<tr>
     <td><a href="{% url 'schedules:drift' r.project.slug %}">{{ r.template.name }}</a></td>
     <td class="muted w-proj">{{ r.project.name }}</td>
     <td class="c num"><span class="pill pill-wait">{{ r.hosts|length }}</span></td>
     <td class="muted nowrap opt" data-tip="{{ r.run.created_at|date:'d.m.Y H:i' }}">{{ r.run.created_at|ago }}</td>
   </tr>{% endfor %}</tbody>
-</table>{% else %}<p class="empty-ok">{% status_icon "success" _("Alles in Ordnung") %}{% translate "Kein Drift" %}</p>{% endif %}
+</table>{% else %}<p class="empty-ok">{% status_icon "success" _("All good") %}{% translate "No drift" %}</p>{% endif %}

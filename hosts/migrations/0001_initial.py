@@ -9,7 +9,7 @@ class Migration(migrations.Migration):
     initial = True
 
     dependencies = [
-        ("projects", "0003_begriffe"),
+        ("projects", "0003_terms"),
         ("runs", "0007_run_adhoc"),
     ]
 

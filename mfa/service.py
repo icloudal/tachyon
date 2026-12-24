@@ -30,9 +30,9 @@ from webauthn.helpers.structs import (
 from mfa.models import RecoveryCode, SecurityKey, TotpDevice
 
 ISSUER = "Tachyon"
-VALID_WINDOW = 1  # ein Zeitschritt (30 s) vor und zurück, für ungenaue Uhren
+VALID_WINDOW = 1  # one time step (30 s) back and forth, for inaccurate clocks
 RECOVERY_COUNT = 10
-RECOVERY_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # ohne 0/O und 1/I, gut abzulesen
+RECOVERY_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # without 0/O and 1/I, easy to read
 _SIX_DIGITS = re.compile(r"[0-9]{6}")
 
 
@@ -42,7 +42,7 @@ _TRANSPORTS = {t.value for t in AuthenticatorTransport}
 
 
 class KeyRejected(Exception):
-    """Security-Key abgelehnt, Text ist für die Person bestimmt"""
+    """Security key rejected, the text is meant for the person"""
 
 
 def has_totp(user) -> bool:
@@ -58,7 +58,7 @@ def factor_count(user) -> int:
 
 
 def _user_handle(user) -> bytes:
-    # Stabil, ohne Personendaten: der Authenticator sieht nie Benutzernamen oder Datenbank-ID
+    # Stable, without personal data: the authenticator never sees the username or database ID
     return hmac.new(settings.SECRET_KEY.encode(), f"webauthn-user:{user.pk}".encode(), hashlib.sha256).digest()
 
 
@@ -74,7 +74,7 @@ def _descriptors(user) -> list[PublicKeyCredentialDescriptor]:
 
 def key_registration_options(user) -> tuple[str, bytes]:
     if SecurityKey.objects.filter(user=user).count() >= MAX_KEYS:
-        raise KeyRejected(_("Maximal %(n)s Security-Keys pro Konto") % {"n": MAX_KEYS})
+        raise KeyRejected(_("At most %(n)s security keys per account") % {"n": MAX_KEYS})
     opts = webauthn.generate_registration_options(
         rp_id=settings.TACHYON_WEBAUTHN_RP_ID,
         rp_name=ISSUER,
@@ -84,8 +84,8 @@ def key_registration_options(user) -> tuple[str, bytes]:
         timeout=KEY_TIMEOUT_MS,
         attestation=AttestationConveyancePreference.NONE,
         authenticator_selection=AuthenticatorSelectionCriteria(
-            # Nur externe Keys (YubiKey usw.), nicht Windows Hello oder Touch ID: der Faktor soll ein Gerät sein,
-            # das man in der Hand hat und berühren muss
+            # External keys only (YubiKey etc.), not Windows Hello or Touch ID: the factor should be a device that
+            # you hold in your hand and have to touch
             authenticator_attachment=AuthenticatorAttachment.CROSS_PLATFORM,
             resident_key=ResidentKeyRequirement.DISCOURAGED,
             user_verification=UserVerificationRequirement.PREFERRED,
@@ -105,21 +105,19 @@ def register_key(user, credential, challenge: bytes, name: str) -> SecurityKey:
             expected_origin=settings.TACHYON_WEBAUTHN_ORIGINS,
         )
     except (WebAuthnException, ValueError, TypeError, KeyError) as exc:
-        raise KeyRejected(_("Security-Key konnte nicht registriert werden")) from exc
-    # Windows Hello, Touch ID und Passkeys im Handy-Speicher melden sich als «platform»: nur externe Keys zulassen
+        raise KeyRejected(_("Security key could not be registered")) from exc
+    # Windows Hello, Touch ID and passkeys in the phone storage report "platform": allow external keys only
     if isinstance(credential, dict) and credential.get("authenticatorAttachment") == "platform":
-        raise KeyRejected(
-            _("Das war Windows Hello oder ein eingebauter Schlüssel. Bitte einen externen Security-Key verwenden")
-        )
+        raise KeyRejected(_("That was Windows Hello or a built-in key. Please use an external security key"))
     cred_id = bytes_to_base64url(v.credential_id)
     transports = []
     if isinstance(credential, dict) and isinstance(credential.get("response"), dict):
         transports = [t for t in credential["response"].get("transports") or [] if t in _TRANSPORTS]
     with transaction.atomic():
         if SecurityKey.objects.select_for_update().filter(user=user).count() >= MAX_KEYS:
-            raise KeyRejected(_("Maximal %(n)s Security-Keys pro Konto") % {"n": MAX_KEYS})
+            raise KeyRejected(_("At most %(n)s security keys per account") % {"n": MAX_KEYS})
         if SecurityKey.objects.filter(credential_id=cred_id).exists():
-            raise KeyRejected(_("Dieser Security-Key ist bereits registriert"))
+            raise KeyRejected(_("This security key is already registered"))
         return SecurityKey.objects.create(
             user=user,
             name=name,
@@ -145,7 +143,7 @@ def key_authentication_options(user) -> tuple[str, bytes] | None:
 
 
 def verify_key(user, credential, challenge: bytes) -> SecurityKey | None:
-    """Prüft die Signatur. Ein nicht steigender Zähler (geklonter Key) wird abgelehnt"""
+    """Checks the signature. A counter that does not increase (cloned key) is rejected"""
     if not isinstance(credential, dict) or not isinstance(credential.get("rawId"), str):
         return None
     with transaction.atomic():
@@ -190,7 +188,7 @@ def _timecode(secret: str, code) -> int | None:
 
 
 def start_totp(user) -> str:
-    """Neues Geheimnis (160 Bit) anlegen, gültig erst nach confirm_totp"""
+    """Create a new secret (160 bits), only valid after confirm_totp"""
     secret = pyotp.random_base32(length=32)
     dev, _created = TotpDevice.objects.get_or_create(user=user)
     dev.set_pending(secret)

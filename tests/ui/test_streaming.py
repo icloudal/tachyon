@@ -1,4 +1,4 @@
-"""Streaming unter ASGI: ohne Warnung und ohne alles vorher in den Speicher zu lesen"""
+"""Streaming under ASGI: without a warning and without reading everything into memory first"""
 
 import warnings
 

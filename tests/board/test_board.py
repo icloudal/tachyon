@@ -1,4 +1,4 @@
-"""Kanban-Board pro Projekt"""
+"""Kanban board per project"""
 
 from datetime import timedelta
 
@@ -39,16 +39,16 @@ def order(project, column):
 
 
 def test_quick_add_edit_and_delete(client, anna, project):
-    assert client.post(url("quick"), {"title": " Backups prüfen ", "column": "ideas"}).status_code == 302
+    assert client.post(url("quick"), {"title": " Check backups ", "column": "ideas"}).status_code == 302
     card = Card.objects.get()
-    assert (card.title, card.column, card.created_by) == ("Backups prüfen", "ideas", anna)
-    data = {"title": "Backups testen", "text": "Restore", "column": "done", "priority": 1, "assignee": anna.pk,
+    assert (card.title, card.column, card.created_by) == ("Check backups", "ideas", anna)
+    data = {"title": "Test backups", "text": "Restore", "column": "done", "priority": 1, "assignee": anna.pk,
             "due": "2026-12-01", "template": ""}  # fmt: skip
     assert client.post(url("edit", card.pk), data).status_code == 302
     card.refresh_from_db()
     assert card.column == "done" and card.done_at and card.assignee == anna and not card.is_late
     html = client.get(url("board")).content.decode()
-    assert "Backups testen" in html and 'data-column="done"' in html
+    assert "Test backups" in html and 'data-column="done"' in html
     assert client.post(url("delete", card.pk)).status_code == 302 and not Card.objects.exists()
     actions = set(AuditEvent.objects.filter(action__startswith="card.").values_list("action", flat=True))
     assert actions == {"card.create", "card.update", "card.delete"}
@@ -73,38 +73,38 @@ def test_move_keeps_the_order(client, anna, project):
     client.post(url("move", other.pk), {"column": "doing"})
     other.refresh_from_db()
     assert other.done_at is None
-    assert client.post(url("move", other.pk), {"column": "weg"}).status_code == 400
+    assert client.post(url("move", other.pk), {"column": "gone"}).status_code == 400
     assert AuditEvent.objects.filter(action="card.move").count() == 3
 
 
 def test_board_shows_people_labels_steps_and_late(client, anna, project):
     late = timezone.localdate() - timedelta(days=1)
     steps = [{"text": "a", "done": True}, {"text": "b", "done": False}]
-    card = add(project, "Eigene Karte", "doing", assignee=anna, due=late, labels="windows", steps=steps)
+    card = add(project, "Own card", "doing", assignee=anna, due=late, labels="windows", steps=steps)
     Card.objects.filter(pk=card.pk).update(moved_at=timezone.now() - timedelta(days=4))
     html = client.get(url("board")).content.decode()
-    assert "kb-late" in html and "1/2" in html and 'data-label="windows"' in html and "4 Tage" in html
+    assert "kb-late" in html and "1/2" in html and 'data-label="windows"' in html and "4 days" in html
     assert f'data-who="{anna.pk}"' in html
 
 
 def test_checklist_and_labels(client, anna, project):
     data = {"title": "x", "column": "todo", "priority": 2, "labels": "Windows, sql ,windows",
-            "step": ["eins", " ", "drei"], "step_done": ["2"]}  # fmt: skip
+            "step": ["one", " ", "three"], "step_done": ["2"]}  # fmt: skip
     client.post(url("create"), data)
     card = Card.objects.get()
     assert card.labels == "windows, sql"
-    assert card.steps == [{"text": "eins", "done": False}, {"text": "drei", "done": True}]
-    # Fehler im Formular: die Checkliste bleibt stehen
-    assert 'value="drei"' in client.post(url("edit", card.pk), data | {"title": ""}).content.decode()
+    assert card.steps == [{"text": "one", "done": False}, {"text": "three", "done": True}]
+    # Error in the form: the checklist stays
+    assert 'value="three"' in client.post(url("edit", card.pk), data | {"title": ""}).content.decode()
 
 
 def test_comments_only_own_can_be_deleted(client, anna, project, make_user):
     card = add(project, "x")
-    client.post(url("comment", card.pk), {"text": " <b>Erledige ich</b> "})
+    client.post(url("comment", card.pk), {"text": " <b>I will do it</b> "})
     client.post(url("comment", card.pk), {"text": "  "})
     mine = card.comments.get()
     html = client.get(url("edit", card.pk)).content.decode()
-    assert "&lt;b&gt;Erledige ich" in html and mine.author == anna
+    assert "&lt;b&gt;I will do it" in html and mine.author == anna
     other = card.comments.create(author=make_user("ben"), text="y")
     assert client.post(url("comment_delete", card.pk, other.pk)).status_code == 404
     assert client.post(url("comment_delete", card.pk, mine.pk)).status_code == 302
@@ -130,13 +130,13 @@ def test_arrows_stop_at_the_ends(client, anna, project):
 
 
 def test_guests_only_read_and_strangers_see_nothing(client, project, make_user):
-    guest = make_user("gast")
+    guest = make_user("visitor")
     Membership.objects.create(project=project, user=guest, role=Role.GUEST)
-    make_user("fremd")
-    card = add(project, "Karte")
-    client.login(username="gast", password=PW)
+    make_user("foreign")
+    card = add(project, "Card")
+    client.login(username="visitor", password=PW)
     html = client.get(url("board")).content.decode()
-    assert "Karte" in html and "kb-move" not in html and "data-url=" not in html and url("create") not in html
+    assert "Card" in html and "kb-move" not in html and "data-url=" not in html and url("create") not in html
     for name, args in (
         ("quick", ()),
         ("limit", ()),
@@ -146,12 +146,12 @@ def test_guests_only_read_and_strangers_see_nothing(client, project, make_user):
         ("edit", (card.pk,)),
     ):
         assert client.post(url(name, *args), {"column": "done", "title": "x"}).status_code == 403
-    client.login(username="fremd", password=PW)
+    client.login(username="foreign", password=PW)
     assert client.get(url("board")).status_code == 404
 
 
 def test_only_members_can_be_assigned(client, anna, project, make_user):
-    stranger = make_user("fremd")
+    stranger = make_user("foreign")
     r = client.post(url("create"), {"title": "x", "column": "todo", "priority": 2, "assignee": stranger.pk})
     assert r.status_code == 200 and "assignee" in r.context["form"].errors
 
@@ -159,15 +159,15 @@ def test_only_members_can_be_assigned(client, anna, project, make_user):
 def test_card_of_another_project_is_not_reachable(client, anna, project):
     from projects.models import Project
 
-    other = Project.objects.create(name="Andere", slug="andere", created_by=anna)
-    card = add(other, "Geheim")
+    other = Project.objects.create(name="Other", slug="other", created_by=anna)
+    card = add(other, "Secret")
     assert client.get(url("edit", card.pk)).status_code == 404
     assert client.post(url("move", card.pk), {"column": "done"}).status_code == 404
 
 
 def test_old_done_cards_are_counted_not_shown(client, anna, project):
     for n in range(23):
-        add(project, f"Fertig {n}", "done")
+        add(project, f"Done {n}", "done")
     col = client.get(url("board")).context["columns"][-1]
     assert (len(col["cards"]), col["count"], col["hidden"]) == (20, 23, 3)
 
@@ -186,7 +186,7 @@ def test_card_from_a_job(client, anna, project):
     assert link in client.get(reverse("runs:detail", args=["web", run.pk])).content.decode()
     form = client.get(link).context["form"]
     assert f"#{run.pk}" in form["title"].value() and form["template"].value() == tpl.pk
-    client.post(link, {"title": "Patch prüfen", "column": "todo", "priority": 2, "template": tpl.pk})
+    client.post(link, {"title": "Check patch", "column": "todo", "priority": 2, "template": tpl.pk})
     assert Card.objects.get().run == run
     assert client.get(url("create") + "?job=99999").context["run"] is None
 
@@ -197,12 +197,12 @@ def test_dashboard_widget(client, anna, project):
     from projects.models import Project
 
     today = timezone.localdate()
-    add(project, "Ohne Termin", "ideas")
-    add(project, "Bald", due=today + timedelta(days=2), assignee=anna)
-    add(project, "Zu spät", "doing", due=today - timedelta(days=1))
-    add(project, "Fertig", "done", due=today - timedelta(days=1))
-    add(Project.objects.create(name="Fremd", slug="fremd", created_by=anna), "Geheim")
+    add(project, "Without a date", "ideas")
+    add(project, "Soon", due=today + timedelta(days=2), assignee=anna)
+    add(project, "Too late", "doing", due=today - timedelta(days=1))
+    add(project, "Done", "done", due=today - timedelta(days=1))
+    add(Project.objects.create(name="Foreign", slug="foreign", created_by=anna), "Secret")
     html = client.post(reverse("dashboards:widget"), {"type": "cards", "opts": json.dumps({})}).content.decode()
-    assert "Geheim" not in html and "Fertig" not in html
-    assert html.index("Zu spät") < html.index("Bald") < html.index("Ohne Termin")
+    assert "Secret" not in html and "Done" not in html
+    assert html.index("Too late") < html.index("Soon") < html.index("Without a date")
     assert "<b>3</b>" in html and '<b class="is-late">1</b>' in html

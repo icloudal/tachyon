@@ -34,7 +34,7 @@ class Migration(migrations.Migration):
                 ("name", models.CharField(max_length=100, verbose_name="Name")),
                 (
                     "description",
-                    models.TextField(blank=True, verbose_name="Beschreibung"),
+                    models.TextField(blank=True, verbose_name="Description"),
                 ),
                 (
                     "playbook",
@@ -49,7 +49,7 @@ class Migration(migrations.Migration):
                     models.TextField(
                         blank=True,
                         validators=[playbooks.models.validate_extra_vars],
-                        verbose_name="Zusätzliche Variablen (YAML)",
+                        verbose_name="Extra variables (YAML)",
                     ),
                 ),
                 (
@@ -73,7 +73,7 @@ class Migration(migrations.Migration):
                 (
                     "timeout_seconds",
                     models.PositiveIntegerField(
-                        default=3600, verbose_name="Zeitlimit in Sekunden"
+                        default=3600, verbose_name="Time limit in seconds"
                     ),
                 ),
                 ("updated_at", models.DateTimeField(auto_now=True)),
@@ -85,7 +85,7 @@ class Migration(migrations.Migration):
                         on_delete=django.db.models.deletion.PROTECT,
                         related_name="+",
                         to="credentials.credential",
-                        verbose_name="become-Passwort",
+                        verbose_name="become password",
                     ),
                 ),
                 (
@@ -103,7 +103,7 @@ class Migration(migrations.Migration):
                         on_delete=django.db.models.deletion.PROTECT,
                         related_name="+",
                         to="inventories.inventory",
-                        verbose_name="Inventar",
+                        verbose_name="Inventory",
                     ),
                 ),
                 (
@@ -131,7 +131,7 @@ class Migration(migrations.Migration):
                         on_delete=django.db.models.deletion.PROTECT,
                         related_name="+",
                         to="credentials.credential",
-                        verbose_name="SSH-Schlüssel für die Hosts",
+                        verbose_name="SSH key for the hosts",
                     ),
                 ),
                 (
@@ -142,7 +142,7 @@ class Migration(migrations.Migration):
                         on_delete=django.db.models.deletion.PROTECT,
                         related_name="+",
                         to="credentials.credential",
-                        verbose_name="Vault-Passwort",
+                        verbose_name="Vault password",
                     ),
                 ),
             ],

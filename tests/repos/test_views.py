@@ -90,8 +90,8 @@ def test_ssh_url_requires_ssh_key_and_known_hosts(client, project, manager):
         },
     )
     html = r.content.decode()
-    assert "SSH-URLs brauchen einen SSH-Key" in html
-    assert "SSH-Host-Key" in html
+    assert "SSH URLs need an SSH key" in html
+    assert "SSH host key" in html
 
 
 def test_branch_validated(client, project, manager):
@@ -105,7 +105,7 @@ def test_branch_validated(client, project, manager):
 
 
 def test_guest_sees_but_cannot_edit(client, project, make_user):
-    g = make_user("gast")
+    g = make_user("visitor")
     Membership.objects.create(project=project, user=g, role=Role.GUEST)
     Repository.objects.create(project=project, name="a", url="https://gitlab.example.com/a.git", branch="main")
     login(client, g)
@@ -128,7 +128,7 @@ def test_connection_test_view(client, project, manager, monkeypatch):
     login(client, manager)
     r = client.post(reverse("repos:test", args=["web", repo.pk]), HTTP_HX_REQUEST="true")
     html = r.content.decode()
-    assert "Verbindung erfolgreich" in html and "2 Branches" in html
+    assert "Connection successful" in html and "2 branches" in html
     assert AuditEvent.objects.filter(action="repository.test").exists()
 
 
@@ -137,12 +137,12 @@ def test_connection_test_branch_missing(client, project, manager, monkeypatch):
     monkeypatch.setattr("repos.views.ls_remote", lambda r: ["main"])
     login(client, manager)
     html = client.post(reverse("repos:test", args=["web", repo.pk]), HTTP_HX_REQUEST="true").content.decode()
-    assert "Branch prod nicht gefunden" in html
+    assert "branch prod not found" in html
 
 
 def test_connection_test_requires_post_and_run_right(client, project, make_user):
     repo = Repository.objects.create(project=project, name="a", url="https://gitlab.example.com/a.git", branch="main")
-    g = make_user("gast")
+    g = make_user("visitor")
     Membership.objects.create(project=project, user=g, role=Role.GUEST)
     login(client, g)
     url = reverse("repos:test", args=["web", repo.pk])
@@ -171,4 +171,4 @@ def test_connection_test_singular_branch(client, project, manager, monkeypatch):
     monkeypatch.setattr("repos.views.ls_remote", lambda r: ["main"])
     login(client, manager)
     html = client.post(reverse("repos:test", args=["web", repo.pk]), HTTP_HX_REQUEST="true").content.decode()
-    assert "1 Branch" in html and "1 Branches" not in html
+    assert "1 branch" in html and "1 branches" not in html

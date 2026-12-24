@@ -6,7 +6,7 @@ from audit.models import AuditEvent
 from components import osv
 from components.models import Scan
 
-PW = "Sehr-sicheres-Passwort-42"
+PW = "Very-secure-password-42"
 REPORT = {
     "components": [
         {
@@ -27,7 +27,7 @@ REPORT = {
                 }
             ],
         },
-        {"name": "sauber", "version": "3.0", "latest": "3.0", "latest_patch": "3.0", "worst": "none", "vulns": []},
+        {"name": "clean", "version": "3.0", "latest": "3.0", "latest_patch": "3.0", "worst": "none", "vulns": []},
     ],
     "counts": {"critical": 0, "high": 1, "medium": 0, "low": 0, "unknown": 0},
     "warnings": [],
@@ -49,7 +49,7 @@ def test_page_admin_only(client, db):
 
 def test_empty_state(client, admin):
     html = client.get(reverse("components:list")).content.decode()
-    assert "Noch nicht geprüft" in html
+    assert "Not checked yet" in html
 
 
 def test_shows_latest_scan(client, admin):
@@ -57,8 +57,8 @@ def test_shows_latest_scan(client, admin):
     html = client.get(reverse("components:list")).content.decode()
     assert "CVE-2026-0001" in html and "1.4.2" in html and "https://osv.dev/vulnerability/GHSA-aaaa" in html
     assert 'rel="noopener noreferrer"' in html
-    assert "sauber" not in html
-    assert "sauber" in client.get(reverse("components:list") + "?filter=alle").content.decode()
+    assert "clean" not in html
+    assert "clean" in client.get(reverse("components:list") + "?filter=all").content.decode()
 
 
 def test_check_now(client, admin, monkeypatch):
@@ -71,19 +71,19 @@ def test_check_now(client, admin, monkeypatch):
 
 def test_check_failure_stored(client, admin, monkeypatch):
     def boom():
-        raise osv.SourceError("api.osv.dev nicht erreichbar")
+        raise osv.SourceError("api.osv.dev unreachable")
 
     monkeypatch.setattr(osv, "scan", boom)
     client.post(reverse("components:check"))
     s = Scan.objects.get()
-    assert not s.ok and "nicht erreichbar" in s.error
-    assert "nicht erreichbar" in client.get(reverse("components:list")).content.decode()
+    assert not s.ok and "unreachable" in s.error
+    assert "unreachable" in client.get(reverse("components:list")).content.decode()
 
 
 def test_dashboard_warns_admin_about_vulns(client, admin):
     Scan.objects.create(ok=True, results=REPORT)
     html = client.get(reverse("home")).content.decode()
-    assert "1 Schwachstelle" in html and reverse("components:list") in html
+    assert "1 vulnerability" in html and reverse("components:list") in html
 
 
 def test_alert_only_until_read_and_again_for_new(client, admin):
@@ -94,15 +94,15 @@ def test_alert_only_until_read_and_again_for_new(client, admin):
     assert "alert-bar" in client.get(home).content.decode()
     assert client.post(reverse("components:seen")).status_code == 302
     assert "alert-bar" not in client.get(home).content.decode()
-    Scan.objects.create(ok=True, results=REPORT)  # nächste tägliche Prüfung, gleiches Ergebnis
+    Scan.objects.create(ok=True, results=REPORT)  # next daily check, same result
     assert "alert-bar" not in client.get(home).content.decode()
     more = copy.deepcopy(REPORT)
-    more["components"][1]["vulns"] = [{**REPORT["components"][0]["vulns"][0], "id": "GHSA-neu"}]
+    more["components"][1]["vulns"] = [{**REPORT["components"][0]["vulns"][0], "id": "GHSA-new"}]
     Scan.objects.create(ok=True, results=more)
     html = client.get(home).content.decode()
-    assert "alert-bar" in html and "1 neue Schwachstelle" in html
-    client.get(reverse("components:list"))  # Liste geöffnet = gelesen
+    assert "alert-bar" in html and "1 new vulnerability" in html
+    client.get(reverse("components:list"))  # List opened = read
     assert "alert-bar" not in client.get(home).content.decode()
-    other = get_user_model().objects.create_superuser(username="zweite", password=PW)
+    other = get_user_model().objects.create_superuser(username="second", password=PW)
     client.force_login(other)
     assert "alert-bar" in client.get(home).content.decode()

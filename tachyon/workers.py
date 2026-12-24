@@ -1,8 +1,7 @@
-"""Gunicorn-Worker für ASGI (Seiten und WebSocket)
+"""Gunicorn worker for ASGI (pages and WebSocket)
 
-proxy_headers aus: die echte Client-IP bestimmt Tachyon selbst und nur hinter vertrauenswürdigen Proxys
-(TACHYON_TRUSTED_PROXIES, accounts/client_ip.py). https erkennt Django über SECURE_PROXY_SSL_HEADER
-"""
+proxy_headers off: Tachyon determines the real client IP itself and only behind trusted proxies
+(TACHYON_TRUSTED_PROXIES, accounts/client_ip.py). Django recognizes https through SECURE_PROXY_SSL_HEADER"""
 
 from uvicorn_worker import UvicornWorker
 

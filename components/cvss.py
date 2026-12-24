@@ -1,7 +1,7 @@
-"""CVSS v3.0/v3.1 Base Score nach der Spezifikation von FIRST (https://www.first.org/cvss/v3.1/specification-document)
+"""CVSS v3.0/v3.1 base score according to the FIRST specification
+(https://www.first.org/cvss/v3.1/specification-document)
 
-Nur der Base Score aus dem Vektor. CVSS v4 wird hier nicht berechnet: dafür nutzen wir die Bewertung der Quelle
-"""
+Only the base score from the vector. CVSS v4 is not calculated here: the rating of the source is used for that"""
 
 import math
 
@@ -19,7 +19,7 @@ REQUIRED = ("AV", "AC", "PR", "UI", "S", "C", "I", "A")
 
 
 def _roundup(value: float) -> float:
-    """Roundup aus Anhang A der Spezifikation 3.1 (vermeidet Gleitkomma-Fehler)"""
+    """Roundup from appendix A of specification 3.1 (avoids floating point errors)"""
     as_int = round(value * 100000)
     if as_int % 10000 == 0:
         return as_int / 100000.0
@@ -52,7 +52,8 @@ def base_score(vector: str) -> float | None:
 
 
 def level_for(score: float | None) -> str:
-    """Qualitative Stufen laut Spezifikation: Critical 9.0–10.0, High 7.0–8.9, Medium 4.0–6.9, Low 0.1–3.9"""
+    """Qualitative levels according to the specification: Critical 9.0–10.0, High 7.0–8.9, Medium 4.0–6.9, Low
+    0.1–3.9"""
     if score is None:
         return "unknown"
     if score >= 9.0:

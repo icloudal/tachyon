@@ -6,7 +6,7 @@ from audit.models import AuditEvent
 from backups import service
 
 pytestmark = pytest.mark.django_db(transaction=True)
-PW = "Sehr-sicheres-Passwort-42"
+PW = "Very-secure-password-42"
 
 
 @pytest.fixture(autouse=True)
@@ -34,7 +34,7 @@ def test_create_list_download_delete(client, admin):
     assert r.status_code == 302
     b = service.list_backups()[0]
     html = client.get(reverse("backups:list")).content.decode()
-    assert b.name in html and "Manuell" in html
+    assert b.name in html and "Manual" in html
     d = client.get(reverse("backups:download", args=[b.name]))
     assert d.status_code == 200 and d["Content-Disposition"].endswith(f'"{b.name}"')
     assert b"".join(d.streaming_content).startswith(service.MAGIC)
@@ -55,12 +55,12 @@ def test_restore_requires_password_and_confirmation(client, admin, monkeypatch):
     client.post(reverse("backups:create"))
     name = service.list_backups()[0].name
     url = reverse("backups:restore", args=[name])
-    assert client.post(url, {"password": "falsch", "confirm": "WIEDERHERSTELLEN"}).status_code == 200
+    assert client.post(url, {"password": "wrong", "confirm": "RESTORE"}).status_code == 200
     assert client.post(url, {"password": PW, "confirm": "ja"}).status_code == 200
     assert calls == []
-    r = client.post(url, {"password": PW, "confirm": "WIEDERHERSTELLEN"})
+    r = client.post(url, {"password": PW, "confirm": "RESTORE"})
     assert r.status_code == 302 and calls == [name]
-    assert "wiederhergestellt. Bitte neu anmelden" in client.get(r["Location"]).content.decode()
+    assert "restored. Please sign in again" in client.get(r["Location"]).content.decode()
     assert AuditEvent.objects.filter(action="backup.restored").exists()
 
 
@@ -72,7 +72,7 @@ def test_scheduled_backup_task_rotates(settings, monkeypatch):
     for _ in range(3):
         scheduled_backup()
     infos = service.list_backups()
-    assert len(infos) == 2 and all(i.reason == "automatisch" for i in infos)
+    assert len(infos) == 2 and all(i.reason == "automatic" for i in infos)
 
 
 def test_backup_due_at_configured_time(settings):
@@ -87,15 +87,15 @@ def test_backup_due_at_configured_time(settings):
     tz = timezone.get_current_timezone()
     assert not service.due(datetime(2026, 12, 21, 3, 29, tzinfo=tz))
     assert service.due(datetime(2026, 12, 21, 3, 31, tzinfo=tz))
-    # heute nach 03:30 schon automatisch gelaufen: nicht noch einmal; ein Backup von Hand zählt nicht
+    # already ran automatically today after 03:30: not again; a backup by hand does not count
     from types import SimpleNamespace
 
-    done = [SimpleNamespace(reason="automatisch", created_at=datetime(2026, 12, 21, 3, 31, tzinfo=tz))]
+    done = [SimpleNamespace(reason="automatic", created_at=datetime(2026, 12, 21, 3, 31, tzinfo=tz))]
     service_list = service.list_backups
     service.list_backups = lambda: done
     try:
         assert not service.due(datetime(2026, 12, 21, 3, 46, tzinfo=tz))
-        done[0].reason = "manuell"
+        done[0].reason = "manual"
         assert service.due(datetime(2026, 12, 21, 3, 46, tzinfo=tz))
     finally:
         service.list_backups = service_list
@@ -106,9 +106,9 @@ def test_backup_plan_editable_on_backups_page(client, admin):
 
     html = client.get(reverse("backups:list")).content.decode()
     assert 'name="TACHYON_BACKUP_TIME"' in html and 'type="time"' in html
-    # und nur dort: in den Einstellungen steht es nicht noch einmal
+    # and only there: it is not in the settings a second time
     assert "TACHYON_BACKUP_TIME" not in client.get(reverse("systemconfig:settings")).content.decode()
-    # das eingebettete Formular sendet an die Einstellungen, nicht an die Backup-Seite (dort nur GET)
+    # the embedded form is sent to the settings, not to the backup page (GET only there)
     assert f'action="{reverse("systemconfig:settings")}"' in html
     session = client.session
     import time

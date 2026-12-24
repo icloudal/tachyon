@@ -59,7 +59,7 @@ def test_invalid_ini():
 
 
 def test_empty_rejected():
-    with pytest.raises(InventoryError, match="leer"):
+    with pytest.raises(InventoryError, match="empty"):
         parse_static("   \n", "ini")
 
 
@@ -68,20 +68,20 @@ def test_timeout(tmp_path):
     sleeper.write_text("#!/bin/sh\nsleep 30\n")
     sleeper.chmod(0o755)
     with override_settings(TACHYON_INVENTORY_BINARY=str(sleeper), TACHYON_INVENTORY_TIMEOUT=1):
-        with pytest.raises(InventoryError, match="Zeitüberschreitung"):
+        with pytest.raises(InventoryError, match="Timeout"):
             parse_static("[web]\nx\n", "ini")
 
 
 def test_finds_ansible_inventory_next_to_python(monkeypatch):
-    # Webserver ohne aktiviertes venv (WSL-Start): ansible-inventory liegt neben dem Interpreter
+    # Web server without an activated venv (WSL start): ansible-inventory is next to the interpreter
     monkeypatch.setenv("PATH", "/usr/bin:/bin")
     tree = parse_static(INI, "ini")
     assert "web-01" in str(tree)
 
 
 def test_missing_binary_is_validation_error(settings):
-    settings.TACHYON_INVENTORY_BINARY = "/nicht/vorhanden/ansible-inventory"
-    with pytest.raises(InventoryError, match="nicht gefunden"):
+    settings.TACHYON_INVENTORY_BINARY = "/not/there/ansible-inventory"
+    with pytest.raises(InventoryError, match="not found"):
         parse_static(INI, "ini")
 
 

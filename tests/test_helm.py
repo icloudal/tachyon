@@ -1,4 +1,4 @@
-"""Prüft das Helm-Chart, wenn helm installiert ist (sonst übersprungen)"""
+"""Checks the Helm chart if helm is installed (skipped otherwise)"""
 
 import os
 import shutil
@@ -11,7 +11,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 HELM = os.environ.get("TACHYON_HELM") or shutil.which("helm")
 
-pytestmark = pytest.mark.skipif(not HELM, reason="helm nicht installiert")
+pytestmark = pytest.mark.skipif(not HELM, reason="helm not installed")
 
 
 @pytest.fixture(scope="module")
@@ -91,7 +91,7 @@ def render(*sets):
 
 
 def test_daily_backup_is_not_switched_off(docs):
-    """Der CronJob fragt die Einstellung «Tägliches Backup» ab. Stand sie hier auf false, lief nie ein Backup"""
+    """The CronJob asks for the setting "Daily backup". If it was false here, no backup ever ran"""
     data = by(docs, "ConfigMap", "tachyon-config")["data"]
     assert data["TACHYON_BACKUP_CRONJOB"] == "true" and "TACHYON_BEAT_BACKUP" not in data
     off = render("postgres.backup.enabled=false")
@@ -119,7 +119,7 @@ def test_external_postgres():
 
 def test_smtp_and_notify_config(docs):
     data = by(docs, "ConfigMap", "tachyon-config")["data"]
-    # Leer heisst starttls (tachyon/config.py), so lässt es sich in den Einstellungen noch ändern
+    # Empty means starttls (tachyon/config.py), so it can still be changed in the settings
     assert data["TACHYON_SMTP_SECURITY"] == "" and data["TACHYON_SMTP_HOST"] == ""
     assert data["TACHYON_BASE_URL"].startswith("https://")
     assert "TACHYON_SMTP_PASSWORD" not in data

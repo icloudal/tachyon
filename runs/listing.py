@@ -1,4 +1,4 @@
-"""Jobliste eines Projekts: Filter aus der Adresse und die gespeicherten Filter einer Person"""
+"""Job list of a project: filters from the address and the saved filters of a person"""
 
 from datetime import timedelta
 from urllib.parse import urlencode
@@ -22,26 +22,26 @@ from ui import sorting
 PAGE = 200
 MAX_SAVED = 20
 FILTERS = {
-    "alle": None,
-    "laufend": [Run.Status.QUEUED, Run.Status.RUNNING],
-    "fehler": [Run.Status.FAILED, Run.Status.ERROR],
-    "erfolgreich": [Run.Status.SUCCESS],
+    "all": None,
+    "running": [Run.Status.QUEUED, Run.Status.RUNNING],
+    "failed": [Run.Status.FAILED, Run.Status.ERROR],
+    "successful": [Run.Status.SUCCESS],
 }
 STATUS_LABELS = {
-    "alle": gettext_lazy("Alle"),
-    "laufend": gettext_lazy("Laufend"),
-    "fehler": gettext_lazy("Fehler"),
-    "erfolgreich": gettext_lazy("Erfolgreich"),
+    "all": gettext_lazy("All"),
+    "running": gettext_lazy("Running"),
+    "failed": gettext_lazy("Errors"),
+    "successful": gettext_lazy("Successful"),
 }
-PERIODS = {"heute": 1, "7-tage": 7, "30-tage": 30, "immer": None}
+PERIODS = {"today": 1, "7-days": 7, "30-days": 30, "always": None}
 PERIOD_LABELS = {
-    "heute": gettext_lazy("Heute"),
-    "7-tage": gettext_lazy("7 Tage"),
-    "30-tage": gettext_lazy("30 Tage"),
-    "immer": gettext_lazy("Immer"),
+    "today": gettext_lazy("Today"),
+    "7-days": gettext_lazy("7 days"),
+    "30-days": gettext_lazy("30 days"),
+    "always": gettext_lazy("Always"),
 }
-DEFAULTS = {"status": "alle", "zeitraum": "7-tage"}
-# Suchfelder: Name in der Adresse, Feld im Modell
+DEFAULTS = {"status": "all", "period": "7-days"}
+# Search fields: name in the address, field in the model
 TEXTS = {"tq": "template_name", "iq": "inventory_name", "hq": "host", "uq": "created_by__username"}
 
 _host_count = Func(
@@ -52,27 +52,27 @@ _host_count = Func(
 )
 _started_by = Case(
     When(created_by__isnull=False, then=F("created_by__username")),
-    When(schedule__isnull=False, then=Value(gettext_lazy("Zeitplan"), output_field=CharField())),
+    When(schedule__isnull=False, then=Value(gettext_lazy("Schedule"), output_field=CharField())),
     output_field=CharField(),
 )
-# Sortierbare Spalten: Ausdruck, erster Klick absteigend? Auch für dashboards/jobs.py
+# Sortable columns: expression, first click descending? Also for dashboards/jobs.py
 COLUMNS = {
     "job": ("pk", True),
-    "gestartet": ("created_at", True),
+    "started": ("created_at", True),
     "template": (sorting.natural("template_name"), False),
     "inventory": (sorting.natural("inventory_name"), False),
-    "von": (sorting.natural(_started_by), False),
-    "modus": ("mode", False),
-    "dauer": (ExpressionWrapper(F("finished_at") - F("started_at"), output_field=DurationField()), True),
+    "from": (sorting.natural(_started_by), False),
+    "mode": ("mode", False),
+    "duration": (ExpressionWrapper(F("finished_at") - F("started_at"), output_field=DurationField()), True),
     "hosts": (NullIf(_host_count, Value(0)), True),
     "status": (sorting.status(), False),
 }
 
 
 def read(params) -> dict:
-    """Nur bekannte Filter mit gültigen Werten; was dem Standard entspricht, fehlt nicht"""
+    """Only known filters with valid values; what equals the default is not missing"""
     out = dict(DEFAULTS)
-    for key, allowed in (("status", FILTERS), ("zeitraum", PERIODS)):
+    for key, allowed in (("status", FILTERS), ("period", PERIODS)):
         if params.get(key) in allowed:
             out[key] = params[key]
     if params.get("mode") in Run.Mode.values:
@@ -87,7 +87,7 @@ def read(params) -> dict:
 
 
 def query(f: dict) -> str:
-    """Adresse des Filters ohne Standardwerte"""
+    """Address of the filter without default values"""
     return urlencode({k: v for k, v in f.items() if DEFAULTS.get(k) != v})
 
 
@@ -95,8 +95,8 @@ def select(project, f: dict):
     qs = project.runs.select_related("created_by").defer("timeline")
     if FILTERS[f["status"]]:
         qs = qs.filter(status__in=FILTERS[f["status"]])
-    if PERIODS[f["zeitraum"]]:
-        qs = qs.filter(created_at__gte=timezone.now() - timedelta(days=PERIODS[f["zeitraum"]]))
+    if PERIODS[f["period"]]:
+        qs = qs.filter(created_at__gte=timezone.now() - timedelta(days=PERIODS[f["period"]]))
     if "mode" in f:
         qs = qs.filter(mode=f["mode"])
     for key in ("tq", "iq", "uq"):
@@ -131,11 +131,11 @@ def run_list(request, slug):
             "f": f,
             "sorting": order.shown(runs),
             "statuses": [(k, v, query({**f, "status": k})) for k, v in STATUS_LABELS.items()],
-            "periods": [(k, v, query({**f, "zeitraum": k})) for k, v in PERIOD_LABELS.items()],
+            "periods": [(k, v, query({**f, "period": k})) for k, v in PERIOD_LABELS.items()],
             "modes": Run.Mode.choices,
             "searching": any(k in f for k in (*TEXTS, "mode")),
             "current": current,
-            # Gibt es im Projekt noch gar keinen Job, hilft der Weg zum ersten mehr als «kein Treffer»
+            # If the project has no job at all yet, the way to the first one helps more than "no match"
             "first": "" if runs or project.runs.exists() else reverse("playbooks:list", args=[slug]),
             "saved": saved,
             "may_save": bool(current) and not any(s["on"] for s in saved),
@@ -146,15 +146,15 @@ def run_list(request, slug):
 @login_required
 @require_POST
 def filter_save(request, slug):
-    """Den gezeigten Filter unter einem Namen merken; gleicher Name ersetzt den alten"""
+    """Remember the filter shown under a name; the same name replaces the old one"""
     project = get_project_or_404(request.user, slug, "view")
     value = query(read(QueryDict(request.POST.get("query", "")[:2000])))
     name = request.POST.get("name", "").strip()[:60]
     mine = SavedFilter.objects.filter(user=request.user, project=project)
     if not name or not value:
-        messages.error(request, _("Bitte einen Namen eingeben"))
+        messages.error(request, _("Please enter a name"))
     elif not mine.filter(name=name).exists() and mine.count() >= MAX_SAVED:
-        messages.error(request, _("Höchstens %(n)s gespeicherte Filter pro Projekt") % {"n": MAX_SAVED})
+        messages.error(request, _("At most %(n)s saved filters per project") % {"n": MAX_SAVED})
     else:
         SavedFilter.objects.update_or_create(user=request.user, project=project, name=name, defaults={"query": value})
     return redirect(reverse("runs:list", args=[slug]) + (f"?{value}" if value else ""))

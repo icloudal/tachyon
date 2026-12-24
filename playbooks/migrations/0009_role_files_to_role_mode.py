@@ -1,6 +1,5 @@
-"""Ältere Job-Templates, deren «Playbook» eine Task-Datei einer Rolle ist (roles/<r>/tasks/<datei>.yml), auf
-«Rolle ausführen» umstellen. Ansible würde die Datei sonst als Playbook lesen und mit «… is not a valid attribute
-for a Play» abbrechen."""
+"""Switch older job templates whose "playbook" is a task file of a role (roles/<r>/tasks/<file>.yml) to "Run role".
+Ansible would otherwise read the file as a playbook and stop with "… is not a valid attribute for a Play"."""
 
 from django.db import migrations
 

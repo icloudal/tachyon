@@ -6,8 +6,8 @@ from django.utils.translation import gettext_lazy as _
 from accounts import throttle
 from accounts.client_ip import client_ip
 
-FAILED = _("Anmeldung fehlgeschlagen")
-LOCKED = _("Zu viele Versuche, bitte später erneut versuchen")
+FAILED = _("Sign-in failed")
+LOCKED = _("Too many attempts, please try again later")
 
 
 class LoginForm(AuthenticationForm):
@@ -29,22 +29,22 @@ class LoginForm(AuthenticationForm):
         return self.cleaned_data
 
 
-# --- Benutzerverwaltung (nur Administratoren) ---
+# --- User management (administrators only) ---
 
-ADMIN_HELP = _("Darf Benutzer verwalten und sieht alle Projekte")
-CREATOR_HELP = _("Darf neue Projekte anlegen und wird dort Owner")
+ADMIN_HELP = _("Can manage users and sees all projects")
+CREATOR_HELP = _("Can create new projects and becomes their owner")
 
 
 def _password_fields():
     return (
         forms.CharField(
-            label=_("Passwort"),
+            label=_("Password"),
             strip=False,
             widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
-            help_text=_("Mindestens 12 Zeichen, nicht nur Zahlen, kein häufiges Passwort"),
+            help_text=_("At least 12 characters, not only digits, not a common password"),
         ),
         forms.CharField(
-            label=_("Passwort wiederholen"),
+            label=_("Repeat password"),
             strip=False,
             widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
         ),
@@ -55,7 +55,7 @@ def _check_passwords(form, user):
     p1 = form.cleaned_data.get("password1")
     p2 = form.cleaned_data.get("password2")
     if p1 and p2 and p1 != p2:
-        form.add_error("password2", _("Die Passwörter stimmen nicht überein"))
+        form.add_error("password2", _("The passwords do not match"))
         return
     if p1:
         try:
@@ -66,7 +66,7 @@ def _check_passwords(form, user):
 
 class UserCreateForm(forms.ModelForm):
     is_admin = forms.BooleanField(label=_("Administrator"), required=False, help_text=ADMIN_HELP)
-    can_create_projects = forms.BooleanField(label=_("Darf Projekte anlegen"), required=False, help_text=CREATOR_HELP)
+    can_create_projects = forms.BooleanField(label=_("Can create projects"), required=False, help_text=CREATOR_HELP)
 
     class Meta:
         model = get_user_model()
@@ -77,12 +77,12 @@ class UserCreateForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["password1"], self.fields["password2"] = _password_fields()
         self.order_fields(["username", "display_name", "email", "password1", "password2"])
-        self.fields["username"].help_text = _("Für die Anmeldung, Buchstaben, Ziffern und @ . + - _")
+        self.fields["username"].help_text = _("For signing in: letters, digits and @ . + - _")
 
     def clean_username(self):
         name = self.cleaned_data["username"].strip()
         if get_user_model().objects.filter(username__iexact=name).exists():
-            raise forms.ValidationError(_("Benutzername ist schon vergeben"))
+            raise forms.ValidationError(_("Username is already taken"))
         return name
 
     def clean(self):
@@ -104,11 +104,9 @@ class UserCreateForm(forms.ModelForm):
 
 
 class UserEditForm(forms.ModelForm):
-    is_active = forms.BooleanField(
-        label=_("Aktiv"), required=False, help_text=_("Gesperrte Benutzer können sich nicht anmelden")
-    )
+    is_active = forms.BooleanField(label=_("Active"), required=False, help_text=_("Locked users cannot sign in"))
     is_admin = forms.BooleanField(label=_("Administrator"), required=False, help_text=ADMIN_HELP)
-    can_create_projects = forms.BooleanField(label=_("Darf Projekte anlegen"), required=False, help_text=CREATOR_HELP)
+    can_create_projects = forms.BooleanField(label=_("Can create projects"), required=False, help_text=CREATOR_HELP)
 
     class Meta:
         model = get_user_model()
@@ -126,7 +124,7 @@ class UserEditForm(forms.ModelForm):
     def clean(self):
         data = super().clean()
         if self.instance.pk == self.acting_user.pk and not (data.get("is_active") and data.get("is_admin")):
-            raise forms.ValidationError(_("Du kannst dich nicht selbst sperren oder dir die Admin-Rechte entziehen"))
+            raise forms.ValidationError(_("You cannot lock yourself or remove your own admin rights"))
         return data
 
     def save(self, commit=True):
@@ -140,35 +138,36 @@ class UserEditForm(forms.ModelForm):
 
 
 class PasswordChangeForm(forms.Form):
-    """Eigenes Passwort ändern: das bisherige ist nötig, mit derselben Sperre wie bei der Anmeldung"""
+    """Change your own password: requires the current one, with the same lockout as the sign-in"""
 
     def __init__(self, *args, user, ip="", **kwargs):
         kwargs.setdefault("label_suffix", "")
         super().__init__(*args, **kwargs)
         self.user, self.ip = user, ip
         self.fields["current"] = forms.CharField(
-            label=_("Bisheriges Passwort"),
+            label=_("Current password"),
             strip=False,
             widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
         )
         self.fields["password1"], self.fields["password2"] = _password_fields()
-        self.fields["password1"].label = _("Neues Passwort")
+        self.fields["password1"].label = _("New password")
 
     def clean(self):
         data = super().clean()
         _check_passwords(self, self.user)
         if self.errors or not data.get("current"):
             return data
-        # Erst prüfen, wenn der Rest stimmt: ein Tippfehler beim neuen Passwort zählt nicht als Fehlversuch
-        name = f"passwort:{self.user.get_username()}"
+        # Check this only when everything else is valid: a typo in the new password does not count as a failed
+        # attempt
+        name = f"password:{self.user.get_username()}"
         if not throttle.acquire(name, self.ip):
             self.add_error("current", LOCKED)
         elif not self.user.check_password(data["current"]):
-            self.add_error("current", _("Das Passwort stimmt nicht"))
+            self.add_error("current", _("The password is not correct"))
         else:
             throttle.succeeded(name, self.ip)
             if data["current"] == data["password1"]:
-                self.add_error("password1", _("Bitte ein anderes Passwort als bisher wählen"))
+                self.add_error("password1", _("Please choose a password different from the current one"))
         return data
 
 
@@ -178,7 +177,7 @@ class PasswordSetForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.user = user
         self.fields["password1"], self.fields["password2"] = _password_fields()
-        self.fields["password1"].label = _("Neues Passwort")
+        self.fields["password1"].label = _("New password")
 
     def clean(self):
         data = super().clean()

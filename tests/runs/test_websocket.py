@@ -1,4 +1,4 @@
-"""Live-Ausgabe per WebSocket: Rechte, Origin-Prüfung, Zeilen und Ende"""
+"""Live output over WebSocket: permissions, origin check, lines and end"""
 
 import pytest
 from asgiref.sync import async_to_sync
@@ -13,7 +13,7 @@ from repos.models import Repository
 from runs.models import Run, RunLine
 from tachyon.asgi import application
 
-PW = "Sehr-sicheres-Passwort-42"
+PW = "Very-secure-password-42"
 pytestmark = pytest.mark.django_db(transaction=True)
 
 
@@ -65,7 +65,7 @@ async def talk(comm, finish=None):
 
 def test_streams_lines_and_done(client, setup):
     owner, p, run = setup
-    comm = connect(f"/ws/projekte/web/laeufe/{run.pk}/?nach=0", cookie_for(client, "owner"))
+    comm = connect(f"/ws/projects/web/jobs/{run.pk}/?after=0", cookie_for(client, "owner"))
 
     @database_sync
     def finish():
@@ -81,21 +81,21 @@ def test_streams_lines_and_done(client, setup):
 def test_after_parameter_and_finished_run(client, setup):
     owner, p, run = setup
     Run.objects.filter(pk=run.pk).update(status="failed")
-    comm = connect(f"/ws/projekte/web/laeufe/{run.pk}/?nach=1", cookie_for(client, "owner"))
+    comm = connect(f"/ws/projects/web/jobs/{run.pk}/?after=1", cookie_for(client, "owner"))
     ok, _, msgs = talk(comm)
     assert msgs[0]["lines"] == [[2, "changed: [h]", "l-changed"]]
 
 
 def test_anonymous_rejected(setup):
     _, _, run = setup
-    ok, code, _ = talk(connect(f"/ws/projekte/web/laeufe/{run.pk}/"))
+    ok, code, _ = talk(connect(f"/ws/projects/web/jobs/{run.pk}/"))
     assert not ok
 
 
 def test_foreign_origin_rejected(client, setup):
     _, _, run = setup
     ok, _, _ = talk(
-        connect(f"/ws/projekte/web/laeufe/{run.pk}/", cookie_for(client, "owner"), b"https://evil.example.com")
+        connect(f"/ws/projects/web/jobs/{run.pk}/", cookie_for(client, "owner"), b"https://evil.example.com")
     )
     assert not ok
 
@@ -104,10 +104,10 @@ def test_non_member_and_wrong_project_rejected(client, setup, django_user_model)
     _, p, run = setup
     other = django_user_model.objects.create_user("other", password=PW)
     TotpDevice.objects.create(user=other, confirmed_at="2026-01-01T00:00Z")
-    ok, _, _ = talk(connect(f"/ws/projekte/web/laeufe/{run.pk}/", cookie_for(client, "other")))
+    ok, _, _ = talk(connect(f"/ws/projects/web/jobs/{run.pk}/", cookie_for(client, "other")))
     assert not ok
     Project.objects.create(name="B", slug="b", created_by=other)
-    ok, _, _ = talk(connect(f"/ws/projekte/b/laeufe/{run.pk}/", cookie_for(client, "other")))
+    ok, _, _ = talk(connect(f"/ws/projects/b/jobs/{run.pk}/", cookie_for(client, "other")))
     assert not ok
 
 
@@ -115,5 +115,5 @@ def test_without_second_factor_rejected(client, setup, settings):
     owner, _, run = setup
     settings.TACHYON_MFA_REQUIRED = True
     TotpDevice.objects.filter(user=owner).delete()
-    ok, _, _ = talk(connect(f"/ws/projekte/web/laeufe/{run.pk}/", cookie_for(client, "owner")))
+    ok, _, _ = talk(connect(f"/ws/projects/web/jobs/{run.pk}/", cookie_for(client, "owner")))
     assert not ok

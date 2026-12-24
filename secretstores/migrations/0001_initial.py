@@ -11,7 +11,7 @@ class Migration(migrations.Migration):
     initial = True
 
     dependencies = [
-        ("projects", "0003_begriffe"),
+        ("projects", "0003_terms"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
@@ -45,15 +45,15 @@ class Migration(migrations.Migration):
                         ],
                         default="vault",
                         max_length=10,
-                        verbose_name="Art",
+                        verbose_name="Type",
                     ),
                 ),
                 (
                     "address",
                     models.CharField(
-                        help_text="z. B. https://vault.firma.ch:8200 oder https://NAME.vault.azure.net",
+                        help_text="e.g. https://vault.example.com:8200 or https://NAME.vault.azure.net",
                         max_length=300,
-                        verbose_name="Adresse",
+                        verbose_name="Address",
                     ),
                 ),
                 (
@@ -62,11 +62,11 @@ class Migration(migrations.Migration):
                         choices=[
                             ("token", "Token"),
                             ("approle", "AppRole"),
-                            ("client_secret", "Service Principal (Client-Secret)"),
+                            ("client_secret", "Service principal (client secret)"),
                         ],
                         default="approle",
                         max_length=20,
-                        verbose_name="Anmeldung",
+                        verbose_name="Authentication",
                     ),
                 ),
                 (
@@ -75,14 +75,14 @@ class Migration(migrations.Migration):
                         blank=True,
                         default="secret",
                         max_length=100,
-                        verbose_name="KV-Mount",
+                        verbose_name="KV mount",
                     ),
                 ),
                 (
                     "namespace",
                     models.CharField(
                         blank=True,
-                        help_text="Nur Vault Enterprise / OpenBao",
+                        help_text="Vault Enterprise / OpenBao only",
                         max_length=200,
                         verbose_name="Namespace",
                     ),
@@ -90,19 +90,19 @@ class Migration(migrations.Migration):
                 (
                     "role_id",
                     models.CharField(
-                        blank=True, max_length=200, verbose_name="Role-ID"
+                        blank=True, max_length=200, verbose_name="Role ID"
                     ),
                 ),
                 (
                     "tenant_id",
                     models.CharField(
-                        blank=True, max_length=100, verbose_name="Tenant-ID"
+                        blank=True, max_length=100, verbose_name="Tenant ID"
                     ),
                 ),
                 (
                     "client_id",
                     models.CharField(
-                        blank=True, max_length=100, verbose_name="Client-ID"
+                        blank=True, max_length=100, verbose_name="Client ID"
                     ),
                 ),
                 ("ciphertext", models.BinaryField(default=b"")),
@@ -125,7 +125,7 @@ class Migration(migrations.Migration):
                         blank=True,
                         related_name="secret_stores",
                         to="projects.project",
-                        verbose_name="Projekte",
+                        verbose_name="Projects",
                     ),
                 ),
             ],

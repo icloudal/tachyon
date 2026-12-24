@@ -1,4 +1,4 @@
-{% load ui i18n %}<details class="lang-menu"><summary aria-label="{% translate "Sprache" %}: {{ LANGUAGE_CODE|own_language }}">{% icon "globe" %}<span>{{ LANGUAGE_CODE|own_language }}</span>{% icon "chevron-down" %}</summary>
+{% load ui i18n %}<details class="lang-menu"><summary aria-label="{% translate "Language" %}: {{ LANGUAGE_CODE|own_language }}">{% icon "globe" %}<span>{{ LANGUAGE_CODE|own_language }}</span>{% icon "chevron-down" %}</summary>
   <form method="post" action="{% url 'set_language' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
     {% for code, name in LANGUAGES %}<button type="submit" name="language" value="{{ code }}" lang="{{ code }}"{% if code == LANGUAGE_CODE %} aria-current="true"{% endif %}>{{ name }}{% if code == LANGUAGE_CODE %}{% icon "check" %}{% endif %}</button>{% endfor %}
   </form></details>

@@ -14,7 +14,7 @@ class Migration(migrations.Migration):
             model_name="inventory",
             name="ssh_known_hosts",
             field=models.TextField(
-                blank=True, verbose_name="SSH-Host-Keys (known_hosts)"
+                blank=True, verbose_name="SSH host keys (known_hosts)"
             ),
         ),
     ]

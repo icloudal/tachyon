@@ -3,7 +3,7 @@ from django.db import migrations
 SQL = """
 CREATE OR REPLACE FUNCTION audit_block_change() RETURNS trigger AS $$
 BEGIN
-    RAISE EXCEPTION 'Pruefprotokoll ist unveraenderlich';
+    RAISE EXCEPTION 'The audit log cannot be changed';
 END;
 $$ LANGUAGE plpgsql;
 

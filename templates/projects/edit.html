@@ -1,18 +1,18 @@
 {% extends "base.html" %}{% load ui i18n %}
 {% block title %}{{ project.name }}{% endblock %}
 {% block content %}
-<div class="page-title"><a class="crumb" href="{% url 'projects:detail' project.slug %}">{{ project.name }}</a><span class="sep">›</span><h1>{% translate "Bearbeiten" %}</h1></div>
+<div class="page-title"><a class="crumb" href="{% url 'projects:detail' project.slug %}">{{ project.name }}</a><span class="sep">›</span><h1>{% translate "Edit" %}</h1></div>
 <section class="card form-card">
   <form method="post" class="form">{% csrf_token %}{% include "projects/_fields.html" %}
-    <div class="actions"><a class="btn btn-act" href="{% url 'projects:detail' project.slug %}" aria-label="{% translate "Abbrechen" %}" data-tip="{% translate "Abbrechen" %}">{% icon "x" %}</a><button type="submit" class="btn btn-act btn-primary" aria-label="{% translate "Speichern" %}" data-tip="{% translate "Speichern" %}">{% icon "save" %}</button></div>
+    <div class="actions"><a class="btn btn-act" href="{% url 'projects:detail' project.slug %}" aria-label="{% translate "Cancel" %}" data-tip="{% translate "Cancel" %}">{% icon "x" %}</a><button type="submit" class="btn btn-act btn-primary" aria-label="{% translate "Save" %}" data-tip="{% translate "Save" %}">{% icon "save" %}</button></div>
   </form>
 </section>
 {% if may_delete %}<section class="card">
-  <div class="card-head"><h2>{% translate "Projekt löschen" %}</h2></div>
-  <form method="post" class="project-delete" autocomplete="off" action="{% url 'projects:delete' project.slug %}" data-no-warn data-confirm="{% blocktranslate with name=project.name %}Projekt «{{ name }}» endgültig löschen? Job-Templates, Inventories, Credentials, Zeitpläne und alle Jobs gehen verloren{% endblocktranslate %}">{% csrf_token %}
-    <p>{% translate "Löscht auch alle Job-Templates, Inventories, Credentials, Zeitpläne und Jobs dieses Projekts. Das lässt sich nur mit einem Backup rückgängig machen" %}</p>
-    <label for="confirm-name">{% blocktranslate with slug=project.name %}Zur Bestätigung «{{ slug }}» eingeben{% endblocktranslate %}</label>
-    <div class="key-add-row"><input type="text" id="confirm-name" name="confirm" required><button type="submit" class="btn btn-danger">{% icon "trash" %}{% translate "Projekt löschen" %}</button></div>
+  <div class="card-head"><h2>{% translate "Delete project" %}</h2></div>
+  <form method="post" class="project-delete" autocomplete="off" action="{% url 'projects:delete' project.slug %}" data-no-warn data-confirm="{% blocktranslate with name=project.name %}Delete project “{{ name }}” permanently? Job templates, inventories, credentials, schedules and all jobs will be lost{% endblocktranslate %}">{% csrf_token %}
+    <p>{% translate "Also deletes all job templates, inventories, credentials, schedules and jobs of this project. Only a backup can undo this" %}</p>
+    <label for="confirm-name">{% blocktranslate with slug=project.name %}Enter “{{ slug }}” to confirm{% endblocktranslate %}</label>
+    <div class="key-add-row"><input type="text" id="confirm-name" name="confirm" required><button type="submit" class="btn btn-danger">{% icon "trash" %}{% translate "Delete project" %}</button></div>
   </form>
 </section>{% endif %}
 {% endblock %}

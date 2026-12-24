@@ -18,10 +18,10 @@ from .models import Step, StepRun, Workflow, WorkflowRun
 
 HISTORY = 50
 RUN_COLUMNS = {
-    "lauf": ("pk", True),
-    "gestartet": ("created_at", True),
+    "run": ("pk", True),
+    "started": ("created_at", True),
     "workflow": (sorting.natural("workflow_name"), False),
-    "von": (sorting.natural("created_by__username"), False),
+    "from": (sorting.natural("created_by__username"), False),
     "status": (sorting.status(), False),
 }
 
@@ -76,35 +76,35 @@ def workflow_edit(request, slug, pk=None):
 
 
 def _guide(project, wf, steps) -> dict | None:
-    """Was als Nächstes kommt, bis der Workflow einmal gestartet wurde"""
+    """What comes next, until the workflow has been started once"""
     if wf and wf.runs.exists():
         return None
     has_templates = project.templates.exists()
     todo = [
         {
             "key": "template",
-            "title": _("Job-Template"),
-            "text": _("Ein Workflow startet vorhandene Job-Templates nacheinander"),
+            "title": _("Job template"),
+            "text": _("A workflow starts existing job templates one after another"),
             "done": has_templates or bool(steps),
             "url": reverse("playbooks:create", args=[project.slug]),
-            "action": _("Anlegen"),
+            "action": _("Create"),
         },
         {
             "key": "create",
-            "title": _("Name und Ablauf"),
-            "text": _("Gib einen Namen ein, wähle den Ablauf und speichere"),
+            "title": _("Name and flow"),
+            "text": _("Enter a name, choose the flow and save"),
             "done": wf is not None,
         },
         {
             "key": "steps",
-            "title": _("Schritte"),
-            "text": _("Unten hinzufügen, was nacheinander laufen soll. Zum Ändern auf einen Schritt klicken"),
+            "title": _("Steps"),
+            "text": _("Add below what should run one after another. Click a step to change it"),
             "done": bool(steps),
         },
         {
             "key": "start",
-            "title": _("Starten"),
-            "text": _("Oben auf «Starten» klicken. Danach siehst du jeden Schritt mit seinem Ergebnis"),
+            "title": _("Start"),
+            "text": _("Click “Start” at the top. You then see every step with its result"),
             "done": False,
         },
     ]
@@ -172,13 +172,13 @@ def _renumber(wf) -> None:
 @login_required
 @require_http_methods(["GET", "POST"])
 def step_edit(request, slug, pk, step_pk):
-    """Schritt an Ort und Stelle ändern: gleiche Seite, das Formular steht im Schritt"""
+    """Change a step in place: same page, the form is in the step"""
     project = get_project_or_404(request.user, slug, "edit")
     wf = get_object_or_404(Workflow, pk=pk, project=project)
     step = get_object_or_404(Step, pk=step_pk, workflow=wf)
     form = StepForm(request.POST or None, instance=step, project=project)
     if request.method == "POST" and form.is_valid():
-        # Position nicht mitschreiben: jemand könnte die Schritte inzwischen verschoben haben
+        # Do not write the position: someone could have moved the steps in the meantime
         form.save(commit=False).save(update_fields=[*form.Meta.fields])
         record(
             "workflow.step_update",
@@ -196,7 +196,7 @@ def step_edit(request, slug, pk, step_pk):
 @login_required
 @require_POST
 def step_move(request, slug, pk, step_pk):
-    """Ziehen (JavaScript, «to» ist der neue Platz, Antwort 204) oder Pfeilknöpfe («direction»)"""
+    """Drag (JavaScript, "to" is the new place, answer 204) or arrow buttons ("direction")"""
     project = get_project_or_404(request.user, slug, "edit")
     wf = get_object_or_404(Workflow, pk=pk, project=project)
     with transaction.atomic():
@@ -291,7 +291,7 @@ def wrun_detail(request, slug, pk):
 @login_required
 @require_GET
 def wrun_steps(request, slug, pk):
-    """Teil-Ansicht für htmx: Schritte und Status, solange der Workflow läuft"""
+    """Partial view for htmx: steps and status as long as the workflow runs"""
     project, wrun = _get_wrun(request, slug, pk)
     return render(request, "workflows/_steps.html", _run_context(request, project, wrun))
 

@@ -15,8 +15,8 @@ LAST_PROJECT = "tachyon_last_project"
 
 
 def current_project(request):
-    """Aktives Projekt aus der URL. Auf Seiten ohne Projekt (Übersicht, Verwaltung) bleibt das zuletzt geöffnete
-    stehen, damit sich die Navigation nicht ändert. Immer nur, wenn der Benutzer es (noch) sehen darf"""
+    """Active project from the URL. On pages without a project (overview, administration) the one opened last stays, so
+    that the navigation does not change. Always only if the user may (still) see it"""
     if not getattr(request.user, "is_authenticated", False):
         return {"current_project": None}
     match = getattr(request, "resolver_match", None)
@@ -35,7 +35,7 @@ def current_project(request):
         request.session[LAST_PROJECT] = project.slug
     from runs.models import FailedSeen, Run
 
-    # Fehlgeschlagene Jobs der letzten 24 h, die diese Person noch nicht als gelesen markiert hat
+    # Failed jobs of the last 24 h that this person has not marked as read yet
     since = timezone.now() - timedelta(hours=24)
     seen = FailedSeen.objects.filter(user=request.user, project=project).values_list("seen_at", flat=True).first()
     failed = Run.objects.filter(
@@ -56,7 +56,7 @@ def current_project(request):
 
 
 def nav_state(request):
-    """Mini-Navigation aus dem Cookie, damit die Seite schon richtig gerendert ankommt (kein Springen)"""
+    """Mini navigation from the cookie, so that the page already arrives rendered correctly (no jumping)"""
     theme = request.COOKIES.get("tachyon_theme")
     data = {
         "nav_mini": request.COOKIES.get("tachyon_nav") == "mini",

@@ -5,8 +5,8 @@ from django.urls import reverse
 
 from audit.models import AuditEvent
 
-PW = "Sehr-sicheres-Passwort-42"
-NEW_PW = "Neues-Langes-Passwort-77"
+PW = "Very-secure-password-42"
+NEW_PW = "New-long-password-77"
 User = get_user_model()
 
 
@@ -76,15 +76,15 @@ def test_admin_creates_user_who_can_log_in(client, admin):
 
 def test_weak_or_mismatched_password_rejected(client, admin):
     as_admin(client, admin)
-    assert create(client, password1="kurz", password2="kurz").status_code == 200
-    assert create(client, password2="Anderes-Langes-Passwort-1").status_code == 200
+    assert create(client, password1="short", password2="short").status_code == 200
+    assert create(client, password2="Other-long-password-1").status_code == 200
     assert not User.objects.filter(username="bob").exists()
 
 
 def test_username_unique_ignoring_case(client, admin, ana):
     as_admin(client, admin)
     r = create(client, username="ANA")
-    assert r.status_code == 200 and "schon vergeben" in r.content.decode()
+    assert r.status_code == 200 and "already taken" in r.content.decode()
 
 
 def test_admin_deactivates_user(client, admin, ana):
@@ -137,12 +137,12 @@ def test_nav_shows_admin_area_only_for_admins(client, admin, ana):
 def test_home_guides_project_creators(client, admin, ana):
     as_admin(client, admin)
     html = client.get("/").content.decode()
-    assert reverse("projects:create") in html and "Erste Schritte" in html
-    assert "Bitte eine Person mit Admin-Rechten" not in html
+    assert reverse("projects:create") in html and "Getting started" in html
+    assert "Ask an administrator" not in html
     client.logout()
     client.login(username="ana", password=PW)
     html = client.get("/").content.decode()
-    assert reverse("projects:create") not in html and "Bitte eine Person mit Admin-Rechten" in html
+    assert reverse("projects:create") not in html and "Ask an administrator" in html
 
 
 def test_list_shows_second_factor_status(client, admin, ana):
@@ -155,11 +155,11 @@ def test_list_shows_second_factor_status(client, admin, ana):
     as_admin(client, admin)
     html = client.get(reverse("accounts:user_list")).content.decode()
     assert ">MFA</th>" in html
-    assert html.count(">TOTP<") == 1 and html.count(">Fehlt<") == 1
+    assert html.count(">TOTP<") == 1 and html.count(">Missing<") == 1
 
 
 def test_edit_buttons_icon_only_but_labelled(client, admin, ana):
     as_admin(client, admin)
     html = client.get(reverse("accounts:user_list")).content.decode()
-    assert 'aria-label="Bearbeiten"' in html and 'data-tip="Bearbeiten"' in html
-    assert "Bearbeiten</a>" not in html
+    assert 'aria-label="Edit"' in html and 'data-tip="Edit"' in html
+    assert "Edit</a>" not in html

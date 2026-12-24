@@ -15,13 +15,13 @@ class Migration(migrations.Migration):
             name="run_when",
             field=models.CharField(
                 choices=[
-                    ("success", "Wenn bisher alles erfolgreich war"),
-                    ("failure", "Nur nach einem Fehler (z. B. Rollback)"),
-                    ("always", "Immer (z. B. Aufräumen, Meldung)"),
+                    ("success", "If everything has succeeded so far"),
+                    ("failure", "Only after a failure (e.g. rollback)"),
+                    ("always", "Always (e.g. clean-up, notification)"),
                 ],
                 default="success",
                 max_length=10,
-                verbose_name="Ausführen",
+                verbose_name="Run",
             ),
         ),
         migrations.AddField(
@@ -29,9 +29,9 @@ class Migration(migrations.Migration):
             name="run_when",
             field=models.CharField(
                 choices=[
-                    ("success", "Wenn bisher alles erfolgreich war"),
-                    ("failure", "Nur nach einem Fehler (z. B. Rollback)"),
-                    ("always", "Immer (z. B. Aufräumen, Meldung)"),
+                    ("success", "If everything has succeeded so far"),
+                    ("failure", "Only after a failure (e.g. rollback)"),
+                    ("always", "Always (e.g. clean-up, notification)"),
                 ],
                 default="success",
                 max_length=10,

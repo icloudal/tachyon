@@ -1,9 +1,9 @@
 {% load ui i18n %}{% if x.trouble %}<table class="table dash-table" data-nosort>
-  <thead><tr><th>{% translate "Host" %}</th><th class="w-proj">{% translate "Projekt" %}</th><th class="w-bar">{% translate "Fehler" %}</th><th class="opt">{% translate "Letzter Job" %}</th></tr></thead>
+  <thead><tr><th>{% translate "Host" %}</th><th class="w-proj">{% translate "Project" %}</th><th class="w-bar">{% translate "Errors" %}</th><th class="opt">{% translate "Last job" %}</th></tr></thead>
   <tbody>{% for h in x.trouble %}<tr>
     <td><a class="mono" href="{% url 'hosts:detail' h.run__project__slug %}?name={{ h.host|urlencode }}">{{ h.host }}</a></td>
     <td class="muted w-proj">{{ h.run__project__name }}</td>
     <td class="w-bar"><div><b>{{ h.n|num }}</b><svg class="rank-bar" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="track" width="100" height="6"/><rect class="fill tl-bad" width="{% widthratio h.n x.trouble.0.n 100 %}" height="6"/></svg></div></td>
     <td class="nowrap opt"><a href="{% url 'runs:detail' h.run__project__slug h.last %}">#{{ h.last }}</a> <span class="muted">{{ h.when|ago }}</span></td>
   </tr>{% endfor %}</tbody>
-</table>{% else %}<p class="empty-ok">{% status_icon "success" _("Alles in Ordnung") %}{% translate "Keine Fehler im Zeitraum" %}</p>{% endif %}
+</table>{% else %}<p class="empty-ok">{% status_icon "success" _("All good") %}{% translate "No errors in this period" %}</p>{% endif %}

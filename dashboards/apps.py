@@ -6,4 +6,4 @@ class DashboardsConfig(AppConfig):
     name = "dashboards"
 
     def ready(self):
-        from dashboards import alerts  # noqa: F401 (meldet den Celery-Task an)
+        from dashboards import alerts  # noqa: F401 (registers the Celery task)

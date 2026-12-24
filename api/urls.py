@@ -17,6 +17,6 @@ urlpatterns = [
     path("api/v1/projects/<slug:slug>/workflows/<int:pk>/runs", views.workflow_start, name="workflow_start"),
     path("api/v1/projects/<slug:slug>/workflow-runs/<int:pk>", views.workflow_run, name="workflow_run"),
     path("api/v1/projects/<slug:slug>/runs/<int:pk>/cancel", views.run_cancel, name="cancel"),
-    path("konto/api-tokens/", token_views.tokens, name="tokens"),
-    path("konto/api-tokens/<int:pk>/widerrufen", token_views.token_revoke, name="token_revoke"),
+    path("account/api-tokens/", token_views.tokens, name="tokens"),
+    path("account/api-tokens/<int:pk>/revoke", token_views.token_revoke, name="token_revoke"),
 ]

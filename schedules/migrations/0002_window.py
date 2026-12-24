@@ -32,54 +32,54 @@ class Migration(migrations.Migration):
                     "kind",
                     models.CharField(
                         choices=[
-                            ("block", "Sperrzeit: kein Apply in dieser Zeit"),
+                            ("block", "Blocked period: no Apply during this time"),
                             (
                                 "maintenance",
-                                "Wartungsfenster: Apply nur in dieser Zeit",
+                                "Maintenance window: Apply only during this time",
                             ),
                         ],
                         default="block",
                         max_length=12,
-                        verbose_name="Art",
+                        verbose_name="Type",
                     ),
                 ),
                 (
                     "repeat",
                     models.CharField(
-                        choices=[("weekly", "Jede Woche"), ("once", "Einmalig")],
+                        choices=[("weekly", "Every week"), ("once", "Once")],
                         default="weekly",
                         max_length=8,
-                        verbose_name="Wiederholung",
+                        verbose_name="Repeat",
                     ),
                 ),
                 (
                     "weekdays",
                     models.JSONField(
-                        blank=True, default=list, verbose_name="Wochentage"
+                        blank=True, default=list, verbose_name="Weekdays"
                     ),
                 ),
                 (
                     "start_time",
-                    models.TimeField(blank=True, null=True, verbose_name="Startzeit"),
+                    models.TimeField(blank=True, null=True, verbose_name="Start time"),
                 ),
                 (
                     "end_time",
                     models.TimeField(
                         blank=True,
-                        help_text="Früher oder gleich wie die Startzeit: endet am nächsten Tag",
+                        help_text="Earlier than or equal to the start time: ends on the next day",
                         null=True,
-                        verbose_name="Endzeit",
+                        verbose_name="End time",
                     ),
                 ),
                 (
                     "starts_at",
-                    models.DateTimeField(blank=True, null=True, verbose_name="Beginn"),
+                    models.DateTimeField(blank=True, null=True, verbose_name="Starts at"),
                 ),
                 (
                     "ends_at",
-                    models.DateTimeField(blank=True, null=True, verbose_name="Ende"),
+                    models.DateTimeField(blank=True, null=True, verbose_name="End"),
                 ),
-                ("enabled", models.BooleanField(default=True, verbose_name="Aktiv")),
+                ("enabled", models.BooleanField(default=True, verbose_name="Active")),
                 ("created_at", models.DateTimeField(auto_now_add=True)),
                 (
                     "created_by",
@@ -94,7 +94,7 @@ class Migration(migrations.Migration):
                     "inventories",
                     models.ManyToManyField(
                         blank=True,
-                        help_text="Ohne Auswahl gilt es für alle Inventories des Projekts",
+                        help_text="Without a selection it applies to all inventories of the project",
                         related_name="+",
                         to="inventories.inventory",
                         verbose_name="Inventories",

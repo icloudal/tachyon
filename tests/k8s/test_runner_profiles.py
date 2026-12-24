@@ -1,4 +1,4 @@
-"""Runner-Profile: Knoten und Grenzen pro Projekt"""
+"""Runner profiles: nodes and limits per project"""
 
 import pytest
 from django.contrib.auth import get_user_model
@@ -11,7 +11,7 @@ from runs.kubernetes import job_manifest
 
 from .test_kubernetes import run  # noqa: F401
 
-PW = "Sehr-sicheres-Passwort-42"
+PW = "Very-secure-password-42"
 
 
 def pod(r):  # noqa: F811
@@ -44,7 +44,7 @@ def test_profile_applied(run):  # noqa: F811
     assert job_manifest(run, 3600)["spec"]["template"]["metadata"]["labels"]["tachyon/runner-profile"] == "dmz"
 
 
-@pytest.mark.parametrize("text", ["- a", "bad key!: x", "zone: 'wert mit leerzeichen'"])
+@pytest.mark.parametrize("text", ["- a", "bad key!: x", "zone: 'value with spaces'"])
 def test_bad_node_selector(text):
     with pytest.raises(ValidationError):
         runner.parse_node_selector(text)
@@ -54,7 +54,7 @@ def test_bad_node_selector(text):
     "text",
     [
         "zone: x",
-        "- key: a\n  operator: Gleich",
+        "- key: a\n  operator: Same",
         "- key: a\n  effect: Never",
         "- key: a\n  operator: Exists\n  value: b",
         "- foo: 1",

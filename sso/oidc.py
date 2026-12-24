@@ -1,10 +1,9 @@
-"""Anmeldung über OpenID Connect (Authorization Code Flow mit PKCE und Nonce, über Authlib)
+"""Sign-in through OpenID Connect (authorization code flow with PKCE and nonce, through Authlib)
 
-Konten: eine Identität (Issuer + Subject) gehört fest zu einem Tachyon-Konto. Beim ersten Login wird nur dann
-ein Konto angelegt, wenn TACHYON_OIDC_CREATE_USERS=true ist. Bestehende lokale Konten werden nie automatisch
-übernommen, sonst könnte jemand mit passendem Namen beim Anbieter ein fremdes Konto übernehmen.
-Den zweiten Faktor verlangt der Anbieter (z. B. Entra ID mit Conditional Access), nicht Tachyon
-"""
+Accounts: an identity (issuer + subject) belongs permanently to one Tachyon account. At the first sign-in an account
+is only created if TACHYON_OIDC_CREATE_USERS=true. Existing local accounts are never taken over automatically,
+otherwise someone with a matching name at the provider could take over an account of someone else. The provider asks
+for the second factor (e.g. Entra ID with Conditional Access), not Tachyon"""
 
 from functools import lru_cache
 
@@ -19,7 +18,7 @@ from sso.models import ExternalIdentity
 
 
 class OidcError(Exception):
-    """Anmeldung abgelehnt; die Meldung ist für die Person bestimmt"""
+    """Sign-in rejected; the message is meant for the person"""
 
 
 def config() -> dict | None:
@@ -50,14 +49,14 @@ def client():
 
 
 def complete_claims(claims: dict, token: dict) -> dict:
-    """Fehlt der Benutzername im ID-Token (z. B. ältere GitLab-Versionen), vom Userinfo-Endpunkt ergänzen.
-    iss und sub kommen immer aus dem geprüften ID-Token; Userinfo zählt nur bei gleichem sub (OIDC Core 5.3.2)"""
+    """If the username is missing in the ID token (e.g. older GitLab versions), add it from the userinfo endpoint. iss
+    and sub always come from the verified ID token; userinfo only counts with the same sub (OIDC Core 5.3.2)"""
     cfg = config()
     if claims.get(cfg["username_claim"]):
         return claims
     info = dict(client().userinfo(token=token) or {})
     if str(info.get("sub")) != str(claims.get("sub")):
-        raise OidcError(_("Antwort des Anbieters unvollständig"))
+        raise OidcError(_("Incomplete response from the provider"))
     extra = {k: v for k, v in info.items() if k not in ("iss", "sub", "aud", "nonce", "exp", "iat")}
     return {**extra, **{k: v for k, v in claims.items() if v not in (None, "")}}
 
@@ -70,9 +69,7 @@ def _username(claims: dict, cfg: dict) -> str:
     except ValidationError:
         name = ""
     if not name or len(name) > 150:
-        raise OidcError(
-            _("Der Anbieter liefert keinen gültigen Benutzernamen (%(claim)s)") % {"claim": cfg["username_claim"]}
-        )
+        raise OidcError(_("The provider does not send a valid username (%(claim)s)") % {"claim": cfg["username_claim"]})
     return name
 
 
@@ -88,24 +85,24 @@ def _check_domain(claims: dict, cfg: dict) -> None:
     if not domains:
         return
     email = str(claims.get("email") or "").lower()
-    # Nur bestätigte Adressen zählen; Entra ID liefert email_verified nicht, dort ist die UPN massgebend
+    # Only verified addresses count; Entra ID does not send email_verified, there the UPN decides
     if claims.get("email_verified") is False:
         email = ""
     candidates = [email]
-    # Den Benutzernamen als Nachweis nur bei Entra ID: dort vergibt die Organisation UPN/preferred_username.
-    # Bei anderen Anbietern (z. B. Keycloak mit änderbarem Benutzernamen) könnte ihn die Person selbst setzen
+    # The username as proof only for Entra ID: there the organization assigns UPN/preferred_username. With other
+    # providers (e.g. Keycloak with a changeable username) the person could set it themselves
     if _is_entra(str(claims.get("iss") or "")):
         candidates += [str(claims.get("upn") or "").lower(), str(claims.get(cfg["username_claim"]) or "").lower()]
     if not any("@" in c and c.rsplit("@", 1)[1] in domains for c in candidates):
-        raise OidcError(_("Dieses Konto gehört nicht zu einer erlaubten Domain"))
+        raise OidcError(_("This account does not belong to an allowed domain"))
 
 
 def user_for_claims(claims: dict):
-    """Tachyon-Konto zu den geprüften Claims aus dem ID-Token, legt es bei Bedarf an"""
+    """Tachyon account for the verified claims from the ID token, creates it if necessary"""
     cfg = config()
     iss, sub = str(claims.get("iss") or ""), str(claims.get("sub") or "")
     if not iss or not sub:
-        raise OidcError(_("Antwort des Anbieters unvollständig"))
+        raise OidcError(_("Incomplete response from the provider"))
     User = get_user_model()
     with transaction.atomic():
         ident = (
@@ -116,12 +113,12 @@ def user_for_claims(claims: dict):
         )
         if ident is None:
             if not cfg["create_users"]:
-                raise OidcError(_("Für dieses Konto gibt es in Tachyon keinen Zugang. Bitte die Administration fragen"))
+                raise OidcError(_("This account has no access to Tachyon. Please ask an administrator"))
             _check_domain(claims, cfg)
             username = _username(claims, cfg)
             if User.objects.filter(username__iexact=username).exists():
                 raise OidcError(
-                    _("Der Benutzername %(name)s ist in Tachyon schon vergeben. Bitte die Administration fragen")
+                    _("The username %(name)s is already taken in Tachyon. Please ask an administrator")
                     % {"name": username}
                 )
             user = User(
@@ -137,7 +134,7 @@ def user_for_claims(claims: dict):
             created = False
         user = ident.user
         if not user.is_active:
-            raise OidcError(_("Dieses Konto ist gesperrt"))
+            raise OidcError(_("This account is locked"))
         ident.last_login_at = timezone.now()
         ident.save(update_fields=["last_login_at"])
     from teams.sync import sync_user

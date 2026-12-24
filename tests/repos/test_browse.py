@@ -1,4 +1,4 @@
-"""Inhalt und Struktur eines Repositorys: Analyse ohne Ausführung, Ansicht, Dateivorschau"""
+"""Content and structure of a repository: analysis without running anything, view, file preview"""
 
 import re
 import subprocess
@@ -38,28 +38,28 @@ def test_missing_role_and_cfg_paths():
     a = analyze(
         snap(
             {
-                "site.yml": "- hosts: all\n  roles: [fehlt, eigene]\n",
+                "site.yml": "- hosts: all\n  roles: [missing, own_role]\n",
                 "ansible.cfg": "[defaults]\nroles_path = ./my_roles:/etc/ansible/roles\nhost_key_checking = False\n",
-                "my_roles/eigene/tasks/main.yml": "- debug: {}\n",
+                "my_roles/own_role/tasks/main.yml": "- debug: {}\n",
                 "sub/ansible.cfg": "[defaults]\n",
             }
         )
     )
     refs = {r["name"]: r["state"] for r in a.playbooks[0]["roles"]}
-    assert refs == {"fehlt": "missing", "eigene": "ok"}
+    assert refs == {"missing": "missing", "own_role": "ok"}
     texts = " ".join(f.text for f in a.findings)
-    assert "fehlt" in texts and "/etc/ansible/roles" in texts and "host_key_checking" in texts
+    assert "missing" in texts and "/etc/ansible/roles" in texts and "host_key_checking" in texts
     assert "sub/ansible.cfg" in texts
     assert "my_roles/" in a.roles_search
 
 
 def test_include_role_vault_and_collections_in_repo():
-    play = "- hosts: all\n  tasks:\n    - block:\n        - ansible.builtin.include_role:\n            name: demo.tst.hallo\n"
+    play = "- hosts: all\n  tasks:\n    - block:\n        - ansible.builtin.include_role:\n            name: demo.tst.hello\n"
     a = analyze(
         snap(
             {
                 "site.yml": play,
-                "collections/ansible_collections/demo/tst/roles/hallo/tasks/main.yml": "- debug: {}\n",
+                "collections/ansible_collections/demo/tst/roles/hello/tasks/main.yml": "- debug: {}\n",
                 "group_vars/all/vault.yml": "$ANSIBLE_VAULT;1.1;AES256\n3132\n",
                 "inventories/prod/hosts.ini": "[web]\nw1\n",
             }
@@ -99,7 +99,7 @@ def local_repo(project, tmp_path, settings):
     )
     subprocess.run(["git", "-C", str(work), "push", "-q", str(bare), "main"], check=True)
     settings.TACHYON_GIT_TEST_ALLOW_FILE = True
-    return Repository.objects.create(project=project, name="lokal", url=bare.as_uri(), branch="main")
+    return Repository.objects.create(project=project, name="local", url=bare.as_uri(), branch="main")
 
 
 def test_browse_page_and_file_preview(client, project, local_repo, make_user):
@@ -108,33 +108,33 @@ def test_browse_page_and_file_preview(client, project, local_repo, make_user):
     client.login(username="runner", password=PW)
     html = client.get(reverse("repos:browse", args=["web", local_repo.pk])).content.decode()
     assert "playbooks/site.yml" in html and "roles/web" in html
-    # Die Navigation darf die Abschnitte der Seite nicht überschreiben
+    # The navigation must not overwrite the sections of the page
     assert re.search(r'struct-count">[1-9]', html)
-    pb = client.get(reverse("repos:file", args=["web", local_repo.pk]), {"pfad": "playbooks/site.yml"})
-    assert "file-roles" in pb.content.decode() and "role-ok" in pb.content.decode()  # Rollen in der Vorschau
-    # Befund anklicken: die Zeile ist markiert, eine unsinnige Angabe stört nicht
+    pb = client.get(reverse("repos:file", args=["web", local_repo.pk]), {"path": "playbooks/site.yml"})
+    assert "file-roles" in pb.content.decode() and "role-ok" in pb.content.decode()  # Roles in the preview
+    # Click a finding: the line is marked, a nonsense value does no harm
     for line, hits in (("1", 1), ("x", 0), ("999999999999", 0)):
         page = client.get(
-            reverse("repos:file", args=["web", local_repo.pk]), {"pfad": "playbooks/site.yml", "zeile": line}
+            reverse("repos:file", args=["web", local_repo.pk]), {"path": "playbooks/site.yml", "line": line}
         )
         assert page.content.decode().count("is-hit") == hits
-    r = client.get(reverse("repos:file", args=["web", local_repo.pk]), {"pfad": "roles/web/tasks/main.yml"})
+    r = client.get(reverse("repos:file", args=["web", local_repo.pk]), {"path": "roles/web/tasks/main.yml"})
     assert "ansible.builtin.ping" in r.content.decode()
-    assert client.get(reverse("repos:file", args=["web", local_repo.pk]), {"pfad": "../etc/passwd"}).status_code == 404
+    assert client.get(reverse("repos:file", args=["web", local_repo.pk]), {"path": "../etc/passwd"}).status_code == 404
     local_repo.refresh_from_db()
     assert local_repo.check_ok is True and local_repo.checked_at
 
 
 def test_browse_needs_run_right(client, project, local_repo, make_user):
-    g = make_user("gast")
+    g = make_user("visitor")
     Membership.objects.create(project=project, user=g, role=Role.GUEST)
-    client.login(username="gast", password=PW)
+    client.login(username="visitor", password=PW)
     assert client.get(reverse("repos:browse", args=["web", local_repo.pk])).status_code == 403
-    assert client.get(reverse("repos:file", args=["web", local_repo.pk]), {"pfad": "x"}).status_code == 403
+    assert client.get(reverse("repos:file", args=["web", local_repo.pk]), {"path": "x"}).status_code == 403
 
 
 def test_sections_scale_with_many_entries():
-    """Lange Listen: wenige Zeilen sichtbar, der Rest aufklappbar; Pfade in Ordner und Dateiname geteilt"""
+    """Long lists: a few rows visible, the rest unfolds; paths split into folder and file name"""
     from repos.views import SECTION_VISIBLE, _sections
 
     files = {f"roles/r{i}/tasks/main.yml": "- debug: {}\n" for i in range(40)}
@@ -145,7 +145,7 @@ def test_sections_scale_with_many_entries():
     assert roles["count"] == 40
     assert len(roles["rows"]) == SECTION_VISIBLE and len(roles["more"]) == 40 - SECTION_VISIBLE
     assert roles["rows"][0]["path"].endswith("tasks/main.yml")
-    assert secs["req"]["count"] == 30  # doppelte Einträge nur einmal
+    assert secs["req"]["count"] == 30  # duplicate entries only once
     inv = secs["inv"]["rows"][0]
     assert inv["dir"] == "inventories/very/long/path/to/" and inv["base"] == "production.yml"
     assert secs["search"]["more"] == []
@@ -153,12 +153,12 @@ def test_sections_scale_with_many_entries():
 
 def test_submodules_and_lfs_findings():
     files = {
-        "site.yml": "- hosts: all\n  roles: [gemeinsam]\n",
+        "site.yml": "- hosts: all\n  roles: [shared]\n",
         ".gitattributes": "*.bin filter=lfs diff=lfs merge=lfs -text\n",
     }
-    base = {**snap(files), "submodules": ["roles/gemeinsam"]}
+    base = {**snap(files), "submodules": ["roles/shared"]}
     messages = " ".join(f.text for f in analyze(base).findings)
-    assert "Submodule werden nicht geladen" in messages and "LFS-Dateien werden nicht geladen" in messages
+    assert "submodules are not loaded" in messages and "LFS files are not loaded" in messages
     on = analyze({**base, "load_submodules": True, "load_lfs": True})
     assert [f.level for f in on.findings] == ["ok"]
     assert on.playbooks[0]["roles"][0]["state"] == "ok"
@@ -209,19 +209,19 @@ def test_folders_per_system_with_roles_path():
 
 
 LAYOUTS = {
-    "flach": ("", ["roles/a", "roles/b"]),
-    "pro System": ("", ["roles/linux/a", "roles/windows/b"]),
-    "pro System mit roles_path": ("roles/linux:roles/windows", ["roles/linux/a", "roles/windows/b"]),
-    "gemischt": ("roles:roles/windows", ["roles/a", "roles/windows/b"]),
-    "drei Ebenen": ("", ["roles/windows/sql/a", "roles/windows/b"]),
-    "eigener Ordner": ("my_roles", ["my_roles/a", "roles/b"]),
-    "im Unterordner": ("", ["ansible/roles/a", "ansible/roles/linux/b"]),
+    "flat": ("", ["roles/a", "roles/b"]),
+    "per system": ("", ["roles/linux/a", "roles/windows/b"]),
+    "per system with roles_path": ("roles/linux:roles/windows", ["roles/linux/a", "roles/windows/b"]),
+    "mixed": ("roles:roles/windows", ["roles/a", "roles/windows/b"]),
+    "three levels": ("", ["roles/windows/sql/a", "roles/windows/b"]),
+    "own folder": ("my_roles", ["my_roles/a", "roles/b"]),
+    "im Subfolder": ("", ["ansible/roles/a", "ansible/roles/linux/b"]),
 }
 
 
 @pytest.mark.parametrize("name", LAYOUTS)
 def test_template_offers_exactly_the_roles_of_the_repository_view(name):
-    """Repository-Ansicht, Auswahl im Job-Template und Formularprüfung müssen dieselben Rollen kennen"""
+    """Repository view, choice in the job template and form check must know the same roles"""
     from playbooks.models import validate_role_path
     from repos.options import template_options
 

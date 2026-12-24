@@ -1,4 +1,4 @@
-"""Eingehende Webhooks: GitLab und Azure DevOps starten ein Job-Template oder einen Workflow"""
+"""Incoming webhooks: GitLab and Azure DevOps start a job template or a workflow"""
 
 import base64
 import json
@@ -67,20 +67,20 @@ def test_gitlab_push_starts_job(client, env):
 @pytest.mark.parametrize(
     ("kwargs", "status", "result"),
     [
-        ({"token": "falsch"}, 401, "denied"),
+        ({"token": "wrong"}, 401, "denied"),
         ({"ref": "refs/heads/dev"}, 200, "ignored"),
         ({"event": "Tag Push Hook"}, 200, "ignored"),
-        ({"body": "kein json"}, 400, "invalid"),
+        ({"body": "not json"}, 400, "invalid"),
     ],
 )
 def test_gitlab_rejected_or_ignored(client, env, kwargs, status, result):
     project, t = env
     w, raw = hook(project, t, branch="main")
     token = kwargs.pop("token", raw)
-    if kwargs.get("body") == "kein json":
+    if kwargs.get("body") == "not json":
         r = client.post(
             w.url_path(),
-            "kein json",
+            "not json",
             content_type="application/json",
             HTTP_X_GITLAB_TOKEN=token,
             HTTP_X_GITLAB_EVENT="Push Hook",
@@ -106,7 +106,7 @@ def test_gitlab_merge_request_merged(client, env):
         "user": {"username": "a"},
     }
     assert gitlab_push(client, w, raw, event="Merge Request Hook", body=opened).status_code == 200
-    assert gitlab_push(client, w, raw, body={"ref": "refs/heads/main"}).status_code == 200  # Push ist aus
+    assert gitlab_push(client, w, raw, body={"ref": "refs/heads/main"}).status_code == 200  # Push is off
     assert gitlab_push(client, w, raw, event="Merge Request Hook", body=merged).status_code == 202
     assert Run.objects.count() == 1
 
@@ -133,10 +133,10 @@ def test_azure_devops_push_and_pr(client, env):
         "eventType": "git.push",
         "resource": {
             "refUpdates": [{"name": "refs/heads/main", "newObjectId": "f00"}],
-            "pushedBy": {"uniqueName": "alex@firma.ch"},
+            "pushedBy": {"uniqueName": "alex@example.com"},
         },
     }
-    assert azure(client, w, push, password="falsch").status_code == 401
+    assert azure(client, w, push, password="wrong").status_code == 401
     assert azure(client, w, push).status_code == 401
     assert azure(client, w, push, password=raw).status_code == 202
     assert azure(client, w, push, header=raw).status_code == 202
@@ -157,7 +157,7 @@ def test_azure_devops_push_and_pr(client, env):
 
 def test_workflow_target(client, env):
     project, t = env
-    wf = Workflow.objects.create(project=project, name="Patchday")
+    wf = Workflow.objects.create(project=project, name="Patch day")
     Step.objects.create(workflow=wf, position=1, kind="template", template=t, mode="check")
     Step.objects.create(workflow=wf, position=2, kind="approval")
     w = Webhook(project=project, name="WF", kind="gitlab", workflow=wf, branch="main")
@@ -206,7 +206,7 @@ def test_manage_ui_secret_shown_once(client, env):
     secret = r.context["secret"]
     assert len(secret) >= 40 and secret not in client.get(reverse("webhooks:list", args=["web"])).content.decode()
     assert w.check_secret(secret) and not w.check_secret("x")
-    # neues Secret
+    # new secret
     r = client.post(reverse("webhooks:rotate", args=["web", w.pk]))
     w.refresh_from_db()
     assert not w.check_secret(secret) and w.check_secret(r.context["secret"])
@@ -224,17 +224,17 @@ def test_too_many_wrong_secrets_blocked(client, env, monkeypatch):
     project, t = env
     w, raw = hook(project, t, kind="azure_devops", branch="main")
     push = {"eventType": "git.push", "resource": {"refUpdates": [{"name": "refs/heads/main", "newObjectId": "f00"}]}}
-    assert azure(client, w, push, password="falsch").status_code == 401
-    assert azure(client, w, push, password="falsch").status_code == 401
+    assert azure(client, w, push, password="wrong").status_code == 401
+    assert azure(client, w, push, password="wrong").status_code == 401
     assert azure(client, w, push, password=raw).status_code == 429
     cache.clear()
 
 
 def test_pusher_may_not_approve_own_workflow(client, env, make_user):
-    """Vier-Augen-Prinzip auch bei Webhooks: das Konto des Absenders wird als Auslöser eingetragen"""
+    """Four-eyes principle for webhooks too: the account of the sender is recorded as the trigger"""
     project, t = env
     alex = make_user("alex")
-    wf = Workflow.objects.create(project=project, name="Patchday")
+    wf = Workflow.objects.create(project=project, name="Patch day")
     Step.objects.create(workflow=wf, position=1, kind="approval")
     w = Webhook(project=project, name="WF", kind="gitlab", workflow=wf, branch="main")
     raw = w.new_secret()

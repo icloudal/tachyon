@@ -16,7 +16,7 @@ from ui.context import current_project
 @login_required
 @require_POST
 def onboarding_hide(request):
-    request.user.onboarding_hidden = request.POST.get("zeigen") != "1"
+    request.user.onboarding_hidden = request.POST.get("show") != "1"
     request.user.save(update_fields=["onboarding_hidden"])
     return redirect("home")
 
@@ -31,9 +31,9 @@ def search_page(request):
     if len(query) >= MIN_LENGTH:
         pages = nav.find(request, current_project(request), query)[:PER_GROUP]
         if pages:
-            groups.insert(0, (_("Seiten"), "sidebar", [Hit(p.name, area, p.url, "") for p, area in pages], False))
-    # Kurze Liste unter dem Suchfeld, während man tippt
-    page = "ui/_quick.html" if request.GET.get("kurz") == "1" else "ui/search.html"
+            groups.insert(0, (_("Pages"), "sidebar", [Hit(p.name, area, p.url, "") for p, area in pages], False))
+    # Short list below the search field while typing
+    page = "ui/_quick.html" if request.GET.get("short") == "1" else "ui/search.html"
     return render(
         request,
         page,
@@ -47,28 +47,28 @@ def help_page(request):
     return render(request, "ui/help.html", {"guide_url": GUIDE_URL})
 
 
-# Lizenzen laut Paket-Metadaten (PyPI), Versionen werden live gelesen
+# Licenses according to the package metadata (PyPI), versions are read live
 COMPONENTS = [
-    ("Django", "Django", "BSD-3-Clause", gettext_lazy("Web-Framework")),
-    ("htmx", None, "0BSD", gettext_lazy("Live-Aktualisierung im Browser, lokal ausgeliefert")),
+    ("Django", "Django", "BSD-3-Clause", gettext_lazy("Web framework")),
+    ("htmx", None, "0BSD", gettext_lazy("Live updates in the browser, served locally")),
     (
         "cryptography",
         "cryptography",
-        gettext_lazy("Apache-2.0 oder BSD-3-Clause"),
-        gettext_lazy("Verschlüsselung der Credentials"),
+        gettext_lazy("Apache-2.0 or BSD-3-Clause"),
+        gettext_lazy("Encryption of the credentials"),
     ),
-    ("psycopg", "psycopg", "LGPL-3.0", gettext_lazy("PostgreSQL-Anbindung")),
-    ("Celery", "celery", "BSD-3-Clause", gettext_lazy("Job-Queue")),
-    ("Redis-Client (redis-py)", "redis", "MIT", gettext_lazy("Verbindung zu Redis")),
-    ("ansible-core", "ansible-core", "GPL-3.0-or-later", gettext_lazy("Ausführung der Playbooks")),
-    ("Gunicorn", "gunicorn", "MIT", gettext_lazy("Webserver")),
-    ("WhiteNoise", "whitenoise", "MIT", gettext_lazy("Auslieferung von CSS, JavaScript und Bildern")),
+    ("psycopg", "psycopg", "LGPL-3.0", gettext_lazy("PostgreSQL connection")),
+    ("Celery", "celery", "BSD-3-Clause", gettext_lazy("Job queue")),
+    ("Redis-Client (redis-py)", "redis", "MIT", gettext_lazy("Connection to Redis")),
+    ("ansible-core", "ansible-core", "GPL-3.0-or-later", gettext_lazy("Running the playbooks")),
+    ("Gunicorn", "gunicorn", "MIT", gettext_lazy("Web server")),
+    ("WhiteNoise", "whitenoise", "MIT", gettext_lazy("Serving CSS, JavaScript and images")),
     ("django-csp", "django-csp", "BSD", gettext_lazy("Content Security Policy")),
-    ("argon2-cffi", "argon2-cffi", "MIT", gettext_lazy("Passwort-Hashes")),
+    ("argon2-cffi", "argon2-cffi", "MIT", gettext_lazy("Password hashes")),
     ("pyotp", "pyotp", "MIT", gettext_lazy("TOTP (RFC 6238)")),
-    ("segno", "segno", "BSD", gettext_lazy("QR-Code für den Authenticator")),
-    ("PyYAML", "PyYAML", "MIT", gettext_lazy("YAML lesen")),
-    ("kubernetes", "kubernetes", "Apache-2.0", gettext_lazy("Jobs als Kubernetes-Jobs")),
+    ("segno", "segno", "BSD", gettext_lazy("QR code for the authenticator")),
+    ("PyYAML", "PyYAML", "MIT", gettext_lazy("Reading YAML")),
+    ("kubernetes", "kubernetes", "Apache-2.0", gettext_lazy("Jobs as Kubernetes jobs")),
 ]
 
 
@@ -78,7 +78,7 @@ def _version(dist):
     try:
         return metadata.version(dist)
     except metadata.PackageNotFoundError:
-        return _("nicht installiert")
+        return _("not installed")
 
 
 @login_required
@@ -93,14 +93,14 @@ YAML_CHECK_MAX = 256 * 1024
 @login_required
 @require_POST
 def yaml_check(request):
-    """Prüft ein YAML-Feld während der Eingabe. Antwort: {"ok": bool, "problems": [{line, column, message, level}]}"""
+    """Checks a YAML field while typing. Answer: {"ok": bool, "problems": [{line, column, message, level}]}"""
     if len(request.body) > YAML_CHECK_MAX:
-        return JsonResponse({"error": _("Text zu lang")}, status=413)
+        return JsonResponse({"error": _("Text too long")}, status=413)
     try:
         body = json.loads(request.body)
         kind, text, fmt = str(body["kind"]), str(body.get("text") or ""), str(body.get("fmt") or "")
         problems = yamlcheck.check(kind, text, fmt)
     except (ValueError, KeyError, TypeError):
-        return JsonResponse({"error": _("Ungültige Anfrage")}, status=400)
+        return JsonResponse({"error": _("Invalid request")}, status=400)
     ok = not any(p["level"] == "error" for p in problems)
     return JsonResponse({"ok": ok, "problems": problems})

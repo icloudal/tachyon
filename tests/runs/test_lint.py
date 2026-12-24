@@ -1,4 +1,4 @@
-"""Repository mit ansible-lint prüfen: im Runner, Befunde im Repository"""
+"""Check a repository with ansible-lint: in the runner, findings in the repository"""
 
 import json
 
@@ -17,11 +17,11 @@ from .conftest import PW
 BAD = """
 - hosts: all
   gather_facts: false
-  roles: [fehlt]
+  roles: [missing]
 - hosts: all
   gather_facts: false
   tasks:
-    - shell: echo hallo
+    - shell: echo hello
 """
 
 
@@ -42,9 +42,9 @@ def test_lint_job_stores_findings(local_template, client):
     html = client.get(reverse("repos:browse", args=["web", repo.pk])).content.decode()
     assert "syntax-check" in html and "https://docs.ansible.com/" in html
     page = client.get(reverse("runs:detail", args=["web", run.pk])).content.decode()
-    assert "auf den Hosts lief nichts" in page and "?datei=" in page and "syntax-check" in page
+    assert "nothing ran on the hosts" in page and "?file=" in page and "syntax-check" in page
     assert reverse("runs:detail", args=["web", run.pk]) in html
-    Run.objects.all().delete()  # Aufbewahrung: Ergebnis bleibt, Link auf den Job fällt weg
+    Run.objects.all().delete()  # Retention: the result stays, the link to the job goes away
     assert client.get(reverse("repos:browse", args=["web", repo.pk])).status_code == 200
 
 
@@ -60,9 +60,9 @@ def test_start_rights_no_second_job_and_rerun(client, project, repo, make_user, 
     queued = []
     monkeypatch.setattr("runs.views.enqueue", lambda r: queued.append(r.pk))
     url = reverse("runs:lint", args=["web", repo.pk])
-    Membership.objects.create(project=project, user=make_user("gast"), role=Role.GUEST)
+    Membership.objects.create(project=project, user=make_user("visitor"), role=Role.GUEST)
     Membership.objects.create(project=project, user=make_user("op"), role=Role.RUNNER)
-    client.login(username="gast", password=PW)
+    client.login(username="visitor", password=PW)
     assert client.post(url).status_code == 403
     client.login(username="op", password=PW)
     assert client.get(url).status_code == 405
@@ -81,7 +81,7 @@ def test_spec_has_no_host_credentials(repo):
     spec = build_spec(run)
     assert set(spec) <= {"repo", "lint", "inventory", "timeout", "allow_file_repo", "lang"}
     repo.delete()
-    with pytest.raises(ValueError, match="Repository"):
+    with pytest.raises(ValueError, match="repository"):
         build_spec(run)
 
 
@@ -90,7 +90,7 @@ def test_findings_from_runner_are_checked(repo):
     run = lint.start_lint(repo.project, repo, None, enqueue_fn=lambda r: None)
     state = {}
     good = {"rule": "a", "path": "x.yml", "line": 3, "level": "boom", "text": "t" * 900, "url": "javascript:alert(1)"}
-    for text in (json.dumps(good), "kein json", "[]", '{"path": "x"}'):
+    for text in (json.dumps(good), "not json", "[]", '{"path": "x"}'):
         lint.add_finding(run, state, text)
     assert state["lint"] == [{**good, "level": "warning", "text": "t" * 300, "url": ""}]
     for _i in range(600):

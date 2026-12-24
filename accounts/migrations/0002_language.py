@@ -26,7 +26,7 @@ class Migration(migrations.Migration):
                     ("ja", "日本語"),
                 ],
                 max_length=10,
-                verbose_name="Sprache",
+                verbose_name="Language",
             ),
         ),
     ]

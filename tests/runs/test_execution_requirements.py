@@ -1,4 +1,4 @@
-"""Ende-zu-Ende: Job mit requirements.yml (lokale Collection), auch als erneuter Lauf"""
+"""End to end: job with requirements.yml (local collection), also as a rerun"""
 
 import subprocess
 import sys
@@ -45,5 +45,5 @@ def test_job_with_requirements_and_rerun(local_template, collection, tmp_path, s
     again.refresh_from_db()
     assert status == Run.Status.SUCCESS, (again.error, list(again.lines.values_list("text", flat=True))[-5:])
     texts = list(again.lines.values_list("text", flat=True))
-    # Zweiter Lauf: Collections aus dem geprüften Cache, keine neue Installation
-    assert any("aus dem Cache" in t for t in texts), texts[:5]
+    # Second run: collections from the verified cache, no new installation
+    assert any("from the project cache" in t for t in texts), texts[:5]

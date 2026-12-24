@@ -1,9 +1,8 @@
-"""Live-Ausgabe eines Jobs per WebSocket
+"""Live output of a job over WebSocket
 
-Der Browser bekommt neue Zeilen, sobald sie in der Datenbank stehen (geprüft alle 0,5 s), statt selbst jede
-Sekunde zu fragen. Fällt die Verbindung weg, nutzt die Seite wieder das bisherige Polling. Gleiche Rechte wie die
-Seite: angemeldet, zweiter Faktor erledigt, Projekt sichtbar
-"""
+The browser gets new lines as soon as they are in the database (checked every 0.5 s) instead of asking every second
+itself. If the connection drops, the page uses polling again. Same permissions as the page: signed in, second factor
+done, project visible"""
 
 import asyncio
 import time
@@ -20,7 +19,7 @@ CLOSE_FORBIDDEN = 4403
 
 
 def _allowed(user, session, slug: str, pk: int):
-    """Run oder None, wenn die Person ihn nicht sehen darf"""
+    """Run or None if the person may not see it"""
     from mfa import service
     from projects.permissions import can, find
     from runs.models import Run
@@ -57,7 +56,7 @@ class RunOutputConsumer(AsyncJsonWebsocketConsumer):
             await self.close(code=CLOSE_FORBIDDEN)
             return
         try:
-            self.after = max(0, int(dict(_query(self.scope)).get("nach", "0")))
+            self.after = max(0, int(dict(_query(self.scope)).get("after", "0")))
         except ValueError:
             self.after = 0
         await self.accept()
@@ -69,7 +68,7 @@ class RunOutputConsumer(AsyncJsonWebsocketConsumer):
             task.cancel()
 
     async def receive_json(self, content, **kwargs):
-        pass  # der Browser sendet nichts
+        pass  # the browser sends nothing
 
     async def stream(self):
         started = checked = time.monotonic()

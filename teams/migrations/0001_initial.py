@@ -10,7 +10,7 @@ class Migration(migrations.Migration):
     initial = True
 
     dependencies = [
-        ("projects", "0003_begriffe"),
+        ("projects", "0003_terms"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
@@ -34,16 +34,17 @@ class Migration(migrations.Migration):
                 (
                     "description",
                     models.CharField(
-                        blank=True, max_length=300, verbose_name="Beschreibung"
+                        blank=True, max_length=300, verbose_name="Description"
                     ),
                 ),
                 (
                     "sso_group",
                     models.CharField(
                         blank=True,
-                        help_text="Entra ID: Objekt-ID der Gruppe. Keycloak: Gruppenname, z. B. /ansible-admins. LDAP/AD: DN der Gruppe. Leer = Mitglieder nur von Hand",
+                        help_text=("Entra ID: object ID of the group. Keycloak: group name, e.g. /ansible-admins. "
+"LDAP/AD: DN of the group. Empty = members only by hand"),
                         max_length=500,
-                        verbose_name="Gruppe im Identity Provider",
+                        verbose_name="Group in the identity provider",
                     ),
                 ),
                 ("created_at", models.DateTimeField(auto_now_add=True)),
@@ -75,7 +76,7 @@ class Migration(migrations.Migration):
                         ],
                         default="guest",
                         max_length=10,
-                        verbose_name="Rolle",
+                        verbose_name="Role",
                     ),
                 ),
                 (
@@ -118,7 +119,7 @@ class Migration(migrations.Migration):
                 (
                     "source",
                     models.CharField(
-                        choices=[("manual", "von Hand"), ("sync", "aus der Gruppe")],
+                        choices=[("manual", "by hand"), ("sync", "from the group")],
                         default="manual",
                         max_length=10,
                     ),

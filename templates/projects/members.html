@@ -1,22 +1,22 @@
 {% extends "base.html" %}{% load ui i18n %}
-{% block title %}{% translate "Mitglieder" %}{% endblock %}
+{% block title %}{% translate "Members" %}{% endblock %}
 {% block content %}
-<div class="page-title"><a class="crumb" href="{% url 'projects:detail' project.slug %}">{{ project.name }}</a><span class="sep">›</span><h1>{% translate "Mitglieder" %}</h1></div>
+<div class="page-title"><a class="crumb" href="{% url 'projects:detail' project.slug %}">{{ project.name }}</a><span class="sep">›</span><h1>{% translate "Members" %}</h1></div>
 {% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
 <section class="card">
-  <div class="card-head"><h2>{% translate "Personen" %}</h2><span class="muted">{{ memberships|length }}</span></div>
+  <div class="card-head"><h2>{% translate "People" %}</h2><span class="muted">{{ memberships|length }}</span></div>
   <table class="table">
-    <thead><tr><th>{% translate "Benutzer" %}</th><th>{% translate "Rolle" %}</th>{% if may_manage %}<th class="c">{% translate "Aktion" %}</th>{% endif %}</tr></thead>
+    <thead><tr><th>{% translate "User" %}</th><th>{% translate "Role" %}</th>{% if may_manage %}<th class="c">{% translate "Action" %}</th>{% endif %}</tr></thead>
     <tbody>{% for m in memberships %}<tr><td data-sort="{{ m.user.username }}">{% person m.user.username %}</td><td><span class="pill pill-{{ m.role }}">{{ m.get_role_display }}</span></td>
-      {% if may_manage %}<td class="c"><form method="post" action="{% url 'projects:member_remove' project.slug m.user.username %}" data-confirm="{% blocktranslate with username=m.user.username %}{{ username }} aus dem Projekt entfernen?{% endblocktranslate %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Entfernen" %}" data-tip="{% translate "Entfernen" %}">{% icon "trash" %}</button></form></td>{% endif %}
+      {% if may_manage %}<td class="c"><form method="post" action="{% url 'projects:member_remove' project.slug m.user.username %}" data-confirm="{% blocktranslate with username=m.user.username %}Remove {{ username }} from the project?{% endblocktranslate %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Remove" %}" data-tip="{% translate "Remove" %}">{% icon "trash" %}</button></form></td>{% endif %}
     </tr>{% endfor %}</tbody>
   </table>
   {% if may_manage %}
   <form method="post" action="{% url 'projects:members' project.slug %}" class="form inline">{% csrf_token %}
     {{ member_form.as_div }}
-    <button type="submit" class="btn btn-primary">{% icon "plus" %}{% translate "Mitglied speichern" %}</button>
+    <button type="submit" class="btn btn-primary">{% icon "plus" %}{% translate "Save member" %}</button>
   </form>
-  <p class="note">{% translate "Person nicht in der Liste" %}: {% if request.user.is_superuser %}{% url 'accounts:user_list' as users_url %}{% blocktranslate %}Lege die Person unter <a href="{{ users_url }}">Administration › Benutzer</a> an{% endblocktranslate %}{% else %}{% translate "Eine Person mit Admin-Rechten legt neue Benutzer an" %}{% endif %}</p>
+  <p class="note">{% translate "Person not in the list" %}: {% if request.user.is_superuser %}{% url 'accounts:user_list' as users_url %}{% blocktranslate %}Create the person under <a href="{{ users_url }}">Administration › Users</a>{% endblocktranslate %}{% else %}{% translate "A person with admin rights creates new users" %}{% endif %}</p>
   {% endif %}
 </section>
 {% if team_grants %}<section class="card">
@@ -28,14 +28,14 @@
   </tr>{% endfor %}</tbody></table>
 </section>{% endif %}
 <section class="card">
-  <div class="card-head"><h2>{% translate "Rollen" %}</h2></div>
+  <div class="card-head"><h2>{% translate "Roles" %}</h2></div>
   <table class="table" data-nosort>
-    <thead><tr><th>{% translate "Rolle" %}</th><th>{% translate "Berechtigungen" %}</th></tr></thead>
+    <thead><tr><th>{% translate "Role" %}</th><th>{% translate "Permissions" %}</th></tr></thead>
     <tbody>
-      <tr><td><span class="pill pill-guest">Viewer</span></td><td>{% translate "Projekt und Jobs ansehen" %}</td></tr>
-      <tr><td><span class="pill pill-runner">Operator</span></td><td>{% translate "zusätzlich Jobs starten" %}</td></tr>
-      <tr><td><span class="pill pill-manager">Maintainer</span></td><td>{% translate "zusätzlich Job-Templates, Inventories und Credentials bearbeiten" %}</td></tr>
-      <tr><td><span class="pill pill-owner">Owner</span></td><td>{% translate "zusätzlich Mitglieder verwalten und das Projekt löschen" %}</td></tr>
+      <tr><td><span class="pill pill-guest">Viewer</span></td><td>{% translate "View project and jobs" %}</td></tr>
+      <tr><td><span class="pill pill-runner">Operator</span></td><td>{% translate "also start jobs" %}</td></tr>
+      <tr><td><span class="pill pill-manager">Maintainer</span></td><td>{% translate "also edit job templates, inventories and credentials" %}</td></tr>
+      <tr><td><span class="pill pill-owner">Owner</span></td><td>{% translate "also manage members and delete the project" %}</td></tr>
     </tbody>
   </table>
 </section>

@@ -5,16 +5,16 @@ from credentials import crypto
 
 
 class TotpDevice(models.Model):
-    """OTP-App einer Person. Geheimnisse nur verschlüsselt, an die Person gebunden (AAD)"""
+    """OTP app of a person. Secrets only encrypted, bound to the person (AAD)"""
 
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="totp_device")
     key_id = models.CharField(max_length=64, blank=True)
     ciphertext = models.BinaryField(null=True)
-    # Neu eingerichtetes Geheimnis, gilt erst nach Bestätigung mit einem Code
+    # Newly set up secret, only valid after confirmation with a code
     pending_key_id = models.CharField(max_length=64, blank=True)
     pending_ciphertext = models.BinaryField(null=True)
     confirmed_at = models.DateTimeField(null=True)
-    # Zuletzt angenommener Zeitschritt: verhindert, dass ein Code zweimal gilt
+    # Last accepted time step: prevents a code from being valid twice
     last_timecode = models.BigIntegerField(default=0)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -49,11 +49,11 @@ class RecoveryCode(models.Model):
 
 
 class SecurityKey(models.Model):
-    """FIDO2/WebAuthn-Key (z. B. YubiKey). Gespeichert wird nur der öffentliche Schlüssel"""
+    """FIDO2/WebAuthn key (e.g. YubiKey). Only the public key is stored"""
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="security_keys")
     name = models.CharField(max_length=64)
-    credential_id = models.CharField(max_length=1400, unique=True)  # base64url, Spezifikation: max. 1023 Bytes
+    credential_id = models.CharField(max_length=1400, unique=True)  # base64url, specification: at most 1023 bytes
     public_key = models.BinaryField()
     sign_count = models.BigIntegerField(default=0)
     aaguid = models.CharField(max_length=36, blank=True)

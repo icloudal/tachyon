@@ -1,4 +1,4 @@
-"""Diagramm-Baukasten: Werte, Gruppen und unpassende Kombinationen"""
+"""Chart builder: values, groups and combinations that do not fit"""
 
 import json
 from datetime import timedelta
@@ -33,7 +33,7 @@ def job(tpl, name="T", status="success", seconds=60, wait=0, ago=timedelta(hours
 
 
 def chart(tpl, period="7", **opts):  # noqa: F811
-    rng = timerange.resolve({"zeitraum": period})[0]
+    rng = timerange.resolve({"period": period})[0]
     return query.build([tpl.project], rng, query.clean_opts(opts))["c"]
 
 
@@ -60,9 +60,9 @@ def test_time_series_stacks_and_rest(tpl):  # noqa: F811
         for _n in range(5 - i):
             job(tpl, f"T{i}", ago=timedelta(days=2))
     c = chart(tpl, visual="bars", metric="jobs", group="template", top=3)
-    assert [item["name"] for item in c["legend"]] == ["T0", "T1", "T2", "Weitere"]
+    assert [item["name"] for item in c["legend"]] == ["T0", "T1", "T2", "Others"]
     assert c["legend"][-1]["value"] == "3" and len(c["bars"]) == 4
-    # Die Balken eines Tages stehen lückenlos aufeinander und bleiben in der Zeichenfläche
+    # The bars of a day are on top of each other without gaps and stay in the drawing area
     assert sum(float(b["h"]) for b in c["bars"]) == pytest.approx(93.75, abs=0.1) and c["ticks"][-1]["text"] == "16"
     assert min(float(b["y"]) for b in c["bars"]) == pytest.approx(6.25, abs=0.1)
     assert "T0: 5" in "".join(col["tip"] for col in c["cols"])
@@ -77,12 +77,12 @@ def test_line_skips_days_without_value_and_weekly_average_is_weighted(tpl):  # n
     for sec, ago in ((10, base), (10, base), (100, base + timedelta(days=1))):
         job(tpl, seconds=sec, ago=ago)
     rng = timerange.resolve(
-        {"zeitraum": "eigen", "von": f"{timezone.localdate() - timedelta(days=200)}", "bis": f"{timezone.localdate()}"}
+        {"period": "custom", "from": f"{timezone.localdate() - timedelta(days=200)}", "to": f"{timezone.localdate()}"}
     )[0]
     assert rng.bucket == "week"
     c = query.build([tpl.project], rng, query.clean_opts({"visual": "line", "metric": "avg", "template": "T"}))["c"]
     tips = [col["tip"].split("\n")[1].rpartition(": ")[2] for col in c["cols"]]
-    assert "40 s" in tips or ("10 s" in tips and "1:40" in tips)  # gleiche oder zwei benachbarte Wochen
+    assert "40 s" in tips or ("10 s" in tips and "1:40" in tips)  # same or two neighboring weeks
 
 
 def test_status_donut_heatmap_timeline_wait_and_hosts(tpl):  # noqa: F811
@@ -189,7 +189,7 @@ def test_style_options_only_known_values(tpl):  # noqa: F811
     assert [bad[k] for k in ("color", "curve", "width", "fill", "legend")] == ["", "smooth", "2", "", "bottom"]
     for days in (1, 2, 3):
         job(tpl, ago=timedelta(days=days))
-    rng = timerange.resolve({"zeitraum": "7"})[0]
+    rng = timerange.resolve({"period": "7"})[0]
 
     def line(**style):
         return query.build([tpl.project], rng, query.clean_opts({"visual": "line", **style}))["c"]["paths"][0]
@@ -203,13 +203,13 @@ def test_many_groups_are_bounded_and_sums_stay_right(tpl, django_assert_max_num_
 
     for i in range(40):
         job(tpl, f"T{i:02d}", stats={f"h{i % 25}": {"ok": 1}, "h0": {"ok": 1}})
-    rng = timerange.resolve({"zeitraum": "7"})[0]
+    rng = timerange.resolve({"period": "7"})[0]
     for visual, group in (("bars", "template"), ("line", "host"), ("bars", "user")):
         opts = query.clean_opts({"visual": visual, "group": group, "top": 5})
         with django_assert_max_num_queries(3):
             c = query.build([tpl.project], rng, opts)["c"]
         whole = query.Query([tpl.project], rng, opts).total().n
-        assert sum(sum(row[1:]) for row in c["data"]["rows"]) == whole  # «Weitere» fehlt nichts
+        assert sum(sum(row[1:]) for row in c["data"]["rows"]) == whole  # "Others" lacks nothing
         assert len(c["legend"]) <= 6
     with django_assert_max_num_queries(2):
         c = query.build([tpl.project], rng, query.clean_opts({"visual": "timeline", "group": "host", "top": 20}))["c"]
@@ -221,7 +221,7 @@ def test_many_groups_are_bounded_and_sums_stay_right(tpl, django_assert_max_num_
 
 
 def test_looks_and_colors_vary_within_a_dashboard():
-    """Gleiche Diagrammtypen wechseln sich ab, eine gewählte Variante bleibt; Fehler sind immer rot"""
+    """Equal chart types alternate, a chosen style stays; failures are always red"""
     from dashboards.widgets import Builder
 
     b = Builder(None, None)
@@ -237,10 +237,10 @@ def test_automatic_colors_do_not_repeat():
 
     got = query.auto_colors([chart() for _n in range(15)], "3")
     assert got[0] == "3" and set(got) == set(query.COLORS) == set(query.AUTO_COLORS)
-    # gewählte Farben kommen nicht noch einmal vor; Fehler sind nur einmal rot
+    # chosen colors do not come a second time; failures are red only once
     mix = [chart(color="1"), chart(metric="failed"), chart(metric="failed"), ("slow", {}), ("note", {}), ("fix", {})]
     assert query.auto_colors(mix) == ["", "bad", "2", "6", "", ""]
-    # wo Farben Status bedeuten, gibt es keine
+    # where colors mean a status there are none
     fixed = [chart(group="status"), chart(visual="timeline"), chart(visual="table")]
     assert query.auto_colors(fixed) == ["", "", ""]
 
@@ -252,7 +252,7 @@ def test_number_more():
 
 
 def test_every_color_has_its_style():
-    """Neue Farben brauchen Einträge in Python, Modell und CSS (hell, dunkel zweimal, Auswahlfeld)"""
+    """New colors need entries in Python, model and CSS (light, dark twice, select field)"""
     from pathlib import Path
 
     from dashboards.models import Dashboard
@@ -291,7 +291,7 @@ def test_places_are_kept_when_they_fit():
         )
 
     assert [(w["x"], w["y"]) for w in layout((4, 4), (8, 0), (4, 0))] == [(4, 0), (8, 0), (4, 4)]
-    # überdeckt, zu weit rechts oder ohne Angabe: die Seite ordnet selbst an, die Reihenfolge bleibt
+    # covered, too far right or without a value: the page arranges them itself, the order stays
     for bad in (((0, 0), (2, 2)), ((0, 0), (22, 0)), ((0, 0), ("", "")), ((0, 0), (-1, 4))):
         got = layout(*bad)
         assert [(w["x"], w["y"]) for w in got] == [(None, None)] * 2 and got[0]["text"] == str(bad[0])

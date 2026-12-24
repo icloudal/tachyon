@@ -1,4 +1,4 @@
-"""API-Tokens verwalten (Oberfläche, mit Anmeldung und zweitem Faktor)"""
+"""Manage API tokens (web interface, with sign-in and second factor)"""
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -25,7 +25,7 @@ def tokens(request):
     active = request.user.api_tokens.filter(revoked_at__isnull=True)
     if request.method == "POST" and form.is_valid():
         if active.count() >= MAX_TOKENS:
-            messages.error(request, _("Höchstens %(n)s aktive Tokens pro Benutzer") % {"n": MAX_TOKENS})
+            messages.error(request, _("At most %(n)s active tokens per user") % {"n": MAX_TOKENS})
         else:
             days = int(form.cleaned_data["days"]) or None
             obj, new_token = ApiToken.issue(
@@ -56,5 +56,5 @@ def token_revoke(request, pk):
     obj = get_object_or_404(ApiToken, pk=pk, user=request.user)
     obj.revoke()
     record("api_token.revoke", actor=request.user, target=obj.name, data={"prefix": obj.prefix}, request=request)
-    messages.success(request, _("Token «%(name)s» widerrufen") % {"name": obj.name})
+    messages.success(request, _("Token “%(name)s” revoked") % {"name": obj.name})
     return redirect("api:tokens")

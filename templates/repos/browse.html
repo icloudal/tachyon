@@ -1,34 +1,34 @@
 {% extends "base.html" %}{% load ui i18n %}
-{% block title %}{{ repo.name }} · {% translate "Inhalt" %}{% endblock %}
+{% block title %}{{ repo.name }} · {% translate "Content" %}{% endblock %}
 {% block content %}
 <div class="page-head">
   <div><div class="page-title"><a class="crumb" href="{% url 'repos:list' project.slug %}">{% translate "Repositories" %}</a><span class="sep">›</span><h1>{{ repo.name }}</h1></div>
-  <p class="lead repo-meta"><span class="mono">{{ repo.url }}</span><span class="pill">{{ repo.branch }}</span>{% if a %}<span class="mono muted" data-tip="{% translate "Commit" %}">{{ a.commit|slice:":8" }}</span><span class="muted">{% blocktranslate count n=a.files|length %}{{ n }} Datei{% plural %}{{ n }} Dateien{% endblocktranslate %}</span>{% endif %}</p></div>
-  <div class="head-actions"><a class="btn btn-act" href="?neu=1" aria-label="{% translate "Neu laden" %}" data-tip="{% translate "Neu laden" %}">{% icon "rotate" %}</a></div>
+  <p class="lead repo-meta"><span class="mono">{{ repo.url }}</span><span class="pill">{{ repo.branch }}</span>{% if a %}<span class="mono muted" data-tip="{% translate "Commit" %}">{{ a.commit|slice:":8" }}</span><span class="muted">{% blocktranslate count n=a.files|length %}{{ n }} file{% plural %}{{ n }} files{% endblocktranslate %}</span>{% endif %}</p></div>
+  <div class="head-actions"><a class="btn btn-act" href="?reload=1" aria-label="{% translate "Reload" %}" data-tip="{% translate "Reload" %}">{% icon "rotate" %}</a></div>
 </div>
 {% if error %}
-<section class="card"><div class="card-body"><p class="result result-fail">{% icon "x" %}<span>{% translate "Repository nicht erreichbar" %}: {{ error }}</span></p></div></section>
+<section class="card"><div class="card-body"><p class="result result-fail">{% icon "x" %}<span>{% translate "Repository not reachable" %}: {{ error }}</span></p></div></section>
 {% else %}
 <div class="repo-browse">
   <section class="card repo-tree">
-    <div class="card-head"><h2>{% translate "Dateien" %}</h2>{% if a.truncated %}<span class="muted">{% translate "gekürzt" %}</span>{% endif %}</div>
+    <div class="card-head"><h2>{% translate "Files" %}</h2>{% if a.truncated %}<span class="muted">{% translate "truncated" %}</span>{% endif %}</div>
     <div class="repo-tree-body">{% include "repos/_tree.html" with nodes=a.tree depth=0 %}</div>
   </section>
   <div class="repo-side">
     <section class="card repo-check">
-      <div class="card-head"><h2>{% translate "Prüfung" %}{% info _("Tachyon prüft mit denselben Suchpfaden wie beim Job, ob jede Rolle gefunden wird, die ein Playbook verwendet. Nichts aus dem Repository wird dabei ausgeführt") %}</h2>{% if a.problems %}<span class="pill pill-warn">{% blocktranslate count n=a.problems %}{{ n }} Hinweis{% plural %}{{ n }} Hinweise{% endblocktranslate %}</span>{% else %}<span class="pill pill-ok">{% translate "In Ordnung" %}</span>{% endif %}</div>
+      <div class="card-head"><h2>{% translate "Check" %}{% info _("Tachyon checks with the same search paths as in the job whether every role used by a playbook is found. Nothing from the repository is executed") %}</h2>{% if a.problems %}<span class="pill pill-warn">{% blocktranslate count n=a.problems %}{{ n }} note{% plural %}{{ n }} notes{% endblocktranslate %}</span>{% else %}<span class="pill pill-ok">{% translate "OK" %}</span>{% endif %}</div>
       <ul class="findings">{% for f in a.findings|slice:":6" %}{% include "repos/_finding.html" %}{% endfor %}</ul>
-      {% if a.findings|length > 6 %}<details class="struct-more findings-more"><summary>{% blocktranslate count n=a.findings|length|add:"-6" %}{{ n }} weiterer{% plural %}{{ n }} weitere{% endblocktranslate %}</summary><ul class="findings">{% for f in a.findings|slice:"6:" %}{% include "repos/_finding.html" %}{% endfor %}</ul></details>{% endif %}
+      {% if a.findings|length > 6 %}<details class="struct-more findings-more"><summary>{% blocktranslate count n=a.findings|length|add:"-6" %}{{ n }} more{% plural %}{{ n }} more{% endblocktranslate %}</summary><ul class="findings">{% for f in a.findings|slice:"6:" %}{% include "repos/_finding.html" %}{% endfor %}</ul></details>{% endif %}
     </section>
     {% include "repos/_lint.html" %}
-    <section class="card" id="file-view"{% if file %} hx-get="{% url 'repos:file' project.slug repo.pk %}?pfad={{ file|urlencode }}&amp;zeile={{ line }}" hx-trigger="load" hx-swap="innerHTML"{% endif %}><div class="card-head"><h2>{% translate "Vorschau" %}</h2></div><p class="file-note">{% translate "Links eine Datei anklicken, um sie anzusehen" %}</p></section>
+    <section class="card" id="file-view"{% if file %} hx-get="{% url 'repos:file' project.slug repo.pk %}?path={{ file|urlencode }}&amp;line={{ line }}" hx-trigger="load" hx-swap="innerHTML"{% endif %}><div class="card-head"><h2>{% translate "Preview" %}</h2></div><p class="file-note">{% translate "Click a file on the left to view it" %}</p></section>
     <section class="card repo-struct">
-      <div class="card-head"><h2>{% translate "Struktur" %}{% info _("Was Tachyon im Repository erkennt. Gelb markierte Einstellungen in ansible.cfg legt Tachyon selbst fest. Suchpfade: in dieser Reihenfolge sucht Ansible beim Job; Pfade ausserhalb des Repositorys werden ignoriert") %}</h2></div>
+      <div class="card-head"><h2>{% translate "Structure" %}{% info _("What Tachyon detects in the repository. Settings in ansible.cfg marked in amber are set by Tachyon itself. Search paths: Ansible searches in this order during the job; paths outside the repository are ignored") %}</h2></div>
       <div class="struct-grid">{% for sec in sections %}
         <div class="struct-sec">
           <div class="struct-head">{% icon sec.icon %}<span>{{ sec.title }}</span>{% if sec.key != "search" %}<span class="struct-count">{{ sec.count }}</span>{% endif %}</div>
           {% if sec.rows %}<ul class="struct-rows">{% for row in sec.rows %}{% include "repos/_struct_row.html" %}{% endfor %}</ul>
-          {% if sec.more %}<details class="struct-more"><summary>{% blocktranslate count n=sec.more|length %}{{ n }} weiterer{% plural %}{{ n }} weitere{% endblocktranslate %}</summary><ul class="struct-rows">{% for row in sec.more %}{% include "repos/_struct_row.html" %}{% endfor %}</ul></details>{% endif %}
+          {% if sec.more %}<details class="struct-more"><summary>{% blocktranslate count n=sec.more|length %}{{ n }} more{% plural %}{{ n }} more{% endblocktranslate %}</summary><ul class="struct-rows">{% for row in sec.more %}{% include "repos/_struct_row.html" %}{% endfor %}</ul></details>{% endif %}
           {% else %}<p class="struct-empty">{{ sec.empty }}</p>{% endif %}
         </div>{% endfor %}
       </div>

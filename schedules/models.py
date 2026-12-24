@@ -15,26 +15,26 @@ def validate_cron(value: str) -> None:
     try:
         Cron.parse(value)
     except CronError as exc:
-        raise ValidationError(_("Ungültiger Cron-Ausdruck: %(err)s"), params={"err": str(exc)}) from exc
+        raise ValidationError(_("Invalid cron expression: %(err)s"), params={"err": str(exc)}) from exc
 
 
 class Schedule(models.Model):
-    """Startet ein Job-Template regelmässig, z. B. nachts im Check-Mode für die Drift-Erkennung"""
+    """Starts a job template regularly, e.g. at night in check mode for drift detection"""
 
-    MODES = [("check", _("Check-Mode (Drift-Erkennung)")), ("run", _("Apply"))]
+    MODES = [("check", _("Check mode (drift detection)")), ("run", _("Apply"))]
 
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="schedules")
     template = models.ForeignKey(
-        Template, on_delete=models.CASCADE, related_name="schedules", verbose_name=_("Job-Template")
+        Template, on_delete=models.CASCADE, related_name="schedules", verbose_name=_("Job template")
     )
     cron = models.CharField(
-        _("Cron-Ausdruck"),
+        _("Cron expression"),
         max_length=100,
         validators=[validate_cron],
-        help_text=_("Minute Stunde Tag Monat Wochentag, z. B. «0 3 * * 1-5» = Mo–Fr um 03:00"),
+        help_text=_("Minute hour day month weekday, e.g. “0 3 * * 1-5” = Mon–Fri at 03:00"),
     )
-    mode = models.CharField(_("Modus"), max_length=10, choices=MODES, default="check")
-    enabled = models.BooleanField(_("Aktiv"), default=True, help_text=_("Inaktive Zeitpläne starten keine Jobs"))
+    mode = models.CharField(_("Mode"), max_length=10, choices=MODES, default="check")
+    enabled = models.BooleanField(_("Active"), default=True, help_text=_("Inactive schedules do not start jobs"))
     next_run_at = models.DateTimeField(null=True, blank=True, db_index=True)
     last_run = models.ForeignKey("runs.Run", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
@@ -60,35 +60,38 @@ class Schedule(models.Model):
 
 
 class Window(models.Model):
-    """Zeitfenster für Apply: Sperrzeit (kein Apply darin) oder Wartungsfenster (Apply nur darin)"""
+    """Time window for Apply: blocked period (no Apply inside) or maintenance window (Apply only inside)"""
 
     class Kind(models.TextChoices):
-        BLOCK = "block", _("Sperrzeit: kein Apply in dieser Zeit")
-        MAINTENANCE = "maintenance", _("Wartungsfenster: Apply nur in dieser Zeit")
+        BLOCK = "block", _("Blocked period: no Apply during this time")
+        MAINTENANCE = "maintenance", _("Maintenance window: Apply only during this time")
 
     class Repeat(models.TextChoices):
-        WEEKLY = "weekly", _("Jede Woche")
-        ONCE = "once", _("Einmalig")
+        WEEKLY = "weekly", _("Every week")
+        ONCE = "once", _("Once")
 
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="windows")
     name = models.CharField(_("Name"), max_length=100)
-    kind = models.CharField(_("Art"), max_length=12, choices=Kind.choices, default=Kind.BLOCK)
+    kind = models.CharField(_("Type"), max_length=12, choices=Kind.choices, default=Kind.BLOCK)
     inventories = models.ManyToManyField(
         "inventories.Inventory",
         blank=True,
         related_name="+",
         verbose_name=_("Inventories"),
-        help_text=_("Ohne Auswahl gilt es für alle Inventories des Projekts"),
+        help_text=_("Without a selection it applies to all inventories of the project"),
     )
-    repeat = models.CharField(_("Wiederholung"), max_length=8, choices=Repeat.choices, default=Repeat.WEEKLY)
-    weekdays = models.JSONField(_("Wochentage"), default=list, blank=True)  # 0 = Montag
-    start_time = models.TimeField(_("Startzeit"), null=True, blank=True)
+    repeat = models.CharField(_("Repeat"), max_length=8, choices=Repeat.choices, default=Repeat.WEEKLY)
+    weekdays = models.JSONField(_("Weekdays"), default=list, blank=True)  # 0 = Monday
+    start_time = models.TimeField(_("Start time"), null=True, blank=True)
     end_time = models.TimeField(
-        _("Endzeit"), null=True, blank=True, help_text=_("Früher oder gleich wie die Startzeit: endet am nächsten Tag")
+        _("End time"),
+        null=True,
+        blank=True,
+        help_text=_("Earlier than or equal to the start time: ends on the next day"),
     )
-    starts_at = models.DateTimeField(_("Beginn"), null=True, blank=True)
-    ends_at = models.DateTimeField(_("Ende"), null=True, blank=True)
-    enabled = models.BooleanField(_("Aktiv"), default=True)
+    starts_at = models.DateTimeField(_("Starts at"), null=True, blank=True)
+    ends_at = models.DateTimeField(_("End"), null=True, blank=True)
+    enabled = models.BooleanField(_("Active"), default=True)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -99,7 +102,7 @@ class Window(models.Model):
         return self.name
 
     def periods(self, now):
-        """(Beginn, Ende) von gestern bis in acht Tagen, bei einmaligen Fenstern genau eines"""
+        """(start, end) from yesterday until in eight days, exactly one for one-time windows"""
         if self.repeat == self.Repeat.ONCE:
             return [(self.starts_at, self.ends_at)] if self.starts_at and self.ends_at else []
         if self.start_time is None or self.end_time is None:

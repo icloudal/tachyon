@@ -97,7 +97,7 @@ def test_mfa_required_by_default_and_never_off_in_prod():
     with pytest.raises(ImproperlyConfigured):
         load({**PROD, "TACHYON_MFA_REQUIRED": "false"})
     with pytest.raises(ImproperlyConfigured):
-        load({**PROD, "TACHYON_ENV": "dev", "TACHYON_MFA_REQUIRED": "vielleicht"})
+        load({**PROD, "TACHYON_ENV": "dev", "TACHYON_MFA_REQUIRED": "maybe"})
 
 
 def test_webauthn_defaults_from_trusted_origins():
@@ -143,7 +143,7 @@ def test_backup_and_log_dirs_outside_code(tmp_path):
     assert load(PROD)["TACHYON_BACKUP_KEEP"] == 10
 
 
-@pytest.mark.parametrize("keep", ["0", "11", "zehn"])
+@pytest.mark.parametrize("keep", ["0", "11", "ten"])
 def test_backup_keep_limited(keep):
     with pytest.raises(ImproperlyConfigured, match="TACHYON_BACKUP_KEEP"):
         load({**PROD, "TACHYON_BACKUP_KEEP": keep})
@@ -153,7 +153,7 @@ def test_beat_backup_flag():
     assert load(PROD)["TACHYON_BEAT_BACKUP"] is True
     assert load({**PROD, "TACHYON_BEAT_BACKUP": "false"})["TACHYON_BEAT_BACKUP"] is False
     with pytest.raises(ImproperlyConfigured, match="TACHYON_BEAT_BACKUP"):
-        load({**PROD, "TACHYON_BEAT_BACKUP": "nein"})
+        load({**PROD, "TACHYON_BEAT_BACKUP": "no"})
 
 
 def test_smtp_settings():
@@ -175,9 +175,9 @@ def test_oidc_settings():
     env = {**PROD, "TACHYON_OIDC_ISSUER": "https://login.microsoftonline.com/t1/v2.0/", "TACHYON_OIDC_CLIENT_ID": "c"}
     with pytest.raises(ImproperlyConfigured, match="TACHYON_OIDC_CLIENT_SECRET"):
         load(env)
-    o = load({**env, "TACHYON_OIDC_CLIENT_SECRET": "s", "TACHYON_OIDC_ALLOWED_DOMAINS": "@Firma.ch"})["TACHYON_OIDC"]
+    o = load({**env, "TACHYON_OIDC_CLIENT_SECRET": "s", "TACHYON_OIDC_ALLOWED_DOMAINS": "@Example.com"})["TACHYON_OIDC"]
     assert o["metadata_url"] == "https://login.microsoftonline.com/t1/v2.0/.well-known/openid-configuration"
-    assert o["allowed_domains"] == ["firma.ch"] and o["create_users"] is False
+    assert o["allowed_domains"] == ["example.com"] and o["create_users"] is False
     with pytest.raises(ImproperlyConfigured, match="https"):
         load({**env, "TACHYON_OIDC_CLIENT_SECRET": "s", "TACHYON_OIDC_ISSUER": "http://kc.example.com/realms/x"})
     with pytest.raises(ImproperlyConfigured, match="openid"):
@@ -188,16 +188,16 @@ def test_ldap_settings():
     assert load(PROD)["TACHYON_LDAP"] is None
     env = {
         **PROD,
-        "TACHYON_LDAP_URL": "ldaps://dc1.firma.ch",
-        "TACHYON_LDAP_BIND_DN": "cn=svc,dc=firma,dc=ch",
+        "TACHYON_LDAP_URL": "ldaps://dc1.example.com",
+        "TACHYON_LDAP_BIND_DN": "cn=svc,dc=example,dc=com",
         "TACHYON_LDAP_BIND_PASSWORD": "pw",
-        "TACHYON_LDAP_USER_BASE": "dc=firma,dc=ch",
+        "TACHYON_LDAP_USER_BASE": "dc=example,dc=com",
     }
     cfg = load(env)["TACHYON_LDAP"]
     assert cfg["username_attr"] == "sAMAccountName" and not cfg["starttls"] and cfg["name"] == "Active Directory"
-    assert load({**env, "TACHYON_LDAP_URL": "ldap://dc1.firma.ch"})["TACHYON_LDAP"]["starttls"]
+    assert load({**env, "TACHYON_LDAP_URL": "ldap://dc1.example.com"})["TACHYON_LDAP"]["starttls"]
     with pytest.raises(ImproperlyConfigured, match="without TLS"):
-        load({**env, "TACHYON_LDAP_URL": "ldap://dc1.firma.ch", "TACHYON_LDAP_STARTTLS": "false"})
+        load({**env, "TACHYON_LDAP_URL": "ldap://dc1.example.com", "TACHYON_LDAP_STARTTLS": "false"})
     with pytest.raises(ImproperlyConfigured, match="username"):
         load({**env, "TACHYON_LDAP_USER_FILTER": "(uid=x)"})
     with pytest.raises(ImproperlyConfigured, match="TACHYON_LDAP_TYPE"):

@@ -3,7 +3,7 @@ from django.shortcuts import redirect
 
 from mfa import service
 
-# Ohne eingerichteten zweiten Faktor nur Einrichtung, Abmelden und Technik erreichbar
+# Without a second factor only its setup, signing out and technical addresses are reachable
 ALLOWED = {
     ("mfa", "setup"),
     ("mfa", "totp_start"),
@@ -22,7 +22,7 @@ ALLOWED = {
 }
 
 
-# Solange neue Wiederherstellungscodes nicht gespeichert sind, nur diese Seiten
+# As long as new recovery codes are not saved, only these pages
 CODES_ALLOWED = {
     ("mfa", "recovery_show"),
     ("mfa", "recovery_download"),
@@ -41,7 +41,7 @@ class RequireSecondFactorMiddleware:
         return self.get_response(request)
 
     def process_view(self, request, view_func, view_args, view_kwargs):
-        # REST-API: nur Bearer-Tokens, die Sitzung zählt dort nicht (siehe api/views.py)
+        # REST API: bearer tokens only, the session does not count there (see api/views.py)
         if request.path.startswith("/api/"):
             return None
         if not request.user.is_authenticated:
@@ -54,7 +54,7 @@ class RequireSecondFactorMiddleware:
             return redirect("mfa:recovery_show")
         if not settings.TACHYON_MFA_REQUIRED:
             return None
-        # Über OIDC angemeldet: den zweiten Faktor verlangt der Anbieter
+        # Signed in through OIDC: the provider asks for the second factor
         if request.session.get("auth_via") == "oidc":
             return None
         if key in ALLOWED:

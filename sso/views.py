@@ -16,7 +16,7 @@ from sso import oidc
 log = logging.getLogger(__name__)
 NEXT = "sso_next"
 ERROR = "sso_error"
-# In der Sitzung: so angemeldet, z. B. «oidc». Dann verlangt Tachyon keinen eigenen zweiten Faktor
+# In the session: signed in this way, e.g. "oidc". Then Tachyon does not ask for its own second factor
 AUTH_VIA = "auth_via"
 FRESH = "sso_fresh"
 
@@ -33,8 +33,8 @@ def _fail(request, message: str, *, detail: str = ""):
 
 
 def _signed_in_at(auth_time, asked_again: bool) -> float:
-    """Wann die Person beim Anbieter wirklich Passwort oder Faktor eingegeben hat. Sagt er es nicht (Entra ID), zählt
-    die Anmeldung nur als frisch, wenn Tachyon eine neue Eingabe verlangt hat"""
+    """When the person really entered password or factor at the provider. If the provider does not say (Entra ID), the
+    sign-in only counts as fresh if Tachyon asked for a new entry"""
     now = time.time()
     if isinstance(auth_time, int | float) and not isinstance(auth_time, bool):
         return min(float(auth_time), now)
@@ -47,16 +47,16 @@ def oidc_login(request):
     if oidc.config() is None:
         return redirect("login")
     request.session[NEXT] = _safe(request, request.GET.get("next", ""))
-    # Für heikle Aktionen: der Anbieter soll das Passwort neu verlangen, statt still weiterzuleiten
-    fresh = "frisch" in request.GET
+    # For sensitive actions: the provider should ask for the password again instead of silently redirecting
+    fresh = "fresh" in request.GET
     request.session[FRESH] = fresh
     extra = {"prompt": "login", "max_age": "0"} if fresh else {}
     try:
         url = request.build_absolute_uri(reverse("sso:oidc_callback"))
         return oidc.client().authorize_redirect(request, url, **extra)
-    except Exception as exc:  # noqa: BLE001 (Anbieter nicht erreichbar, Metadaten ungültig)
+    except Exception as exc:  # noqa: BLE001 (provider unreachable, metadata invalid)
         log.warning("OIDC sign-in not possible: %s", exc)
-        return _fail(request, _("Der Anmeldedienst ist nicht erreichbar"), detail=f"{type(exc).__name__}: {exc}")
+        return _fail(request, _("The sign-in service cannot be reached"), detail=f"{type(exc).__name__}: {exc}")
 
 
 @never_cache
@@ -65,20 +65,20 @@ def oidc_callback(request):
     if oidc.config() is None:
         return redirect("login")
     if request.GET.get("error"):
-        return _fail(request, _("Anmeldung abgebrochen"), detail=request.GET.get("error", "")[:100])
+        return _fail(request, _("Sign-in canceled"), detail=request.GET.get("error", "")[:100])
     try:
         token = oidc.client().authorize_access_token(request)
         claims = dict(token.get("userinfo") or {})
         if not claims:
-            raise oidc.OidcError(_("Antwort des Anbieters unvollständig"))
+            raise oidc.OidcError(_("Incomplete response from the provider"))
         auth_time = claims.get("auth_time")
         claims = oidc.complete_claims(claims, token)
         user, created = oidc.user_for_claims(claims)
     except oidc.OidcError as exc:
         return _fail(request, str(exc))
-    except Exception as exc:  # noqa: BLE001 (ungültiger State, Signatur, Nonce oder Netzwerkfehler)
+    except Exception as exc:  # noqa: BLE001 (invalid state, signature, nonce or network error)
         log.warning("OIDC response refused: %s", exc)
-        return _fail(request, _("Anmeldung fehlgeschlagen"), detail=f"{type(exc).__name__}: {exc}")
+        return _fail(request, _("Sign-in failed"), detail=f"{type(exc).__name__}: {exc}")
     next_url, asked_again = request.session.pop(NEXT, ""), request.session.pop(FRESH, False)
     login(request, user, backend="django.contrib.auth.backends.ModelBackend")
     request.session[AUTH_VIA] = "oidc"

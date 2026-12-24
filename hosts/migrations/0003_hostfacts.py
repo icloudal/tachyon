@@ -8,7 +8,7 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ("hosts", "0002_backfill"),
-        ("projects", "0003_begriffe"),
+        ("projects", "0003_terms"),
         ("runs", "0009_requirements_cache"),
     ]
 

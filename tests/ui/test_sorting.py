@@ -1,4 +1,4 @@
-"""Sortieren langer Listen auf dem Server: erlaubte Spalten, Links, NULL am Ende"""
+"""Sorting of long lists on the server: allowed columns, links, NULL at the end"""
 
 from datetime import timedelta
 
@@ -25,7 +25,8 @@ pytestmark = pytest.mark.django_db
 
 @pytest.fixture
 def runs(tpl, client):  # noqa: F811
-    """web2 (90 s, 1 Host), web10 (5 s, 3 Hosts), Ärger (läuft noch, ohne Dauer und Hosts), web2 (90 s, 2 Hosts)"""
+    """web2 (90 s, 1 host), web10 (5 s, 3 hosts), Ärger (still running, without duration and hosts), web2 (90 s, 2
+    hosts)"""
     out, now = [], timezone.now()
     for i, (name, seconds, hosts, status) in enumerate(
         [
@@ -60,13 +61,14 @@ def order(client, url, runs, key="runs"):
 def test_jobs_order(client, runs, page):
     url = reverse("runs:list", args=["web"]) if page == "list" else reverse("dashboards:jobs")
     for sort, want in {
-        "": [3, 2, 1, 0], "job": [0, 1, 2, 3], "gestartet": [0, 1, 2, 3], "-gestartet": [3, 2, 1, 0],
+        "": [3, 2, 1, 0], "job": [0, 1, 2, 3], "started": [0, 1, 2, 3], "-started": [3, 2, 1, 0],
         "template": [2, 3, 0, 1], "-template": [1, 3, 0, 2],
-        "dauer": [1, 3, 0, 2], "-dauer": [3, 0, 1, 2],  # ohne Dauer immer am Ende, sonst das Neueste zuerst
+        # without a duration always at the end, otherwise the newest first
+        "duration": [1, 3, 0, 2], "-duration": [3, 0, 1, 2],
         "hosts": [0, 3, 1, 2], "-hosts": [1, 3, 0, 2], "status": [1, 2, 3, 0],
-        "von": [3, 2, 1, 0], "-von": [3, 2, 1, 0],
-        # nicht erlaubt: wie ohne Sortierung
-        "project__name": [3, 2, 1, 0], "--dauer": [3, 2, 1, 0], "launch_secret": [3, 2, 1, 0], "?": [3, 2, 1, 0],
+        "from": [3, 2, 1, 0], "-from": [3, 2, 1, 0],
+        # not allowed: as without sorting
+        "project__name": [3, 2, 1, 0], "--duration": [3, 2, 1, 0], "launch_secret": [3, 2, 1, 0], "?": [3, 2, 1, 0],
     }.items():  # fmt: skip
         assert order(client, f"{url}?sort={sort}", runs) == want, sort
 
@@ -89,52 +91,58 @@ def test_every_column_works(client, runs, tpl):  # noqa: F811
 
 def test_links_keep_filters(client, runs):
     html = client.get(
-        reverse("runs:list", args=["web"]) + "?status=alle&zeitraum=immer&uq=own&sort=-dauer"
+        reverse("runs:list", args=["web"]) + "?status=all&period=always&uq=own&sort=-duration"
     ).content.decode()
-    assert 'aria-sort="descending"><a class="th-sort is-down" href="?zeitraum=immer&amp;uq=own&amp;sort=dauer">' in html
-    assert 'href="?status=fehler&amp;zeitraum=immer&amp;uq=own&amp;sort=-dauer"' in html
-    assert '<input type="hidden" name="sort" value="-dauer">' in html
-    html = client.get(reverse("dashboards:jobs") + "?mode=run&sort=dauer&format=x").content.decode()
-    assert 'aria-sort="ascending"><a class="th-sort" href="?mode=run">' in html  # dritter Klick: ursprünglich
+    assert (
+        'aria-sort="descending"><a class="th-sort is-down" href="?period=always&amp;uq=own&amp;sort=duration">' in html
+    )
+    assert 'href="?status=failed&amp;period=always&amp;uq=own&amp;sort=-duration"' in html
+    assert '<input type="hidden" name="sort" value="-duration">' in html
+    html = client.get(reverse("dashboards:jobs") + "?mode=run&sort=duration&format=x").content.decode()
+    assert 'aria-sort="ascending"><a class="th-sort" href="?mode=run">' in html  # third click: original order
     assert 'href="?mode=run&amp;sort=-job"' in html
 
 
 def test_cycle():
-    columns = {"dauer": ("x", True), "name": ("x", False)}
+    columns = {"duration": ("x", True), "name": ("x", False)}
 
     def link(value, name):
         return sorting.Sorting(columns, QueryDict(f"q=a&sort={value}"), base="q=a").link(name)
 
-    assert [link(v, "dauer") for v in ("", "-dauer", "dauer")] == ["?q=a&sort=-dauer", "?q=a&sort=dauer", "?q=a"]
+    assert [link(v, "duration") for v in ("", "-duration", "duration")] == [
+        "?q=a&sort=-duration",
+        "?q=a&sort=duration",
+        "?q=a",
+    ]
     assert [link(v, "name") for v in ("", "name", "-name")] == ["?q=a&sort=name", "?q=a&sort=-name", "?q=a"]
-    assert link("-dauer", "name") == "?q=a&sort=name"
+    assert link("-duration", "name") == "?q=a&sort=name"
 
 
 def test_short_lists_are_not_sortable(client, runs):
-    html = client.get(reverse("runs:list", args=["web"]) + "?tq=web10&sort=dauer").content.decode()
+    html = client.get(reverse("runs:list", args=["web"]) + "?tq=web10&sort=duration").content.decode()
     assert "web10" in html and "th-sort" not in html
 
 
 def test_saved_filter_keeps_sorting(client, runs):
     save = reverse("runs:filter_save", args=["web"])
-    client.post(save, {"name": "Langsame", "query": "status=erfolgreich&sort=-dauer"})
-    client.post(save, {"name": "Nur sortiert", "query": "sort=template"})
-    client.post(save, {"name": "Unsinn", "query": "status=fehler&sort=password"})
-    client.post(save, {"name": "Leer", "query": "sort=password"})
+    client.post(save, {"name": "Slow", "query": "status=successful&sort=-duration"})
+    client.post(save, {"name": "Only sorted", "query": "sort=template"})
+    client.post(save, {"name": "Nonsense", "query": "status=failed&sort=password"})
+    client.post(save, {"name": "Empty", "query": "sort=password"})
     saved = dict(SavedFilter.objects.values_list("name", "query"))
     assert saved == {
-        "Langsame": "status=erfolgreich&sort=-dauer", "Nur sortiert": "sort=template", "Unsinn": "status=fehler",
+        "Slow": "status=successful&sort=-duration", "Only sorted": "sort=template", "Nonsense": "status=failed",
     }  # fmt: skip
-    r = client.get(reverse("runs:list", args=["web"]) + "?" + saved["Langsame"])
-    assert [s["name"] for s in r.context["saved"] if s["on"]] == ["Langsame"] and not r.context["may_save"]
+    r = client.get(reverse("runs:list", args=["web"]) + "?" + saved["Slow"])
+    assert [s["name"] for s in r.context["saved"] if s["on"]] == ["Slow"] and not r.context["may_save"]
 
 
 def test_sorts_before_cutting(client, runs, monkeypatch):
     monkeypatch.setattr("runs.listing.PAGE", 1)
     url = reverse("runs:list", args=["web"])
-    assert order(client, url + "?sort=dauer", runs) == [1]
-    assert "in dieser Sortierung" in client.get(url + "?sort=dauer").content.decode()
-    assert "die neuesten" in client.get(url).content.decode()
+    assert order(client, url + "?sort=duration", runs) == [1]
+    assert "in this order" in client.get(url + "?sort=duration").content.decode()
+    assert "the newest" in client.get(url).content.decode()
 
 
 def test_hosts(client, runs, tpl):  # noqa: F811
@@ -149,11 +157,11 @@ def test_hosts(client, runs, tpl):  # noqa: F811
     def hosts(sort):
         return [h["host"] for h in client.get(f"{url}?sort={sort}").context["hosts"]]
 
-    assert hosts("") == hosts("evil") == hosts("ergebnis") == ["h10", "h2", "h0", "h1"]
+    assert hosts("") == hosts("evil") == hosts("result") == ["h10", "h2", "h0", "h1"]
     assert hosts("host") == ["h0", "h1", "h2", "h10"] and hosts("-host") == ["h10", "h2", "h1", "h0"]
     assert hosts("-jobs") == ["h0", "h2", "h1", "h10"]
-    html = client.get(url + "?zustand=alle&q=h&sort=host").content.decode()
-    assert 'href="?zustand=alle&amp;q=h&amp;sort=-host"' in html and 'name="sort" value="host"' in html
+    html = client.get(url + "?state=all&q=h&sort=host").content.decode()
+    assert 'href="?state=all&amp;q=h&amp;sort=-host"' in html and 'name="sort" value="host"' in html
 
 
 def test_audit(client, tpl):  # noqa: F811
@@ -161,19 +169,25 @@ def test_audit(client, tpl):  # noqa: F811
     client.login(username="admin", password=PW)
     for action, target in (("x.b", "10"), ("x.a", "9"), ("x.c", ""), ("x.d", "web10"), ("x.e", "web9")):
         record(action, project=tpl.project if target else None, target=target)
-    url = reverse("audit:list") + "?aktion=x."
+    url = reverse("audit:list") + "?action=x."
 
     def targets(sort):
         return [e.target for e in client.get(f"{url}&sort={sort}").context["events"]]
 
-    assert targets("ziel") == ["9", "10", "web9", "web10", ""] and targets("-ziel") == ["web10", "web9", "10", "9", ""]
-    assert targets("aktion") == ["9", "10", "", "web10", "web9"]
-    assert targets("-projekt")[-1] == targets("projekt")[-1] == ""
+    assert targets("target") == ["9", "10", "web9", "web10", ""] and targets("-target") == [
+        "web10",
+        "web9",
+        "10",
+        "9",
+        "",
+    ]
+    assert targets("action") == ["9", "10", "", "web10", "web9"]
+    assert targets("-project")[-1] == targets("project")[-1] == ""
     assert targets("data") == targets("") == ["web9", "web10", "", "9", "10"]
-    html = client.get(f"{url}&sort=ziel").content.decode()
-    assert 'href="?aktion=x.&amp;sort=-ziel"' in html and "?aktion=x.&amp;format=csv" in html
-    for name in ("zeitpunkt", "benutzer", "ip"):
+    html = client.get(f"{url}&sort=target").content.decode()
+    assert 'href="?action=x.&amp;sort=-target"' in html and "?action=x.&amp;format=csv" in html
+    for name in ("time", "user", "ip"):
         assert len(targets(name)) == 5
-    # Im Projekt gibt es keine Spalte «Projekt»
-    r = client.get(reverse("audit:project", args=["web"]) + "?sort=projekt")
+    # There is no column "Project" within a project
+    r = client.get(reverse("audit:project", args=["web"]) + "?sort=project")
     assert r.status_code == 200 and r.context["sorting"].value == ""

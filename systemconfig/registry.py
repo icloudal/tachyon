@@ -1,8 +1,8 @@
-"""Welche Einstellungen in der Oberfläche geändert werden dürfen.
+"""Which settings can be changed in the web interface.
 
-Der Schlüssel ist immer der Name der Umgebungsvariable: steht sie auf dem Server (nicht leer), gilt sie und das
-Feld ist in der Oberfläche gesperrt. Alles, was vor der Datenbank gebraucht wird, Schlüssel, Domains, die
-Ausführung und die 2FA-Pflicht bleiben bewusst nur auf dem Server (siehe docs/architecture.md)."""
+The key is always the name of the environment variable: if it is set on the server (not empty), it applies and the
+field is locked in the web interface. Everything that is needed before the database, keys, domains, the running of
+jobs and the 2FA requirement deliberately stay on the server only (see docs/architecture.md)."""
 
 from dataclasses import dataclass, field
 
@@ -22,107 +22,104 @@ class Item:
 GROUPS = [
     (
         "smtp",
-        _("E-Mail (SMTP)"),
-        _("Für Benachrichtigungen per E-Mail. Ohne Server sind E-Mail-Kanäle ausgeschaltet."),
+        _("E-mail (SMTP)"),
+        _("For e-mail notifications. Without a server, e-mail channels are off."),
         [
-            Item("TACHYON_SMTP_HOST", _("Server"), placeholder="smtp.firma.ch"),
-            Item("TACHYON_SMTP_PORT", _("Port"), "int", _("Leer: 587, bei SSL 465")),
-            Item("TACHYON_SMTP_SECURITY", _("Verschlüsselung"), "choice", choices=("starttls", "ssl", "none")),
-            Item("TACHYON_SMTP_USER", _("Benutzer")),
-            Item("TACHYON_SMTP_PASSWORD", _("Passwort"), "secret"),
-            Item("TACHYON_SMTP_FROM", _("Absender"), placeholder="tachyon@firma.ch"),
+            Item("TACHYON_SMTP_HOST", _("Server"), placeholder="smtp.example.com"),
+            Item("TACHYON_SMTP_PORT", _("Port"), "int", _("Empty: 587, with SSL 465")),
+            Item("TACHYON_SMTP_SECURITY", _("Encryption"), "choice", choices=("starttls", "ssl", "none")),
+            Item("TACHYON_SMTP_USER", _("User")),
+            Item("TACHYON_SMTP_PASSWORD", _("Password"), "secret"),
+            Item("TACHYON_SMTP_FROM", _("Sender"), placeholder="tachyon@example.com"),
         ],
     ),
     (
         "oidc",
-        _("Single Sign-on (OpenID Connect)"),
-        _("Microsoft Entra ID, Keycloak oder GitLab. Ohne Issuer ausgeschaltet."),
+        _("Single sign-on (OpenID Connect)"),
+        _("Microsoft Entra ID, Keycloak or GitLab. Off without an issuer."),
         [
-            Item("TACHYON_OIDC_NAME", _("Name auf dem Anmeldeknopf"), placeholder="Microsoft"),
+            Item("TACHYON_OIDC_NAME", _("Name on the sign-in button"), placeholder="Microsoft"),
             Item("TACHYON_OIDC_ISSUER", _("Issuer"), placeholder="https://login.microsoftonline.com/<tenant>/v2.0"),
             Item(
                 "TACHYON_OIDC_METADATA_URL",
-                _("Metadaten-URL"),
-                help=_("Leer: <Issuer>/.well-known/openid-configuration"),
+                _("Metadata URL"),
+                help=_("Empty: <Issuer>/.well-known/openid-configuration"),
             ),
-            Item("TACHYON_OIDC_CLIENT_ID", _("Client-ID")),
-            Item("TACHYON_OIDC_CLIENT_SECRET", _("Client-Secret"), "secret"),
+            Item("TACHYON_OIDC_CLIENT_ID", _("Client ID")),
+            Item("TACHYON_OIDC_CLIENT_SECRET", _("Client secret"), "secret"),
             Item("TACHYON_OIDC_SCOPES", _("Scopes"), placeholder="openid email profile"),
-            Item("TACHYON_OIDC_USERNAME_CLAIM", _("Claim für den Benutzernamen"), placeholder="preferred_username"),
-            Item("TACHYON_OIDC_GROUPS_CLAIM", _("Claim für Gruppen (Teams)"), placeholder="groups"),
+            Item("TACHYON_OIDC_USERNAME_CLAIM", _("Claim for the username"), placeholder="preferred_username"),
+            Item("TACHYON_OIDC_GROUPS_CLAIM", _("Claim for groups (teams)"), placeholder="groups"),
             Item(
                 "TACHYON_OIDC_ALLOWED_DOMAINS",
-                _("Erlaubte E-Mail-Domains"),
+                _("Allowed e-mail domains"),
                 "list",
-                _("Durch Komma getrennt, leer = alle"),
+                _("Comma-separated, empty = all"),
             ),
-            Item("TACHYON_OIDC_CREATE_USERS", _("Konten beim ersten Login anlegen"), "bool"),
+            Item("TACHYON_OIDC_CREATE_USERS", _("Create accounts on first sign-in"), "bool"),
         ],
     ),
     (
         "ldap",
         _("LDAP / Active Directory"),
-        _(
-            "Anmeldung mit Konten aus dem Verzeichnis, danach mit dem zweiten Faktor von Tachyon. "
-            "Ohne URL ausgeschaltet."
-        ),
+        _("Sign-in with directory accounts, then with Tachyon's second factor. Off without a URL."),
         [
-            Item("TACHYON_LDAP_NAME", _("Name auf der Anmeldeseite"), placeholder="Active Directory"),
-            Item("TACHYON_LDAP_TYPE", _("Art"), "choice", choices=("ad", "generic")),
-            Item("TACHYON_LDAP_URL", _("URL"), placeholder="ldaps://dc01.firma.local"),
-            Item("TACHYON_LDAP_STARTTLS", _("StartTLS (bei ldap://)"), "bool"),
+            Item("TACHYON_LDAP_NAME", _("Name on the sign-in page"), placeholder="Active Directory"),
+            Item("TACHYON_LDAP_TYPE", _("Type"), "choice", choices=("ad", "generic")),
+            Item("TACHYON_LDAP_URL", _("URL"), placeholder="ldaps://dc01.example.local"),
+            Item("TACHYON_LDAP_STARTTLS", _("StartTLS (with ldap://)"), "bool"),
             Item(
                 "TACHYON_LDAP_CA_PEM",
-                _("CA-Zertifikat (PEM)"),
+                _("CA certificate (PEM)"),
                 "pem",
-                _("Nur nötig, wenn die interne CA nicht im System bekannt ist"),
+                _("Only needed if the internal CA is not known to the system"),
             ),
-            Item("TACHYON_LDAP_BIND_DN", _("Dienstkonto (Bind-DN)")),
-            Item("TACHYON_LDAP_BIND_PASSWORD", _("Passwort des Dienstkontos"), "secret"),
-            Item("TACHYON_LDAP_USER_BASE", _("Suchbasis für Benutzer"), placeholder="OU=Benutzer,DC=firma,DC=local"),
-            Item("TACHYON_LDAP_USER_FILTER", _("Filter"), help=_("Leer: Standard der Art, braucht {username}")),
-            Item("TACHYON_LDAP_USERNAME_ATTR", _("Attribut Benutzername")),
-            Item("TACHYON_LDAP_ID_ATTR", _("Attribut für die feste ID")),
-            Item("TACHYON_LDAP_REQUIRED_GROUP", _("Nur Mitglieder dieser Gruppe (DN)")),
+            Item("TACHYON_LDAP_BIND_DN", _("Service account (bind DN)")),
+            Item("TACHYON_LDAP_BIND_PASSWORD", _("Service account password"), "secret"),
+            Item("TACHYON_LDAP_USER_BASE", _("User search base"), placeholder="OU=Users,DC=example,DC=local"),
+            Item("TACHYON_LDAP_USER_FILTER", _("Filter"), help=_("Empty: default for the kind, needs {username}")),
+            Item("TACHYON_LDAP_USERNAME_ATTR", _("Username attribute")),
+            Item("TACHYON_LDAP_ID_ATTR", _("Attribute for the permanent ID")),
+            Item("TACHYON_LDAP_REQUIRED_GROUP", _("Only members of this group (DN)")),
         ],
     ),
     (
         "jobs",
         _("Jobs"),
-        _("Grenzen für Jobs und Ad-hoc-Befehle."),
+        _("Limits for jobs and ad hoc commands."),
         [
-            Item("TACHYON_ADHOC_MODULES", _("Erlaubte Ad-hoc-Module"), "list", _("Durch Komma getrennt")),
+            Item("TACHYON_ADHOC_MODULES", _("Allowed ad hoc modules"), "list", _("Comma-separated")),
             Item(
                 "TACHYON_RUN_CPU_LIMIT",
-                _("CPU pro Job-Pod"),
-                help=_("Kubernetes-Angabe, z. B. 1 oder 500m"),
+                _("CPU per job pod"),
+                help=_("Kubernetes notation, e.g. 1 or 500m"),
                 placeholder="1",
             ),
             Item(
                 "TACHYON_RUN_MEMORY_LIMIT",
-                _("Arbeitsspeicher pro Job-Pod"),
-                help=_("Kubernetes-Angabe, z. B. 1Gi"),
+                _("Memory per job pod"),
+                help=_("Kubernetes notation, e.g. 1Gi"),
                 placeholder="1Gi",
             ),
             Item(
                 "TACHYON_REQUIREMENTS_CACHE_HOURS",
-                _("Cache für requirements.yml (Stunden)"),
+                _("Cache for requirements.yml (hours)"),
                 "int",
-                _("Installierte Collections und Rollen so lange wiederverwenden. 0: bei jedem Job neu installieren"),
+                _("Reuse installed collections and roles for this long. 0: install again for every job"),
                 placeholder="24",
             ),
             Item(
                 "TACHYON_OUTPUT_KEEP_DAYS",
-                _("Job-Output löschen nach (Tage)"),
+                _("Delete job output after (days)"),
                 "int",
-                _("0: nie löschen"),
+                _("0: never delete"),
                 placeholder="0",
             ),
             Item(
                 "TACHYON_JOB_KEEP_DAYS",
-                _("Jobs löschen nach (Tage)"),
+                _("Delete jobs after (days)"),
                 "int",
-                _("0: nie löschen"),
+                _("0: never delete"),
                 placeholder="0",
             ),
         ],
@@ -134,22 +131,22 @@ GROUPS = [
         [
             Item(
                 "TACHYON_BEAT_BACKUP",
-                _("Tägliches Backup"),
+                _("Daily backup"),
                 "bool",
-                _("Automatisch einmal pro Tag. In Kubernetes startet es der CronJob des Helm-Charts"),
+                _("Automatically once a day. In Kubernetes, the Helm chart’s CronJob starts it"),
             ),
             Item(
                 "TACHYON_BACKUP_TIME",
-                _("Uhrzeit des Backups"),
+                _("Backup time"),
                 "time",
-                _("Zeitzone von Tachyon. Das Backup startet spätestens 15 Minuten danach"),
+                _("Tachyon’s time zone. The backup starts at most 15 minutes later"),
                 placeholder="02:17",
             ),
             Item(
                 "TACHYON_BACKUP_KEEP",
-                _("Neuste Backups behalten"),
+                _("Newest backups to keep"),
                 "int",
-                _("So viele Backups bleiben höchstens auf diesem Server (1 bis 10), ältere löscht Tachyon"),
+                _("At most this many backups stay on this server (1 to 10), Tachyon deletes older ones"),
                 placeholder="10",
             ),
         ],
@@ -157,27 +154,27 @@ GROUPS = [
     (
         "monitoring",
         _("Monitoring"),
-        _("Prometheus liest die Kennzahlen unter /metrics mit diesem Token. Leer: Endpunkt aus."),
+        _("Prometheus reads the metrics at /metrics with this token. Empty: endpoint off."),
         [
             Item(
                 "TACHYON_METRICS_TOKEN",
-                _("Token für /metrics"),
+                _("Token for /metrics"),
                 "secret",
-                _("Mindestens 32 Zeichen, z. B. mit «openssl rand -hex 32»"),
+                _("At least 32 characters, e.g. from “openssl rand -hex 32”"),
             ),
         ],
     ),
     (
         "targets",
-        _("Erlaubte Ziele"),
-        _("Schützt vor Anfragen ins interne Netz."),
+        _("Allowed targets"),
+        _("Protects against requests into the internal network."),
         [
-            Item("TACHYON_GIT_ALLOWED_HOSTS", _("Git-Server"), "list", _("Durch Komma getrennt, leer = alle")),
+            Item("TACHYON_GIT_ALLOWED_HOSTS", _("Git servers"), "list", _("Comma-separated, empty = all")),
             Item(
                 "TACHYON_NOTIFY_ALLOWED_HOSTS",
-                _("Erlaubte Ziele für Webhook-Benachrichtigungen"),
+                _("Allowed targets for webhook notifications"),
                 "list",
-                _("Domains durch Komma getrennt"),
+                _("Domains, comma-separated"),
             ),
         ],
     ),
@@ -187,129 +184,116 @@ ITEMS = {i.key: i for _g, _l, _d, items in GROUPS for i in items}
 SECRET_KEYS = {k for k, i in ITEMS.items() if i.kind == "secret"}
 
 
-# Erklärung hinter dem Info-Symbol: was in das Feld gehört, mit Beispiel
+# Explanation behind the info symbol: what belongs in the field, with an example
 TIPS = {
     "TACHYON_SMTP_HOST": _(
-        "Name oder IP des Mailservers, über den Tachyon E-Mails verschickt, z. B. smtp.office365.com oder "
-        "der interne Relay-Server"
+        "Name or IP of the mail server Tachyon sends e-mail through, e.g. smtp.office365.com or the internal "
+        "relay server"
     ),
     "TACHYON_SMTP_PORT": _(
-        "Port des Mailservers. Üblich: 587 mit STARTTLS, 465 mit SSL, 25 für ein internes Relay ohne Anmeldung"
+        "Port of the mail server. Usual: 587 with STARTTLS, 465 with SSL, 25 for an internal relay without sign-in"
     ),
     "TACHYON_SMTP_SECURITY": _(
-        "starttls: Verbindung wird nach dem Start verschlüsselt (Port 587). ssl: von Anfang an verschlüsselt "
-        "(Port 465). none: unverschlüsselt, nur im internen Netz"
+        "starttls: the connection is encrypted after it starts (port 587). ssl: encrypted from the start (port "
+        "465). none: unencrypted, internal network only"
     ),
     "TACHYON_SMTP_USER": _(
-        "Konto für die Anmeldung am Mailserver, oft die Absenderadresse. Leer, wenn der Server keine Anmeldung verlangt"
+        "Account for signing in to the mail server, often the sender address. Empty if the server needs no sign-in"
     ),
-    "TACHYON_SMTP_PASSWORD": _("Passwort des Mailkontos. Wird verschlüsselt gespeichert und nie wieder angezeigt"),
-    "TACHYON_SMTP_FROM": _(
-        "Adresse, die als Absender in den E-Mails steht. Der Mailserver muss diese Adresse erlauben"
-    ),
-    "TACHYON_OIDC_NAME": _("Text auf dem Knopf der Anmeldeseite, z. B. «Microsoft» oder «Firmenkonto»"),
+    "TACHYON_SMTP_PASSWORD": _("Password of the mail account. Stored encrypted and never shown again"),
+    "TACHYON_SMTP_FROM": _("Address shown as sender in the e-mails. The mail server must allow this address"),
+    "TACHYON_OIDC_NAME": _("Text on the button of the sign-in page, e.g. “Microsoft” or “Company account”"),
     "TACHYON_OIDC_ISSUER": _(
-        "Adresse des Anmeldedienstes. Entra ID: https://login.microsoftonline.com/<Tenant-ID>/v2.0, "
-        "Keycloak: https://<server>/realms/<realm>, GitLab: https://<gitlab-server>"
+        "Address of the sign-in service. Entra ID: https://login.microsoftonline.com/<tenant ID>/v2.0, Keycloak: "
+        "https://<server>/realms/<realm>, GitLab: https://<gitlab server>"
     ),
-    "TACHYON_OIDC_METADATA_URL": _(
-        "Nur ausfüllen, wenn die Metadaten nicht unter <Issuer>/.well-known/openid-configuration liegen"
-    ),
+    "TACHYON_OIDC_METADATA_URL": _("Only fill in if the metadata is not at <issuer>/.well-known/openid-configuration"),
     "TACHYON_OIDC_CLIENT_ID": _(
-        "Kennung der App-Registrierung beim Anmeldedienst (Entra ID: «Anwendungs-ID (Client)»)"
+        "ID of the app registration at the sign-in service (Entra ID: “Application (client) ID”)"
     ),
     "TACHYON_OIDC_CLIENT_SECRET": _(
-        "Geheimer Schlüssel der App-Registrierung. Als Weiterleitungs-URL dort "
-        "<Tachyon-Adresse>/anmelden/oidc/callback eintragen"
+        "Secret key of the app registration. Enter <Tachyon address>/login/oidc/callback there as the redirect URL"
     ),
-    "TACHYON_OIDC_SCOPES": _("Welche Angaben Tachyon anfragt. Meist reicht «openid email profile»"),
+    "TACHYON_OIDC_SCOPES": _("Which details Tachyon requests. “openid email profile” is usually enough"),
     "TACHYON_OIDC_USERNAME_CLAIM": _(
-        "Feld im Token, das zum Benutzernamen in Tachyon wird. Leer: preferred_username (Entra ID: UPN)"
+        "Field in the token that becomes the username in Tachyon. Empty: preferred_username (Entra ID: UPN)"
     ),
     "TACHYON_OIDC_GROUPS_CLAIM": _(
-        "Feld im Token mit den Gruppen der Person. Damit ordnet Tachyon sie automatisch Teams zu. Leer: groups"
+        "Field in the token with the person’s groups. Tachyon uses it to assign them to teams automatically. "
+        "Empty: groups"
     ),
     "TACHYON_OIDC_ALLOWED_DOMAINS": _(
-        "Nur Konten dieser Domains dürfen sich anmelden, z. B. «firma.ch». Mehrere durch Komma trennen"
+        "Only accounts of these domains may sign in, e.g. “example.com”. Separate several with commas"
     ),
     "TACHYON_OIDC_CREATE_USERS": _(
-        "Ja: Wer sich zum ersten Mal anmeldet, bekommt automatisch ein Konto (ohne Projekte). Nein: Konten "
-        "legt die Administration vorher an"
+        "Yes: anyone signing in for the first time gets an account automatically (without projects). No: "
+        "administrators create accounts beforehand"
     ),
-    "TACHYON_LDAP_NAME": _("Text auf der Anmeldeseite, z. B. «Active Directory» oder «Firmenkonto»"),
+    "TACHYON_LDAP_NAME": _("Text on the sign-in page, e.g. “Active Directory” or “Company account”"),
     "TACHYON_LDAP_TYPE": _(
-        "ad: Microsoft Active Directory (Benutzername sAMAccountName, verschachtelte Gruppen). generic: "
-        "OpenLDAP, 389 DS, FreeIPA (Benutzername uid)"
+        "ad: Microsoft Active Directory (username sAMAccountName, nested groups). generic: OpenLDAP, 389 DS, "
+        "FreeIPA (username uid)"
     ),
     "TACHYON_LDAP_URL": _(
-        "Adresse des Domänencontrollers. Empfohlen ldaps://dc01.firma.local (Port 636, verschlüsselt)"
+        "Address of the domain controller. Recommended: ldaps://dc01.example.local (port 636, encrypted)"
     ),
     "TACHYON_LDAP_STARTTLS": _(
-        "Nur bei einer Adresse mit ldap:// (Port 389): Ja verschlüsselt die Verbindung nach dem Start. Bei "
-        "ldaps:// nicht nötig"
+        "Only with an ldap:// address (port 389): Yes encrypts the connection after it starts. Not needed with ldaps://"
     ),
     "TACHYON_LDAP_CA_PEM": _(
-        "Zertifikat der internen Zertifizierungsstelle im PEM-Format (beginnt mit -----BEGIN "
-        "CERTIFICATE-----). Ohne passendes Zertifikat lehnt Tachyon die Verbindung ab"
+        "Certificate of the internal certificate authority in PEM format (starts with -----BEGIN "
+        "CERTIFICATE-----). Without a matching certificate Tachyon refuses the connection"
     ),
     "TACHYON_LDAP_BIND_DN": _(
-        "Dienstkonto, mit dem Tachyon Benutzer sucht, z. B. "
-        "CN=svc-tachyon,OU=Dienstkonten,DC=firma,DC=local. Leserechte reichen"
+        "Service account Tachyon uses to search for users, e.g. CN=svc-tachyon,OU=Service "
+        "accounts,DC=example,DC=local. Read rights are enough"
     ),
-    "TACHYON_LDAP_BIND_PASSWORD": _(
-        "Passwort des Dienstkontos. Wird verschlüsselt gespeichert und nie wieder angezeigt"
-    ),
+    "TACHYON_LDAP_BIND_PASSWORD": _("Password of the service account. Stored encrypted and never shown again"),
     "TACHYON_LDAP_USER_BASE": _(
-        "Ab dieser OU sucht Tachyon nach Benutzern (inkl. Unter-OUs), z. B. OU=Benutzer,DC=firma,DC=local"
+        "Tachyon searches for users from this OU (including sub-OUs), e.g. OU=Users,DC=example,DC=local"
     ),
     "TACHYON_LDAP_USER_FILTER": _(
-        "Leer lassen passt meistens. AD-Standard: (&(objectClass=user)(sAMAccountName={username})). "
-        "{username} ist der eingegebene Name"
+        "Leaving it empty usually works. AD default: (&(objectClass=user)(sAMAccountName={username})). "
+        "{username} is the name entered"
     ),
-    "TACHYON_LDAP_USERNAME_ATTR": _("Leer lassen passt meistens. Standard: sAMAccountName (AD) oder uid (generic)"),
+    "TACHYON_LDAP_USERNAME_ATTR": _("Leaving it empty usually works. Default: sAMAccountName (AD) or uid (generic)"),
     "TACHYON_LDAP_ID_ATTR": _(
-        "Feste ID, die sich bei Umbenennungen nicht ändert. Leer lassen: objectGUID (AD) oder entryUUID (generic)"
+        "Fixed ID that does not change when an account is renamed. Leave empty: objectGUID (AD) or entryUUID (generic)"
     ),
     "TACHYON_LDAP_REQUIRED_GROUP": _(
-        "Nur Mitglieder dieser Gruppe dürfen sich anmelden (auch verschachtelt in AD), z. B. "
-        "CN=Tachyon-Benutzer,OU=Gruppen,DC=firma,DC=local. Leer: alle Benutzer der Suchbasis"
+        "Only members of this group may sign in (also nested in AD), e.g. "
+        "CN=Tachyon-Users,OU=Groups,DC=example,DC=local. Empty: all users of the search base"
     ),
     "TACHYON_ADHOC_MODULES": _(
-        "Ansible-Module, die bei Ad-hoc-Befehlen erlaubt sind, z. B. ping, setup, service, shell. Leer: "
-        "sichere Standardliste"
+        "Ansible modules allowed in ad hoc commands, e.g. ping, setup, service, shell. Empty: safe default list"
     ),
-    "TACHYON_RUN_CPU_LIMIT": _("Höchstens so viel CPU darf ein Job verbrauchen. 1 = ein Kern, 500m = ein halber Kern"),
+    "TACHYON_RUN_CPU_LIMIT": _("The most CPU a job may use. 1 = one core, 500m = half a core"),
     "TACHYON_RUN_MEMORY_LIMIT": _(
-        "Höchstens so viel Arbeitsspeicher darf ein Job verbrauchen, z. B. 512Mi oder 2Gi. Bei zu wenig "
-        "bricht Kubernetes den Job ab"
+        "The most memory a job may use, e.g. 512Mi or 2Gi. If it is too little, Kubernetes stops the job"
     ),
     "TACHYON_REQUIREMENTS_CACHE_HOURS": _(
-        "Collections und Rollen aus requirements.yml werden so lange wiederverwendet statt bei jedem Job neu "
-        "geladen. 0 schaltet den Cache aus"
+        "Collections and roles from requirements.yml are reused for this long instead of being downloaded for "
+        "every job. 0 turns the cache off"
     ),
     "TACHYON_OUTPUT_KEEP_DAYS": _(
-        "Löscht jede Nacht den Output älterer Jobs. Der Job selbst bleibt mit Status, Dauer und Ergebnis pro Host "
-        "erhalten. Gelöschter Output lässt sich nur aus einem Backup zurückholen"
+        "Deletes the output of older jobs every night. The job itself stays with status, duration and result per "
+        "host. Deleted output can only be recovered from a backup"
     ),
     "TACHYON_JOB_KEEP_DAYS": _(
-        "Löscht jede Nacht ältere Jobs ganz, auch aus dem Verlauf der Hosts und der Übersicht. Der letzte Check-Mode- "
-        "und Apply-Job jedes Templates und das Prüfprotokoll bleiben erhalten"
+        "Deletes older jobs completely every night, also from the host history and the overview. The latest "
+        "check mode and Apply job of each template and the audit log are kept"
     ),
     "TACHYON_BEAT_BACKUP": _(
-        "Ja: Tachyon erstellt einmal pro Tag ein verschlüsseltes Backup der Datenbank. Nein: nur noch Backups von Hand"
+        "Yes: Tachyon creates an encrypted backup of the database once a day. No: manual backups only"
     ),
-    "TACHYON_BACKUP_TIME": _("Uhrzeit für das tägliche Backup, am besten nachts, wenn keine Jobs laufen"),
-    "TACHYON_BACKUP_KEEP": _(
-        "So viele Backups bleiben gespeichert (1 bis 10). Beim nächsten Backup wird das älteste gelöscht"
-    ),
-    "TACHYON_METRICS_TOKEN": _(
-        "Prometheus schickt dieses Token als «Authorization: Bearer …». Leer: /metrics ist ausgeschaltet"
-    ),
+    "TACHYON_BACKUP_TIME": _("Time for the daily backup, ideally at night when no jobs are running"),
+    "TACHYON_BACKUP_KEEP": _("This many backups are kept (1 to 10). At the next backup the oldest one is deleted"),
+    "TACHYON_METRICS_TOKEN": _("Prometheus sends this token as “Authorization: Bearer …”. Empty: /metrics is off"),
     "TACHYON_GIT_ALLOWED_HOSTS": _(
-        "Nur von diesen Servern dürfen Repositories geklont werden, z. B. gitlab.firma.ch, github.com. Leer: alle"
+        "Repositories may only be cloned from these servers, e.g. gitlab.example.com, github.com. Empty: all"
     ),
     "TACHYON_NOTIFY_ALLOWED_HOSTS": _(
-        "Nur an diese Domains darf Tachyon Benachrichtigungen schicken (Teams, Slack, Webhooks). Schützt "
-        "davor, Daten an fremde Server zu senden"
+        "Tachyon may only send notifications to these domains (Teams, Slack, webhooks). Protects against sending "
+        "data to foreign servers"
     ),
 }

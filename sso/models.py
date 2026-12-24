@@ -3,7 +3,7 @@ from django.db import models
 
 
 class ExternalIdentity(models.Model):
-    """Verknüpft ein Tachyon-Konto mit einer externen Identität (OIDC: Issuer und Subject)"""
+    """Links a Tachyon account to an external identity (OIDC: issuer and subject)"""
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="external_identities")
     provider = models.CharField(max_length=10, default="oidc")

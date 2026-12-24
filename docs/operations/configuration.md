@@ -40,7 +40,7 @@ local relay).
 ## Single sign-on with OpenID Connect
 
 Tachyon supports one OIDC provider. The redirect URI to register at the provider is
-`https://tachyon.example.org/anmelden/oidc/callback`.
+`https://tachyon.example.org/login/oidc/callback`.
 
 | Provider | Issuer (`oidc.issuer`) | Notes |
 |---|---|---|

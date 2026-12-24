@@ -5,7 +5,7 @@ from django.urls import reverse
 from projects.models import Membership, Project, Role
 from ui import onboarding
 
-PW = "Sehr-sicheres-Passwort-42"
+PW = "Very-secure-password-42"
 
 
 @pytest.fixture
@@ -20,7 +20,7 @@ def keys_done(user):
 def test_new_admin_sees_all_open(client, admin):
     client.login(username="admin", password=PW)
     html = client.get("/").content.decode()
-    assert "Erste Schritte" in html and reverse("projects:create") in html
+    assert "Getting started" in html and reverse("projects:create") in html
     assert keys_done(admin) == {"mfa": False, "project": False}
 
 
@@ -51,8 +51,11 @@ def test_hide_and_show(client, admin):
     client.post(reverse("onboarding_hide"))
     admin.refresh_from_db()
     assert admin.onboarding_hidden and onboarding.context(admin) is None
-    assert "Erste Schritte" not in client.get("/").content.decode() or "Projekt an" in client.get("/").content.decode()
-    client.post(reverse("onboarding_hide"), {"zeigen": "1"})
+    assert (
+        "Getting started" not in client.get("/").content.decode()
+        or "Create a project" in client.get("/").content.decode()
+    )
+    client.post(reverse("onboarding_hide"), {"show": "1"})
     admin.refresh_from_db()
     assert not admin.onboarding_hidden
 
@@ -60,5 +63,5 @@ def test_hide_and_show(client, admin):
 def test_help_page(client, admin):
     client.login(username="admin", password=PW)
     html = client.get(reverse("help")).content.decode()
-    assert "Job-Template" in html and "Maintainer" in html
+    assert "Job template" in html and "Maintainer" in html
     assert reverse("help") in client.get("/").content.decode()

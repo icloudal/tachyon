@@ -11,7 +11,7 @@ class Migration(migrations.Migration):
     initial = True
 
     dependencies = [
-        ("projects", "0003_begriffe"),
+        ("projects", "0003_terms"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
@@ -31,24 +31,25 @@ class Migration(migrations.Migration):
                 ("name", models.CharField(max_length=100, verbose_name="Name")),
                 (
                     "description",
-                    models.TextField(blank=True, verbose_name="Beschreibung"),
+                    models.TextField(blank=True, verbose_name="Description"),
                 ),
                 (
                     "variables",
                     models.TextField(
                         blank=True,
-                        help_text="Werden als extra_vars übergeben. Bei gleichem Namen gilt der Wert aus dem Job-Template",
+                        help_text=("Passed as extra_vars. If a name exists in both, the value from the job "
+"template wins"),
                         validators=[environments.models.validate_variables],
-                        verbose_name="Variablen (YAML)",
+                        verbose_name="Variables (YAML)",
                     ),
                 ),
                 (
                     "env_vars",
                     models.TextField(
                         blank=True,
-                        help_text="Eine pro Zeile im Format NAME=Wert, z. B. HTTPS_PROXY=http://proxy:3128",
+                        help_text="One per line in the format NAME=value, e.g. HTTPS_PROXY=http://proxy:3128",
                         validators=[environments.models.validate_env_vars],
-                        verbose_name="Umgebungsvariablen",
+                        verbose_name="Environment variables",
                     ),
                 ),
                 ("updated_at", models.DateTimeField(auto_now=True)),

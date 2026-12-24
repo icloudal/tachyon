@@ -16,8 +16,8 @@ from .forms import GroupForm, changed_keys
 from .models import ConfigValue
 from .registry import GROUPS, SECRET_KEYS
 
-# Ändern nur kurz nach der Anmeldung mit dem zweiten Faktor: ein offener, unbeaufsichtigter Browser reicht nicht
-# Seiten, auf denen eine Einstellungsgruppe eingebettet ist; nach dem Speichern geht es dorthin zurück
+# Change only shortly after signing in with the second factor: an open, unattended browser is not enough. Pages in
+# which a settings group is embedded; after saving it goes back there
 BACK_PAGES = {"backups": "backups:list"}
 
 
@@ -34,7 +34,7 @@ def settings_view(request):
     forms_ = []
     for g, *_rest in GROUPS:
         if g in BACK_PAGES and g != group:
-            continue  # steht auf der eigenen Seite, nicht doppelt
+            continue  # is on its own page, not twice
         if request.method == "POST" and g == group:
             forms_.append(GroupForm(g, request.POST))
         else:
@@ -48,8 +48,8 @@ def settings_view(request):
             return redirect(BACK_PAGES.get(request.POST.get("back"), "systemconfig:settings"))
         if form.is_valid():
             _save(request, form)
-            messages.success(request, _("%(group)s gespeichert") % {"group": form.title})
-            # Formular auf einer anderen Seite eingebettet (z. B. Backups): dorthin zurück
+            messages.success(request, _("%(group)s saved") % {"group": form.title})
+            # Form embedded in another page (e.g. backups): back there
             if request.POST.get("back") in BACK_PAGES:
                 return redirect(BACK_PAGES[request.POST["back"]])
             return redirect(f"{request.path}#g-{group}")
@@ -91,7 +91,7 @@ def _save(request, form):
 @login_required
 @require_POST
 def smtp_test(request):
-    """Test-Mail an die eigene Adresse, mit den gespeicherten Werten"""
+    """Test email to the own address, with the stored values"""
     _admin(request)
     from django.core.mail import send_mail
 
@@ -99,20 +99,20 @@ def smtp_test(request):
 
     smtp = runtime.get().smtp
     if not smtp["host"]:
-        messages.error(request, _("Zuerst einen SMTP-Server eintragen und speichern"))
+        messages.error(request, _("Enter and save an SMTP server first"))
     elif not request.user.email:
-        messages.error(request, _("Dein Konto hat keine E-Mail-Adresse"))
+        messages.error(request, _("Your account has no e-mail address"))
     else:
         try:
             send_mail(
-                _("Tachyon: Test-Mail"),
-                _("Der E-Mail-Versand ist richtig eingerichtet."),
+                _("Tachyon: test e-mail"),
+                _("E-mail sending is set up correctly."),
                 smtp["from"],
                 [request.user.email],
                 connection=smtp_connection(smtp),
             )
-        except Exception as exc:  # noqa: BLE001  Meldung für die Person, ohne Geheimnisse
+        except Exception as exc:  # noqa: BLE001  message for the person, without secrets
             messages.error(request, f"SMTP: {type(exc).__name__}: {exc}"[:300])
         else:
-            messages.success(request, _("Test-Mail an %(to)s gesendet") % {"to": request.user.email})
+            messages.success(request, _("Test e-mail sent to %(to)s") % {"to": request.user.email})
     return redirect(reverse("systemconfig:settings") + "#g-smtp")

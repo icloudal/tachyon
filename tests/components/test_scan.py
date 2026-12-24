@@ -19,7 +19,7 @@ VULN_NO_CVSS = {
     "id": "PYSEC-2026-9",
     "aliases": [],
     "summary": "",
-    "details": "Lange Beschreibung ohne Zusammenfassung",
+    "details": "Long description without a summary",
     "database_specific": {"severity": "MODERATE"},
     "affected": [
         {
@@ -55,13 +55,13 @@ def fake_net(monkeypatch):
                 "info": {"version": "2.1.0"},
                 "releases": {"1.4.1": [{}], "1.4.2": [{}], "1.4.3rc1": [{}], "2.1.0": [{}], "1.4.9": []},
             }
-        if url == "https://pypi.org/pypi/sauber/json":
+        if url == "https://pypi.org/pypi/clean/json":
             return {"info": {"version": "3.0"}, "releases": {"3.0": [{}]}}
         raise AssertionError(url)
 
     monkeypatch.setattr(osv, "_post_json", post)
     monkeypatch.setattr(osv, "_get_json", get)
-    monkeypatch.setattr(osv, "installed", lambda: [("demo", "1.4.1"), ("sauber", "3.0")])
+    monkeypatch.setattr(osv, "installed", lambda: [("demo", "1.4.1"), ("clean", "3.0")])
     return calls
 
 
@@ -75,11 +75,11 @@ def test_scan_builds_component_report(fake_net):
     assert v["GHSA-aaaa"]["level"] == "high" and v["GHSA-aaaa"]["fixed"] == "1.4.2"
     assert v["GHSA-aaaa"]["url"] == "https://osv.dev/vulnerability/GHSA-aaaa"
     assert v["PYSEC-2026-9"]["level"] == "medium" and v["PYSEC-2026-9"]["fixed"] is None
-    assert v["PYSEC-2026-9"]["summary"].startswith("Lange Beschreibung")
-    sauber = next(c for c in report["components"] if c["name"] == "sauber")
-    assert sauber["vulns"] == [] and sauber["worst"] == "none" and sauber["latest"] == "3.0"
+    assert v["PYSEC-2026-9"]["summary"].startswith("Long description")
+    clean = next(c for c in report["components"] if c["name"] == "clean")
+    assert clean["vulns"] == [] and clean["worst"] == "none" and clean["latest"] == "3.0"
     assert report["counts"] == {"critical": 0, "high": 1, "medium": 1, "low": 0, "unknown": 0}
-    assert report["components"][0]["name"] == "demo"  # betroffene zuerst
+    assert report["components"][0]["name"] == "demo"  # affected ones first
 
 
 def test_only_official_endpoints_used(fake_net):

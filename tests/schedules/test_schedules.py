@@ -1,4 +1,4 @@
-"""Zeitpläne (Cron) und Drift-Erkennung über Check-Mode"""
+"""Schedules (cron) and drift detection through check mode"""
 
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -32,12 +32,12 @@ def at(*a):
         ("*/15 * * * *", at(2026, 12, 20, 10, 7), at(2026, 12, 20, 10, 15)),
         ("0 3 * * *", at(2026, 12, 20, 10, 0), at(2026, 12, 21, 3, 0)),
         ("0 3 * * *", at(2026, 12, 20, 2, 59, 30), at(2026, 12, 20, 3, 0)),
-        ("30 6 * * 1-5", at(2026, 12, 19, 12, 0), at(2026, 12, 21, 6, 30)),  # Samstag -> Montag
+        ("30 6 * * 1-5", at(2026, 12, 19, 12, 0), at(2026, 12, 21, 6, 30)),  # Saturday -> Monday
         ("0 0 1 * *", at(2026, 12, 20, 0, 0), at(2027, 1, 1, 0, 0)),
-        ("0 12 * * 0", at(2026, 12, 20, 13, 0), at(2026, 12, 27, 12, 0)),  # Sonntag
+        ("0 12 * * 0", at(2026, 12, 20, 13, 0), at(2026, 12, 27, 12, 0)),  # Sunday
         ("0 12 * * 7", at(2026, 12, 20, 13, 0), at(2026, 12, 27, 12, 0)),
         ("0 0 29 2 *", at(2026, 3, 1, 0, 0), at(2028, 2, 29, 0, 0)),
-        ("0 9 13 * 5", at(2026, 12, 20, 0, 0), at(2026, 12, 25, 9, 0)),  # Tag ODER Wochentag
+        ("0 9 13 * 5", at(2026, 12, 20, 0, 0), at(2026, 12, 25, 9, 0)),  # day OR weekday
     ],
 )
 def test_cron_next(expr, after, expected):
@@ -76,7 +76,7 @@ def test_create_schedule(client, setup):
     assert s.next_run_at > timezone.now() and timezone.localtime(s.next_run_at).hour == 3
     assert AuditEvent.objects.filter(action="schedule.create").exists()
     html = client.get(reverse("schedules:list", args=["web"])).content.decode()
-    assert s.cron == "0 3 * * *" and "täglich um 03:00" in html and "0 3 * *" not in html and "Firewall" in html
+    assert s.cron == "0 3 * * *" and "daily at 03:00" in html and "0 3 * *" not in html and "Firewall" in html
 
 
 def test_invalid_time_rejected(client, setup):
@@ -106,8 +106,8 @@ def test_tick_starts_due_schedules_once(setup):
     assert run.schedule == s and run.mode == "check" and run.created_by is None
     s.refresh_from_db()
     assert s.next_run_at > timezone.now() and s.last_run == run
-    assert tick() == 0  # nicht fällig
-    # fällig, aber der letzte Lauf ist noch nicht fertig: nicht doppelt starten
+    assert tick() == 0  # not due
+    # due, but the last run has not finished yet: do not start twice
     Schedule.objects.filter(pk=s.pk).update(next_run_at=timezone.now() - timezone.timedelta(minutes=1))
     assert tick() == 0
     assert Run.objects.count() == 1
@@ -116,7 +116,7 @@ def test_tick_starts_due_schedules_once(setup):
 def test_tick_skips_disabled_and_secret_templates(setup):
     u, t = setup
     s1 = Schedule.objects.create(project=t.project, template=t, cron="* * * * *", mode="check", enabled=False)
-    Template.objects.filter(pk=t.pk).update(extra_vars="db_password: geheim")
+    Template.objects.filter(pk=t.pk).update(extra_vars="db_password: secret")
     s2 = Schedule.objects.create(project=t.project, template=t, cron="* * * * *", mode="check")
     past = timezone.now() - timezone.timedelta(minutes=1)
     Schedule.objects.filter(pk__in=[s1.pk, s2.pk]).update(next_run_at=past)
@@ -148,32 +148,32 @@ def test_drift_page(client, setup):
     u, t = setup
     _run(t, "check", "success", {"w1": {"changed": 0}})
     latest = _run(t, "check", "success", {"w1": {"changed": 3}, "w2": {"changed": 0}})
-    _run(t, "run", "success", {"w1": {"changed": 5, "failed": 1}})  # Apply mit Fehler auf dem Host behebt nichts
+    _run(t, "run", "success", {"w1": {"changed": 5, "failed": 1}})  # Apply with a failure on the host fixes nothing
     client.login(username=u.username, password=PW)
     html = client.get(reverse("schedules:drift", args=["web"])).content.decode()
     assert "Firewall" in html and "w1" in html and f"#{latest.pk}" in html
-    assert "Drift auf 1 Host" in html
+    assert "Drift on 1 host" in html
 
 
 def test_drift_page_no_drift_and_never_checked(client, setup, project):
     u, t = setup
     repo, inv = t.repository, t.inventory
-    t2 = Template.objects.create(project=project, name="Neu", repository=repo, playbook="b.yml", inventory=inv)
+    t2 = Template.objects.create(project=project, name="New", repository=repo, playbook="b.yml", inventory=inv)
     _run(t, "check", "success", {"w1": {"changed": 0}})
     client.login(username=u.username, password=PW)
     html = client.get(reverse("schedules:drift", args=["web"])).content.decode()
-    assert "Kein Drift" in html and "Noch nie im Check-Mode geprüft" in html and t2.name in html
+    assert "No drift" in html and "Never checked in check mode" in html and t2.name in html
 
 
 def test_apply_after_check_clears_drift_per_host(client, setup, project):
     from schedules.views import drift_count, drift_rows
 
     u, t = setup
-    _run(t, "run", "success", {"w1": {"ok": 1}, "w2": {"ok": 1}})  # vor der Prüfung: zählt nicht
+    _run(t, "run", "success", {"w1": {"ok": 1}, "w2": {"ok": 1}})  # before the check: does not count
     _run(t, "check", "success", {"w1": {"changed": 1}, "w2": {"changed": 1}})
     assert drift_rows(project)[0]["hosts"] == ["w1", "w2"]
     other = _run(t, "run", "success", {"w1": {"ok": 1}, "w2": {"ok": 1}})
-    Run.objects.filter(pk=other.pk).update(tags="nur-ein-teil")
+    Run.objects.filter(pk=other.pk).update(tags="only-a-part")
     assert drift_rows(project)[0]["hosts"] == ["w1", "w2"]
     _run(t, "run", "failed", {"w1": {"changed": 1}, "w2": {"unreachable": 1}})
     assert drift_rows(project)[0]["hosts"] == ["w2"] and drift_count(project) == 1
@@ -182,6 +182,6 @@ def test_apply_after_check_clears_drift_per_host(client, setup, project):
     assert row["state"] == "applied" and row["applied_by"] == last.pk and drift_count(project) == 0
     client.login(username=u.username, password=PW)
     html = client.get(reverse("schedules:drift", args=["web"])).content.decode()
-    assert f"Job #{last.pk}" in html and "Begriff «Drift»" in html
+    assert f"ob #{last.pk}" in html and "About drift" in html
     _run(t, "check", "success", {"w1": {"changed": 1}})
     assert drift_count(project) == 1

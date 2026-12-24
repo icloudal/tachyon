@@ -44,7 +44,7 @@ def test_off_without_token(client, data, settings):
 def test_needs_token(client, data, settings):
     settings.TACHYON_METRICS_TOKEN = TOKEN
     assert client.get("/metrics").status_code == 401
-    assert client.get("/metrics", HTTP_AUTHORIZATION="Bearer falsch").status_code == 401
+    assert client.get("/metrics", HTTP_AUTHORIZATION="Bearer wrong").status_code == 401
 
 
 def test_exposition(client, data, settings):

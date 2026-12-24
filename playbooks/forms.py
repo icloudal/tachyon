@@ -74,32 +74,34 @@ class TemplateForm(forms.ModelForm):
             ),
         }
         help_texts = {
-            "kind": _("«Rolle ausführen» startet eine Task-Datei einer Rolle, ohne eigenes Playbook im Repository"),
-            "playbook": _("Pfad im Repository. Die Liste zeigt die Playbooks des gewählten Repositorys"),
-            "role_path": _("Pfad zur Rolle. Die Liste zeigt die Rollen des gewählten Repositorys"),
-            "role_tasks": _("Datei aus tasks/ ohne .yml, z. B. audit. Leer: main. defaults und vars der Rolle gelten"),
-            "platform": _(
-                "Danach richten sich Playbooks, Anmeldung und Felder. Linux gilt für alle Distributionen. "
-                "«Andere oder gemischt» zeigt alles"
+            "kind": _("“Run a role” starts a task file of a role, without a playbook of its own in the repository"),
+            "playbook": _("Path in the repository. The list shows the playbooks of the selected repository"),
+            "role_path": _("Path to the role. The list shows the roles of the selected repository"),
+            "role_tasks": _(
+                "File from tasks/ without .yml, e.g. audit. Empty: main. The role's defaults and vars apply"
             ),
-            "limit": _("Optional, z. B. web-0* oder web:!web-03"),
-            "tags": _("Optional, durch Komma getrennt"),
-            "skip_tags": _("Diese Tags auslassen, durch Komma getrennt"),
-            "forks": _("Wie viele Hosts gleichzeitig (1 bis 100, Ansible-Standard 5)"),
-            "verbosity": _("Mehr Details im Job-Output, z. B. zur Fehlersuche"),
-            "timeout_seconds": _("Der Job wird danach abgebrochen"),
-            "environment": _("Variablen und Umgebungsvariablen für alle Jobs dieses Templates"),
-            "extra_vars": _("Bei gleichem Namen gilt der Wert hier vor dem aus dem Environment"),
+            "platform": _(
+                "Decides which playbooks, sign-in and fields are shown. Linux covers all distributions. “Other "
+                "or mixed” shows everything"
+            ),
+            "limit": _("Optional, e.g. web-0* or web:!web-03"),
+            "tags": _("Optional, comma separated"),
+            "skip_tags": _("Skip these tags, comma separated"),
+            "forks": _("How many hosts at the same time (1 to 100, Ansible default 5)"),
+            "verbosity": _("More details in the job output, e.g. for troubleshooting"),
+            "timeout_seconds": _("The job is stopped after this time"),
+            "environment": _("Variables and environment variables for all jobs of this template"),
+            "extra_vars": _("If a name exists in both, the value here wins over the one from the environment"),
         }
 
     login_credential = forms.ModelChoiceField(
         Credential.objects.none(),
-        label=_("Anmeldung mit Benutzer und Passwort"),
+        label=_("Sign-in with user and password"),
         required=False,
-        empty_label=_("Keine"),
-        help_text=_("Credential eines Typs, der ansible_password setzt, z. B. «Windows (WinRM)»"),
+        empty_label=_("None"),
+        help_text=_("Credential of a type that sets ansible_password, e.g. “Windows (WinRM)”"),
     )
-    # Was zu einem Zielsystem nicht passt: im Formular ausgeblendet (tachyon.js), beim Speichern geleert
+    # What does not fit a target system: hidden in the form (tachyon.js), emptied when saving
     NOT_FOR = {
         "linux": ("login_credential",),
         "macos": ("login_credential",),
@@ -108,17 +110,17 @@ class TemplateForm(forms.ModelForm):
         "": (),
     }
 
-    # Karten des Formulars: (Schlüssel, Titel, Hilfe, Felder). MAIN steht links, SIDE rechts in der schmalen Spalte
+    # Cards of the form: (key, title, help, fields). MAIN is on the left, SIDE on the right in the narrow column
     MAIN = (
         (
             "what",
-            _("Allgemein"),
+            _("General"),
             "",
             ("platform", "name", "repository", "kind", "playbook", "role_path", "role_tasks"),
         ),
         (
             "where",
-            _("Ziel und Anmeldung"),
+            _("Target and authentication"),
             "",
             (
                 "inventory",
@@ -135,23 +137,23 @@ class TemplateForm(forms.ModelForm):
         ),
         (
             "run",
-            _("Tags und Ausführung"),
+            _("Tags and execution"),
             "",
             ("tags", "skip_tags", "forks", "timeout_seconds", "verbosity", "require_check_hours"),
         ),
         (
             "vars",
-            _("Variablen"),
-            _("Environment zuerst, die Variablen des Templates überschreiben gleichnamige"),
+            _("Variables"),
+            _("Environment first; the template's variables override those with the same name"),
             ("environment", "extra_vars"),
         ),
     )
     SIDE = (
-        ("options", _("Optionen"), "", ("become", "diff", "install_requirements", "store_facts", "allow_concurrent")),
+        ("options", _("Options"), "", ("become", "diff", "install_requirements", "store_facts", "allow_concurrent")),
         (
             "prompts",
-            _("Beim Start abfragen"),
-            _("Was hier angehakt ist, kann beim Start pro Job geändert werden"),
+            _("Prompt on launch"),
+            _("What is ticked here can be changed per job on launch"),
             (
                 "ask_inventory",
                 "ask_limit",
@@ -162,21 +164,21 @@ class TemplateForm(forms.ModelForm):
                 "survey_spec",
             ),
         ),
-        ("info", _("Labels und Beschreibung"), "", ("labels", "description")),
+        ("info", _("Labels and description"), "", ("labels", "description")),
     )
 
-    # Unter dem Titel «Beim Start abfragen» genügt der kurze Name
+    # Under the title "Ask at start" the short name is enough
     SHORT_LABELS = {
         "ask_inventory": _("Inventory"),
         "ask_limit": _("Limit"),
         "ask_tags": _("Tags"),
-        "ask_variables": _("Variablen"),
+        "ask_variables": _("Variables"),
         "ask_environment": _("Environment"),
-        "ask_options": _("Ausführungsoptionen"),
+        "ask_options": _("Execution options"),
     }
 
     def _cards(self, spec) -> list:
-        """[(Schlüssel, Titel, Hilfe, Felder)] ohne Karten, von denen kein Feld übrig ist"""
+        """[(key, title, help, fields)] without cards that have no field left"""
         cards = [(key, title, text, [self[n] for n in names if n in self.fields]) for key, title, text, names in spec]
         return [c for c in cards if c[3]]
 
@@ -208,7 +210,7 @@ class TemplateForm(forms.ModelForm):
         self.fields["require_check_hours"].required = False
         self.fields["galaxy_credential"].queryset = creds.filter(kind=Kind.GALAXY)
         custom_creds = creds.filter(kind=Kind.CUSTOM)
-        # Anmeldungen mit Passwort stehen bei der Anmeldung, nicht unter «Weitere Credentials»
+        # Sign-ins with a password are listed under sign-in, not under "More credentials"
         logins = password_logins(project)
         self.fields["login_credential"].queryset = logins
         if self.instance.pk:
@@ -219,21 +221,22 @@ class TemplateForm(forms.ModelForm):
         self.fields["extra_credentials"].queryset = custom_creds
         self.fields["extra_credentials"].widget = forms.CheckboxSelectMultiple()
         self.fields["extra_credentials"].widget.choices = self.fields["extra_credentials"].choices
-        # Nur anbieten, was es im Projekt gibt: eine Auswahl mit «Keine» als einzigem Eintrag hilft niemandem
+        # Offer only what exists in the project: a choice with "None" as the only entry helps nobody
         if not custom_creds.exists():
             del self.fields["extra_credentials"]
         for f in ("vault_credential", "become_credential", "galaxy_credential"):
             if not self.fields[f].queryset.exists():
                 del self.fields[f]
-        # Diese Auswahl bleibt: Windows ohne Anmeldung geht nicht, und so sieht man, was noch fehlt
+        # This choice stays: Windows does not work without a sign-in, and this way it is visible what is still
+        # missing
         if not logins.exists():
-            self.fields["login_credential"].empty_label = _("Noch keine im Projekt")
+            self.fields["login_credential"].empty_label = _("None in this project yet")
         self.fields["kind"].required = False
         self.fields["environment"].queryset = Environment.objects.filter(project=project)
-        self.fields["environment"].empty_label = _("Keines")
+        self.fields["environment"].empty_label = _("None")
         for f in ("ssh_credential", "vault_credential", "become_credential", "galaxy_credential"):
             if f in self.fields:
-                self.fields[f].empty_label = _("Keine")
+                self.fields[f].empty_label = _("None")
         self.fields["platform"].required = False
         self.fields["platform"].choices = Template.Platform.choices
         for platform, names in self.NOT_FOR.items():
@@ -242,7 +245,7 @@ class TemplateForm(forms.ModelForm):
                     attrs = self.fields[f].widget.attrs
                     attrs["data-not-for"] = f"{attrs.get('data-not-for', '')} {platform}".strip()
         for f in ("repository", "inventory"):
-            self.fields[f].empty_label = _("Bitte wählen")
+            self.fields[f].empty_label = _("Please choose")
         for name, label in self.SHORT_LABELS.items():
             self.fields[name].label = label
 
@@ -252,13 +255,12 @@ class TemplateForm(forms.ModelForm):
         chosen = self.cleaned_data["extra_ssh_credentials"]
         main = self.cleaned_data.get("ssh_credential")
         if chosen and main is None:
-            raise ValidationError(_("Bitte zuerst den SSH-Key für die Hosts wählen"))
+            raise ValidationError(_("Please choose the SSH key for the hosts first"))
         if main is not None:
             chosen = chosen.exclude(pk=main.pk)
         if chosen.count() > MAX_EXTRA_SSH_KEYS:
             raise ValidationError(
-                _("Höchstens %(n)s weitere SSH-Keys: Server brechen nach zu vielen Versuchen ab")
-                % {"n": MAX_EXTRA_SSH_KEYS}
+                _("At most %(n)s more SSH keys: servers disconnect after too many attempts") % {"n": MAX_EXTRA_SSH_KEYS}
             )
         return chosen
 
@@ -268,17 +270,17 @@ class TemplateForm(forms.ModelForm):
         if self.instance.pk:
             qs = qs.exclude(pk=self.instance.pk)
         if qs.exists():
-            raise ValidationError(_("Name ist in diesem Projekt schon vergeben"))
+            raise ValidationError(_("Name is already used in this project"))
         return name
 
     def clean(self):
         data = super().clean()
-        data["kind"] = data.get("kind") or Template.Kind.PLAYBOOK  # ohne Angabe wie bisher: Playbook
+        data["kind"] = data.get("kind") or Template.Kind.PLAYBOOK  # without a value as before: playbook
         if data["kind"] == Template.Kind.ROLE:
             data["playbook"] = ""
             self.errors.pop("playbook", None)
             if not data.get("role_path") and "role_path" not in self.errors:
-                self.add_error("role_path", _("Bitte die Rolle angeben, z. B. roles/firewall"))
+                self.add_error("role_path", _("Please enter the role, e.g. roles/firewall"))
             if "role_tasks" in data and not data["role_tasks"]:
                 data["role_tasks"] = "main"
         else:
@@ -286,7 +288,7 @@ class TemplateForm(forms.ModelForm):
             self.errors.pop("role_path", None)
             self.errors.pop("role_tasks", None)
             if not data.get("playbook") and "playbook" not in self.errors:
-                self.add_error("playbook", _("Bitte den Pfad zum Playbook angeben"))
+                self.add_error("playbook", _("Please enter the path to the playbook"))
         self._fit_platform(data)
         self._check_in_repository(data)
         return data
@@ -305,7 +307,7 @@ class TemplateForm(forms.ModelForm):
     def _files_exist(data, snap) -> bool:
         target = (data.get("role_path") if data["kind"] == Template.Kind.ROLE else data.get("playbook")) or ""
         if any(target == m or target.startswith(m + "/") for m in snap.get("submodules") or []):
-            return True  # in einem Submodul: hier nicht einsehbar, der Job meldet es
+            return True  # in a submodule: not visible here, the job reports it
         files = {p for p, _s in snap["files"]}
         if data["kind"] == Template.Kind.ROLE:
             base = f"{(data.get('role_path') or '').strip().rstrip('/')}/tasks/{data.get('role_tasks') or 'main'}"
@@ -313,9 +315,9 @@ class TemplateForm(forms.ModelForm):
         return data.get("playbook") in files
 
     def _check_in_repository(self, data) -> None:
-        """Playbook, Rolle und Task-Datei müssen im Branch existieren. Geprüft wird gegen den Stand, den das
-        Formular gerade gelesen hat (Zwischenspeicher); ist keiner da, startet das Speichern keinen Git-Zugriff.
-        Fehlt eine Datei, wird der Branch einmal neu gelesen"""
+        """Playbook, role and task file must exist in the branch. They are checked against the state the form has just
+        read (cache); if there is none, saving does not start any Git access. If a file is missing, the branch is
+        read again once"""
         from repos.git import GitError
         from repos.views import _snapshot, snapshot_cached
 
@@ -325,28 +327,28 @@ class TemplateForm(forms.ModelForm):
             return
         if self._files_exist(data, snap):
             return
-        # Vielleicht gerade erst gepusht: Branch einmal neu lesen, bevor das Speichern abgelehnt wird
+        # Maybe just pushed: read the branch again once before saving is rejected
         try:
             snap = _snapshot(repo, refresh=True)
         except GitError:
             return
         if self._files_exist(data, snap) or snap.get("truncated"):
-            return  # sehr grosses Repository, Dateiliste unvollständig: nicht zu Unrecht ablehnen
+            return  # very large repository, file list incomplete: do not reject wrongly
         files = {p for p, _s in snap["files"]}
         branch = {"branch": repo.branch}
         if data["kind"] == Template.Kind.ROLE and data.get("role_path"):
             role = data["role_path"].strip().rstrip("/")
             tasks = data.get("role_tasks") or "main"
             if not any(p.startswith(role + "/tasks/") for p in files):
-                self.add_error("role_path", _("Rolle nicht im Repository gefunden (Branch %(branch)s)") % branch)
+                self.add_error("role_path", _("Role not found in the repository (branch %(branch)s)") % branch)
             elif not ({f"{role}/tasks/{tasks}.yml", f"{role}/tasks/{tasks}.yaml"} & files):
                 self.add_error(
                     "role_tasks",
-                    _("Task-Datei %(file)s nicht in dieser Rolle gefunden (Branch %(branch)s)")
+                    _("Task file %(file)s not found in this role (branch %(branch)s)")
                     % {"file": f"tasks/{tasks}.yml", **branch},
                 )
         elif data.get("playbook") and data["playbook"] not in files:
-            self.add_error("playbook", _("Playbook nicht im Repository gefunden (Branch %(branch)s)") % branch)
+            self.add_error("playbook", _("Playbook not found in the repository (branch %(branch)s)") % branch)
 
     def clean_labels(self):
         from playbooks.models import normalize_labels
@@ -356,7 +358,7 @@ class TemplateForm(forms.ModelForm):
     def clean_timeout_seconds(self):
         v = self.cleaned_data["timeout_seconds"]
         if not 60 <= v <= 6 * 3600:
-            raise ValidationError(_("Zwischen 60 Sekunden und 6 Stunden"))
+            raise ValidationError(_("Between 60 seconds and 6 hours"))
         return v
 
     def save(self, commit=True):

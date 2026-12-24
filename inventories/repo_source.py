@@ -1,9 +1,8 @@
-"""Inventory-Datei aus dem Repository lesen, um vor dem ersten Job die Hosts zu kennen (z. B. für SSH-Host-Keys)
+"""Read an inventory file from the repository to know the hosts before the first job (e.g. for SSH host keys)
 
-Flacher Klon wie beim Job. Ausgewertet werden nur die Datei selbst und die group_vars/host_vars daneben, ohne
-Symlinks und ohne Vault-Dateien (ohne Passwort nicht lesbar und für Adressen nicht nötig). Gleiche Grenzen wie bei
-statischen Inventories: nur ini/yaml, Zeitlimit, Größenlimit
-"""
+Shallow clone as in the job. Only the file itself and the group_vars/host_vars next to it are evaluated, without
+symlinks and vault files (not readable without a password and not needed for addresses). Same limits as for static
+inventories: ini/yaml only, time limit, size limit"""
 
 import shutil
 from pathlib import Path
@@ -29,7 +28,7 @@ def _inside(base: Path, path: Path) -> bool:
 
 
 def _copy_vars(src_dir: Path, dest_dir: Path, repo_root: Path) -> None:
-    """group_vars/host_vars übernehmen: nur normale Dateien im Repository, keine Vault-Inhalte"""
+    """Take over group_vars/host_vars: only normal files in the repository, no vault content"""
     count = 0
     for name in ("group_vars", "host_vars"):
         root = src_dir / name
@@ -56,7 +55,7 @@ def _copy_vars(src_dir: Path, dest_dir: Path, repo_root: Path) -> None:
 def load_repo_inventory(inv) -> InventoryTree:
     repo = inv.repository
     if repo is None:
-        raise InventoryError(_("Kein Repository hinterlegt"))
+        raise InventoryError(_("No repository configured"))
     timeout = int(getattr(settings, "TACHYON_GIT_CLONE_TIMEOUT", 120))
     try:
         _check_url(repo.url)
@@ -83,11 +82,11 @@ def load_repo_inventory(inv) -> InventoryTree:
             src = dest / inv.path
             if src.is_symlink() or not src.is_file() or not _inside(dest, src):
                 raise InventoryError(
-                    _("%(path)s im Repository %(repo)s (Branch %(branch)s) nicht gefunden")
+                    _("%(path)s not found in repository %(repo)s (branch %(branch)s)")
                     % {"path": inv.path, "repo": repo.name, "branch": repo.branch}
                 )
             if src.stat().st_size > MAX_BYTES:
-                raise InventoryError(_("%(path)s ist größer als 1 MB") % {"path": inv.path})
+                raise InventoryError(_("%(path)s is larger than 1 MB") % {"path": inv.path})
             content = src.read_text(encoding="utf-8", errors="replace")
             if src.suffix.lower() in YAML_SUFFIXES:
                 _check_yaml(content)

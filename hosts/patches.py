@@ -1,8 +1,7 @@
-"""Update-Stand pro Host: letztes Update, ausstehender Neustart, wie lange es her ist
+"""Update state per host: last update, pending restart, how long ago
 
-Grundlage ist, was die Jobs selbst melden (runner/callbacks/tachyon_patch.py). Ein Host, auf dem nie ein Update-Job
-lief, ist «unbekannt»: Tachyon fragt die Server nicht von sich aus
-"""
+It is based on what the jobs report themselves (runner/callbacks/tachyon_patch.py). A host on which no update job
+ever ran is "unknown": Tachyon does not query the servers on its own"""
 
 import json
 from dataclasses import dataclass
@@ -18,17 +17,17 @@ from .models import HostPatch, HostResult
 DAYS = 30
 STATES = ("failed", "reboot", "old", "unknown", "current")
 LABELS = {
-    "failed": _("Update fehlgeschlagen"),
-    "reboot": _("Neustart ausstehend"),
-    "old": _("Veraltet"),
-    "unknown": _("Unbekannt"),
-    "current": _("Aktuell"),
+    "failed": _("Update failed"),
+    "reboot": _("Reboot pending"),
+    "old": _("Outdated"),
+    "unknown": _("Unknown"),
+    "current": _("Up to date"),
 }
 ICONS = {"failed": "alert-circle", "reboot": "rotate", "old": "clock", "unknown": "info", "current": "check"}
 
 
 def store(run, text: str) -> None:
-    """Zeile «U» des Runners: {"host": …, "patched": true, "count": 3, "reboot": false}"""
+    """Line "U" of the runner: {"host": …, "patched": true, "count": 3, "reboot": false}"""
     try:
         data = json.loads(text)
     except ValueError:
@@ -64,7 +63,7 @@ class Row:
 
     @property
     def state(self) -> str:
-        """Das Dringendste zuerst"""
+        """The most urgent first"""
         if self.failed:
             return "failed"
         if self.reboot:
@@ -108,8 +107,8 @@ def tiles(found: list[Row]) -> list[dict]:
 
 COLUMNS = {
     "host": (lambda r: sorting.natural_key(r.host), False),
-    "stand": (lambda r: STATES.index(r.state), False),
+    "state": (lambda r: STATES.index(r.state), False),
     "update": (lambda r: r.patched_at, True),
-    "anzahl": (lambda r: r.count, True),
-    "neustart": (lambda r: {True: 0, False: 1}.get(r.reboot), False),
+    "count": (lambda r: r.count, True),
+    "restart": (lambda r: {True: 0, False: 1}.get(r.reboot), False),
 }

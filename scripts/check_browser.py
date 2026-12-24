@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Klickt Tachyon in einem echten Browser durch: Anmeldung, alle Seiten der Navigation, die wichtigsten Formulare
+"""Clicks through Tachyon in a real browser: sign-in, all pages of the navigation, the most important forms
 
-Erwartet einen laufenden Server mit den Beispieldaten aus scripts/demo/seed.py. Umgebung: TACHYON_URL, TACHYON_USER,
-TACHYON_PASSWORD, TACHYON_TOTP_SECRET, CHROME (Pfad, sonst der Browser von Playwright)
-"""
+Expects a running server with the sample data from scripts/demo/seed.py. Environment: TACHYON_URL, TACHYON_USER,
+TACHYON_PASSWORD, TACHYON_TOTP_SECRET, CHROME (path, else the browser of Playwright)"""
 
 import os
 import re
@@ -14,13 +13,13 @@ import pyotp
 from playwright.sync_api import expect, sync_playwright
 
 B = os.environ["TACHYON_URL"].rstrip("/")
-P = "/projekte/infrastructure"
+P = "/projects/infrastructure"
 WIDTHS = ((1440, 900), (390, 844))
 problems: list[str] = []
 
 
 def watch(page) -> None:
-    """Fehler im Skript und Verstösse gegen die CSP stehen in der Konsole, defekte Teile einer Seite im Netzwerk"""
+    """Script errors and violations of the CSP are in the console, broken parts of a page in the network"""
     page.on("pageerror", lambda e: problems.append(f"{page.url}: {e}"))
     page.on("console", lambda m: m.type == "error" and problems.append(f"{page.url}: {m.text}"))
     page.on("response", lambda r: r.status >= 500 and problems.append(f"{r.url}: HTTP {r.status}"))
@@ -31,16 +30,16 @@ LINKS = """[...document.querySelectorAll('nav a[href^="/"], .user-menu a')]
 
 
 def login(page) -> None:
-    page.goto(B + "/anmelden")
+    page.goto(B + "/login")
     page.fill("#id_username", os.environ["TACHYON_USER"])
     page.fill("#id_password", os.environ["TACHYON_PASSWORD"])
     page.click("#auth-password .auth-submit")
-    page.wait_for_url("**/bestaetigen")
+    page.wait_for_url("**/confirm")
     if page.locator("[data-way=app]").is_visible():
         page.click("[data-way=app]")
     code = page.locator("input[name=code]")
-    code.fill(pyotp.TOTP(os.environ["TACHYON_TOTP_SECRET"]).now())  # schickt sich mit der sechsten Ziffer selbst ab
-    page.wait_for_url(lambda u: "anmelden" not in u, timeout=15000)
+    code.fill(pyotp.TOTP(os.environ["TACHYON_TOTP_SECRET"]).now())  # submits itself with the sixth digit
+    page.wait_for_url(lambda u: "login" not in u, timeout=15000)
 
 
 def open_page(page, path: str) -> None:
@@ -51,21 +50,21 @@ def open_page(page, path: str) -> None:
 
 
 def every_page(page) -> int:
-    """Alle Bereiche im Menü, dort alle Reiter, dazu das Konto-Menü"""
+    """All areas in the menu, all tabs there, plus the account menu"""
     open_page(page, P + "/")
     paths = set(page.evaluate(LINKS))
     for path in sorted(paths):
         open_page(page, path)
         paths |= set(page.evaluate(LINKS))
-    more = [f"{P}/zeitplaene/woche", f"{P}/zeitplaene/monat", f"{P}/vorlagen/neu", f"{P}/zugangsdaten/neu"]
-    more += ["/verwaltung/backups/ziele/neu", "/verwaltung/benutzer/neu"]
+    more = [f"{P}/schedules/week", f"{P}/schedules/month", f"{P}/templates/new", f"{P}/credentials/new"]
+    more += ["/admin/backups/targets/new", "/admin/users/new"]
     for width, height in WIDTHS:
         page.set_viewport_size({"width": width, "height": height})
         for path in [*sorted(paths), *more]:
             open_page(page, path)
             wide = page.evaluate("document.documentElement.scrollWidth - innerWidth")
             if wide > 0:
-                problems.append(f"{path}: {wide}px breiter als das Fenster ({width}px)")
+                problems.append(f"{path}: {wide}px wider than the window ({width}px)")
     page.set_viewport_size({"width": 1440, "height": 900})
     return len(paths) + len(more)
 
@@ -77,9 +76,9 @@ def pick(page, field: str, text: str) -> None:
 
 
 def workflow(page) -> None:
-    """Anlegen mit fertigem Ablauf, Schritt verschieben, wieder löschen"""
+    """Create with a ready-made flow, move a step, delete it again"""
     name = f"Browser {time.time_ns()}"
-    open_page(page, P + "/workflows/neu")
+    open_page(page, P + "/workflows/new")
     page.fill("#id_name", name)
     pick(page, "id_template", "Install patches")
     page.click(".wf-new .btn-primary")
@@ -99,23 +98,23 @@ def adhoc(page) -> None:
     page.click('.seg.choice button:has-text("Windows")')
     modules = page.eval_on_selector_all("#id_module option", "all => all.map(o => o.value)")
     if not modules or not all(m.startswith("win_") for m in modules):
-        problems.append(f"Ad-hoc für Windows bietet an: {modules}")
+        problems.append(f"ad hoc for Windows offers: {modules}")
     expect(page.locator(".fld:has(#id_credential)")).to_be_hidden()
 
 
 def credential_type(page) -> None:
-    open_page(page, P + "/zugangsdaten/neu")
+    open_page(page, P + "/credentials/new")
     page.fill("#id_name", "srv")
     pick(page, "id_kind", "WinRM")
-    page.wait_for_url("**typ=*")
+    page.wait_for_url("**type=*")
     expect(page.locator("#id_name")).to_have_value("srv")
     pick(page, "id_kind", "SSH")
-    page.wait_for_url("**typ=ssh_key*")
+    page.wait_for_url("**type=ssh_key*")
     expect(page.locator("#id_username")).to_be_visible()
 
 
 def theme(page) -> None:
-    open_page(page, "/projekte/")
+    open_page(page, "/projects/")
     page.click("#theme-toggle")
     chosen = page.get_attribute("html", "data-theme")
     page.reload()
@@ -123,10 +122,10 @@ def theme(page) -> None:
 
 
 def logout(page) -> None:
-    page.locator('form[action="/abmelden"] button').first.click()
-    page.wait_for_url("**/anmelden*")
+    page.locator('form[action="/logout"] button').first.click()
+    page.wait_for_url("**/login*")
     page.goto(B + P + "/")
-    page.wait_for_url(lambda u: "/anmelden?next=" in u)
+    page.wait_for_url(lambda u: "/login?next=" in u)
 
 
 def main() -> int:
@@ -140,12 +139,12 @@ def main() -> int:
         for check in (workflow, adhoc, credential_type, theme, logout):
             try:
                 check(page)
-            except Exception as exc:  # noqa: BLE001 (alle Prüfungen laufen, der Bericht kommt am Schluss)
+            except Exception as exc:  # noqa: BLE001 (all checks run, the report comes at the end)
                 problems.append(f"{check.__name__}: {str(exc).splitlines()[0]} ({page.url})")
         browser.close()
     for line in dict.fromkeys(problems):
         print("✗", line)
-    print(f"{count} Seiten in {len(WIDTHS)} Breiten, {len(set(problems))} Probleme")
+    print(f"{count} pages in {len(WIDTHS)} widths, {len(set(problems))} problems")
     return 1 if problems else 0
 
 

@@ -1,10 +1,10 @@
-"""Baut aus einem laufenden Server mit Beispieldaten eine statische Live-Demo (z. B. für GitHub Pages)
+"""Builds a static live demo (e.g. for GitHub Pages) from a running server with sample data
 
-    TACHYON_URL=http://127.0.0.1:8000 TACHYON_USER=demo TACHYON_PASSWORD=... TACHYON_TOTP_SECRET=... \
+    TACHYON_URL=http://127.0.0.1:8000 TACHYON_USER=demo TACHYON_PASSWORD=... TACHYON_TOTP_SECRET=... \\
         python scripts/build_demo.py site
 
-Gespeichert werden Seiten, wie sie die Person sieht. Darum nur mit Beispieldaten laufen lassen, nie mit einem echten
-System. Es gibt danach keinen Server: demo/demo.js fängt alles ab, was etwas ändern oder ausführen würde"""
+Pages are saved the way the person sees them. So run it only with sample data, never with a real system. There is no
+server afterwards: demo/demo.js intercepts everything that would change or run something"""
 
 import hashlib
 import html
@@ -25,22 +25,22 @@ B = os.environ.get("TACHYON_URL", "http://127.0.0.1:8000").rstrip("/")
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "site").resolve()
 HERE = Path(__file__).parent / "demo"
 MAX_PAGES = int(os.environ.get("DEMO_PAGES", "600"))
-# Wie viele Seiten gleicher Art (Jobs, Hosts …) und wie viele Filter je Seite in die Demo kommen
+# How many pages of the same kind (jobs, hosts …) and how many filters per page get into the demo
 PER_KIND, PER_QUERY = 40, 7
 SKIP = re.compile(
-    r"^/(?:abmelden|anmelden|metrics|healthz|api/|admin|callback|hooks/|sprache)"
-    r"|output\.txt|/csv|/export|/status$|/zeilen|/lint$|/vergleich|loeschen|[?&]neu=1|/gelesen|/schritte|herunterladen"
+    r"^/(?:logout|login|metrics|healthz|api/|admin|callback|hooks/|language)"
+    r"|output\.txt|/csv|/export|/status$|/lines|/lint$|/compare|delete|[?&]new=1|/read|/steps|download"
 )
-# Facts eines echten Hosts und private Schlüssel gehören in keine öffentliche Seite
+# Facts of a real host and private keys do not belong on a public page
 PRIVATE = re.compile(r"ansible_env|&quot;(?:HOME|PATH)&quot;|BEGIN [A-Z ]*PRIVATE KEY-----\s*[A-Za-z0-9+/]{20}")
 ATTR = re.compile(r'(\s)([\w:-]+)="(/[^"]*)"')
 LINKS = ("href", "hx-get", "data-tasks-url")
-START = re.compile(r"/vorlagen/\d+/starten$")
+START = re.compile(r"/templates/\d+/start$")
 OFF = "#demo"
 
 
 def kind_of(path: str) -> str:
-    return re.sub(r"/\d+", "/N", re.sub(r"^/projekte/[^/]+", "/projekte/S", path))
+    return re.sub(r"/\d+", "/N", re.sub(r"^/projects/[^/]+", "/projects/S", path))
 
 
 def norm(url: str) -> str:
@@ -69,10 +69,10 @@ class Demo:
         r = self.request.get(B + url, max_redirects=5)
         kind = r.headers.get("content-type", "")
         ok = r.status == 200 and "attachment" not in r.headers.get("content-disposition", "")
-        if not ok or not kind.startswith(("text/html", "application/json")) or "/anmelden" in urlsplit(r.url).path:
+        if not ok or not kind.startswith(("text/html", "application/json")) or "/login" in urlsplit(r.url).path:
             return None
         if PRIVATE.search(r.text()):
-            print("ausgelassen, enthält Umgebungsvariablen oder Schlüssel:", url)
+            print("skipped, contains environment variables or keys:", url)
             return None
         return r.text(), "json" if "json" in kind else "html"
 
@@ -99,22 +99,22 @@ class Demo:
                     and not SKIP.search(target)
                 ):
                     seen.add(target)
-                    # Unterlagen einer Seite (Tasks eines Jobs) gleich mitnehmen, sie brauchen kaum Platz
+                    # Take the documents of a page (tasks of a job) along right away, they hardly need space
                     (queue.appendleft if name != "href" else queue.append)(target)
 
     def find_runs(self) -> None:
-        """Zu jedem Start-Knopf ein früherer Job desselben Job-Templates"""
-        for url in [u for u in self.pages if u.endswith("/vorlagen/")]:
+        """For every start button an earlier job of the same job template"""
+        for url in [u for u in self.pages if u.endswith("/templates/")]:
             for row in re.findall(r"<tr.*?</tr>", self.pages[url][0], re.S):
-                action = re.search(r'action="([^"]+/starten)"', row)
+                action = re.search(r'data-start="([^"]+/start)"', row)
                 name = re.search(r"<b>([^<]+)</b>", row) or re.search(r"<td[^>]*>\s*(?:<a[^>]*>)?([^<]+)", row)
                 if not action or not name:
                     continue
-                jobs = url.replace("/vorlagen/", "/laeufe/")
+                jobs = url.replace("/templates/", "/jobs/")
                 found = self.get(
                     jobs
                     + "?"
-                    + urlencode({"zeitraum": "90", "status": "success", "tq": html.unescape(name[1]).strip()})
+                    + urlencode({"period": "always", "status": "successful", "tq": html.unescape(name[1]).strip()})
                 )
                 ids = re.findall(re.escape(jobs) + r"(\d+)/", found[0]) if found else []
                 for run in ids[:6]:
@@ -129,8 +129,8 @@ class Demo:
                         break
 
     def widgets(self, page) -> list[dict]:
-        """Jedes Widget aus dem Katalog einmal, damit «Widget hinzufügen» auch ohne Server geht"""
-        page.goto(B + "/dashboards/neu?vorlage=errors")
+        """Every widget from the catalog once, so that "Add widget" also works without a server"""
+        page.goto(B + "/dashboards/new?template=errors")
         return page.evaluate("""() => {
           var url = document.getElementById("dash-form").dataset.widgetUrl;
           var token = document.querySelector("[name=csrfmiddlewaretoken]").value;
@@ -144,18 +144,18 @@ class Demo:
         }""")
 
     def similar(self, url: str) -> str | None:
-        """Nicht jeder Job und jeder Filter ist in der Demo: dann ein anderer Job desselben Projekts oder die Seite ohne
-        Filter, mit einem Hinweis"""
+        """Not every job and every filter is in the demo: then another job of the same project or the page without a
+        filter, with a hint"""
         path, _, query = url.partition("?")
         if query and path in self.pages and not SKIP.search(url):
             return path
-        if m := re.match(r"(/projekte/[^/]+/laeufe/)(\d+)/$", path):
+        if m := re.match(r"(/projects/[^/]+/jobs/)(\d+)/$", path):
             jobs = sorted(u for u in self.pages if re.fullmatch(re.escape(m[1]) + r"\d+/", u))
             return jobs[int(m[2]) % len(jobs)] if jobs else None
         return None
 
     def rewrite(self, text: str, here: str, root: str | None = None) -> str:
-        """Adressen auf Dateien der Demo umschreiben; was es nicht gibt, wird zu #demo"""
+        """Rewrite addresses to files of the demo; what does not exist becomes #demo"""
         base = dirname(here)
 
         def one(m):
@@ -211,7 +211,7 @@ class Demo:
                 done.add(path)
                 r = self.request.get(B + path)
                 if r.status != 200:
-                    print("fehlt:", path)
+                    print("missing:", path)
                     continue
                 target = OUT / path.lstrip("/")
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -222,23 +222,23 @@ class Demo:
 
 
 def login(page) -> None:
-    page.goto(B + "/anmelden")
+    page.goto(B + "/login")
     page.fill("#id_username", os.environ["TACHYON_USER"])
     page.fill("#id_password", os.environ["TACHYON_PASSWORD"])
     page.click(".auth-submit")
     page.wait_for_load_state("networkidle")
     if secret := os.environ.get("TACHYON_TOTP_SECRET"):
-        # Mit Security-Key steht zuerst dessen Reiter offen. Sechs Ziffern schicken das Formular von selbst ab
+        # With a security key its tab is open first. Six digits submit the form by themselves
         app = page.locator("[data-way=app]")
         if app.is_visible():
             app.click()
         page.locator("input[name=code]").fill(pyotp.TOTP(secret).now())
-        page.wait_for_url(lambda u: "anmelden" not in u, timeout=15000)
+        page.wait_for_url(lambda u: "login" not in u, timeout=15000)
 
 
 def main() -> None:
     if OUT.exists() and not (OUT / "demo.js").exists() and any(OUT.iterdir()):
-        sys.exit(f"{OUT} ist nicht leer und keine frühere Demo")
+        sys.exit(f"{OUT} is not empty and not an earlier demo")
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=os.environ.get("CHROME") or None)
         context = browser.new_context(viewport={"width": 1440, "height": 900}, locale="en-US")
@@ -262,9 +262,7 @@ def main() -> None:
     for name in ("demo.js", "demo.css"):
         shutil.copyfile(HERE / name, OUT / name)
     size = sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file())
-    print(
-        f"{len(demo.pages)} Seiten, {len(demo.static)} statische Dateien, {len(demo.runs)} Starts, {size / 1e6:.1f} MB"
-    )
+    print(f"{len(demo.pages)} pages, {len(demo.static)} static files, {len(demo.runs)} starts, {size / 1e6:.1f} MB")
 
 
 if __name__ == "__main__":

@@ -2,18 +2,18 @@
 {% block title %}{% translate "Hosts" %}{% endblock %}
 {% block content %}
 <div class="page-title"><a class="crumb" href="{% url 'projects:detail' project.slug %}">{{ project.name }}</a><span class="sep">›</span><h1>{% translate "Hosts" %}</h1></div>
-<p class="lead">{% blocktranslate count n=current %}{{ n }} Host in den Inventories{% plural %}{{ n }} Hosts in den Inventories{% endblocktranslate %}{% if waiting %} · <span data-tip="{{ waiting|slice:":20"|join:", " }}{% if waiting|length > 20 %} …{% endif %}" tabindex="0">{% blocktranslate count n=waiting|length %}{{ n }} noch ohne Job{% plural %}{{ n }} noch ohne Job{% endblocktranslate %}</span>{% endif %}</p>
+<p class="lead">{% blocktranslate count n=current %}{{ n }} host in the inventories{% plural %}{{ n }} hosts in the inventories{% endblocktranslate %}{% if waiting %} · <span data-tip="{{ waiting|slice:":20"|join:", " }}{% if waiting|length > 20 %} …{% endif %}" tabindex="0">{% blocktranslate count n=waiting|length %}{{ n }} without a job so far{% plural %}{{ n }} without a job so far{% endblocktranslate %}</span>{% endif %}</p>
 <form method="get" class="card toolbar">{% if sorting.value %}<input type="hidden" name="sort" value="{{ sorting.value }}">{% endif %}
-  <span class="lbl">{% translate "Letztes Ergebnis" %}</span>
-  <div class="seg">{% for key, label in states.items %}<button type="submit" name="zustand" value="{{ key }}" class="{% if state == key %}on{% endif %}">{{ label }}</button>{% endfor %}</div>
-  <label class="search-box">{% icon "search" %}<input type="search" name="q" value="{{ q }}" placeholder="{% translate "Host suchen" %}" aria-label="{% translate "Host suchen" %}"></label>
+  <span class="lbl">{% translate "Last result" %}</span>
+  <div class="seg">{% for key, label in states.items %}<button type="submit" name="state" value="{{ key }}" class="{% if state == key %}on{% endif %}">{{ label }}</button>{% endfor %}</div>
+  <label class="search-box">{% icon "search" %}<input type="search" name="q" value="{{ q }}" placeholder="{% translate "Search host" %}" aria-label="{% translate "Search host" %}"></label>
 </form>
 <section class="card">
   {% if hosts %}
   <table class="table">
-    <thead><tr>{% sort_th sorting "host" _("Host") %}{% sort_th sorting "ergebnis" _("Letztes Ergebnis") %}{% sort_th sorting "job" _("Letzter Job") %}{% sort_th sorting "beendet" _("Beendet") %}{% sort_th sorting "jobs" _("Jobs") "c" %}</tr></thead>
+    <thead><tr>{% sort_th sorting "host" _("Host") %}{% sort_th sorting "result" _("Last result") %}{% sort_th sorting "job" _("Last job") %}{% sort_th sorting "finished" _("Finished") %}{% sort_th sorting "jobs" _("Jobs") "c" %}</tr></thead>
     <tbody>{% for h in hosts %}<tr class="{% if h.state == 'failed' or h.state == 'unreachable' %}row-fail{% endif %}">
-      <td class="mono"><a href="{% url 'hosts:detail' project.slug %}?name={{ h.host|urlencode }}">{{ h.host }}</a>{% if h.gone %} <span class="pill" data-tip="{% translate "Steht in keinem Inventory mehr, hier bleiben nur alte Ergebnisse" %}">{% translate "Nicht im Inventory" %}</span>{% endif %}</td>
+      <td class="mono"><a href="{% url 'hosts:detail' project.slug %}?name={{ h.host|urlencode }}">{{ h.host }}</a>{% if h.gone %} <span class="pill" data-tip="{% translate "No longer in any inventory, only old results remain here" %}">{% translate "Not in the inventory" %}</span>{% endif %}</td>
       <td>{% include "hosts/_state.html" with state=h.state %}<span class="host-counts">{{ h.result.ok }} ok{% if h.result.changed %} · {{ h.result.changed }} changed{% endif %}{% if h.result.failed %} · {{ h.result.failed }} failed{% endif %}{% if h.result.unreachable %} · {{ h.result.unreachable }} unreachable{% endif %}</span></td>
       <td><a href="{% url 'runs:detail' project.slug h.run %}">#{{ h.run }} {{ h.template }}</a></td>
       <td class="nowrap">{{ h.finished_at|date:"d.m.Y H:i" }}</td>
@@ -21,7 +21,7 @@
     </tr>{% endfor %}</tbody>
   </table>
   {% else %}
-  {% if q or state != "alle" %}<p class="empty">{% translate "Keine Hosts für diesen Filter" %}</p>{% else %}{% include "ui/_empty.html" with icon="monitor" title=_("Noch keine Hosts") text=_("Hosts erscheinen hier von selbst, sobald ein Job auf ihnen gelaufen ist") only %}{% endif %}
+  {% if q or state != "all" %}<p class="empty">{% translate "No hosts for this filter" %}</p>{% else %}{% include "ui/_empty.html" with icon="monitor" title=_("No hosts yet") text=_("Hosts appear here by themselves once a job has run on them") only %}{% endif %}
   {% endif %}
 </section>
 {% endblock %}

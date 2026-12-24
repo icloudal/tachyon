@@ -1,8 +1,7 @@
-"""Echte Client-IP hinter einem Reverse-Proxy (Traefik)
+"""Real client IP behind a reverse proxy (Traefik)
 
-X-Forwarded-For wird nur ausgewertet, wenn die Verbindung von einem vertrauenswürdigen Proxy kommt.
-Von rechts gelesen zählt die erste Adresse, die kein vertrauenswürdiger Proxy ist
-"""
+X-Forwarded-For only counts if the connection comes from a trusted proxy. Read from the right, the first address
+that is not a trusted proxy is used"""
 
 import ipaddress
 import re
@@ -39,5 +38,6 @@ def client_ip(request) -> str:
 
 
 def login_context(request) -> dict:
-    """Für die Anmeldung: von welcher Adresse an welchen Server. Ohne Port, der verrät etwas über den Aufbau"""
+    """For the sign-in page: from which address to which server. Without the port, which would reveal something about
+    the setup"""
     return {"client_ip": client_ip(request), "server_name": re.sub(r":\d+$", "", request.get_host())}

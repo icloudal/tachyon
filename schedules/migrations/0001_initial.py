@@ -11,8 +11,8 @@ class Migration(migrations.Migration):
     initial = True
 
     dependencies = [
-        ("playbooks", "0005_rolle_ausfuehren"),
-        ("projects", "0003_begriffe"),
+        ("playbooks", "0005_run_role"),
+        ("projects", "0003_terms"),
         ("runs", "0004_run_environment_name"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
@@ -33,30 +33,30 @@ class Migration(migrations.Migration):
                 (
                     "cron",
                     models.CharField(
-                        help_text="Minute Stunde Tag Monat Wochentag, z. B. «0 3 * * 1-5» = Mo–Fr um 03:00",
+                        help_text="Minute hour day month weekday, e.g. “0 3 * * 1-5” = Mon–Fri at 03:00",
                         max_length=100,
                         validators=[schedules.models.validate_cron],
-                        verbose_name="Cron-Ausdruck",
+                        verbose_name="Cron expression",
                     ),
                 ),
                 (
                     "mode",
                     models.CharField(
                         choices=[
-                            ("check", "Check-Mode (Drift-Erkennung)"),
+                            ("check", "Check mode (drift detection)"),
                             ("run", "Apply"),
                         ],
                         default="check",
                         max_length=10,
-                        verbose_name="Modus",
+                        verbose_name="Mode",
                     ),
                 ),
                 (
                     "enabled",
                     models.BooleanField(
                         default=True,
-                        help_text="Inaktive Zeitpläne starten keine Jobs",
-                        verbose_name="Aktiv",
+                        help_text="Inactive schedules do not start jobs",
+                        verbose_name="Active",
                     ),
                 ),
                 (
@@ -97,7 +97,7 @@ class Migration(migrations.Migration):
                         on_delete=django.db.models.deletion.CASCADE,
                         related_name="schedules",
                         to="playbooks.template",
-                        verbose_name="Job-Template",
+                        verbose_name="Job template",
                     ),
                 ),
             ],

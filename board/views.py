@@ -19,10 +19,10 @@ DONE_SHOWN = 20
 ICONS = {"ideas": "bulb", "todo": "list", "doing": "play", "done": "check"}
 Column = Card.Column
 HELP = {
-    Column.IDEAS: gettext_lazy("Alles, was besser werden könnte. Noch ohne Entscheid"),
-    Column.TODO: gettext_lazy("Beschlossen und bereit. Das Wichtigste steht oben"),
-    Column.DOING: gettext_lazy("Möglichst wenige Karten gleichzeitig: zuerst abschliessen, dann Neues beginnen"),
-    Column.DONE: gettext_lazy("Fertig und geprüft"),
+    Column.IDEAS: gettext_lazy("Everything that could be improved. Not decided yet"),
+    Column.TODO: gettext_lazy("Decided and ready. The most important is at the top"),
+    Column.DOING: gettext_lazy("As few cards at a time as possible: finish first, then start something new"),
+    Column.DONE: gettext_lazy("Finished and checked"),
 }
 
 
@@ -31,7 +31,7 @@ HELP = {
 def board(request, slug):
     project = get_project_or_404(request.user, slug, "view")
     cards = project.cards.select_related("assignee", "template").annotate(talk=Count("comments"))
-    cards = cards.order_by("position", "pk")  # mit Count gilt die Reihenfolge des Modells nicht
+    cards = cards.order_by("position", "pk")  # with Count the ordering of the model does not apply
     groups: dict[str, list] = {c: [] for c in Column.values}
     for card in cards.exclude(column=Column.DONE):
         groups[card.column].append(card)
@@ -68,7 +68,7 @@ def board(request, slug):
 @login_required
 @require_POST
 def set_limit(request, slug):
-    """Wie viele Karten gleichzeitig in Arbeit sein dürfen"""
+    """How many cards may be in progress at the same time"""
     project = get_project_or_404(request.user, slug, "edit")
     value = request.POST.get("limit", "")
     if not value.isdecimal() or int(value) > 99:
@@ -81,7 +81,7 @@ def set_limit(request, slug):
 @login_required
 @require_POST
 def quick_add(request, slug):
-    """Neue Karte nur mit Titel, direkt in der Spalte"""
+    """New card with a title only, directly in the column"""
     project = get_project_or_404(request.user, slug, "run")
     title, column = request.POST.get("title", "").strip(), request.POST.get("column")
     if column not in Column.values:
@@ -96,12 +96,12 @@ def quick_add(request, slug):
 
 
 def _from_run(request, project) -> dict:
-    """Vorausgefüllte Karte zu einem Job (Knopf auf der Job-Seite)"""
+    """Prefilled card for a job (button on the job page)"""
     pk = request.GET.get("job", "")
     run = Run.objects.filter(project=project, pk=pk).first() if pk.isdecimal() and len(pk) < 18 else None
     if run is None:
         return {}
-    title = _("%(name)s: Job #%(n)s prüfen") % {"name": run.template_name, "n": run.pk}
+    title = _("%(name)s: check job #%(n)s") % {"name": run.template_name, "n": run.pk}
     return {"title": title[:150], "template": run.template_id, "column": Column.TODO, "run": run}
 
 
@@ -148,22 +148,22 @@ def comment_add(request, slug, pk):
     card = get_object_or_404(Card, pk=pk, project=project)
     if text := request.POST.get("text", "").strip()[:2000]:
         card.comments.create(author=request.user, text=text)
-    return redirect(reverse("board:edit", args=[slug, pk]) + "#kommentare")
+    return redirect(reverse("board:edit", args=[slug, pk]) + "#comments")
 
 
 @login_required
 @require_POST
 def comment_delete(request, slug, pk, comment):
-    """Nur die eigenen"""
+    """Only your own"""
     project = get_project_or_404(request.user, slug, "run")
     get_object_or_404(Comment, pk=comment, card=pk, card__project=project, author=request.user).delete()
-    return redirect(reverse("board:edit", args=[slug, pk]) + "#kommentare")
+    return redirect(reverse("board:edit", args=[slug, pk]) + "#comments")
 
 
 @login_required
 @require_POST
 def move(request, slug, pk):
-    """Ziehen (JavaScript, Antwort 204) oder Pfeilknöpfe (zurück zum Board)"""
+    """Drag (JavaScript, answer 204) or arrow buttons (back to the board)"""
     project = get_project_or_404(request.user, slug, "run")
     column, before, step = (request.POST.get(k, "") for k in ("column", "before", "dir"))
     if column not in Column.values and step not in ("back", "next"):
@@ -198,5 +198,5 @@ def card_delete(request, slug, pk):
     title = card.title
     card.delete()
     record("card.delete", actor=request.user, project=project, target=title, request=request)
-    messages.success(request, _("Karte «%(title)s» gelöscht") % {"title": title})
+    messages.success(request, _("Card “%(title)s” deleted") % {"title": title})
     return redirect("board:board", slug=slug)

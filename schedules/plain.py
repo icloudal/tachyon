@@ -1,8 +1,7 @@
-"""Zeitpläne ohne Cron-Kenntnisse: Rhythmus, Wochentage und Uhrzeit statt «0 3 * * 1-5»
+"""Schedules without cron knowledge: rhythm, weekdays and time instead of "0 3 * * 1-5"
 
-Gespeichert wird weiter ein Cron-Ausdruck, die Person sieht ihn nie. Ein alter Ausdruck, den es hier nicht gibt, bleibt
-unverändert, bis jemand einen anderen Rhythmus wählt
-"""
+A cron expression is still saved, the person never sees it. An old expression that does not exist here stays
+unchanged until someone chooses another rhythm"""
 
 from django import forms
 from django.utils.dates import WEEKDAYS
@@ -11,7 +10,7 @@ from django.utils.translation import gettext_lazy as _
 from schedules.cron import Cron, CronError, describe
 
 DAILY, WEEKLY, MONTHLY, OFTEN, KEEP = "daily", "weekly", "monthly", "often", "keep"
-RHYTHMS = [(DAILY, _("Täglich")), (WEEKLY, _("Wochentage")), (MONTHLY, _("Monatlich")), (OFTEN, _("Mehrmals am Tag"))]
+RHYTHMS = [(DAILY, _("Daily")), (WEEKLY, _("Weekdays")), (MONTHLY, _("Monthly")), (OFTEN, _("Several times a day"))]
 
 
 MINUTES, HOURS = (5, 10, 15, 30), (2, 3, 4, 6, 8, 12)
@@ -19,7 +18,7 @@ INTERVALS = [*(f"*/{n} * * * *" for n in MINUTES), "0 * * * *", *(f"0 */{n} * * 
 
 
 def split(expr: str) -> dict:
-    """Felder des Formulars zu einem Ausdruck; Rhythmus «keep», wenn er sich so nicht ausdrücken lässt"""
+    """Fields of the form for an expression; rhythm "keep" if it cannot be expressed that way"""
     keep = {"rhythm": KEEP}
     try:
         cron = Cron.parse(expr)
@@ -41,11 +40,11 @@ def split(expr: str) -> dict:
 
 
 class RhythmForm(forms.Form):
-    """Teil des Zeitplan-Formulars und zugleich die Prüfung der Vorschau"""
+    """Part of the schedule form and also the check for the preview"""
 
-    rhythm = forms.ChoiceField(label=_("Rhythmus"), widget=forms.Select(attrs={"data-choice": ""}))
+    rhythm = forms.ChoiceField(label=_("Frequency"), widget=forms.Select(attrs={"data-choice": ""}))
     weekdays = forms.TypedMultipleChoiceField(
-        label=_("Wochentage"),
+        label=_("Weekdays"),
         choices=[(n, WEEKDAYS[n]) for n in range(7)],
         coerce=int,
         required=False,
@@ -53,15 +52,15 @@ class RhythmForm(forms.Form):
         widget=forms.CheckboxSelectMultiple,
     )
     day = forms.TypedChoiceField(
-        label=_("Tag im Monat"), choices=[(n, f"{n}.") for n in range(1, 29)], coerce=int, required=False, initial=1
+        label=_("Day of the month"), choices=[(n, f"{n}.") for n in range(1, 29)], coerce=int, required=False, initial=1
     )
     time = forms.TimeField(
-        label=_("Uhrzeit"),
+        label=_("Time of day"),
         required=False,
         initial="03:00",
         widget=forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
     )
-    interval = forms.ChoiceField(label=_("Intervall"), required=False, initial="0 * * * *")
+    interval = forms.ChoiceField(label=_("Interval"), required=False, initial="0 * * * *")
 
     def __init__(self, *args, current: str = "", **kwargs):
         self.current = current
@@ -69,20 +68,20 @@ class RhythmForm(forms.Form):
             kwargs["initial"] = {**split(current), **(kwargs.get("initial") or {})}
         kwargs.setdefault("label_suffix", "")
         super().__init__(*args, **kwargs)
-        # Erst hier in Worten, damit die Sprache der Person gilt
+        # Into words only here, so that the language of the person applies
         self.fields["interval"].choices = [(expr, describe(expr)) for expr in INTERVALS]
         old = current and split(current)["rhythm"] == KEEP
-        self.fields["rhythm"].choices = RHYTHMS + ([(KEEP, _("Individuell"))] if old else [])
+        self.fields["rhythm"].choices = RHYTHMS + ([(KEEP, _("Custom"))] if old else [])
 
     def clean(self):
         data = super().clean()
         rhythm = data.get("rhythm")
         if rhythm == WEEKLY and not data.get("weekdays") and "weekdays" not in self.errors:
-            self.add_error("weekdays", _("Bitte mindestens einen Tag wählen"))
+            self.add_error("weekdays", _("Please select at least one day"))
         if rhythm in (DAILY, WEEKLY, MONTHLY) and data.get("time") is None and "time" not in self.errors:
-            self.add_error("time", _("Bitte eine Uhrzeit wählen"))
+            self.add_error("time", _("Please choose a time"))
         if rhythm == OFTEN and not data.get("interval") and "interval" not in self.errors:
-            self.add_error("interval", _("Bitte ein Intervall wählen"))
+            self.add_error("interval", _("Please choose an interval"))
         return data
 
     @property

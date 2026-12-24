@@ -12,11 +12,11 @@ from projects.models import Project, RunnerProfile
 
 class RunnerProfileForm(forms.ModelForm):
     projects = forms.ModelMultipleChoiceField(
-        label=_("Projekte"),
+        label=_("Projects"),
         queryset=Project.objects.order_by("name"),
         required=False,
         widget=forms.CheckboxSelectMultiple,
-        help_text=_("Jobs dieser Projekte laufen mit diesem Profil"),
+        help_text=_("Jobs of these projects run with this profile"),
     )
 
     class Meta:
@@ -38,10 +38,10 @@ class RunnerProfileForm(forms.ModelForm):
             "memory_limit": forms.TextInput(attrs={"placeholder": "1Gi"}),
         }
         help_texts = {
-            "node_selector_yaml": _("Nur Knoten mit diesen Labels; leer: alle Knoten"),
-            "tolerations_yaml": _("Erlaubt Knoten mit diesen Taints, z. B. reservierte DMZ-Knoten"),
-            "cpu_limit": _("Leer: Wert aus den Einstellungen"),
-            "memory_limit": _("Leer: Wert aus den Einstellungen"),
+            "node_selector_yaml": _("Only nodes with these labels; empty: all nodes"),
+            "tolerations_yaml": _("Allows nodes with these taints, e.g. reserved DMZ nodes"),
+            "cpu_limit": _("Empty: value from the settings"),
+            "memory_limit": _("Empty: value from the settings"),
         }
 
     def __init__(self, *args, **kwargs):
@@ -61,9 +61,9 @@ class RunnerProfileForm(forms.ModelForm):
             except ValidationError as exc:
                 self.add_error(name, exc)
         if data.get("cpu_limit") and not runner.CPU.match(data["cpu_limit"]):
-            self.add_error("cpu_limit", _("z. B. 1, 2 oder 500m"))
+            self.add_error("cpu_limit", _("e.g. 1, 2 or 500m"))
         if data.get("memory_limit") and not runner.MEMORY.match(data["memory_limit"]):
-            self.add_error("memory_limit", _("z. B. 512Mi oder 2Gi"))
+            self.add_error("memory_limit", _("e.g. 512Mi or 2Gi"))
         return data
 
     def save(self, commit=True):

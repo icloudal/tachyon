@@ -1,4 +1,4 @@
-"""Zielsystem: passende Felder im Formular, Erkennung von Linux- und Windows-Rollen"""
+"""Target system: matching fields in the form, recognition of Linux and Windows roles"""
 
 import pytest
 from django.urls import reverse

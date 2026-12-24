@@ -1,4 +1,4 @@
-"""Sprache der Oberfläche: gespeicherte Wahl des Benutzers, sonst Cookie, sonst Browser, sonst Englisch"""
+"""Language of the interface: saved choice of the user, else cookie, else browser, else English"""
 
 from django.conf import settings
 from django.http import HttpResponseRedirect
@@ -13,7 +13,7 @@ LANGUAGE_CODES = {code for code, _name in settings.LANGUAGES}
 
 
 def requested_language(request) -> str:
-    """Sprache aus Cookie oder Browser, leer wenn Tachyon keine davon kennt"""
+    """Language from cookie or browser, empty if Tachyon knows none of them"""
     cookie = request.COOKIES.get(settings.LANGUAGE_COOKIE_NAME)
     if cookie in LANGUAGE_CODES:
         return cookie
@@ -28,8 +28,8 @@ def requested_language(request) -> str:
 
 
 class UserLanguageMiddleware:
-    """Nach der Anmeldung gilt die im Profil gespeicherte Sprache, auf jedem Gerät. Ist noch keine gespeichert, wird die
-    des Browsers übernommen, damit auch Meldungen in Jobs und E-Mails in dieser Sprache sind"""
+    """After signing in, the language saved in the profile applies, on every device. If none is saved yet, the language
+    of the browser is taken over, so that messages in jobs and emails use it too"""
 
     def __init__(self, get_response):
         self.get_response = get_response
@@ -50,7 +50,7 @@ class UserLanguageMiddleware:
 
 @require_POST
 def set_language(request):
-    """Sprache wählen: als Cookie für alle, bei angemeldeten Benutzern zusätzlich im Profil"""
+    """Choose a language: as a cookie for everyone, for signed-in users also in the profile"""
     lang = request.POST.get("language", "")
     target = request.POST.get("next") or request.headers.get("referer") or ""
     if not url_has_allowed_host_and_scheme(

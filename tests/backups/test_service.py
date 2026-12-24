@@ -19,34 +19,34 @@ def backup_dir(tmp_path, settings):
 def test_create_is_encrypted_and_listed(backup_dir):
     from django.contrib.auth import get_user_model
 
-    get_user_model().objects.create_user(username="sichtbar-im-dump", password="x" * 20)
-    info = service.create("manuell", user="admin")
+    get_user_model().objects.create_user(username="visible-in-dump", password="x" * 20)
+    info = service.create("manual", user="admin")
     assert re.fullmatch(r"tachyon-\d{8}-\d{6}(-\d+)?\.tbk", info.name)
     raw = info.path.read_bytes()
     assert raw.startswith(service.MAGIC)
-    assert b"sichtbar-im-dump" not in raw and b"PGDMP" not in raw
+    assert b"visible-in-dump" not in raw and b"PGDMP" not in raw
     assert (info.path.stat().st_mode & 0o777) == 0o600
     assert (backup_dir.stat().st_mode & 0o777) == 0o700
     listed = service.list_backups()
     assert [b.name for b in listed] == [info.name]
-    assert listed[0].reason == "manuell" and listed[0].created_by == "admin" and listed[0].size > 0
+    assert listed[0].reason == "manual" and listed[0].created_by == "admin" and listed[0].size > 0
 
 
 def test_decrypt_roundtrip_and_tamper_detected(tmp_path):
-    info = service.create("manuell")
+    info = service.create("manual")
     out = tmp_path / "plain.dump"
     service.decrypt_to(info, out)
     assert out.read_bytes().startswith(b"PGDMP")
     data = bytearray(info.path.read_bytes())
     data[-5] ^= 1
     info.path.write_bytes(bytes(data))
-    with pytest.raises(service.BackupError, match="beschädigt oder mit anderem Schlüssel"):
+    with pytest.raises(service.BackupError, match="damaged or was created with a different key"):
         service.decrypt_to(info, tmp_path / "x.dump")
 
 
 def test_header_tamper_detected(tmp_path):
-    info = service.create("manuell")
-    raw = info.path.read_bytes().replace(b'"manuell"', b'"manuelX"')
+    info = service.create("manual")
+    raw = info.path.read_bytes().replace(b'"manual"', b'"manuaX"')
     info.path.write_bytes(raw)
     with pytest.raises(service.BackupError):
         service.decrypt_to(service.get(info.name), tmp_path / "x.dump")
@@ -66,17 +66,17 @@ def test_names_validated(bad):
 
 
 def test_foreign_files_ignored(backup_dir):
-    service.create("manuell")
-    (backup_dir / "notiz.txt").write_text("x")
-    (backup_dir / "tachyon-20200101-000000.tbk").write_bytes(b"kein backup")
+    service.create("manual")
+    (backup_dir / "note.txt").write_text("x")
+    (backup_dir / "tachyon-20200101-000000.tbk").write_bytes(b"not a backup")
     assert len(service.list_backups()) == 1
 
 
 def test_restore_into_separate_database(tmp_path):
     from django.contrib.auth import get_user_model
 
-    get_user_model().objects.create_user(username="vor-dem-backup", password="x" * 20)
-    info = service.create("manuell")
+    get_user_model().objects.create_user(username="before-the-backup", password="x" * 20)
+    info = service.create("manual")
     db = settings.DATABASES["default"]
     target = "tachyon_restore_probe"
     params = {"host": db["HOST"], "port": db.get("PORT") or 5432, "user": db["USER"], "password": db["PASSWORD"]}
@@ -85,12 +85,12 @@ def test_restore_into_separate_database(tmp_path):
             c.execute(f"DROP DATABASE IF EXISTS {target}")
             c.execute(f"CREATE DATABASE {target}")
     except psycopg.Error as exc:
-        pytest.skip(f"keine Rechte für CREATE DATABASE: {exc}")
+        pytest.skip(f"no permission for CREATE DATABASE: {exc}")
     try:
         service.restore(info, database=target, safety_backup=False)
         with psycopg.connect(dbname=target, **params) as c:
             names = [r[0] for r in c.execute("SELECT username FROM accounts_user")]
-        assert "vor-dem-backup" in names
+        assert "before-the-backup" in names
     finally:
         with psycopg.connect(dbname="postgres", autocommit=True, **params) as c:
             c.execute(f"DROP DATABASE IF EXISTS {target}")
@@ -107,7 +107,7 @@ def test_management_command(settings):
 
 @pytest.fixture
 def probe_db():
-    """Eigene leere Datenbank, wie auf einem neuen Server"""
+    """Own empty database, as on a new server"""
     db = settings.DATABASES["default"]
     name = "tachyon_restore_probe2"
     params = {"host": db["HOST"], "port": db.get("PORT") or 5432, "user": db["USER"], "password": db["PASSWORD"]}
@@ -116,32 +116,32 @@ def probe_db():
             c.execute(f"DROP DATABASE IF EXISTS {name}")
             c.execute(f"CREATE DATABASE {name}")
     except psycopg.Error as exc:
-        pytest.skip(f"keine Rechte für CREATE DATABASE: {exc}")
+        pytest.skip(f"no permission for CREATE DATABASE: {exc}")
     yield name, params
     with psycopg.connect(dbname="postgres", autocommit=True, **params) as c:
         c.execute(f"DROP DATABASE IF EXISTS {name}")
 
 
 def test_restore_removes_newer_tables_and_is_atomic(probe_db):
-    """Tabellen einer neueren Version bleiben nicht stehen (sonst scheitern danach die Migrationen)"""
+    """Tables of a newer version do not stay (otherwise the migrations fail afterwards)"""
     name, params = probe_db
-    info = service.create("manuell")
+    info = service.create("manual")
     service.restore(info, database=name, safety_backup=False)
     with psycopg.connect(dbname=name, autocommit=True, **params) as c:
         before = c.execute("SELECT count(*) FROM pg_tables WHERE schemaname='public'").fetchone()[0]
-        c.execute("CREATE TABLE neuer_als_backup (id serial PRIMARY KEY, u int REFERENCES accounts_user(id))")
+        c.execute("CREATE TABLE newer_than_backup (id serial PRIMARY KEY, u int REFERENCES accounts_user(id))")
     service.restore(info, database=name, safety_backup=False)
     with psycopg.connect(dbname=name, **params) as c:
         rows = [r[0] for r in c.execute("SELECT tablename FROM pg_tables WHERE schemaname='public'")]
-    assert "neuer_als_backup" not in rows and len(rows) == before
+    assert "newer_than_backup" not in rows and len(rows) == before
 
 
 def test_from_file_reads_foreign_folder(tmp_path):
-    info = service.create("manuell")
-    copy = tmp_path / "kopie.tbk"
+    info = service.create("manual")
+    copy = tmp_path / "copy.tbk"
     copy.write_bytes(info.path.read_bytes())
     assert service.from_file(copy).created_at == info.created_at
-    (tmp_path / "x.tbk").write_bytes(b"nichts")
+    (tmp_path / "x.tbk").write_bytes(b"nothing")
     with pytest.raises(service.BackupError):
         service.from_file(tmp_path / "x.tbk")
 
@@ -149,10 +149,10 @@ def test_from_file_reads_foreign_folder(tmp_path):
 def test_restore_command_needs_confirmation(monkeypatch):
     from django.core.management import CommandError, call_command
 
-    info = service.create("manuell")
+    info = service.create("manual")
     called = []
     monkeypatch.setattr(service, "restore", lambda *a, **k: called.append(k))
-    monkeypatch.setattr("builtins.input", lambda _p: "nein")
+    monkeypatch.setattr("builtins.input", lambda _p: "no")
     with pytest.raises(CommandError):
         call_command("tachyon_restore", info.name)
     assert not called

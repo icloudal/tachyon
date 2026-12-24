@@ -1,8 +1,7 @@
-"""Widgets der Übersicht: Katalog, Prüfung der gespeicherten Anordnung und die Daten dazu
+"""Widgets of the overview: catalog, check of the saved layout and the data for it
 
-Eine Anordnung ist eine Liste von Widgets in ihrer Reihenfolge, jedes mit Breite (von 12 Spalten) und Höhe (in
-Rasterzeilen). Daten kommen immer nur aus Projekten, die die Person jetzt sehen darf, egal was gespeichert ist
-"""
+A layout is a list of widgets in their order, each with width (of 24 columns) and height (in grid rows). Data only
+ever comes from projects the person may see now, no matter what is saved"""
 
 import json
 from collections import Counter
@@ -22,9 +21,9 @@ from projects.permissions import can, visible_projects
 from runs.models import Run
 from ui import dashboard, timerange
 
-# Feines Raster: 24 Spalten, Zeilen zu 16 px plus 12 px Abstand
+# Fine grid: 24 columns, rows of 16 px plus a 12 px gap
 COLUMNS = 24
-# Kleinste Grösse (Spalten, Zeilen) beim Ziehen, damit ein Diagramm lesbar bleibt; sonst gilt die des Widgets
+# Smallest size (columns, rows) when dragging, so that a chart stays readable; else that of the widget applies
 VISUAL_MIN = {
     "number": (3, 4), "gauge": (3, 5), "donut": (4, 6), "ranking": (4, 5),
     "line": (4, 6), "area": (4, 6), "bars": (4, 6),
@@ -33,7 +32,7 @@ VISUAL_MIN = {
 MIN_W, MIN_H, MAX_H, MAX_Y = 4, 6, 40, 1998
 MAX_WIDGETS = 24
 MAX_TITLE, MAX_TEXT = 80, 2000
-# Zeilen in Listen; die Seite zeigt davon so viele, wie in das Widget passen (dashboard.js)
+# Rows in lists; the page shows as many of them as fit into the widget (dashboard.js)
 ROWS = 20
 CARDS = 40
 
@@ -51,76 +50,76 @@ class Widget:
 
 CATALOG: dict[str, Widget] = {
     "overview": Widget(
-        gettext_lazy("Erfolgsquote und Zähler"),
-        gettext_lazy("Ring, Jobs pro Status und Vergleich mit dem Vorzeitraum"),
+        gettext_lazy("Success rate and counts"),
+        gettext_lazy("Ring, jobs per status and comparison with the previous period"),
         "check", 24, 10, 10, 8,
     ),
-    "rate": Widget(gettext_lazy("Erfolgsquote"), gettext_lazy("Nur der Ring"), "check", 6, 10, 3, 6),
-    "counts": Widget(gettext_lazy("Jobs pro Status"), gettext_lazy("Sechs Zähler"), "list", 12, 8, 6, 6),
+    "rate": Widget(gettext_lazy("Success rate"), gettext_lazy("Only the ring"), "check", 6, 10, 3, 6),
+    "counts": Widget(gettext_lazy("Jobs per status"), gettext_lazy("Six counters"), "list", 12, 8, 6, 6),
     "trend": Widget(
-        gettext_lazy("Verlauf der Erfolgsquote"), gettext_lazy("Kurve über den Zeitraum"), "drift", 24, 10, 6, 7
+        gettext_lazy("Success rate over time"), gettext_lazy("Curve over the period"), "drift", 24, 10, 6, 7
     ),
     "volume": Widget(
-        gettext_lazy("Anzahl Jobs"), gettext_lazy("Balken: erfolgreich und fehlgeschlagen"), "sliders", 12, 10, 6, 7
+        gettext_lazy("Number of jobs"), gettext_lazy("Bars: successful and failed"), "sliders", 12, 10, 6, 7
     ),
     "fix": Widget(
-        gettext_lazy("Zuerst beheben"),
-        gettext_lazy("Job-Templates, deren letzter Job fehlgeschlagen ist"),
+        gettext_lazy("Fix first"),
+        gettext_lazy("Job templates whose last job failed"),
         "alert", 12, 16, 5, 6,
     ),
     "hosts": Widget(
-        gettext_lazy("Hosts mit den meisten Fehlern"), gettext_lazy("Rangliste im Zeitraum"), "server", 8, 10
+        gettext_lazy("Hosts with the most errors"), gettext_lazy("Ranking for the period"), "server", 8, 10
     ),
-    "recent": Widget(gettext_lazy("Letzte Jobs"), gettext_lazy("Die neuesten Jobs mit Status"), "play", 12, 16, 6),
+    "recent": Widget(gettext_lazy("Latest jobs"), gettext_lazy("The newest jobs with status"), "play", 12, 16, 6),
     "running": Widget(
-        gettext_lazy("Laufende Jobs"), gettext_lazy("Laufende und wartende Jobs"), "rotate", 8, 10
+        gettext_lazy("Running jobs"), gettext_lazy("Running and queued jobs"), "rotate", 8, 10
     ),
     "templates": Widget(
-        gettext_lazy("Schnellstart"),
-        gettext_lazy("Die meistbenutzten Job-Templates mit Check-Mode und Apply"),
+        gettext_lazy("Quick start"),
+        gettext_lazy("The most used job templates with check mode and Apply"),
         "play", 12, 12, 6,
     ),
     "slow": Widget(
-        gettext_lazy("Längste Jobs"), gettext_lazy("Durchschnittliche Dauer pro Job-Template"), "clock", 8, 10
+        gettext_lazy("Longest jobs"), gettext_lazy("Average duration per job template"), "clock", 8, 10
     ),
     "drift": Widget(
-        gettext_lazy("Drift"), gettext_lazy("Hosts, die vom Playbook abweichen"), "drift", 12, 10
+        gettext_lazy("Drift"), gettext_lazy("Hosts that differ from the playbook"), "drift", 12, 10
     ),
     "schedules": Widget(
-        gettext_lazy("Nächste Zeitpläne"), gettext_lazy("Nächste geplante Starts"), "calendar", 8, 10
+        gettext_lazy("Next schedules"), gettext_lazy("Next scheduled starts"), "calendar", 8, 10
     ),
     "approvals": Widget(
-        gettext_lazy("Offene Freigaben"), gettext_lazy("Workflows, die auf eine Entscheidung warten"), "lock", 8, 8
+        gettext_lazy("Open approvals"), gettext_lazy("Workflows waiting for a decision"), "lock", 8, 8
     ),
     "cards": Widget(
-        gettext_lazy("Kanban: offene Karten"), gettext_lazy("Überfällige zuerst, dann nach Termin und Priorität"),
+        gettext_lazy("Kanban: open cards"), gettext_lazy("Overdue first, then by due date and priority"),
         "kanban", 12, 12,
     ),
-    "projects": Widget(gettext_lazy("Deine Projekte"), gettext_lazy("Liste mit Beschreibung"), "folder", 24, 8),
+    "projects": Widget(gettext_lazy("Your projects"), gettext_lazy("List with description"), "folder", 24, 8),
     "note": Widget(
-        gettext_lazy("Notiz"), gettext_lazy("Eigener Text, zum Beispiel Links oder Regeln"), "edit", 8, 8, 3, 4
+        gettext_lazy("Note"), gettext_lazy("Your own text, for example links or rules"), "edit", 8, 8, 3, 4
     ),
 }  # fmt: skip
 
 CHART = Widget(
-    gettext_lazy("Eigenes Diagramm"),
-    gettext_lazy("Messwert, Gruppierung und Darstellung frei wählen"),
+    gettext_lazy("Custom chart"),
+    gettext_lazy("Choose metric, grouping and display freely"),
     "sliders",
     12,
     10,
 )
 CATALOG["chart"] = CHART
-# Mitgelieferte Widgets mit wählbarer Farbe. Bei den übrigen hat jede Farbe eine Bedeutung (Status) oder es gibt keine
+# Built-in widgets with a color to choose. For the others every color has a meaning (status) or there is none
 COLORED = ("note", "slow")
 
 
-# Ohne Zeitraum: zeigen immer den aktuellen Stand
+# Without a period: they always show the current state
 NO_PERIOD = {"running", "drift", "schedules", "approvals", "cards", "projects", "note"}
 
 
 def clean_widget(raw) -> dict:
     if not isinstance(raw, dict) or raw.get("type") not in CATALOG:
-        raise ValidationError(_("Unbekanntes Widget"))
+        raise ValidationError(_("Unknown widget"))
     spec = CATALOG[raw["type"]]
 
     def number(value, low, high, default):
@@ -135,7 +134,7 @@ def clean_widget(raw) -> dict:
         "type": raw["type"],
         "w": number(raw.get("w"), min_w, COLUMNS, spec.w),
         "h": number(raw.get("h"), min_h, MAX_H, spec.h),
-        # Platz im Raster. Ohne Angabe der erste freie von oben links
+        # Place in the grid. Without one, the first free place from the top left
         "x": number(raw.get("x"), 0, COLUMNS - 1, None),
         "y": number(raw.get("y"), 0, MAX_Y, None),
         "title": str(raw.get("title") or "").strip()[:MAX_TITLE],
@@ -158,16 +157,16 @@ def clean_layout(raw: str) -> list[dict]:
     try:
         data = json.loads(raw)
     except (TypeError, ValueError) as exc:
-        raise ValidationError(_("Die Anordnung konnte nicht gelesen werden")) from exc
+        raise ValidationError(_("The layout could not be read")) from exc
     if not isinstance(data, list):
-        raise ValidationError(_("Die Anordnung konnte nicht gelesen werden"))
+        raise ValidationError(_("The layout could not be read"))
     if len(data) > MAX_WIDGETS:
-        raise ValidationError(_("Höchstens %(n)s Widgets pro Dashboard") % {"n": MAX_WIDGETS})
+        raise ValidationError(_("At most %(n)s widgets per dashboard") % {"n": MAX_WIDGETS})
     return place([clean_widget(w) for w in data])
 
 
 def place(items: list[dict]) -> list[dict]:
-    """Nach dem Platz im Raster ordnen. Fehlt einer oder überdecken sich zwei, ordnet die Seite selbst an"""
+    """Sort by the place in the grid. If one is missing or two overlap, the page arranges them itself"""
     taken: set[tuple[int, int]] = set()
     for i in items:
         if i["x"] is None or i["y"] is None or i["x"] + i["w"] > COLUMNS:
@@ -182,10 +181,10 @@ def place(items: list[dict]) -> list[dict]:
 
 
 class Builder:
-    """Baut die Widgets einer Seite; Kennzahlen pro Projektfilter nur einmal berechnet"""
+    """Builds the widgets of a page; key figures are calculated only once per project filter"""
 
     def __init__(self, user, rng, focus=None):
-        """focus: Projektfilter des Dashboards. Ein Widget mit eigenem Projekt behält seines"""
+        """focus: project filter of the dashboard. A widget with its own project keeps it"""
         self.user, self.rng, self.focus = user, rng, focus
         self._stats: dict[tuple, dict] = {}
         self._seen: Counter = Counter()
@@ -202,8 +201,8 @@ class Builder:
         return Run.objects.filter(project__in=self._scope(project_id))
 
     def range_of(self, item):
-        """Eigener Zeitraum des Widgets, sonst der des Dashboards"""
-        return timerange.resolve({"zeitraum": item["period"]})[0] if item["period"] else self.rng
+        """Own period of the widget, else that of the dashboard"""
+        return timerange.resolve({"period": item["period"]})[0] if item["period"] else self.rng
 
     def stats(self, item) -> dict:
         key = (item["project"], item["period"])
@@ -212,12 +211,12 @@ class Builder:
         return self._stats[key]
 
     def build_all(self, items: list[dict], lead: str = "1") -> list[dict]:
-        """Alle Widgets eines Dashboards, mit Farben, die sich nicht wiederholen"""
+        """All widgets of a dashboard, with colors that do not repeat"""
         colors = query.auto_colors([(i["type"], i["opts"]) for i in items], lead)
         return [self.build(i, c) for i, c in zip(items, colors, strict=True)]
 
     def _look(self, opts: dict) -> str:
-        """Darstellung: gewählt oder reihum, damit gleiche Diagrammtypen auf einem Dashboard verschieden aussehen"""
+        """Display: chosen or in turn, so that equal chart types on a dashboard look different"""
         visual = opts.get("visual")
         count = query.LOOKS.get(visual, 1)
         turn = self._seen[visual] % count + 1
@@ -230,7 +229,7 @@ class Builder:
         if self.focus and own_project is None:
             item = {**item, "project": self.focus.pk}
         opts_json = json.dumps(item["opts"])
-        if turn:  # einzeln geladen: das wievielte Diagramm dieses Typs auf dem Dashboard
+        if turn:  # loaded individually: the ordinal position of the chart of this type on the dashboard
             self._seen[item["opts"].get("visual")] = turn - 1
         item = {**item, "opts": {**item["opts"], "look": self._look(item["opts"])}} if item["opts"] else item
         scope = self._scope(item["project"])
@@ -250,7 +249,7 @@ class Builder:
             "color": color,
             "col": item["x"],
             "row": item["y"],
-            # Für den Editor: welche Regel für die automatische Farbe gilt
+            # For the editor: which rule applies for the automatic color
             "auto": query.auto_rule(item["type"], item["opts"]),
             "period_label": timerange.PRESETS.get(item["period"], ""),
         }

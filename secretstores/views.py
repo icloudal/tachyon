@@ -12,7 +12,7 @@ from secretstores.models import SecretStore
 
 
 def _audit(store: SecretStore) -> dict:
-    # Nie das Geheimnis selbst
+    # Never the secret itself
     return {
         "kind": store.kind,
         "address": store.address,
@@ -58,7 +58,7 @@ def store_delete(request, pk):
     try:
         obj.delete()
     except ProtectedError:
-        messages.error(request, _("«%(name)s» wird noch von Credentials verwendet") % {"name": name})
+        messages.error(request, _("“%(name)s” is still used by credentials") % {"name": name})
         return redirect("secretstores:list")
     record("secretstore.delete", actor=request.user, target=name, request=request)
     return redirect("secretstores:list")
@@ -72,7 +72,7 @@ def store_check(request, pk):
     obj.refresh_from_db()
     record("secretstore.check", actor=request.user, target=obj.name, data={"ok": ok}, request=request)
     if ok:
-        messages.success(request, _("Anmeldung bei «%(name)s» erfolgreich") % {"name": obj.name})
+        messages.success(request, _("Authentication with “%(name)s” successful") % {"name": obj.name})
     else:
-        messages.error(request, _("Anmeldung fehlgeschlagen: %(err)s") % {"err": obj.last_check_error})
+        messages.error(request, _("Authentication failed: %(err)s") % {"err": obj.last_check_error})
     return redirect("secretstores:list")

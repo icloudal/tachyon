@@ -1,15 +1,14 @@
-"""ASGI: normale Seiten über Django, die Live-Ausgabe der Jobs über WebSocket (Django Channels)
+"""ASGI: normal pages through Django, the live output of jobs over WebSocket (Django Channels)
 
-Start in Produktion: gunicorn -k uvicorn_worker.UvicornWorker tachyon.asgi:application
-"""
+Start in production: gunicorn -k uvicorn_worker.UvicornWorker tachyon.asgi:application"""
 
 import os
 
 from django.core.asgi import get_asgi_application
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "tachyon.settings")
-os.environ.setdefault("TACHYON_DB_POOL", "10")  # pro Webprozess, 3 Prozesse je Kopie; PostgreSQL erlaubt 100
-django_asgi_app = get_asgi_application()  # zuerst: lädt die Apps, bevor Consumer importiert werden
+os.environ.setdefault("TACHYON_DB_POOL", "10")  # per web process, 3 processes per copy; PostgreSQL allows 100
+django_asgi_app = get_asgi_application()  # first: loads the apps before consumers are imported
 
 from channels.auth import AuthMiddlewareStack  # noqa: E402
 from channels.routing import ProtocolTypeRouter, URLRouter  # noqa: E402
@@ -19,10 +18,10 @@ from django.urls import path  # noqa: E402
 from runs.consumers import RunOutputConsumer  # noqa: E402
 
 websocket_urlpatterns = [
-    path("ws/projekte/<slug:slug>/laeufe/<int:pk>/", RunOutputConsumer.as_asgi()),
+    path("ws/projects/<slug:slug>/jobs/<int:pk>/", RunOutputConsumer.as_asgi()),
 ]
 
-# Origin-Prüfung gegen ALLOWED_HOSTS verhindert Cross-Site-WebSocket-Hijacking mit dem Sitzungs-Cookie
+# Origin check against ALLOWED_HOSTS prevents cross-site WebSocket hijacking with the session cookie
 application = ProtocolTypeRouter(
     {
         "http": django_asgi_app,

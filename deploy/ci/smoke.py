@@ -1,9 +1,9 @@
-"""Rauchtest in einer laufenden Installation: Projekt anlegen, Job starten, Ausgabe prüfen, Backup und Restore
+"""Smoke test in a running installation: create a project, start a job, check the output, backup and restore
 
     python manage.py shell -c "$(cat deploy/ci/smoke.py)"
 
-Umgebung: SMOKE_URL (Git-Adresse dieses Repositorys), SMOKE_BRANCH, SMOKE_TOKEN (optional). Legt Testdaten an und
-spielt ein Backup ein: nur in einer Wegwerf-Installation verwenden"""
+Environment: SMOKE_URL (Git address of this repository), SMOKE_BRANCH, SMOKE_TOKEN (optional). Creates test data and
+restores a backup: use it only in a throwaway installation"""
 
 import os
 import secrets
@@ -55,39 +55,39 @@ def wait(run, seconds=420):
         if run.is_final:
             return run
         time.sleep(2)
-    raise SystemExit(f"Job #{run.pk} nicht fertig, Status {run.status}")
+    raise SystemExit(f"Job #{run.pk} not finished, status {run.status}")
 
 
 run = wait(start_run(template, "run", user))
 output = "\n".join(run.lines.values_list("text", flat=True))
 print(output)
 if run.status != Run.Status.SUCCESS or "tachyon-smoke 4711" not in output:
-    raise SystemExit(f"Job fehlgeschlagen: {run.status} {run.error}")
+    raise SystemExit(f"job failed: {run.status} {run.error}")
 if run.heartbeat_at is None or len(run.commit) < 40:
-    raise SystemExit("Lebenszeichen oder Commit fehlt")
+    raise SystemExit("heartbeat or commit is missing")
 if output.count("tachyon-smoke 4711") != 1:
-    raise SystemExit("Ausgabe doppelt")
+    raise SystemExit("duplicate output")
 
 if len(run.timeline) < 4:
-    raise SystemExit("Zeiten pro Task fehlen")
+    raise SystemExit("times per task are missing")
 
 lint = wait(start_lint(project, repo, user), 900)
 repo.refresh_from_db()
 if lint.status != Run.Status.SUCCESS or repo.lint_result.get("commit") != lint.commit:
-    raise SystemExit(f"ansible-lint fehlgeschlagen: {lint.status} {lint.error}")
-print("ansible-lint:", repo.lint_result["total"], "Befunde")
+    raise SystemExit(f"ansible-lint failed: {lint.status} {lint.error}")
+print("ansible-lint:", repo.lint_result["total"], "findings")
 
-# So ruft es der CronJob auf, mit denselben Umgebungsvariablen. Er muss ein Backup erstellen
+# This is how the CronJob calls it, with the same environment variables. It must create a backup
 ConfigValue.objects.update_or_create(key="TACHYON_BACKUP_TIME", defaults={"value": "00:00"})
 runtime.clear()
 call_command("tachyon_backup", "--if-due")
 if not service.list_backups():
-    raise SystemExit("Der CronJob erstellt kein Backup")
+    raise SystemExit("the CronJob creates no backup")
 name = service.list_backups()[0].name
-Project.objects.create(name="Nach dem Backup", slug="danach")
+Project.objects.create(name="After the backup", slug="afterwards")
 call_command("tachyon_restore", name, "--yes")
-if Project.objects.filter(slug="danach").exists() or not Run.objects.filter(pk=run.pk, status="success").exists():
-    raise SystemExit("Restore hat nicht den Stand des Backups hergestellt")
+if Project.objects.filter(slug="afterwards").exists() or not Run.objects.filter(pk=run.pk, status="success").exists():
+    raise SystemExit("the restore did not bring back the state of the backup")
 if token and Credential.objects.get(name="git").reveal() != os.environ["SMOKE_TOKEN"]:
-    raise SystemExit("Credential nach dem Restore nicht lesbar")
+    raise SystemExit("the credential cannot be read after the restore")
 print("SMOKE OK")

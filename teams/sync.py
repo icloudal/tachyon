@@ -1,6 +1,6 @@
-"""Teammitgliedschaften aus den Gruppen des Identity Providers abgleichen (bei jeder SSO- oder LDAP-Anmeldung).
+"""Synchronize team memberships from the groups of the identity provider (at every SSO or LDAP sign-in).
 
-Nur Mitgliedschaften mit Herkunft «aus der Gruppe» werden angelegt oder entfernt; von Hand gepflegte bleiben."""
+Only memberships with the origin "from the group" are created or removed; those maintained by hand stay."""
 
 from django.db import transaction
 

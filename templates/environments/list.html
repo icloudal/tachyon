@@ -3,20 +3,20 @@
 {% block content %}
 <div class="page-head">
   <div><div class="page-title"><a class="crumb" href="{% url 'projects:detail' project.slug %}">{{ project.name }}</a><span class="sep">›</span><h1>{% translate "Environments" %}</h1></div>
-  <p class="lead">{% translate "Gemeinsame Variablen und Umgebungsvariablen, z. B. pro Stage. Secrets gehören in Credentials" %}</p></div>
-  {% if may_edit %}<div class="head-actions">{% if environments %}{% copy_button "environment" %}{% endif %}<a class="btn btn-primary" href="{% url 'environments:create' project.slug %}">{% icon "plus" %}{% translate "Neues Environment" %}</a></div>{% endif %}
+  <p class="lead">{% translate "Shared variables and environment variables, e.g. per stage. Secrets belong in credentials" %}</p></div>
+  {% if may_edit %}<div class="head-actions">{% if environments %}{% copy_button "environment" %}{% endif %}<a class="btn btn-primary" href="{% url 'environments:create' project.slug %}">{% icon "plus" %}{% translate "New environment" %}</a></div>{% endif %}
 </div>
 <section class="card">
   {% if environments %}
   <table class="table">
-    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Beschreibung" %}</th><th class="c">{% translate "Job-Templates" %}</th><th>{% translate "Geändert" %}</th>{% if may_edit %}<th class="c">{% translate "Aktion" %}</th>{% endif %}</tr></thead>
+    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Description" %}</th><th class="c">{% translate "Job templates" %}</th><th>{% translate "Changed" %}</th>{% if may_edit %}<th class="c">{% translate "Action" %}</th>{% endif %}</tr></thead>
     <tbody>{% for e in environments %}<tr><td>{% if may_edit %}<a class="row-link" href="{% url 'environments:edit' project.slug e.pk %}">{% endif %}<b>{{ e.name }}</b>{% if may_edit %}</a>{% endif %}</td><td class="desc">{{ e.description|default:"" }}</td><td class="c num">{{ e.template_count }}</td><td class="muted">{{ e.updated_at|date:"d.m.Y H:i" }}</td>
-      {% if may_edit %}<td class="c"><div class="row-actions"><a class="btn btn-small btn-icon" href="{% url 'environments:edit' project.slug e.pk %}" aria-label="{% translate "Bearbeiten" %}" data-tip="{% translate "Bearbeiten" %}">{% icon "edit" %}</a>
-        <form method="post" action="{% url 'environments:delete' project.slug e.pk %}" data-confirm="{% blocktranslate with name=e.name %}Environment «{{ name }}» löschen?{% endblocktranslate %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Löschen" %}" data-tip="{% translate "Löschen" %}">{% icon "trash" %}</button></form></div></td>{% endif %}
+      {% if may_edit %}<td class="c"><div class="row-actions"><a class="btn btn-small btn-icon" href="{% url 'environments:edit' project.slug e.pk %}" aria-label="{% translate "Edit" %}" data-tip="{% translate "Edit" %}">{% icon "edit" %}</a>
+        <form method="post" action="{% url 'environments:delete' project.slug e.pk %}" data-confirm="{% blocktranslate with name=e.name %}Delete environment «{{ name }}»?{% endblocktranslate %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger btn-icon" aria-label="{% translate "Delete" %}" data-tip="{% translate "Delete" %}">{% icon "trash" %}</button></form></div></td>{% endif %}
     </tr>{% endfor %}</tbody>
   </table>
   {% else %}
-  {% url 'environments:create' project.slug as empty_url %}{% if may_edit %}{% include "ui/_empty.html" with icon="list" title=_("Noch keine Environments") text=_("Zum Beispiel «Test» und «Produktion» mit je eigenem Proxy oder eigenen NTP-Servern") url=empty_url label=_("Neues Environment") only %}{% else %}{% include "ui/_empty.html" with icon="list" title=_("Noch keine Environments") text=_("Zum Beispiel «Test» und «Produktion» mit je eigenem Proxy oder eigenen NTP-Servern") only %}{% endif %}
+  {% url 'environments:create' project.slug as empty_url %}{% if may_edit %}{% include "ui/_empty.html" with icon="list" title=_("No environments yet") text=_("For example «Test» and «Production», each with its own proxy or NTP servers") url=empty_url label=_("New environment") only %}{% else %}{% include "ui/_empty.html" with icon="list" title=_("No environments yet") text=_("For example «Test» and «Production», each with its own proxy or NTP servers") only %}{% endif %}
   {% endif %}
 </section>
 {% endblock %}

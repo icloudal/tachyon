@@ -1,13 +1,11 @@
-"""Cache für Collections und Rollen aus requirements.yml
+"""Cache for collections and roles from requirements.yml
 
-Ein Eintrag gehört zu einem Projekt und zu genau einem Inhalt der Requirements-Dateien (Schlüssel = Hash über
-Projekt, Dateien, Galaxy-Server und ansible-core-Version). Tachyon kennt für jeden Eintrag die Prüfsumme, die der
-Runner nach der frischen Installation gemeldet hat. Verwendet wird nur eine Kopie mit genau dieser Prüfsumme:
-die Kopie wird beim Kopieren geprüft, nicht das Original, damit es zwischen Prüfen und Verwenden nicht mehr
-verändert werden kann. Collections enthalten oft relative Symlinks (z. B. community.general): erlaubt sind nur
-relative Ziele innerhalb desselben Ordners collections/ bzw. roles/; absolute oder hinausführende gelten als
-ungültig, Sonderdateien ebenso.
-"""
+An entry belongs to one project and to exactly one content of the requirements files (key = hash of project, files,
+Galaxy server and ansible-core version). For every entry Tachyon knows the checksum that the runner reported after
+the fresh installation. Only a copy with exactly this checksum is used: the copy is checked while copying, not the
+original, so that it can no longer be changed between checking and using. Collections often contain relative
+symlinks (e.g. community.general): only relative targets within the same folder collections/ or roles/ are allowed;
+absolute ones or ones leading outside count as invalid, special files too."""
 
 import hashlib
 import os
@@ -33,20 +31,20 @@ def cache_key(scope: str, repo_dir: Path, rels: list[str], galaxy_url: str = "")
 
 
 def _link_target(path: Path, part_root: Path) -> str:
-    """Ziel eines Symlinks, nur relativ und innerhalb von part_root; sonst ValueError"""
+    """Target of a symlink, only relative and within part_root; else ValueError"""
     target = os.readlink(path)
     if os.path.isabs(target):
-        raise ValueError("Symlink mit absolutem Ziel im Cache")
+        raise ValueError("Symlink with an absolute target in the cache")
     rel_dir = os.path.relpath(path.parent, part_root)
     resolved = os.path.normpath(os.path.join(rel_dir, target))
     if resolved == ".." or resolved.startswith(".." + os.sep) or os.path.isabs(resolved):
-        raise ValueError("Symlink zeigt aus dem Cache hinaus")
+        raise ValueError("Symlink points outside the cache")
     return target
 
 
 def _entries(root: Path):
-    """Alle Dateien und Symlinks unter root, sortiert: (Pfad, None) für Dateien, (Pfad, Ziel) für Symlinks.
-    ValueError bei Sonderdateien oder unsicheren Symlinks"""
+    """All files and symlinks below root, sorted: (path, None) for files, (path, target) for symlinks. ValueError for
+    special files or unsafe symlinks"""
     for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
         dirnames.sort()
         links = [d for d in dirnames if os.path.islink(os.path.join(dirpath, d))]
@@ -59,11 +57,11 @@ def _entries(root: Path):
             elif path.is_file():
                 yield path, None
             else:
-                raise ValueError("Sonderdatei im Cache")
+                raise ValueError("Special file in the cache")
 
 
 def copy_tree(src_root: Path, dst_root: Path) -> str:
-    """Kopiert collections/ und roles/ und gibt die Prüfsumme der Kopie zurück"""
+    """Copies collections/ and roles/ and returns the checksum of the copy"""
     h = hashlib.sha256()
     for part in PARTS:
         src = src_root / part
@@ -94,7 +92,7 @@ def clear(work: Path) -> None:
 
 
 def load(cache_dir: Path, key: str, expected: str, work: Path) -> bool:
-    """True, wenn der Eintrag vorhanden war und die Kopie in work stimmt"""
+    """True if the entry existed and the copy in work is right"""
     entry = cache_dir / key
     if not expected or not entry.is_dir() or entry.is_symlink():
         return False
@@ -108,7 +106,7 @@ def load(cache_dir: Path, key: str, expected: str, work: Path) -> bool:
 
 
 def store(work: Path, cache_dir: Path, key: str) -> str:
-    """Legt die frisch installierten Abhängigkeiten als neuen Eintrag ab und gibt die Prüfsumme zurück"""
+    """Stores the freshly installed dependencies as a new entry and returns the checksum"""
     cache_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
     tmp = cache_dir / f".tmp-{uuid.uuid4().hex}"
     try:
@@ -126,7 +124,7 @@ def store(work: Path, cache_dir: Path, key: str) -> str:
 
 
 def prune(cache_dir: Path, keep: set[str], max_age_seconds: float, now: float) -> None:
-    """Alte Einträge und liegen gebliebene temporäre Ordner entfernen"""
+    """Remove old entries and leftover temporary folders"""
     if not cache_dir.is_dir():
         return
     for child in cache_dir.iterdir():

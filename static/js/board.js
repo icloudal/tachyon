@@ -1,9 +1,9 @@
-// Kanban: Karten ziehen und filtern, Checkliste der Karte. Ohne JavaScript dienen die Pfeilknöpfe
+// Kanban: drag and filter cards, checklist of the card. Without JavaScript the arrow buttons do the job
 (function () {
   "use strict";
   var each = Array.prototype.forEach;
 
-  // Checkliste: in der letzten Zeile schreiben hängt eine neue an, Enter springt zur nächsten statt zu speichern
+  // Checklist: writing in the last row adds a new one, Enter jumps to the next one instead of saving
   var steps = document.getElementById("kb-steps");
   if (steps) {
     var grow = function () {
@@ -34,7 +34,7 @@
       var shown = col.querySelectorAll(".kb-card:not([hidden])").length, limit = Number(col.getAttribute("data-limit"));
       var empty = col.querySelector(".kb-empty"), note = empty.querySelector("span"), gone = col.querySelectorAll(".kb-card[hidden]").length;
       empty.hidden = shown > 0;
-      // «Keine Karten» stimmt nur, wenn wirklich keine da sind
+      // "No cards" is only right if there really are none
       if (!note.hasAttribute("data-none")) { note.setAttribute("data-none", note.textContent); }
       note.textContent = gone ? hidden(gone) : note.getAttribute("data-none");
       col.classList.remove("is-over");
@@ -42,7 +42,8 @@
     });
   }
 
-  // Filtern: Text, Personen und Label. Gilt nur, bis die Seite neu geladen wird: ein vergessener Filter versteckt sonst Karten
+  // Filter: text, people and label. Only applies until the page is reloaded: otherwise a forgotten filter hides
+  // cards
   function filter() {
     var words = field.value.toLowerCase().split(/\s+/).filter(Boolean), who = [];
     each.call(document.querySelectorAll(".kb-people [aria-pressed=true]"), function (b) { who.push(b.getAttribute("data-who")); });
@@ -50,7 +51,7 @@
       var text = c.textContent.toLowerCase();
       c.hidden = who.length > 0 && who.indexOf(c.getAttribute("data-who")) < 0 || !words.every(function (w) { return text.indexOf(w) >= 0; });
     });
-    // Nie still ausblenden: ein Klick auf ein Label oder eine Person filtert, sonst sieht das Board plötzlich leer aus
+    // Never hide silently: a click on a label or a person filters, otherwise the board suddenly looks empty
     var gone = board.querySelectorAll(".kb-card[hidden]").length, reset = document.getElementById("kb-reset");
     reset.hidden = gone === 0;
     reset.querySelector("span").textContent = hidden(gone);
@@ -76,7 +77,7 @@
     var list = col.querySelector(".kb-list");
     list.insertBefore(el, before && before.parentNode === list ? before : list.querySelector(".kb-empty"));
   }
-  // Vor welche Karte: die erste, deren Mitte unter dem Zeiger liegt
+  // In front of which card: the first one whose middle is below the pointer
   function below(list, y) {
     return Array.prototype.find.call(list.querySelectorAll(".kb-card:not([hidden])"), function (c) {
       var r = c.getBoundingClientRect();
@@ -84,8 +85,8 @@
     }) || list.querySelector(".kb-empty");
   }
 
-  // Eigenes Ziehen statt HTML-Drag-and-drop: verhält sich in jedem Browser gleich und geht auch mit dem Finger.
-  // Maus: ab 5 Punkten Weg. Finger: nach kurzem Halten, vorher rollt die Seite wie gewohnt
+  // Own dragging instead of HTML drag and drop: behaves the same in every browser and also works with a finger.
+  // Mouse: after 5 points of movement. Finger: after holding briefly, before that the page scrolls as usual
   board.addEventListener("pointerdown", function (e) {
     var el = e.target.closest(".kb-card");
     if (!el || e.button !== 0 || card || e.target.closest(".kb-move")) { return; }
@@ -114,7 +115,7 @@
       var list = col.querySelector(".kb-list"), at = below(list, y);
       if (card.parentNode !== list || card.nextElementSibling !== at) { list.insertBefore(card, at); }
     }
-    // Am Rand rollt die Spalte mit, auf dem Handy auch das Board zur Seite und die Seite nach unten
+    // At the edge the column scrolls along, on a phone also the board sideways and the page down
     function scroll() {
       var list = card.closest(".kb-list"), r = list.getBoundingClientRect(), w = window.innerWidth, h = window.innerHeight;
       var dy = y < Math.max(r.top, 60) + 36 ? -9 : y > Math.min(r.bottom, h) - 36 ? 9 : 0;
@@ -127,7 +128,7 @@
       x = ev.clientX; y = ev.clientY;
       if (!ghost) {
         if (Math.abs(x - x0) + Math.abs(y - y0) < 6) { return; }
-        if (touch) { end(ev, true); return; }  // bewegt vor dem Halten: das ist Blättern
+        if (touch) { end(ev, true); return; }  // moved before holding: that is scrolling
         start();
       }
       place();
@@ -139,7 +140,7 @@
       window.removeEventListener("keydown", key); document.removeEventListener("touchmove", still);
       if (!ghost) { return; }
       ghost.remove(); document.body.classList.remove("kb-dragging");
-      // Der Klick nach dem Loslassen soll die Karte nicht öffnen
+      // The click after letting go should not open the card
       window.addEventListener("click", swallow, true); window.setTimeout(function () { window.removeEventListener("click", swallow, true); }, 50);
       var done = card;
       card = null;
@@ -154,7 +155,7 @@
     window.addEventListener("keydown", key); document.addEventListener("touchmove", still, { passive: false });
   });
   board.addEventListener("contextmenu", function (e) { if (card) { e.preventDefault(); } });
-  // Pfeilknöpfe: ans Ende der Nachbarspalte, der Fokus bleibt auf dem Knopf
+  // Arrow buttons: to the end of the neighboring column, the focus stays on the button
   board.addEventListener("submit", function (e) {
     var el = e.target.closest(".kb-card"), dir = e.submitter && e.submitter.value;
     if (!el || !dir) { return; }

@@ -1,38 +1,38 @@
 {% extends "base.html" %}{% load ui i18n %}
-{% block title %}{% translate "Benutzer" context "Mehrzahl" %}{% endblock %}
+{% block title %}{% translate "Users" context "plural" %}{% endblock %}
 {% block content %}
-<div class="page-title"><a class="crumb" href="{% url 'accounts:user_list' %}">{% translate "Benutzer" context "Mehrzahl" %}</a><span class="sep">›</span><h1>{% if target %}{{ target.username }}{% else %}{% translate "Neu" %}{% endif %}</h1></div>
-<p class="lead">{% if target %}{% translate "Benutzer können nicht gelöscht werden, damit das Prüfprotokoll vollständig bleibt. Sperre sie stattdessen" %}{% else %}{% translate "Das Passwort gibst du der Person persönlich weiter, nie per E-Mail oder Chat" %}{% endif %}</p>
+<div class="page-title"><a class="crumb" href="{% url 'accounts:user_list' %}">{% translate "Users" context "plural" %}</a><span class="sep">›</span><h1>{% if target %}{{ target.username }}{% else %}{% translate "New" %}{% endif %}</h1></div>
+<p class="lead">{% if target %}{% translate "Users cannot be deleted, so that the audit log stays complete. Lock them instead" %}{% else %}{% translate "Hand the password to the person yourself, never by e-mail or chat" %}{% endif %}</p>
 {% include "ui/_recent.html" %}
 {% if target %}<div class="cols-2">{% endif %}
 <section class="card form-card">
-  {% if target %}<div class="card-head"><h2>{% translate "Angaben und Rechte" %}</h2></div>{% endif %}
+  {% if target %}<div class="card-head"><h2>{% translate "Details and rights" %}</h2></div>{% endif %}
   <form method="post" class="form" autocomplete="off" {% if target %}action="{% url 'accounts:user_edit' target.pk %}"{% endif %}>{% csrf_token %}
 {{ form.as_div }}
-    <div class="actions"><a class="btn btn-act" href="{% url 'accounts:user_list' %}" aria-label="{% translate "Abbrechen" %}" data-tip="{% translate "Abbrechen" %}">{% icon "x" %}</a><button type="submit"{% if not recent %} disabled{% endif %} class="btn btn-primary">{% icon "check" %}{% if target %}{% translate "Speichern" %}{% else %}{% translate "Anlegen" %}{% endif %}</button></div>
+    <div class="actions"><a class="btn btn-act" href="{% url 'accounts:user_list' %}" aria-label="{% translate "Cancel" %}" data-tip="{% translate "Cancel" %}">{% icon "x" %}</a><button type="submit"{% if not recent %} disabled{% endif %} class="btn btn-primary">{% icon "check" %}{% if target %}{% translate "Save" %}{% else %}{% translate "Create" %}{% endif %}</button></div>
   </form>
 </section>
 {% if target %}
 <section class="card form-card">
-  <div class="card-head"><h2>{% translate "Passwort neu setzen" %}</h2></div>
-  <form method="post" class="form" autocomplete="off" action="{% url 'accounts:user_password' target.pk %}" data-confirm-title="{% translate "Passwort setzen" %}" data-confirm="{% blocktranslate with username=target.username %}Das Passwort von {{ username }} wird ersetzt. Bestehende Sitzungen dieses Benutzers werden beendet{% endblocktranslate %}" data-confirm-ok="{% translate "Passwort setzen" %}">{% csrf_token %}{{ password_form.as_div }}
-    <div class="actions"><button type="submit"{% if not recent %} disabled{% endif %} class="btn btn-primary">{% icon "key" %}{% translate "Passwort setzen" %}</button></div>
+  <div class="card-head"><h2>{% translate "Reset password" %}</h2></div>
+  <form method="post" class="form" autocomplete="off" action="{% url 'accounts:user_password' target.pk %}" data-confirm-title="{% translate "Set password" %}" data-confirm="{% blocktranslate with username=target.username %}The password of {{ username }} will be replaced. Existing sessions of this user are ended{% endblocktranslate %}" data-confirm-ok="{% translate "Set password" %}">{% csrf_token %}{{ password_form.as_div }}
+    <div class="actions"><button type="submit"{% if not recent %} disabled{% endif %} class="btn btn-primary">{% icon "key" %}{% translate "Set password" %}</button></div>
   </form>
 </section>
 </div>
 <section class="card">
-  <div class="card-head"><h2>MFA</h2><span>{% if mfa.totp %}<span class="pill pill-ok">{% translate "TOTP aktiv" %}</span> {% endif %}{% if mfa.keys %}<span class="pill pill-ok">{{ mfa.keys|length }} Security-Key{{ mfa.keys|length|pluralize:"s" }}</span>{% endif %}{% if not mfa.totp and not mfa.keys %}<span class="pill pill-wait">{% translate "Nicht eingerichtet" %}</span>{% endif %}</span></div>
-  <p class="note">{% blocktranslate with left=mfa.recovery_left %}Recovery-Codes übrig: {{ left }}. Zurücksetzen bei verlorenem Gerät, die Person registriert bei der nächsten Anmeldung neu{% endblocktranslate %}</p>
-  <div class="card-actions"><form method="post" action="{% url 'mfa:admin_reset' target.pk %}" data-confirm="{% blocktranslate with username=target.username %}MFA von {{ username }} zurücksetzen? Die Person registriert bei der nächsten Anmeldung neu{% endblocktranslate %}">{% csrf_token %}<button type="submit"{% if not recent %} disabled{% endif %} class="btn btn-danger">{% icon "x" %}{% translate "MFA zurücksetzen" %}</button></form></div>
+  <div class="card-head"><h2>MFA</h2><span>{% if mfa.totp %}<span class="pill pill-ok">{% translate "TOTP active" %}</span> {% endif %}{% if mfa.keys %}<span class="pill pill-ok">{{ mfa.keys|length }} Security-Key{{ mfa.keys|length|pluralize:"s" }}</span>{% endif %}{% if not mfa.totp and not mfa.keys %}<span class="pill pill-wait">{% translate "Not set up" %}</span>{% endif %}</span></div>
+  <p class="note">{% blocktranslate with left=mfa.recovery_left %}Recovery codes left: {{ left }}. Reset if the device is lost, the person registers again at the next sign-in{% endblocktranslate %}</p>
+  <div class="card-actions"><form method="post" action="{% url 'mfa:admin_reset' target.pk %}" data-confirm="{% blocktranslate with username=target.username %}Reset MFA of {{ username }}? The person registers again at the next sign-in{% endblocktranslate %}">{% csrf_token %}<button type="submit"{% if not recent %} disabled{% endif %} class="btn btn-danger">{% icon "x" %}{% translate "Reset MFA" %}</button></form></div>
 </section>
 <section class="card">
-  <div class="card-head"><h2>{% translate "Projekte" %}</h2><span class="muted">{{ memberships|length }}</span></div>
+  <div class="card-head"><h2>{% translate "Projects" %}</h2><span class="muted">{{ memberships|length }}</span></div>
   {% if memberships %}
   <table class="table">
-    <thead><tr><th>{% translate "Projekt" %}</th><th>{% translate "Rolle" %}</th></tr></thead>
+    <thead><tr><th>{% translate "Project" %}</th><th>{% translate "Role" %}</th></tr></thead>
     <tbody>{% for m in memberships %}<tr><td><a href="{% url 'projects:detail' m.project.slug %}">{{ m.project.name }}</a></td><td><span class="pill pill-{{ m.role }}">{{ m.get_role_display }}</span></td></tr>{% endfor %}</tbody>
   </table>
-  {% else %}<p class="empty">{% translate "In keinem Projekt Mitglied" %}</p>{% endif %}
+  {% else %}<p class="empty">{% translate "Not a member of any project" %}</p>{% endif %}
 </section>
 {% endif %}
 {% endblock %}

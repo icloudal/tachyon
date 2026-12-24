@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("dashboards", "0005_farbe_und_diashow"),
+        ("dashboards", "0005_color_and_slideshow"),
     ]
 
     operations = [
@@ -15,25 +15,25 @@ class Migration(migrations.Migration):
             name="color",
             field=models.CharField(
                 choices=[
-                    ("1", "Petrol"),
+                    ("1", "Teal"),
                     ("2", "Orange"),
-                    ("3", "Blau"),
-                    ("4", "Gelb"),
+                    ("3", "Blue"),
+                    ("4", "Yellow"),
                     ("5", "Pink"),
-                    ("6", "Violett"),
-                    ("7", "Grün"),
-                    ("8", "Türkis"),
-                    ("9", "Hellblau"),
+                    ("6", "Violet"),
+                    ("7", "Green"),
+                    ("8", "Turquoise"),
+                    ("9", "Light blue"),
                     ("10", "Indigo"),
                     ("11", "Magenta"),
-                    ("12", "Weinrot"),
-                    ("13", "Braun"),
-                    ("14", "Limette"),
-                    ("15", "Grau"),
+                    ("12", "Burgundy"),
+                    ("13", "Brown"),
+                    ("14", "Lime"),
+                    ("15", "Gray"),
                 ],
                 default="1",
                 max_length=2,
-                verbose_name="Farbe",
+                verbose_name="Colour",
             ),
         ),
     ]

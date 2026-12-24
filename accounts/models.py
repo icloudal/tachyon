@@ -5,14 +5,14 @@ from django.utils.translation import gettext_lazy as _
 
 
 class User(AbstractUser):
-    display_name = models.CharField(_("Anzeigename"), max_length=150, blank=True)
-    # Leer: Sprache des Browsers
-    language = models.CharField(_("Sprache"), max_length=10, blank=True, choices=settings.LANGUAGES)
-    # Checkliste «Erste Schritte» auf der Übersicht ausgeblendet
+    display_name = models.CharField(_("Display name"), max_length=150, blank=True)
+    # Empty: language of the browser
+    language = models.CharField(_("Language"), max_length=10, blank=True, choices=settings.LANGUAGES)
+    # Checklist "First steps" hidden on the overview
     onboarding_hidden = models.BooleanField(default=False)
-    # Angeheftete Seiten in der Navigation, als Namen der Adressen (z. B. «runs:list»)
+    # Pinned pages in the navigation, as URL names (e.g. "runs:list")
     nav_pins = models.JSONField(default=list, blank=True)
-    # Projektfilter der Dashboards, leer = alle Projekte
+    # Project filter of the dashboards, empty = all projects
     dashboard_project = models.ForeignKey(
         "projects.Project", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )

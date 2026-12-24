@@ -1,31 +1,31 @@
 {% extends "base.html" %}{% load ui i18n %}
-{% block title %}{% translate "Jobs vergleichen" %}{% endblock %}
+{% block title %}{% translate "Compare jobs" %}{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><div class="page-title"><a class="crumb" href="{% url 'runs:detail' project.slug run.pk %}">#{{ run.pk }} {{ run.template_name }}</a><span class="sep">›</span><h1>{% translate "Vergleich" %}</h1></div></div>
-  {% if choices %}<form method="get" class="compare-pick"><label for="cmp">{% translate "Vergleichen mit" %}</label><select id="cmp" name="mit" data-autosubmit>{% for c in choices %}<option value="{{ c.pk }}"{% if c.pk == other.pk %} selected{% endif %}>#{{ c.pk }} · {{ c.created_at|date:"d.m.Y H:i" }} · {{ c.get_status_display }}</option>{% endfor %}</select><button type="submit" class="btn btn-md js-hide">{% translate "Anzeigen" %}</button></form>{% endif %}
+  <div><div class="page-title"><a class="crumb" href="{% url 'runs:detail' project.slug run.pk %}">#{{ run.pk }} {{ run.template_name }}</a><span class="sep">›</span><h1>{% translate "Comparison" %}</h1></div></div>
+  {% if choices %}<form method="get" class="compare-pick"><label for="cmp">{% translate "Compare with" %}</label><select id="cmp" name="other" data-autosubmit>{% for c in choices %}<option value="{{ c.pk }}"{% if c.pk == other.pk %} selected{% endif %}>#{{ c.pk }} · {{ c.created_at|date:"d.m.Y H:i" }} · {{ c.get_status_display }}</option>{% endfor %}</select><button type="submit" class="btn btn-md js-hide">{% translate "Show" %}</button></form>{% endif %}
 </div>
-{% if not other %}<section class="card"><p class="empty">{% translate "Noch kein erfolgreicher Job zum Vergleichen" %}</p></section>
+{% if not other %}<section class="card"><p class="empty">{% translate "No successful job to compare with yet" %}</p></section>
 {% else %}
 <section class="card">
   <table class="table compare">
-    <thead><tr><th>{% translate "Einstellung" %}</th><th><a href="{% url 'runs:detail' project.slug other.pk %}">#{{ other.pk }}</a></th><th><a href="{% url 'runs:detail' project.slug run.pk %}">#{{ run.pk }}</a></th></tr></thead>
+    <thead><tr><th>{% translate "Setting" %}</th><th><a href="{% url 'runs:detail' project.slug other.pk %}">#{{ other.pk }}</a></th><th><a href="{% url 'runs:detail' project.slug run.pk %}">#{{ run.pk }}</a></th></tr></thead>
     <tbody>{% for r in settings %}<tr{% if r.diff %} class="is-diff"{% endif %}><td class="muted">{{ r.name }}</td><td>{{ r.a }}</td><td>{{ r.b }}</td></tr>{% endfor %}</tbody>
   </table>
 </section>
 <section class="card">
-  <div class="card-head"><h2>{% translate "Hosts mit anderem Ergebnis" %}</h2><span class="muted">{% blocktranslate count n=same_hosts %}{{ n }} Host gleich{% plural %}{{ n }} Hosts gleich{% endblocktranslate %}</span></div>
+  <div class="card-head"><h2>{% translate "Hosts with a different result" %}</h2><span class="muted">{% blocktranslate count n=same_hosts %}{{ n }} host the same{% plural %}{{ n }} hosts the same{% endblocktranslate %}</span></div>
   {% if hosts %}<table class="table compare"><thead><tr><th>{% translate "Host" %}</th><th>#{{ other.pk }}</th><th>#{{ run.pk }}</th></tr></thead>
     <tbody>{% for h in hosts %}<tr><td class="mono">{{ h.host }}</td><td>{% if h.a %}{% include "hosts/_state.html" with state=h.a %}{% else %}<span class="muted">–</span>{% endif %}</td><td>{% if h.b %}{% include "hosts/_state.html" with state=h.b %}{% else %}<span class="muted">–</span>{% endif %}</td></tr>{% endfor %}</tbody></table>
-  {% else %}<p class="empty-ok">{% status_icon "success" _("Gleich") %}{% translate "Alle Hosts haben dasselbe Ergebnis" %}</p>{% endif %}
+  {% else %}<p class="empty-ok">{% status_icon "success" _("Same") %}{% translate "All hosts have the same result" %}</p>{% endif %}
 </section>
 <section class="card">
-  <div class="card-head"><h2>{% translate "Tasks" %}</h2>{% if task_total %}<nav class="seg"><a href="?mit={{ other.pk }}"{% if not show_all %} class="on" aria-current="true"{% endif %}>{% translate "Unterschiede" %} {{ task_diff }}</a><a href="?mit={{ other.pk }}&amp;alle=1"{% if show_all %} class="on" aria-current="true"{% endif %}>{% translate "Alle" %} {{ task_total }}</a></nav>{% endif %}</div>
+  <div class="card-head"><h2>{% translate "Tasks" %}</h2>{% if task_total %}<nav class="seg"><a href="?other={{ other.pk }}"{% if not show_all %} class="on" aria-current="true"{% endif %}>{% translate "Differences" %} {{ task_diff }}</a><a href="?other={{ other.pk }}&amp;all=1"{% if show_all %} class="on" aria-current="true"{% endif %}>{% translate "All" %} {{ task_total }}</a></nav>{% endif %}</div>
   {% if tasks %}<table class="table compare"><thead><tr><th>{% translate "Task" %}</th><th>#{{ other.pk }}</th><th>#{{ run.pk }}</th></tr></thead>
     <tbody>{% for t in tasks %}<tr{% if t.diff and show_all %} class="is-diff"{% endif %}><td class="wrap">{{ t.name }}</td><td>{% include "runs/_task_cell.html" with t=t.a %}</td><td>{% include "runs/_task_cell.html" with t=t.b %}</td></tr>{% endfor %}</tbody></table>
-  {% elif no_output %}<p class="empty">{% translate "Der Output wurde nach Ablauf der Aufbewahrungsfrist gelöscht" %}</p>
-  {% elif task_total %}<p class="empty-ok">{% status_icon "success" _("Gleich") %}{% translate "Alle Tasks haben dasselbe Ergebnis" %}</p>
-  {% else %}<p class="empty">{% translate "Keine Tasks im Output" %}</p>{% endif %}
+  {% elif no_output %}<p class="empty">{% translate "The output was deleted after the retention period" %}</p>
+  {% elif task_total %}<p class="empty-ok">{% status_icon "success" _("Same") %}{% translate "All tasks have the same result" %}</p>
+  {% else %}<p class="empty">{% translate "No tasks in the output" %}</p>{% endif %}
 </section>
 {% endif %}
 {% endblock %}

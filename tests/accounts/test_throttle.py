@@ -20,8 +20,8 @@ def test_user_limit_five():
 def test_ip_limit_twenty_across_users():
     for i in range(20):
         throttle.acquire(f"user{i}", "10.0.0.9")
-    assert throttle.is_locked("neu", "10.0.0.9")
-    assert not throttle.is_locked("neu", "10.0.0.8")
+    assert throttle.is_locked("reload", "10.0.0.9")
+    assert not throttle.is_locked("reload", "10.0.0.8")
 
 
 def test_username_case_insensitive():

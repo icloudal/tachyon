@@ -1,4 +1,4 @@
-"""Zähler «Hosts»: was heute in den Inventories steht, nicht was je einen Job hatte"""
+"""Counter "Hosts": what is in the inventories today, not what ever had a job"""
 
 import pytest
 from django.urls import reverse
@@ -39,12 +39,12 @@ def test_only_hosts_of_the_inventories_count(client, project):
     assert count(project) == 3
     client.login(username=project.created_by.username, password=PW)
     html = client.get(reverse("hosts:list", args=[project.slug])).content.decode()
-    assert "3 Hosts in den Inventories" in html and "2 noch ohne Job" in html
-    assert html.count("Nicht im Inventory") == 1
-    # Ein dynamisches Inventory könnte ihn noch enthalten: dann keine Behauptung
+    assert "3 hosts in the inventories" in html and "2 without a job so far" in html
+    assert html.count("Not in the inventory") == 1
+    # A dynamic inventory could still contain it: then no claim
     Inventory.objects.create(project=project, name="pve", kind="plugin", source="proxmox")
     html = client.get(reverse("hosts:list", args=[project.slug])).content.decode()
-    assert "Nicht im Inventory" not in html
+    assert "Not in the inventory" not in html
 
 
 def test_dynamic_counts_hosts_with_recent_jobs(project, no_worker):
@@ -66,16 +66,16 @@ def test_repository_is_read_by_the_task(project, monkeypatch, no_worker):
     cache.clear()
     repo = Repository.objects.create(project=project, name="r", url="https://git.example.com/a.git", branch="main")
     inv = Inventory.objects.create(project=project, name="r", kind="repo", repository=repo, path="inv/prod.yml")
-    assert count(project) == 0 and no_worker  # noch nie gelesen: der Task wird angestossen
+    assert count(project) == 0 and no_worker  # never read yet: the task is triggered
     text = "all:\n  children:\n    linux:\n      hosts:\n        a-1:\n        a-2:\n"
     monkeypatch.setattr("repos.views._snapshot", lambda r, refresh: {"texts": {"inv/prod.yml": text}})
     assert known.refresh() == 1 and known.refresh() == 0
     assert count(project) == 2
 
     def broken(r, refresh):
-        raise GitError("weg")
+        raise GitError("gone")
 
     monkeypatch.setattr("repos.views._snapshot", broken)
     known.refresh()
     inv.refresh_from_db()
-    assert inv.host_names == ["a-1", "a-2"]  # nicht erreichbar: der letzte Stand bleibt
+    assert inv.host_names == ["a-1", "a-2"]  # unreachable: the last state stays

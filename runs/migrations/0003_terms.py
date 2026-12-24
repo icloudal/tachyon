@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("runs", "0002_wiederholung"),
+        ("runs", "0002_rerun"),
     ]
 
     operations = [
@@ -14,7 +14,7 @@ class Migration(migrations.Migration):
             model_name="run",
             name="mode",
             field=models.CharField(
-                choices=[("check", "Check-Mode"), ("run", "Apply")], max_length=10
+                choices=[("check", "Check mode"), ("run", "Apply")], max_length=10
             ),
         ),
         migrations.AlterField(
@@ -22,12 +22,12 @@ class Migration(migrations.Migration):
             name="status",
             field=models.CharField(
                 choices=[
-                    ("queued", "Wartet"),
-                    ("running", "Läuft"),
-                    ("success", "Erfolgreich"),
-                    ("failed", "Fehlgeschlagen"),
-                    ("canceled", "Abgebrochen"),
-                    ("error", "Runner-Fehler"),
+                    ("queued", "Queued"),
+                    ("running", "Running"),
+                    ("success", "Successful"),
+                    ("failed", "Failed"),
+                    ("canceled", "Canceled"),
+                    ("error", "Runner error"),
                 ],
                 db_index=True,
                 default="queued",

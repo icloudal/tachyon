@@ -5,20 +5,20 @@
 <section class="card about">
   {% include "ui/_logo.html" with size=80 only %}
   <dl class="kv">
-    <dt>{% translate "Anwendung" %}</dt><dd>{{ APP_NAME }}</dd>
+    <dt>{% translate "Application" %}</dt><dd>{{ APP_NAME }}</dd>
     <dt>{% translate "Version" %}</dt><dd>{{ APP_VERSION }}</dd>
-    <dt>{% translate "Autor" %}</dt><dd>{{ APP_AUTHOR }}</dd>
-    <dt>{% translate "Zweck" %}</dt><dd>{% translate "Ansible-Playbooks im Team ausführen, isoliert und nachvollziehbar" %}</dd>
+    <dt>{% translate "Author" %}</dt><dd>{{ APP_AUTHOR }}</dd>
+    <dt>{% translate "Purpose" %}</dt><dd>{% translate "Run Ansible playbooks as a team, isolated and traceable" %}</dd>
   </dl>
 </section>
 <section class="card">
-  <div class="card-head"><h2>{% translate "Verwendete Open-Source-Software" %}</h2></div>
+  <div class="card-head"><h2>{% translate "Open-source software used" %}</h2></div>
   <table class="table">
-    <thead><tr><th>{% translate "Komponente" %}</th><th data-sort-as="text">{% translate "Version" %}</th><th>{% translate "Lizenz" %}</th><th>{% translate "Zweck" %}</th></tr></thead>
+    <thead><tr><th>{% translate "Component" %}</th><th data-sort-as="text">{% translate "Version" %}</th><th>{% translate "License" %}</th><th>{% translate "Purpose" %}</th></tr></thead>
     <tbody>
       {% for c in components %}<tr><td>{{ c.name }}</td><td class="mono">{{ c.version }}</td><td>{{ c.license }}</td><td class="muted">{{ c.purpose }}</td></tr>{% endfor %}
     </tbody>
   </table>
-  <p class="note">{% blocktranslate %}Ansible ist eine Marke von Red Hat, Inc. {{ APP_NAME }} ist ein unabhängiges Projekt{% endblocktranslate %}</p>
+  <p class="note">{% blocktranslate %}Ansible is a trademark of Red Hat, Inc. {{ APP_NAME }} is an independent project{% endblocktranslate %}</p>
 </section>
 {% endblock %}

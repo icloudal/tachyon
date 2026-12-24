@@ -1,9 +1,9 @@
-// Datum und Uhrzeit wählen, überall gleich: das eingebaute Fenster der Browser lässt sich nicht gestalten.
-// Das ursprüngliche Feld bleibt versteckt und behält Name und Wert (ISO), davor steht ein Textfeld zum Tippen.
-// Auf Geräten mit Finger bleibt die Auswahl des Systems, sie ist dort besser
+// Choose date and time, the same everywhere: the built-in dialog of the browsers cannot be styled. The original
+// field stays hidden and keeps name and value (ISO), in front of it is a text field for typing. On devices with a
+// finger the choice of the system stays, it is better there
 (function () {
   "use strict";
-  var KINDS = "input[type=date], input[type=time], input[type=datetime-local]", lang = document.documentElement.lang || "de", count = 0, open = null;
+  var KINDS = "input[type=date], input[type=time], input[type=datetime-local]", lang = document.documentElement.lang || "en", count = 0, open = null;
 
   function t(key, fallback) { var el = document.getElementById("i18n"); return (el && el.getAttribute("data-" + key)) || fallback; }
   function two(n) { return (n < 10 ? "0" : "") + n; }
@@ -18,7 +18,7 @@
   }
   var ICON = { date: "M2.5 4h11v9.5h-11zM2.5 7h11M5.5 2.5v3M10.5 2.5v3", time: "M8 2.2a5.8 5.8 0 1 0 0 11.6A5.8 5.8 0 0 0 8 2.2zM8 5v3.2l2.2 1.3", left: "m9.5 4-4 4 4 4", right: "m6.5 4 4 4-4 4" };
 
-  // ---- Lesen, was jemand tippt: 23.12.2026, 23.12., 23/12/26, 2026-12-23 und 3, 330, 3:30, 03.30
+  // ---- Read what someone types: 23.12.2026, 23.12., 23/12/26, 2026-12-23 and 3, 330, 3:30, 03.30
   function readDate(text) {
     var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(text), y, mo, d;
     if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; } else {
@@ -38,9 +38,9 @@
   function enhance(source) {
     var kind = source.type === "datetime-local" ? "both" : source.type, hasDate = kind !== "time", hasTime = kind !== "date";
     var wrap = el("span", "dt dt-" + kind), field = el("input"), n = ++count;
-    var trigger = button("dt-btn", hasDate ? t("cal-open", "Kalender öffnen") : t("time-open", "Uhrzeit wählen"), hasDate ? ICON.date : ICON.time);
+    var trigger = button("dt-btn", hasDate ? t("cal-open", "Open calendar") : t("time-open", "Choose time"), hasDate ? ICON.date : ICON.time);
     field.type = "text"; field.autocomplete = "off"; field.spellcheck = false;
-    field.placeholder = (hasDate ? t("date-format", "TT.MM.JJJJ") : "") + (kind === "both" ? " " : "") + (hasTime ? "00:00" : "");
+    field.placeholder = (hasDate ? t("date-format", "DD.MM.YYYY") : "") + (kind === "both" ? " " : "") + (hasTime ? "00:00" : "");
     field.required = source.required; field.disabled = source.disabled; field.readOnly = source.readOnly;
     ["aria-describedby", "aria-invalid", "aria-label"].forEach(function (a) { if (source.hasAttribute(a)) { field.setAttribute(a, source.getAttribute(a)); } });
     if (source.id) { field.id = source.id; source.id += "-value"; }
@@ -68,14 +68,14 @@
         value = d && h ? d + "T" + h : "";
       }
       if (value && allowed(value)) { set(value); return true; }
-      field.setCustomValidity(hasDate ? t("date-bad", "Bitte ein gültiges Datum eingeben") : t("time-bad", "Bitte eine gültige Uhrzeit eingeben"));
+      field.setCustomValidity(hasDate ? t("date-bad", "Please enter a valid date") : t("time-bad", "Please enter a valid time"));
       return false;
     }
-    // Das eigene Feld meldet nur, was wirklich gilt; halb Getipptes sollen andere Skripte nicht sehen
+    // The own field only reports what is really valid; other scripts should not see half-typed input
     field.addEventListener("input", function (e) { e.stopPropagation(); field.setCustomValidity(""); });
     field.addEventListener("change", function (e) { e.stopPropagation(); if (!typed()) { field.reportValidity(); } });
 
-    // ---- Fenster
+    // ---- Dialog
     var pop = null, shown = null, focus = null;
     function close(back) {
       if (!pop) { return; }
@@ -89,7 +89,7 @@
       set(kind === "date" ? d : kind === "time" ? h : d + "T" + h);
     }
     function calendar() {
-      var box = el("div", "dt-cal"), head = el("div", "dt-head"), prev = button("dt-nav", t("cal-prev", "Voriger Monat"), ICON.left), next = button("dt-nav", t("cal-next", "Nächster Monat"), ICON.right);
+      var box = el("div", "dt-cal"), head = el("div", "dt-head"), prev = button("dt-nav", t("cal-prev", "Previous month"), ICON.left), next = button("dt-nav", t("cal-next", "Next month"), ICON.right);
       var title = el("b", "dt-title", new Intl.DateTimeFormat(lang, { month: "long", year: "numeric" }).format(shown)); title.id = "dt-title-" + n; title.setAttribute("aria-live", "polite");
       prev.addEventListener("click", function () { turn(-1); }); next.addEventListener("click", function () { turn(1); });
       head.append(prev, title, next);
@@ -117,7 +117,7 @@
     function turn(by) { focus = new Date(shown.getFullYear(), shown.getMonth() + by, 1); shown = new Date(focus); draw(false); }
     function clock() {
       var box = el("div", "dt-clock"), value = (kind === "time" ? source.value : source.value.slice(11)).slice(0, 5) || "", h = value.slice(0, 2), m = value.slice(3, 5);
-      [[24, 1, h, function (x) { return x + ":" + (m || "00"); }, t("hour", "Stunde")], [60, 5, m, function (x) { return (h || "00") + ":" + x; }, t("minute", "Minute")]].forEach(function (c) {
+      [[24, 1, h, function (x) { return x + ":" + (m || "00"); }, t("hour", "Hour")], [60, 5, m, function (x) { return (h || "00") + ":" + x; }, t("minute", "Minute")]].forEach(function (c) {
         var col = el("div", "dt-col"); col.setAttribute("role", "group"); col.setAttribute("aria-label", c[4]);
         for (var i = 0; i < c[0]; i += c[1]) {
           var b = el("button", "dt-num" + (two(i) === c[2] ? " is-on" : ""), two(i)); b.type = "button"; b.setAttribute("data-num", c[3](two(i))); if (two(i) === c[2]) { b.setAttribute("aria-pressed", "true"); }
@@ -138,17 +138,17 @@
       var body = el("div", "dt-body"), foot = el("div", "dt-foot");
       if (hasDate) { body.appendChild(calendar()); }
       if (hasTime) { body.appendChild(clock()); }
-      var today = el("button", "btn btn-small", hasDate ? t("today", "Heute") : t("now", "Jetzt")); today.type = "button";
+      var today = el("button", "btn btn-small", hasDate ? t("today", "Today") : t("now", "Now")); today.type = "button";
       today.addEventListener("click", function () { var d = new Date(), time = two(d.getHours()) + ":" + two(d.getMinutes()); pick(hasDate ? iso(d) : "", hasTime ? time : ""); close(true); });
       today.disabled = hasDate && !allowed(kind === "both" ? iso(new Date()) + "T12:00" : iso(new Date()));
       foot.appendChild(today);
-      if (!field.required) { var clear = el("button", "btn btn-small", t("clear", "Leeren")); clear.type = "button"; clear.addEventListener("click", function () { set(""); close(true); }); foot.appendChild(clear); }
+      if (!field.required) { var clear = el("button", "btn btn-small", t("clear", "Clear")); clear.type = "button"; clear.addEventListener("click", function () { set(""); close(true); }); foot.appendChild(clear); }
       pop.replaceChildren(body, foot);
       pop.querySelectorAll(".dt-col").forEach(function (c, i) { var on = c.querySelector(".is-on"); c.scrollTop = tops.length ? tops[i] : on ? on.offsetTop - c.clientHeight / 2 + on.offsetHeight / 2 : 0; });
       place();
       if (keep || fresh) { var f = hasDate ? pop.querySelector('[tabindex="0"]') : pop.querySelector(".dt-num.is-on, .dt-num"); if (f) { f.focus({ preventScroll: true }); } }
     }
-    // Fest am Fenster, damit keine Karte und kein Dialog etwas abschneidet; nach oben, wenn unten kein Platz ist
+    // Fixed to the window, so that no card and no dialog cuts anything off; upwards if there is no space below
     function place() {
       var z = parseFloat(window.getComputedStyle(document.documentElement).zoom) || 1, r = wrap.getBoundingClientRect();
       pop.style.cssText = "position:fixed;left:0;top:0";

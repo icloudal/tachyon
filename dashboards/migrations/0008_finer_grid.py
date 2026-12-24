@@ -1,4 +1,4 @@
-"""Raster doppelt so fein: 24 statt 12 Spalten und halb so hohe Zeilen. Gespeicherte Dashboards sehen gleich aus"""
+"""Grid twice as fine: 24 instead of 12 columns and rows half as high. Saved dashboards look the same"""
 
 from django.db import migrations
 

@@ -3,23 +3,23 @@
 {% block content %}
 <div class="page-head">
   <div><div class="page-title"><a class="crumb" href="{% url 'projects:detail' project.slug %}">{{ project.name }}</a><span class="sep">›</span><h1>{% translate "Inventories" %}</h1></div>
-  <p class="lead">{% translate "Ziel-Hosts der Jobs. Statisch hier gepflegt oder als Datei aus einem Repository" %}</p></div>
-  {% if may_edit %}<div class="head-actions">{% if inventories %}{% copy_button "inventory" %}{% endif %}<a class="btn btn-primary" href="{% url 'inventories:create' project.slug %}">{% icon "plus" %}{% translate "Neues Inventory" %}</a></div>{% endif %}
+  <p class="lead">{% translate "Target hosts of the jobs. Maintained here or as a file from a repository" %}</p></div>
+  {% if may_edit %}<div class="head-actions">{% if inventories %}{% copy_button "inventory" %}{% endif %}<a class="btn btn-primary" href="{% url 'inventories:create' project.slug %}">{% icon "plus" %}{% translate "New inventory" %}</a></div>{% endif %}
 </div>
 <section class="card">
   {% if inventories %}
   <table class="table">
-    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Beschreibung" %}</th><th>{% translate "Art" %}</th><th>{% translate "Quelle" %}</th><th class="c">{% translate "Hosts" %}</th><th>{% translate "Geändert" %}</th></tr></thead>
+    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Description" %}</th><th>{% translate "Type" %}</th><th>{% translate "Source" %}</th><th class="c">{% translate "Hosts" %}</th><th>{% translate "Changed" %}</th></tr></thead>
     <tbody>{% for i in inventories %}<tr>
       <td data-sort="{{ i.name }}"><span class="name-cell"><span class="tile">{% icon i.icon %}</span><a href="{% url 'inventories:detail' project.slug i.pk %}">{{ i.name }}</a></span></td><td class="desc">{{ i.description|default:"" }}</td>
       <td><span class="pill">{{ i.get_kind_display }}</span></td>
       <td class="mono muted">{% if i.kind == 'repo' %}{{ i.repository.name }}: {{ i.path }}{% elif i.kind == 'plugin' %}{{ i.get_source_display }}{% elif i.kind == 'combined' %}{{ i.pattern|default:"all" }}{% else %}{{ i.get_fmt_display }}{% endif %}</td>
-      <td class="c num" data-sort="{% if i.host_names != None %}{{ i.host_names|length }}{% endif %}">{% if i.host_names != None %}{{ i.host_names|length }}{% else %}<span class="muted">{% translate "zur Laufzeit" %}</span>{% endif %}</td>
+      <td class="c num" data-sort="{% if i.host_names != None %}{{ i.host_names|length }}{% endif %}">{% if i.host_names != None %}{{ i.host_names|length }}{% else %}<span class="muted">{% translate "at run time" %}</span>{% endif %}</td>
       <td class="muted">{{ i.updated_at|date:"d.m.Y H:i" }}</td>
     </tr>{% endfor %}</tbody>
   </table>
   {% else %}
-  {% url 'inventories:create' project.slug as empty_url %}{% if may_edit %}{% include "ui/_empty.html" with icon="server" title=_("Noch keine Inventories") text=_("Trage zuerst ein, zwei Testserver ein. Weitere Quellen wie Proxmox oder Azure gehen später") url=empty_url label=_("Neues Inventory") only %}{% else %}{% include "ui/_empty.html" with icon="server" title=_("Noch keine Inventories") text=_("Trage zuerst ein, zwei Testserver ein. Weitere Quellen wie Proxmox oder Azure gehen später") only %}{% endif %}
+  {% url 'inventories:create' project.slug as empty_url %}{% if may_edit %}{% include "ui/_empty.html" with icon="server" title=_("No inventories yet") text=_("Start with one or two test servers. Other sources such as Proxmox or Azure can come later") url=empty_url label=_("New inventory") only %}{% else %}{% include "ui/_empty.html" with icon="server" title=_("No inventories yet") text=_("Start with one or two test servers. Other sources such as Proxmox or Azure can come later") only %}{% endif %}
   {% endif %}
 </section>
 {% endblock %}

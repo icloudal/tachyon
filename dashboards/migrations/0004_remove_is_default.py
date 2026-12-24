@@ -2,7 +2,7 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-    dependencies = [("dashboards", "0003_startseite_uebernehmen")]
+    dependencies = [("dashboards", "0003_copy_home")]
     operations = [
         migrations.RemoveConstraint(
             model_name="dashboard",

@@ -1,4 +1,4 @@
-"""Hinweise in der Repository-Prüfung: doppelter Code, group_vars ohne Gruppe, falscher roles_path"""
+"""Hints in the repository check: duplicate code, group_vars without a group, wrong roles_path"""
 
 from repos.browse import analyze
 
@@ -15,7 +15,7 @@ def test_playbook_repeats_role():
     files = {"roles/windows_updates/tasks/main.yml": ROLE, "playbooks/patch.yml": PLAY}
     found = _texts(files)
     assert len(found) == 1 and found[0][0] == "playbooks/patch.yml" and "win_updates" in found[0][1]
-    # Ruft es die Rolle auf, ist alles gut; gewöhnliche Module zählen nicht
+    # If it calls the role, everything is fine; ordinary modules do not count
     assert not _texts(
         {**files, "playbooks/patch.yml": PLAY.replace("  tasks:", "  roles: [windows_updates]\n  tasks:")}
     )

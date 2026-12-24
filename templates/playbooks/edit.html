@@ -1,8 +1,8 @@
 {% extends "base.html" %}{% load ui i18n %}
-{% block title %}{% translate "Job-Template" %}{% endblock %}
+{% block title %}{% translate "Job template" %}{% endblock %}
 {% block content %}
-<div class="tpl-page"><div class="page-title"><a class="crumb" href="{% url 'playbooks:list' project.slug %}">{% translate "Job-Templates" %}</a><span class="sep">›</span><h1>{% if form.instance.pk %}{{ form.instance.name }}{% else %}{% translate "Neu" %}{% endif %}</h1></div>
-<p class="lead">{% blocktranslate with name=project.name %}Projekt {{ name }}{% endblocktranslate %}</p>
+<div class="tpl-page"><div class="page-title"><a class="crumb" href="{% url 'playbooks:list' project.slug %}">{% translate "Job templates" %}</a><span class="sep">›</span><h1>{% if form.instance.pk %}{{ form.instance.name }}{% else %}{% translate "New" %}{% endif %}</h1></div>
+<p class="lead">{% blocktranslate with name=project.name %}Project {{ name }}{% endblocktranslate %}</p>
 <form method="post" class="form tpl-form" autocomplete="off">{% csrf_token %}
     {% if form.non_field_errors %}<div class="alert" role="alert">{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
     <div class="tpl-main">
@@ -19,26 +19,26 @@
     </div>
     <dialog id="pick-dialog" class="pick-dialog" aria-labelledby="pick-title">
       <div class="pick-dialog-head"><h2 id="pick-title"></h2><span class="pick-dialog-count muted"></span></div>
-      <div class="pick-dialog-tools"><input type="search" class="pick-filter" placeholder="{% translate "Filtern …" %}" aria-label="{% translate "Filtern" %}" form="repo-none"><button type="button" class="btn btn-small pick-all">{% translate "Alle sichtbaren" %}</button><button type="button" class="btn btn-small pick-none">{% translate "Keine" %}</button></div>
-      <div class="pick-list" role="group" data-none="{% translate "Dieses Playbook hat keine Tags" %}" data-all="{% translate "alles, auch Tasks ohne Tag" %}" data-never="{% translate "läuft nur, wenn gewählt" %}" data-open="{% translate "Ein Teil der Dateien steht erst beim Job fest: weitere Tags sind möglich" %}"></div>
+      <div class="pick-dialog-tools"><input type="search" class="pick-filter" placeholder="{% translate "Filter …" %}" aria-label="{% translate "Filter" %}" form="repo-none"><button type="button" class="btn btn-small pick-all">{% translate "All visible" %}</button><button type="button" class="btn btn-small pick-none">{% translate "None" %}</button></div>
+      <div class="pick-list" role="group" data-none="{% translate "This playbook has no tags" %}" data-all="{% translate "everything, also tasks without a tag" %}" data-never="{% translate "runs only when selected" %}" data-open="{% translate "Some files are only known when the job runs: more tags are possible" %}"></div>
       <p class="tag-plan is-dialog" hidden></p>
-      <div class="pick-foot"><label class="pick-scope" hidden><input type="checkbox" form="repo-none">{% translate "Alle Tags des Repositorys zeigen" %}</label>
-        <button type="button" class="btn btn-act pick-cancel" aria-label="{% translate "Abbrechen" %}" data-tip="{% translate "Abbrechen" %}">{% icon "x" %}</button><button type="button" class="btn btn-act btn-primary pick-apply" aria-label="{% translate "Übernehmen" %}" data-tip="{% translate "Übernehmen" %}">{% icon "check" %}</button></div>
+      <div class="pick-foot"><label class="pick-scope" hidden><input type="checkbox" form="repo-none">{% translate "Show all tags of the repository" %}</label>
+        <button type="button" class="btn btn-act pick-cancel" aria-label="{% translate "Cancel" %}" data-tip="{% translate "Cancel" %}">{% icon "x" %}</button><button type="button" class="btn btn-act btn-primary pick-apply" aria-label="{% translate "Apply changes" %}" data-tip="{% translate "Apply changes" %}">{% icon "check" %}</button></div>
     </dialog>
-    <input type="hidden" id="repo-refresh" name="neu" value="" form="repo-none">
+    <input type="hidden" id="repo-refresh" name="reload" value="" form="repo-none">
     <div id="repo-options" hidden hx-get="{% url 'playbooks:roles' project.slug %}" {% if known %}data-ready {% endif %}hx-trigger="{% if not known %}load, {% endif %}change from:#id_repository, change from:#id_inventory, repo-reload" hx-include="#id_repository, #id_inventory, #repo-refresh" hx-sync="this:replace">{% if known %}{% with roles=known.roles tasks=known.tasks error=known.error repo=known.repo systems=known.systems playbooks=known.playbooks tags=known.tags targets=known.targets missing=known.missing inv=known.inv patterns=known.patterns %}{% include "playbooks/_roles.html" %}{% endwith %}{% else %}{% include "playbooks/_roles.html" with roles=None tasks=None error="" repo=None only %}{% endif %}</div>
     <div class="actions tpl-actions">
-      {% if form.instance.pk %}<button type="submit" class="btn btn-act btn-danger" formaction="{% url 'playbooks:delete' project.slug form.instance.pk %}" data-confirm="{% blocktranslate with name=form.instance.name %}Job-Template «{{ name }}» löschen?{% endblocktranslate %}" aria-label="{% translate "Löschen" %}" data-tip="{% translate "Löschen" %}">{% icon "trash" %}</button>{% endif %}
-      <a class="btn btn-act" href="{% url 'playbooks:list' project.slug %}" aria-label="{% translate "Abbrechen" %}" data-tip="{% translate "Abbrechen" %}">{% icon "x" %}</a><button type="submit" class="btn btn-act btn-primary" aria-label="{% translate "Speichern" %}" data-tip="{% translate "Speichern" %}">{% icon "save" %}</button></div>
+      {% if form.instance.pk %}<button type="submit" class="btn btn-act btn-danger" formaction="{% url 'playbooks:delete' project.slug form.instance.pk %}" data-confirm="{% blocktranslate with name=form.instance.name %}Delete job template «{{ name }}»?{% endblocktranslate %}" aria-label="{% translate "Delete" %}" data-tip="{% translate "Delete" %}">{% icon "trash" %}</button>{% endif %}
+      <a class="btn btn-act" href="{% url 'playbooks:list' project.slug %}" aria-label="{% translate "Cancel" %}" data-tip="{% translate "Cancel" %}">{% icon "x" %}</a><button type="submit" class="btn btn-act btn-primary" aria-label="{% translate "Save" %}" data-tip="{% translate "Save" %}">{% icon "save" %}</button></div>
 </form></div>
 {% if form.instance.pk %}<section class="card callback-card">
-  <div class="card-head"><h2>{% translate "Provisioning-Callback" %}{% info _("Ein neuer Host ruft eine URL auf und bekommt diesen Job, nur für sich selbst (z. B. am Ende von cloud-init)") %}</h2>
-    <div class="callback-tools"><span class="pill">{% if form.instance.callback_key_hash %}{% translate "Aktiv" %}{% else %}{% translate "Aus" %}{% endif %}</span>
+  <div class="card-head"><h2>{% translate "Provisioning callback" %}{% info _("A new host calls a URL and gets this job, for itself only (e.g. at the end of cloud-init)") %}</h2>
+    <div class="callback-tools"><span class="pill">{% if form.instance.callback_key_hash %}{% translate "Active" %}{% else %}{% translate "Off" %}{% endif %}</span>
     {% if form.instance.callback_key_hash %}
-    <form method="post" action="{% url 'playbooks:callback' project.slug form.instance.pk %}" data-confirm="{% translate "Neuen Schlüssel erzeugen? Der alte gilt danach nicht mehr" %}">{% csrf_token %}<input type="hidden" name="action" value="rotate"><button type="submit" class="btn btn-small">{% icon "rotate" %}{% translate "Neuer Schlüssel" %}</button></form>
-    <form method="post" action="{% url 'playbooks:callback' project.slug form.instance.pk %}" data-confirm="{% translate "Callback ausschalten? Hosts mit dem alten Schlüssel bekommen danach keinen Job mehr" %}">{% csrf_token %}<input type="hidden" name="action" value="disable"><button type="submit" class="btn btn-small">{% translate "Ausschalten" %}</button></form>
+    <form method="post" action="{% url 'playbooks:callback' project.slug form.instance.pk %}" data-confirm="{% translate "Create a new key? The old one will no longer work" %}">{% csrf_token %}<input type="hidden" name="action" value="rotate"><button type="submit" class="btn btn-small">{% icon "rotate" %}{% translate "New key" %}</button></form>
+    <form method="post" action="{% url 'playbooks:callback' project.slug form.instance.pk %}" data-confirm="{% translate "Switch off the callback? Hosts with the old key will no longer get a job" %}">{% csrf_token %}<input type="hidden" name="action" value="disable"><button type="submit" class="btn btn-small">{% translate "Switch off" %}</button></form>
     {% else %}
-    <form method="post" action="{% url 'playbooks:callback' project.slug form.instance.pk %}">{% csrf_token %}<input type="hidden" name="action" value="enable"><button type="submit" class="btn btn-small">{% icon "plug" %}{% translate "Callback einschalten" %}</button></form>
+    <form method="post" action="{% url 'playbooks:callback' project.slug form.instance.pk %}">{% csrf_token %}<input type="hidden" name="action" value="enable"><button type="submit" class="btn btn-small">{% icon "plug" %}{% translate "Switch on callback" %}</button></form>
     {% endif %}</div></div>
   {% if form.instance.callback_key_hash %}<p class="mono callback-url">{{ request.scheme }}://{{ request.get_host }}{% url 'callback' form.instance.callback_uid %}</p>{% endif %}
 </section>{% endif %}

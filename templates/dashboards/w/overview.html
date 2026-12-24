@@ -1,26 +1,26 @@
 {% load ui i18n %}{% with d=x %}<div class="kpi-top">
     <div class="donut-wrap">
-      <svg class="donut" viewBox="0 0 128 128" role="img" aria-label="{% if d.rate is None %}{% translate "Keine abgeschlossenen Jobs" %}{% else %}{% blocktranslate with rate=d.rate %}Erfolgsquote {{ rate }} Prozent{% endblocktranslate %}{% endif %}">
+      <svg class="donut" viewBox="0 0 128 128" role="img" aria-label="{% if d.rate is None %}{% translate "No finished jobs" %}{% else %}{% blocktranslate with rate=d.rate %}Success rate {{ rate }} percent{% endblocktranslate %}{% endif %}">
         <circle class="donut-track" cx="64" cy="64" r="52"/>
         {% for a in d.donut %}<circle class="donut-arc arc-{{ a.cls }}" data-g="{{ a.cls }}" data-tip="{{ a.tip }}" cx="64" cy="64" r="52" stroke-dasharray="{{ a.dash }}" stroke-dashoffset="{{ a.offset }}" transform="rotate(-90 64 64)"/>{% endfor %}
       </svg>
       <div class="donut-center">
-        {% if d.rate is None %}<b class="donut-rate">–</b><span>{% translate "Noch keine abgeschlossenen Jobs" %}</span>
-        {% else %}<b class="donut-rate">{{ d.rate }} %</b><span>{% translate "Erfolgsquote" %}</span>{% endif %}
+        {% if d.rate is None %}<b class="donut-rate">–</b><span>{% translate "No finished jobs yet" %}</span>
+        {% else %}<b class="donut-rate">{{ d.rate }} %</b><span>{% translate "Success rate" %}</span>{% endif %}
       </div>
     </div>
     <dl class="kpi-grid">
-      <div data-g="success"><dt><i class="dot dot-ok"></i>{% translate "Erfolgreich" %}</dt><dd><a href="{% url 'dashboards:jobs' %}?project={{ w.project|default_if_none:"" }}&amp;from={{ w.from }}&amp;to={{ w.to }}&amp;status=success">{{ d.counts.success|num }}</a></dd></div>
-      <div data-g="failed"><dt><i class="dot dot-fail"></i>{% translate "Fehlgeschlagen" %}</dt><dd><a href="{% url 'dashboards:jobs' %}?project={{ w.project|default_if_none:"" }}&amp;from={{ w.from }}&amp;to={{ w.to }}&amp;status=failed">{{ d.counts.failed|num }}</a></dd></div>
-      <div data-g="error"><dt><i class="dot dot-error"></i>{% translate "Runner-Fehler" %}</dt><dd><a href="{% url 'dashboards:jobs' %}?project={{ w.project|default_if_none:"" }}&amp;from={{ w.from }}&amp;to={{ w.to }}&amp;status=error">{{ d.counts.error|num }}</a></dd></div>
-      <div data-g="running"><dt><i class="dot dot-run"></i>{% translate "Läuft" %}</dt><dd><a href="{% url 'dashboards:jobs' %}?project={{ w.project|default_if_none:"" }}&amp;from={{ w.from }}&amp;to={{ w.to }}&amp;status=running">{{ d.counts.running|num }}</a></dd></div>
-      <div data-g="queued"><dt><i class="dot dot-wait"></i>{% translate "Wartend" %}</dt><dd><a href="{% url 'dashboards:jobs' %}?project={{ w.project|default_if_none:"" }}&amp;from={{ w.from }}&amp;to={{ w.to }}&amp;status=queued">{{ d.counts.queued|num }}</a></dd></div>
-      <div data-g="canceled"><dt><i class="dot dot-neutral"></i>{% translate "Abgebrochen" %}</dt><dd><a href="{% url 'dashboards:jobs' %}?project={{ w.project|default_if_none:"" }}&amp;from={{ w.from }}&amp;to={{ w.to }}&amp;status=canceled">{{ d.counts.canceled|num }}</a></dd></div>
+      <div data-g="success"><dt><i class="dot dot-ok"></i>{% translate "Successful" %}</dt><dd><a href="{% url 'dashboards:jobs' %}?project={{ w.project|default_if_none:"" }}&amp;from={{ w.from }}&amp;to={{ w.to }}&amp;status=success">{{ d.counts.success|num }}</a></dd></div>
+      <div data-g="failed"><dt><i class="dot dot-fail"></i>{% translate "Failed" %}</dt><dd><a href="{% url 'dashboards:jobs' %}?project={{ w.project|default_if_none:"" }}&amp;from={{ w.from }}&amp;to={{ w.to }}&amp;status=failed">{{ d.counts.failed|num }}</a></dd></div>
+      <div data-g="error"><dt><i class="dot dot-error"></i>{% translate "Runner error" %}</dt><dd><a href="{% url 'dashboards:jobs' %}?project={{ w.project|default_if_none:"" }}&amp;from={{ w.from }}&amp;to={{ w.to }}&amp;status=error">{{ d.counts.error|num }}</a></dd></div>
+      <div data-g="running"><dt><i class="dot dot-run"></i>{% translate "Running" %}</dt><dd><a href="{% url 'dashboards:jobs' %}?project={{ w.project|default_if_none:"" }}&amp;from={{ w.from }}&amp;to={{ w.to }}&amp;status=running">{{ d.counts.running|num }}</a></dd></div>
+      <div data-g="queued"><dt><i class="dot dot-wait"></i>{% translate "Queued" %}</dt><dd><a href="{% url 'dashboards:jobs' %}?project={{ w.project|default_if_none:"" }}&amp;from={{ w.from }}&amp;to={{ w.to }}&amp;status=queued">{{ d.counts.queued|num }}</a></dd></div>
+      <div data-g="canceled"><dt><i class="dot dot-neutral"></i>{% translate "Canceled" %}</dt><dd><a href="{% url 'dashboards:jobs' %}?project={{ w.project|default_if_none:"" }}&amp;from={{ w.from }}&amp;to={{ w.to }}&amp;status=canceled">{{ d.counts.canceled|num }}</a></dd></div>
     </dl>
 </div>
   <div class="kpi-chips">
-    <span class="chip">{% if d.delta_failures > 0 %}<b class="up-bad">+{{ d.delta_failures|num }}</b> {% translate "Fehler mehr als im Vorzeitraum" %}{% elif d.delta_failures < 0 %}<b class="down-good">{{ d.delta_failures|num|cut:"-" }}</b> {% translate "Fehler weniger als im Vorzeitraum" %}{% else %}<b>±0</b> {% translate "Fehler wie im Vorzeitraum" %}{% endif %}</span>
-    <span class="chip"><b class="down-good">{{ d.fixed|num }}</b> {% translate "behoben" %}</span>
-    <span class="chip">{% filter num %}{% blocktranslate count n=d.hosts %}<b>{{ n }}</b> Host betroffen{% plural %}<b>{{ n }}</b> Hosts betroffen{% endblocktranslate %}{% endfilter %}</span>
+    <span class="chip">{% if d.delta_failures > 0 %}<b class="up-bad">+{{ d.delta_failures|num }}</b> {% translate "more errors than in the previous period" %}{% elif d.delta_failures < 0 %}<b class="down-good">{{ d.delta_failures|num|cut:"-" }}</b> {% translate "fewer errors than in the previous period" %}{% else %}<b>±0</b> {% translate "errors, same as in the previous period" %}{% endif %}</span>
+    <span class="chip"><b class="down-good">{{ d.fixed|num }}</b> {% translate "fixed" %}</span>
+    <span class="chip">{% filter num %}{% blocktranslate count n=d.hosts %}<b>{{ n }}</b> host affected{% plural %}<b>{{ n }}</b> hosts affected{% endblocktranslate %}{% endfilter %}</span>
   </div>
 {% endwith %}

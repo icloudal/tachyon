@@ -1,6 +1,6 @@
-"""Endpunkt für eingehende Webhooks. Ohne Anmeldung, geschützt durch das Secret des Webhooks:
-GitLab schickt es im Header X-Gitlab-Token, Azure DevOps als Passwort der Basic-Authentifizierung oder im Header
-X-Tachyon-Token. Jeder Aufruf wird als Delivery gespeichert (die letzten 50 pro Webhook)."""
+"""Endpoint for incoming webhooks. Without sign-in, protected by the secret of the webhook: GitLab sends it in the
+header X-Gitlab-Token, Azure DevOps as the password of basic authentication or in the header X-Tachyon-Token. Every
+call is stored as a delivery (the last 50 per webhook)."""
 
 import base64
 import binascii
@@ -55,7 +55,7 @@ def _log(w, request, result, event=None, detail="", run=None, wrun=None):
 
 
 def _sender_user(sender: str):
-    """Tachyon-Konto zum Absender (Benutzername oder E-Mail), nur bei eindeutigem Treffer"""
+    """Tachyon account for the sender (username or email), only for an unambiguous match"""
     from django.contrib.auth import get_user_model
     from django.db.models import Q
 
@@ -73,21 +73,21 @@ def receive(request, uid):
     if w is None:
         raise Http404
     if int(request.headers.get("Content-Length") or 0) > MAX_BODY or len(request.body) > MAX_BODY:
-        _log(w, request, Delivery.Result.INVALID, detail="zu gross")
+        _log(w, request, Delivery.Result.INVALID, detail="too large")
         return JsonResponse({"error": "too large"}, status=413)
     ip = client_ip(request)
     if throttle.key_blocked("webhook", ip):
         return JsonResponse({"error": "too many failed attempts"}, status=429)
     if not w.check_secret(_token(request, w.kind)):
         throttle.key_failure("webhook", ip)
-        _log(w, request, Delivery.Result.DENIED, detail="falsches oder fehlendes Secret")
+        _log(w, request, Delivery.Result.DENIED, detail="wrong or missing secret")
         return JsonResponse({"error": "unauthorized"}, status=401)
     try:
         body = json_body(request)
         if not isinstance(body, dict):
             raise ValueError
     except ValueError:
-        _log(w, request, Delivery.Result.INVALID, detail="kein JSON-Objekt")
+        _log(w, request, Delivery.Result.INVALID, detail="not a JSON object")
         return JsonResponse({"error": "invalid json"}, status=400)
     event = (
         parse.gitlab(request.headers.get("X-Gitlab-Event", ""), body)
@@ -96,7 +96,7 @@ def receive(request, uid):
     )
     wanted = (event.kind == "push" and w.on_push) or (event.kind == "merge" and w.on_merge)
     if not wanted or (w.branch and event.ref != w.branch):
-        _log(w, request, Delivery.Result.IGNORED, event, detail="Ereignis oder Branch passt nicht")
+        _log(w, request, Delivery.Result.IGNORED, event, detail="event or branch does not match")
         return JsonResponse({"ignored": True})
     try:
         if w.workflow_id:
@@ -104,7 +104,7 @@ def receive(request, uid):
 
             wrun = engine.start(w.workflow, None, request=request)
             if sender := _sender_user(event.sender):
-                # Vier-Augen-Prinzip: wer den Push ausgelöst hat, darf die Freigaben nicht selbst erteilen
+                # Four-eyes principle: whoever triggered the push may not grant the approvals themselves
                 type(wrun).objects.filter(pk=wrun.pk).update(created_by=sender)
                 wrun.created_by = sender
             run = None

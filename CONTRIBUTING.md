@@ -40,11 +40,11 @@ python manage.py migrate
   `scripts/check_browser.py` signs in and clicks through every page. CI runs both for each pull request.
 - **Security before convenience.** No secrets in the database in plain text, in logs or in the repository. Do not
   switch off Ansible's safety features (for example host key checking). Never mount the Docker socket.
-- **Language.** Documentation, scripts and everything below `deploy/` are English. In the application code, identifiers
-  are English and comments are German. UI texts are written in German as source language and wrapped for translation (`{% translate %}` in templates, `gettext` in Python). UI texts end without
-  a period (a test checks this).
+- **Language.** Everything is written in English: code, comments, file names, addresses, texts and documentation. UI texts
+  are wrapped for translation (`{% translate %}` in templates, `gettext` in Python) and end without a period (a test
+  checks this). Other languages only appear in `locale/` and in the catalog of the runner (`runner/i18n.py`).
 - **Translations.** After changing texts run
-  `python manage.py makemessages -l en -l es -l fr -l it -l pt_BR -l zh_Hans -l ja --no-location --ignore=.venv --ignore=tests`,
+  `python manage.py makemessages -l de -l es -l fr -l it -l pt_BR -l zh_Hans -l ja --no-location --ignore=.venv --ignore=tests`,
   translate the new entries in `locale/*/LC_MESSAGES/django.po` and run `python manage.py compilemessages`.
   A test fails if a language is incomplete or a placeholder such as `%(name)s` is missing.
 - **No inline scripts or styles** in templates: the Content Security Policy forbids them. JavaScript goes into

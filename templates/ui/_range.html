@@ -1,13 +1,13 @@
 {% load ui i18n %}<div class="range" data-range>
-  <nav class="seg" aria-label="{% translate "Zeitraum" %}">{% for key, label in presets.items %}<a href="?zeitraum={{ key }}"{% if key == rng.key %} class="on" aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+  <nav class="seg" aria-label="{% translate "Period" %}">{% for key, label in presets.items %}<a href="?period={{ key }}"{% if key == rng.key %} class="on" aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}</nav>
   <details class="range-pick"{% if range_error %} open{% endif %}>
-    <summary class="btn btn-md{% if rng.is_custom %} on{% endif %}">{% icon "calendar" %}{% if rng.is_custom %}{{ rng.label }}{% else %}{% translate "Von – bis" %}{% endif %}</summary>
+    <summary class="btn btn-md{% if rng.is_custom %} on{% endif %}">{% icon "calendar" %}{% if rng.is_custom %}{{ rng.label }}{% else %}{% translate "From – to" %}{% endif %}</summary>
     <form method="get" class="range-form">
-      <input type="hidden" name="zeitraum" value="eigen">
-      <label>{% translate "Von" %}<input type="date" name="von" value="{% if range_input %}{{ range_input.von }}{% else %}{{ rng.von|date:'Y-m-d' }}{% endif %}" max="{{ today|date:'Y-m-d' }}" required></label>
-      <label>{% translate "Bis" %}<input type="date" name="bis" value="{% if range_input %}{{ range_input.bis }}{% else %}{{ rng.bis|date:'Y-m-d' }}{% endif %}" max="{{ today|date:'Y-m-d' }}" required></label>
+      <input type="hidden" name="period" value="custom">
+      <label>{% translate "From" %}<input type="date" name="from" value="{% if range_input %}{{ range_input.from }}{% else %}{{ rng.first|date:'Y-m-d' }}{% endif %}" max="{{ today|date:'Y-m-d' }}" required></label>
+      <label>{% translate "To" %}<input type="date" name="to" value="{% if range_input %}{{ range_input.to }}{% else %}{{ rng.last|date:'Y-m-d' }}{% endif %}" max="{{ today|date:'Y-m-d' }}" required></label>
       {% if range_error %}<p class="range-error" role="alert">{{ range_error }}</p>{% endif %}
-      <button type="submit" class="btn btn-primary btn-md">{% translate "Anwenden" %}</button>
+      <button type="submit" class="btn btn-primary btn-md">{% translate "Apply period" %}</button>
     </form>
   </details>
 </div>

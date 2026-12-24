@@ -1,5 +1,5 @@
 def test_csp_strict(client, db):
-    r = client.get("/anmelden")
+    r = client.get("/login")
     csp = r["Content-Security-Policy"]
     directives = dict(d.strip().split(" ", 1) for d in csp.split(";") if d.strip())
     assert directives["default-src"] == "'self'"
@@ -14,7 +14,7 @@ def test_csp_strict(client, db):
 
 
 def test_other_security_headers(client, db):
-    r = client.get("/anmelden")
+    r = client.get("/login")
     assert r["X-Frame-Options"] == "DENY"
     assert r["X-Content-Type-Options"] == "nosniff"
     assert r["Referrer-Policy"] == "same-origin"

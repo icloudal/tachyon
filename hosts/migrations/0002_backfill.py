@@ -1,4 +1,4 @@
-"""Ergebnisse pro Host für bestehende Jobs nachtragen"""
+"""Add results per host for existing jobs"""
 
 from django.db import migrations
 

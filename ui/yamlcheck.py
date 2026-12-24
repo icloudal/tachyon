@@ -1,8 +1,7 @@
-"""Live-Prüfung von YAML-Feldern im Editor
+"""Live check of YAML fields in the editor
 
-Nutzt dieselben Validatoren wie das Speichern, damit Editor und Formular dasselbe melden. Statische Inventories im
-Format yaml werden nur syntaktisch und auf Verbindungs-Variablen geprüft; ansible-inventory läuft erst beim Speichern
-"""
+Uses the same validators as saving, so that editor and form report the same. Static inventories in the format yaml
+are only checked for syntax and connection variables; ansible-inventory only runs when saving"""
 
 import yaml
 from django.core.exceptions import ValidationError
@@ -14,7 +13,7 @@ KINDS = ("extra_vars", "variables", "survey", "inventory")
 
 
 class _DuplicateKeyLoader(yaml.SafeLoader):
-    """SafeLoader, der doppelte Schlüssel sammelt statt still den letzten Wert zu nehmen"""
+    """SafeLoader that collects duplicate keys instead of silently taking the last value"""
 
     def __init__(self, stream):
         super().__init__(stream)
@@ -35,7 +34,7 @@ def _problem(message: str, line: int | None = None, column: int | None = None, l
 
 
 def _syntax(text: str):
-    """(Daten, Probleme). Bei Syntaxfehlern sind die Daten None"""
+    """(data, problems). With syntax errors the data is None"""
     loader = _DuplicateKeyLoader(text)
     try:
         data = safeyaml.load_with(loader)
@@ -43,13 +42,13 @@ def _syntax(text: str):
         mark = getattr(exc, "problem_mark", None)
         reason = getattr(exc, "problem", None) or str(exc).splitlines()[0]
         if "'\\t'" in str(exc):
-            reason = _("Einrückung mit Tabulator, YAML erlaubt nur Leerzeichen")
+            reason = _("Indented with a tab, YAML only allows spaces")
         if mark is None:
-            return None, [_problem(_("YAML ungültig: %(reason)s") % {"reason": reason})]
+            return None, [_problem(_("Invalid YAML: %(reason)s") % {"reason": reason})]
         line, column = mark.line + 1, mark.column + 1
         return None, [
             _problem(
-                _("Zeile %(line)s, Spalte %(column)s: %(reason)s") % {"line": line, "column": column, "reason": reason},
+                _("Line %(line)s, column %(column)s: %(reason)s") % {"line": line, "column": column, "reason": reason},
                 line,
                 column,
             )
@@ -58,7 +57,7 @@ def _syntax(text: str):
         loader.dispose()
     problems = [
         _problem(
-            _("Zeile %(line)s: «%(key)s» kommt doppelt vor, es gilt nur der letzte Wert") % {"line": line, "key": key},
+            _("Line %(line)s: “%(key)s” appears twice, only the last value applies") % {"line": line, "key": key},
             line,
             level="warning",
         )
@@ -105,7 +104,7 @@ def _check_inventory(data) -> None:
     from inventories.parse import InventoryError, check_connection_vars
 
     if isinstance(data, dict) and "plugin" in data:
-        raise ValidationError(_("Plugins sind in statischen Inventories nicht erlaubt"))
+        raise ValidationError(_("Plugins are not allowed in static inventories"))
     var_sets = []
 
     def walk(group):

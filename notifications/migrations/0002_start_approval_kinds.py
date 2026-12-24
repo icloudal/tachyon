@@ -13,27 +13,27 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name="channel",
             name="on_approval",
-            field=models.BooleanField(default=False, verbose_name="Freigabe nötig"),
+            field=models.BooleanField(default=False, verbose_name="Approval needed"),
         ),
         migrations.AddField(
             model_name="channel",
             name="on_start",
-            field=models.BooleanField(default=False, verbose_name="Job gestartet"),
+            field=models.BooleanField(default=False, verbose_name="Job started"),
         ),
         migrations.AlterField(
             model_name="channel",
             name="kind",
             field=models.CharField(
                 choices=[
-                    ("email", "E-Mail"),
+                    ("email", "E-mail"),
                     ("teams", "Microsoft Teams"),
                     ("slack", "Slack"),
                     ("mattermost", "Mattermost"),
-                    ("webhook", "Eigener Webhook (JSON)"),
+                    ("webhook", "Own webhook (JSON)"),
                 ],
                 default="teams",
                 max_length=10,
-                verbose_name="Art",
+                verbose_name="Type",
             ),
         ),
     ]

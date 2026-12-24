@@ -1,9 +1,8 @@
-"""Verbindung zu den Backup-Zielen: S3 (AWS, R2, kompatible), Azure Blob, SFTP und SMB
+"""Connection to the backup targets: S3 (AWS, R2, compatible), Azure Blob, SFTP and SMB
 
-Jede Klasse kann vier Dinge: ablegen, auflisten, holen und löschen. Dateien, die nicht wie ein Tachyon-Backup heissen,
-werden nie aufgelistet und nie gelöscht. Hochgeladen wird unter einem vorläufigen Namen (SFTP, SMB), damit am Ziel nie
-eine halbe Datei wie ein fertiges Backup aussieht
-"""
+Each class can do four things: store, list, fetch and delete. Files that are not named like a Tachyon backup are
+never listed and never deleted. Uploads use a temporary name (SFTP, SMB), so that half a file at the target never
+looks like a finished backup"""
 
 import base64
 import contextlib
@@ -45,7 +44,7 @@ class S3:
             ca.write_text(t.ca_pem, encoding="utf-8")
             verify = str(ca)
         aws = t.kind == BackupTarget.Kind.AWS
-        # Nicht jeder kompatible Speicher versteht die neuen Prüfsummen von AWS
+        # Not every compatible storage understands the new checksums of AWS
         sums = "when_supported" if aws else "when_required"
         self.s3 = boto3.session.Session().client(
             "s3",
@@ -97,7 +96,7 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 class Azure:
-    """Azure Blob Storage mit einer SAS-URL des Containers. Die URL ist das Geheimnis, sie steht nie in Meldungen"""
+    """Azure Blob Storage with a SAS URL of the container. The URL is the secret, it never appears in messages"""
 
     def __init__(self, t: BackupTarget, secret: str, tmp: Path):
         validate_sas(secret)
@@ -108,7 +107,7 @@ class Azure:
 
     def _call(self, method: str, name: str = "", query: str = "", data=None, headers=None):
         url = self.base + ("/" + urllib.parse.quote(self.prefix + name) if name else "")
-        req = urllib.request.Request(  # noqa: S310 (Schema geprüft in validate_sas)
+        req = urllib.request.Request(  # noqa: S310 (scheme checked in validate_sas)
             f"{url}?{query}{'&' if query else ''}{self.sas}",
             data=data,
             method=method,
@@ -166,9 +165,9 @@ def validate_sas(url: str) -> None:
     parts = urllib.parse.urlsplit(url)
     local = settings.TACHYON_ENV != "prod" and parts.hostname in ("localhost", "127.0.0.1")
     if not local and (parts.scheme != "https" or not re.search(r"\.blob\.core\.[a-z.]+$", parts.hostname or "")):
-        raise TargetError(_("SAS-URL wie https://KONTO.blob.core.windows.net/CONTAINER?sv=…"))
+        raise TargetError(_("SAS URL like https://ACCOUNT.blob.core.windows.net/CONTAINER?sv=…"))
     if not parts.path.strip("/") or "sig=" not in parts.query:
-        raise TargetError(_("SAS-URL wie https://KONTO.blob.core.windows.net/CONTAINER?sv=…"))
+        raise TargetError(_("SAS URL like https://ACCOUNT.blob.core.windows.net/CONTAINER?sv=…"))
 
 
 def _ssh(host: str, port: int, key_type: str = ""):
@@ -177,7 +176,7 @@ def _ssh(host: str, port: int, key_type: str = ""):
     transport = paramiko.Transport(socket.create_connection((host, port), CONNECT))
     transport.banner_timeout = transport.auth_timeout = CONNECT
     if key_type:
-        # Nur den hinterlegten Schlüsseltyp verlangen, sonst schickt der Server vielleicht einen anderen
+        # Ask only for the stored key type, otherwise the server might send another one
         types = ("rsa-sha2-512", "rsa-sha2-256") if key_type == "ssh-rsa" else (key_type,)
         transport.get_security_options().key_types = types
     try:
@@ -189,7 +188,7 @@ def _ssh(host: str, port: int, key_type: str = ""):
 
 
 def fetch_host_key(host: str, port: int | None) -> str:
-    """Host-Key des Servers, wie er ihn beim Verbinden zeigt. Zum ersten Speichern, der Fingerprint wird angezeigt"""
+    """Host key of the server as it presents it on connecting. For the first save, the fingerprint is shown"""
     try:
         transport = _ssh(host, port or 22)
     except Exception as exc:  # noqa: BLE001
@@ -202,7 +201,7 @@ def fetch_host_key(host: str, port: int | None) -> str:
 
 
 def fingerprint(host_key: str) -> str:
-    """Wie ssh-keygen -l. Leer, wenn der Text kein Schlüssel ist"""
+    """Like ssh-keygen -l. Empty if the text is not a key"""
     parts = host_key.split()
     try:
         blob = base64.b64decode(parts[1], validate=True)
@@ -219,10 +218,10 @@ def load_private_key(text: str):
         try:
             return cls.from_private_key(io.StringIO(text))
         except paramiko.PasswordRequiredException:
-            raise TargetError(_("Schlüssel mit Passphrase werden nicht unterstützt")) from None
-        except Exception:  # noqa: BLE001, S112  # nosec B112 (anderer Schlüsseltyp)
+            raise TargetError(_("Keys with a passphrase are not supported")) from None
+        except Exception:  # noqa: BLE001, S112  # nosec B112 (different key type)
             continue
-    raise TargetError(_("Privater SSH-Schlüssel nicht lesbar"))
+    raise TargetError(_("Private SSH key cannot be read"))
 
 
 class SFTP:
@@ -231,12 +230,12 @@ class SFTP:
 
         want = t.host_key.split()[:2]
         if len(want) != 2:
-            raise TargetError(_("Kein SSH-Host-Key hinterlegt"))
+            raise TargetError(_("No SSH host key stored"))
         self.ssh = _ssh(t.host, t.port or 22, want[0])
         try:
             got = self.ssh.get_remote_server_key()
             if [got.get_name(), got.get_base64()] != want:
-                raise TargetError(_("Der SSH-Host-Key des Servers hat sich geändert, Verbindung abgebrochen"))
+                raise TargetError(_("The SSH host key of the server has changed, connection aborted"))
             if "PRIVATE KEY-----" in secret:
                 self.ssh.auth_publickey(t.login, load_private_key(secret))
             else:
@@ -265,7 +264,7 @@ class SFTP:
         self.sftp.put(str(path), self._p(name + ".part"))
         try:
             self.sftp.posix_rename(self._p(name + ".part"), self._p(name))
-        except OSError:  # Server ohne diese Erweiterung: vorhandene Datei zuerst entfernen
+        except OSError:  # Server without this extension: remove the existing file first
             with contextlib.suppress(OSError):
                 self.sftp.remove(self._p(name))
             self.sftp.rename(self._p(name + ".part"), self._p(name))
@@ -337,18 +336,18 @@ CLIENTS = {
 
 
 def _text(exc: Exception) -> str:
-    """Kurze Meldung für Oberfläche und Benachrichtigung"""
+    """Short message for interface and notification"""
     if isinstance(exc, TargetError):
         return str(exc)
     if isinstance(exc, (TimeoutError, socket.gaierror, ConnectionRefusedError)):
-        return _("Server nicht erreichbar: %(err)s") % {"err": exc.strerror or type(exc).__name__}
+        return _("Server cannot be reached: %(err)s") % {"err": exc.strerror or type(exc).__name__}
     kind = type(exc).__name__
     if kind in ("LogonFailure", "AuthenticationException", "BadAuthenticationType"):
-        return _("Anmeldung abgelehnt: Benutzer, Passwort oder Schlüssel stimmt nicht")
+        return _("Sign-in refused: wrong user, password or key")
     if kind in ("EndpointConnectionError", "ConnectTimeoutError") or "Failed to connect" in str(exc):
-        return _("Server nicht erreichbar: %(err)s") % {"err": str(exc)[:200]}
+        return _("Server cannot be reached: %(err)s") % {"err": str(exc)[:200]}
     code = getattr(exc.__context__ or exc, "response", None) or getattr(exc, "response", None)
-    if isinstance(code, dict) and "Error" in code:  # botocore: kurze Meldung ohne Pfade
+    if isinstance(code, dict) and "Error" in code:  # botocore: short message without paths
         return "S3: {Code} {Message}".format_map({"Code": "", "Message": "", **code["Error"]})[:400]
     reason = getattr(exc, "reason", None)
     return f"{type(exc).__name__}: {reason or exc}".strip()[:400]
@@ -356,7 +355,7 @@ def _text(exc: Exception) -> str:
 
 @contextlib.contextmanager
 def connect(t: BackupTarget):
-    """Verbindung zum Ziel. Jeder Fehler der Bibliotheken wird zu TargetError mit kurzer Meldung"""
+    """Connection to the target. Every error of the libraries becomes a TargetError with a short message"""
     try:
         with tempfile.TemporaryDirectory(prefix="tachyon-target-") as tmp:
             client = CLIENTS[BackupTarget.Kind(t.kind)](t, t.reveal_secret(), Path(tmp))
@@ -367,36 +366,36 @@ def connect(t: BackupTarget):
                     client.close()
     except TargetError:
         raise
-    except Exception as exc:  # noqa: BLE001 (vier Bibliotheken mit je eigenen Fehlern)
+    except Exception as exc:  # noqa: BLE001 (four libraries, each with its own errors)
         raise TargetError(_text(exc)) from exc
 
 
 def backups_on(client) -> dict[str, int]:
-    """Nur Tachyon-Backups, die neusten zuerst"""
+    """Only Tachyon backups, newest first"""
     return dict(sorted(((n, s) for n, s in client.list().items() if NAME_RE.fullmatch(n)), reverse=True))
 
 
 def remove_leftovers(client, newest: str) -> None:
-    """Halbe Dateien von abgebrochenen Übertragungen (SFTP, SMB), aber nie eine, die gerade erst entsteht"""
+    """Half files of aborted transfers (SFTP, SMB), but never one that is just being written"""
     for name in client.list():
         if name.endswith(".part") and NAME_RE.fullmatch(name[:-5]) and name[:-5] < newest:
             client.delete(name)
 
 
 def check(t: BackupTarget) -> str:
-    """Schreibt, liest und löscht eine kleine Datei. Rückgabe: Hinweis, wenn nur das Löschen nicht erlaubt ist"""
+    """Writes, reads and deletes a small file. Returns a hint if only deleting is not allowed"""
     with connect(t) as client, tempfile.TemporaryDirectory() as tmp:
         src = Path(tmp) / "a"
         src.write_bytes(b"tachyon")
         client.put(src, CHECK_NAME)
         if client.size(CHECK_NAME) != 7:
-            raise TargetError(_("Die Datei kam unvollständig an"))
+            raise TargetError(_("The file arrived incomplete"))
         client.list()
         client.get(CHECK_NAME, Path(tmp) / "b")
         if (Path(tmp) / "b").read_bytes() != b"tachyon":
-            raise TargetError(_("Die Datei kam unvollständig an"))
+            raise TargetError(_("The file arrived incomplete"))
         try:
             client.delete(CHECK_NAME)
         except Exception:  # noqa: BLE001
-            return _("Löschen ist am Ziel nicht erlaubt, alte Backups bleiben dort liegen")
+            return _("Deleting is not allowed at the target, old backups stay there")
     return ""

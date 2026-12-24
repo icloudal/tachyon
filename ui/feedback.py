@@ -1,8 +1,7 @@
-"""Rückmeldung nach dem Speichern, überall gleich
+"""Feedback after saving, the same everywhere
 
-Jede Änderung wird protokolliert (audit.record). Leitet die Seite danach weiter und hat selbst keine Meldung gesetzt,
-zeigt die nächste Seite, was gemacht wurde. So kann keine Seite die Rückmeldung vergessen
-"""
+Every change is logged (audit.record). If the page redirects afterwards and has not set a message itself, the next
+page shows what was done. So no page can forget the feedback"""
 
 from django.contrib import messages
 from django.utils.translation import gettext as _
@@ -22,7 +21,7 @@ SAVED = {
 
 
 def note(request, action: str, target: str, data: dict) -> None:
-    """Von audit.record: letzte Änderung dieser Anfrage"""
+    """From audit.record: last change of this request"""
     name = str(data.get("name") or data.get("template") or ("" if str(target).isdigit() else target))
     request.last_change = (action, name[:80])
 
@@ -30,12 +29,12 @@ def note(request, action: str, target: str, data: dict) -> None:
 def text_for(action: str, name: str) -> str:
     if action in SAVED or not name:
         end = "update" if action in SAVED else action.rpartition(".")[2]
-        return {"create": _("Angelegt"), "update": _("Gespeichert"), "delete": _("Gelöscht")}.get(end, "")
+        return {"create": _("Created"), "update": _("Saved"), "delete": _("Deleted")}.get(end, "")
     texts = {
-        "create": _("«%(name)s» angelegt"),
-        "copy": _("«%(name)s» angelegt"),
-        "update": _("«%(name)s» gespeichert"),
-        "delete": _("«%(name)s» gelöscht"),
+        "create": _("“%(name)s” created"),
+        "copy": _("“%(name)s” created"),
+        "update": _("“%(name)s” saved"),
+        "delete": _("“%(name)s” deleted"),
     }
     text = texts.get(action.rpartition(".")[2], "")
     return text % {"name": name} if text else ""

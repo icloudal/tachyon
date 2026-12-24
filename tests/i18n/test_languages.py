@@ -1,4 +1,4 @@
-"""Mehrsprachigkeit: Sprache aus Browser, Cookie oder Profil, vollständige Übersetzungen, kein Deutsch übrig"""
+"""Languages: language from browser, cookie or profile, complete translations, no untranslated text left"""
 
 import re
 from pathlib import Path
@@ -11,9 +11,9 @@ from django.urls import reverse
 from projects.models import Membership, Project, Role
 
 ROOT = Path(__file__).resolve().parents[2]
-PW = "Sehr-sicheres-Passwort-42"
-LANGS = [code for code, _ in settings.LANGUAGES if code != "de"]
-PO_DIR = {"en": "en", "es": "es", "fr": "fr", "it": "it", "pt-br": "pt_BR", "zh-hans": "zh_Hans", "ja": "ja"}
+PW = "Very-secure-password-42"
+LANGS = [code for code, _ in settings.LANGUAGES if code != "en"]
+PO_DIR = {"de": "de", "es": "es", "fr": "fr", "it": "it", "pt-br": "pt_BR", "zh-hans": "zh_Hans", "ja": "ja"}
 PH = re.compile(r"%\(\w+\)s")
 
 
@@ -26,7 +26,7 @@ def user(db):
 
 
 def _entries(path: Path):
-    """Einträge einer .po-Datei als Dicts (msgid, msgid_plural, msgstr, msgstr[n], fuzzy), ohne Zusatzpaket"""
+    """Entries of a .po file as dicts (msgid, msgid_plural, msgstr, msgstr[n], fuzzy), without an extra package"""
     entries, cur, key = [], {}, None
     for line in path.read_text(encoding="utf-8").splitlines() + [""]:
         if not line.strip():
@@ -63,9 +63,9 @@ def test_po_complete_and_placeholders_kept(code):
     assert (ROOT / "locale" / PO_DIR[code] / "LC_MESSAGES" / "django.mo").exists()
 
 
-def test_default_is_german(client, db):
+def test_default_is_english(client, db):
     html = client.get(reverse("login")).content.decode()
-    assert '<html lang="de">' in html and "Anmelden" in html
+    assert '<html lang="en">' in html and "Sign in" in html
 
 
 @pytest.mark.parametrize(
@@ -85,7 +85,7 @@ def test_unknown_browser_language_gets_english(client, db, settings):
 
 
 def test_first_visit_keeps_browser_language_for_jobs(client, user):
-    """Ohne Wahl im Profil gilt die Sprache des Browsers, auch später im Job und in E-Mails"""
+    """Without a choice in the profile the language of the browser applies, also later in the job and in emails"""
     client.login(username="ana", password=PW)
     client.get(reverse("home"))
     user.refresh_from_db()
@@ -97,13 +97,13 @@ def test_first_visit_keeps_browser_language_for_jobs(client, user):
 
 def test_switch_sets_cookie_and_profile(client, user):
     client.login(username="ana", password=PW)
-    r = client.post(reverse("set_language"), {"language": "es", "next": "/projekte/"})
-    assert r.status_code == 302 and r["Location"] == "/projekte/"
+    r = client.post(reverse("set_language"), {"language": "es", "next": "/projects/"})
+    assert r.status_code == 302 and r["Location"] == "/projects/"
     assert r.cookies[settings.LANGUAGE_COOKIE_NAME].value == "es"
     assert r.cookies[settings.LANGUAGE_COOKIE_NAME]["httponly"]
     user.refresh_from_db()
     assert user.language == "es"
-    # Profil gilt auch ohne Cookie und gegen den Browser
+    # The profile also applies without a cookie and against the browser
     client.cookies.clear()
     client.login(username="ana", password=PW)
     html = client.get(reverse("home"), HTTP_ACCEPT_LANGUAGE="fr").content.decode()
@@ -126,12 +126,12 @@ def test_switch_works_before_login(client, db):
 
 
 @pytest.mark.parametrize("code", LANGS)
-def test_pages_without_german_leftovers(client, user, code):
-    """Typische deutsche Wörter dürfen in fremdsprachigen Seiten nicht mehr vorkommen"""
+def test_pages_without_english_leftovers(client, user, code):
+    """Typical English words must no longer appear in pages in other languages"""
     user.language = code
     user.save()
     client.login(username="ana", password=PW)
-    german = re.compile(r"\b(Übersicht|Bearbeiten|Speichern|Abbrechen|Neues|Noch keine|Mitglieder|Sicherheit)\b")
+    english = re.compile(r"\b(Overview|Edit|Save|Cancel|No jobs yet|Members|Settings|Audit log)\b")
     for url in [
         reverse("home"),
         reverse("projects:list"),
@@ -147,7 +147,7 @@ def test_pages_without_german_leftovers(client, user, code):
     ]:
         html = client.get(url).content.decode()
         text = re.sub(r"<(script|style)[^>]*>.*?</\1>|<option[^>]*>[^<]*</option>|<[^>]+>", " ", html, flags=re.S)
-        assert not german.search(text), (code, url, german.search(text).group(0))
+        assert not english.search(text), (code, url, english.search(text).group(0))
 
 
 def test_language_switch_in_layout(client, user):

@@ -1,8 +1,7 @@
-"""Ablauf eines Workflows: immer nur ein Schritt aktiv, der nächste startet, wenn der vorige fertig ist.
+"""Procedure of a workflow: only one step is active at a time, the next one starts when the previous one is finished.
 
-Weitergeschaltet wird von drei Stellen aus: beim Start, wenn ein Job endet (runs.tasks) und bei einer
-Entscheidung über eine Freigabe. Jede Stelle sperrt den WorkflowRun (select_for_update), damit nie zwei
-Schritte gleichzeitig starten."""
+It moves on from three places: at the start, when a job ends (runs.tasks) and with a decision about an approval.
+Every place locks the WorkflowRun (select_for_update), so that two steps never start at the same time."""
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
@@ -18,25 +17,25 @@ from .models import Step, StepRun, Workflow, WorkflowRun
 
 
 def check_startable(workflow: Workflow) -> list[Step]:
-    """Alle Schritte prüfen, bevor etwas startet. Job-Templates laufen mit ihren Standardwerten"""
+    """Check all steps before anything starts. Job templates run with their default values"""
     from playbooks.survey import resolve
 
     steps = list(workflow.steps.select_related("template", "template__environment", "template__inventory"))
     if not steps:
-        raise ValidationError(_("Der Workflow hat keine Schritte"))
+        raise ValidationError(_("The workflow has no steps"))
     errors = []
     for s in steps:
         if s.kind != Step.Kind.TEMPLATE:
             continue
         if s.template is None:
-            errors.append(_("Schritt %(n)s: Das Job-Template wurde gelöscht") % {"n": s.position})
+            errors.append(_("Step %(n)s: the job template was deleted") % {"n": s.position})
             continue
         try:
             service.check_startable(s.template)
             resolve(s.template)
         except ValidationError as exc:
             errors.append(
-                _("Schritt %(n)s (%(t)s): %(e)s") % {"n": s.position, "t": s.template.name, "e": " ".join(exc.messages)}
+                _("Step %(n)s (%(t)s): %(e)s") % {"n": s.position, "t": s.template.name, "e": " ".join(exc.messages)}
             )
     if errors:
         raise ValidationError(errors)
@@ -88,7 +87,7 @@ def _finish(wrun: WorkflowRun, status: str) -> None:
 
 
 def advance(wrun: WorkflowRun) -> None:
-    """Nächsten offenen Schritt starten oder den Workflow abschliessen. Aufruf nur in einer Transaktion"""
+    """Start the next open step or finish the workflow. Call only within a transaction"""
     wrun = _locked(wrun.pk)
     if wrun.is_final:
         return
@@ -98,7 +97,8 @@ def advance(wrun: WorkflowRun) -> None:
             failed = wrun.steps.filter(status=StepRun.Status.FAILED).exists()
             _finish(wrun, WorkflowRun.Status.FAILED if failed else WorkflowRun.Status.SUCCESS)
             return
-        # Ein Fehler mit «Workflow stoppen» schaltet auf den Fehlerzweig: nur noch «nach Fehler» und «immer»
+        # A failure with "Stop workflow" switches to the failure branch: only "after failure" and "always" from then
+        # on
         failing = wrun.steps.filter(status=StepRun.Status.FAILED, on_failure=Step.OnFailure.STOP).exists()
         wanted = {Step.RunWhen.ALWAYS, Step.RunWhen.FAILURE if failing else Step.RunWhen.SUCCESS}
         if step.run_when not in wanted:
@@ -117,7 +117,7 @@ def advance(wrun: WorkflowRun) -> None:
             return
         try:
             if step.template is None:
-                raise ValidationError(_("Das Job-Template wurde gelöscht"))
+                raise ValidationError(_("The job template was deleted"))
             run = service.start_run(
                 step.template,
                 step.mode,
@@ -138,7 +138,7 @@ def advance(wrun: WorkflowRun) -> None:
 
 
 def run_finished(run: Run) -> None:
-    """Von runs.tasks aufgerufen, wenn ein Job endet (auch abgebrochen oder mit Runner-Fehler)"""
+    """Called by runs.tasks when a job ends (also canceled or with a runner error)"""
     step = StepRun.objects.filter(run=run).only("pk", "wrun_id").first()
     if step is None:
         return
@@ -158,7 +158,7 @@ def run_finished(run: Run) -> None:
 
 
 def may_decide(user, step: StepRun) -> bool:
-    """Maintainer und Owner, aber nie die Person, die den Workflow gestartet hat (Vier-Augen-Prinzip)"""
+    """Maintainers and owners, but never the person who started the workflow (four-eyes principle)"""
     wrun = step.wrun
     return (
         step.status == StepRun.Status.WAITING
@@ -207,7 +207,7 @@ def cancel(wrun: WorkflowRun, user, *, request=None) -> None:
 
 
 def expire_approvals(now=None) -> int:
-    """Freigaben nach Ablauf der Frist ablehnen (Celery Beat, jede Minute)"""
+    """Reject approvals after the deadline (Celery Beat, every minute)"""
     now = now or timezone.now()
     n = 0
     for step in StepRun.objects.filter(status=StepRun.Status.WAITING, timeout_hours__gt=0).select_related("wrun"):
@@ -225,7 +225,7 @@ def expire_approvals(now=None) -> int:
 
 
 def waiting_for(user, project) -> int:
-    """Anzahl Freigaben, über die diese Person entscheiden darf (Badge in der Navigation)"""
+    """Number of approvals this person may decide on (badge in the navigation)"""
     if not can(user, project, "edit"):
         return 0
     return (

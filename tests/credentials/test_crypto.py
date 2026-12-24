@@ -13,10 +13,10 @@ def keys(*pairs):
 
 
 def test_roundtrip():
-    kid, blob = encrypt(b"geheim", aad=b"credential:1:1")
+    kid, blob = encrypt(b"secret", aad=b"credential:1:1")
     assert kid == "k1"
-    assert b"geheim" not in blob
-    assert decrypt(kid, blob, aad=b"credential:1:1") == b"geheim"
+    assert b"secret" not in blob
+    assert decrypt(kid, blob, aad=b"credential:1:1") == b"secret"
 
 
 def test_nonce_differs():
@@ -24,20 +24,20 @@ def test_nonce_differs():
 
 
 def test_other_aad_fails():
-    kid, blob = encrypt(b"geheim", aad=b"credential:1:1")
+    kid, blob = encrypt(b"secret", aad=b"credential:1:1")
     with pytest.raises(InvalidTag):
         decrypt(kid, blob, aad=b"credential:2:1")
 
 
 def test_tampered_fails():
-    kid, blob = encrypt(b"geheim", aad=b"a")
+    kid, blob = encrypt(b"secret", aad=b"a")
     bad = blob[:-1] + bytes([blob[-1] ^ 1])
     with pytest.raises(InvalidTag):
         decrypt(kid, bad, aad=b"a")
 
 
 def test_unknown_key_id():
-    with pytest.raises(CredentialKeyError, match="Schlüssel k9 fehlt"):
+    with pytest.raises(CredentialKeyError, match="Key k9"):
         decrypt("k9", b"\x00" * 40, aad=b"a")
 
 
@@ -46,7 +46,7 @@ def test_rotation():
         kid, blob = encrypt(b"alt", aad=b"a")
     with override_settings(TACHYON_ENCRYPTION_KEYS=keys(("new", 4), ("old", 3))):
         assert decrypt(kid, blob, aad=b"a") == b"alt"
-        assert encrypt(b"neu", aad=b"a")[0] == "new"
+        assert encrypt(b"reload", aad=b"a")[0] == "new"
 
 
 @pytest.mark.parametrize(
@@ -63,4 +63,4 @@ def test_config_rejects_bad_key():
     from tests.test_settings import PROD
 
     with pytest.raises(ImproperlyConfigured):
-        load({**PROD, "TACHYON_ENCRYPTION_KEYS": "k1:kurz"})
+        load({**PROD, "TACHYON_ENCRYPTION_KEYS": "k1:short"})

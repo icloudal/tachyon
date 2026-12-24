@@ -1,4 +1,4 @@
-"""Einstellungen für die Tests: feste, nur lokal gültige Werte, dann die echten Einstellungen laden"""
+"""Settings for the tests: fixed values that are only valid locally, then load the real settings"""
 
 import base64
 import os
@@ -13,5 +13,5 @@ os.environ.setdefault("TACHYON_ENCRYPTION_KEYS", "k1:" + base64.b64encode(b"\x01
 
 from tachyon.settings import *  # noqa: E402,F403
 
-# Die Tests vergleichen mit den deutschen Quelltexten
-FALLBACK_LANGUAGE = "de"
+# The tests compare with the English source texts
+FALLBACK_LANGUAGE = "en"

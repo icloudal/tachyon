@@ -1,8 +1,7 @@
-"""Anmeldung über LDAP/Active Directory, danach wie lokal mit Tachyon-MFA
+"""Sign-in through LDAP/Active Directory, then with Tachyon MFA as locally
 
-Läuft gegen einen echten OpenLDAP-Server (slapd), der für die Tests gestartet wird. Ohne slapd übersprungen
-(Debian/Ubuntu: apt install slapd ldap-utils)
-"""
+Runs against a real OpenLDAP server (slapd) that is started for the tests. Skipped without slapd (Debian/Ubuntu: apt
+install slapd ldap-utils)"""
 
 import os
 import shutil
@@ -22,9 +21,9 @@ from tachyon.config import LDAP_TYPES
 from .conftest import PW
 
 SLAPD = shutil.which("slapd") or "/usr/sbin/slapd"
-BASE = "dc=firma,dc=ch"
-ADMIN = "cn=admin,dc=firma,dc=ch"
-GROUP = "cn=tachyon-users,ou=groups,dc=firma,dc=ch"
+BASE = "dc=example,dc=com"
+ADMIN = "cn=admin,dc=example,dc=com"
+GROUP = "cn=tachyon-users,ou=groups,dc=example,dc=com"
 
 CONF = """
 include /etc/ldap/schema/core.schema
@@ -36,55 +35,55 @@ moduleload back_mdb
 moduleload memberof
 pidfile {dir}/slapd.pid
 database mdb
-suffix "dc=firma,dc=ch"
-rootdn "cn=admin,dc=firma,dc=ch"
+suffix "dc=example,dc=com"
+rootdn "cn=admin,dc=example,dc=com"
 rootpw admin-pw
 directory {dir}/db
 overlay memberof
 """
 
 LDIF = """
-dn: dc=firma,dc=ch
+dn: dc=example,dc=com
 objectClass: dcObject
 objectClass: organization
-o: Firma
-dc: firma
+o: Example
+dc: example
 
-dn: ou=users,dc=firma,dc=ch
+dn: ou=users,dc=example,dc=com
 objectClass: organizationalUnit
 ou: users
 
-dn: ou=groups,dc=firma,dc=ch
+dn: ou=groups,dc=example,dc=com
 objectClass: organizationalUnit
 ou: groups
 
-dn: uid=svc-tachyon,ou=users,dc=firma,dc=ch
+dn: uid=svc-tachyon,ou=users,dc=example,dc=com
 objectClass: inetOrgPerson
 uid: svc-tachyon
 cn: svc-tachyon
 sn: svc
 userPassword: svc-pw
 
-dn: uid=AMuster,ou=users,dc=firma,dc=ch
+dn: uid=AMuster,ou=users,dc=example,dc=com
 objectClass: inetOrgPerson
 uid: AMuster
 cn: Anna Muster
 sn: Muster
 displayName: Anna Muster
-mail: anna@firma.ch
+mail: anna@example.com
 userPassword: Anna-Pass-1
 
-dn: uid=bob,ou=users,dc=firma,dc=ch
+dn: uid=bob,ou=users,dc=example,dc=com
 objectClass: inetOrgPerson
 uid: bob
 cn: Bob
 sn: Bob
 userPassword: Bob-Pass-1
 
-dn: cn=tachyon-users,ou=groups,dc=firma,dc=ch
+dn: cn=tachyon-users,ou=groups,dc=example,dc=com
 objectClass: groupOfNames
 cn: tachyon-users
-member: uid=AMuster,ou=users,dc=firma,dc=ch
+member: uid=AMuster,ou=users,dc=example,dc=com
 """
 
 
@@ -97,7 +96,7 @@ def _free_port() -> int:
 @pytest.fixture(scope="session")
 def slapd(tmp_path_factory):
     if not os.path.exists(SLAPD) or not shutil.which("ldapadd"):
-        pytest.skip("slapd nicht installiert")
+        pytest.skip("slapd not installed")
     d = tmp_path_factory.mktemp("slapd")
     (d / "db").mkdir()
     (d / "slapd.conf").write_text(CONF.format(dir=d))
@@ -127,7 +126,7 @@ def directory(settings, slapd, db):
         "url": slapd,
         "starttls": False,
         "ca_file": "",
-        "bind_dn": "uid=svc-tachyon,ou=users,dc=firma,dc=ch",
+        "bind_dn": "uid=svc-tachyon,ou=users,dc=example,dc=com",
         "bind_password": "svc-pw",
         "user_base": BASE,
         "user_filter": LDAP_TYPES["generic"]["filter"],
@@ -145,13 +144,13 @@ def directory(settings, slapd, db):
 def test_login_creates_user_linked_by_entryuuid(directory):
     user = authenticate(username="amuster", password="Anna-Pass-1")
     assert user is not None and user.username == "amuster" and not user.has_usable_password()
-    assert user.email == "anna@firma.ch" and user.display_name == "Anna Muster"
+    assert user.email == "anna@example.com" and user.display_name == "Anna Muster"
     ident = ExternalIdentity.objects.get()
     assert ident.provider == "ldap" and uuid.UUID(ident.subject)
     assert authenticate(username="AMUSTER", password="Anna-Pass-1") == user
 
 
-@pytest.mark.parametrize("password", ["falsch", ""])
+@pytest.mark.parametrize("password", ["wrong", ""])
 def test_wrong_or_empty_password(directory, password):
     assert authenticate(username="amuster", password=password) is None
     assert not get_user_model().objects.exists()
@@ -183,7 +182,7 @@ def test_local_account_never_taken_over(directory, make_user):
 
 
 def test_service_account_wrong_or_server_down(directory):
-    directory["bind_password"] = "falsch"
+    directory["bind_password"] = "wrong"
     assert authenticate(username="amuster", password="Anna-Pass-1") is None
     directory["bind_password"] = "svc-pw"
     directory["url"] = f"ldap://127.0.0.1:{_free_port()}"
@@ -191,7 +190,7 @@ def test_service_account_wrong_or_server_down(directory):
 
 
 def test_ldaps_requires_valid_certificate(directory):
-    # Kein TLS auf diesem Port: der Handshake muss scheitern, nie unverschlüsselt weiter
+    # No TLS on this port: the handshake must fail, never continue unencrypted
     directory["url"] = directory["url"].replace("ldap://", "ldaps://")
     assert authenticate(username="amuster", password="Anna-Pass-1") is None
 
@@ -206,7 +205,7 @@ def test_locked_user(directory):
 def test_login_form_requires_tachyon_mfa(client, directory):
     r = client.post(reverse("login"), {"username": "amuster", "password": "Anna-Pass-1"})
     assert r.status_code == 302
-    r = client.get("/projekte/")
+    r = client.get("/projects/")
     assert r.status_code == 302 and r["Location"] == reverse("mfa:setup")
     assert "auth_via" not in client.session
 
@@ -222,4 +221,4 @@ def test_ldap_user_with_factor_goes_to_verify(client, directory):
 
 
 def test_login_page_does_not_reveal_directory(client, directory):
-    assert "LDAP-Konto" not in client.get(reverse("login")).content.decode()
+    assert "LDAP account" not in client.get(reverse("login")).content.decode()

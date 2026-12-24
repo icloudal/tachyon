@@ -9,7 +9,7 @@ from audit.record import mask, record
 
 @pytest.fixture
 def user(db):
-    return get_user_model().objects.create_user(username="ana", password="Sehr-sicheres-Passwort-42")
+    return get_user_model().objects.create_user(username="ana", password="Very-secure-password-42")
 
 
 def test_record_creates_event(user):
@@ -35,9 +35,9 @@ def test_mask_nested_secrets():
 
 
 def test_record_masks(user):
-    e = record("credential.create", actor=user, data={"vault_password": "geheim"})
+    e = record("credential.create", actor=user, data={"vault_password": "secret"})
     e.refresh_from_db()
-    assert "geheim" not in str(e.data)
+    assert "secret" not in str(e.data)
 
 
 def test_orm_update_and_delete_blocked(user):

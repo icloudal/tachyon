@@ -1,4 +1,4 @@
-"""Wochen- und Monatsansicht der Zeitpläne: was startet wann, was startet gleichzeitig und wann ist Apply gesperrt"""
+"""Week and month view of the schedules: what starts when, what starts at the same time and when Apply is blocked"""
 
 from datetime import date, datetime, time, timedelta
 
@@ -8,15 +8,15 @@ from schedules.cron import Cron
 from schedules.models import Window
 from schedules.windows import _state, applicable
 
-# Öfter als so viele Starts an einem Tag: eine Zeile pro Tag statt vieler Einträge
+# More starts than this on one day: one line per day instead of many entries
 MANY = 6
 MAX_WEEKS = 52
 MAX_MONTHS = 12
-PER_DAY = 4  # Einträge pro Tag im Monat, den Rest zeigt die Woche
+PER_DAY = 4  # Entries per day in the month, the week shows the rest
 
 
 def monday(value: str = "") -> date:
-    """Montag der gewünschten Woche. Vergangene Wochen gibt es nicht: der Verlauf steht bei den Jobs"""
+    """Monday of the requested week. There are no past weeks: the history is with the jobs"""
     this = timezone.localdate()
     this -= timedelta(days=this.weekday())
     try:
@@ -51,7 +51,7 @@ def _events(schedules, days, now, project_id) -> list[dict]:
 
 
 def _windows(project, days) -> dict[tuple[int, int], dict]:
-    """(Tag, Stunde) → {"block": Namen, "maintenance": Namen}"""
+    """(day, hour) → {"block": names, "maintenance": names}"""
     found: dict[tuple[int, int], dict] = {}
     start = timezone.make_aware(datetime.combine(days[0], time(0)))
     for w in project.windows.filter(enabled=True):
@@ -67,7 +67,7 @@ def _windows(project, days) -> dict[tuple[int, int], dict]:
 
 
 def _mark_together(single: list[dict]) -> None:
-    """Gleiche Minute, gleiches Inventory: beide Jobs ändern zur selben Zeit dieselben Hosts"""
+    """Same minute, same inventory: both jobs change the same hosts at the same time"""
     seen: dict = {}
     for e in single:
         seen.setdefault((e["at"], e["s"].template.inventory_id), []).append(e)
@@ -82,7 +82,7 @@ def _shift(first: date, months: int) -> date:
 
 
 def first_of_month(value: str = "") -> date:
-    """Erster Tag des gewünschten Monats (2026-12), vom laufenden bis ein Jahr voraus"""
+    """First day of the requested month (2026-12), from the current one up to one year ahead"""
     this = timezone.localdate().replace(day=1)
     try:
         wanted = date.fromisoformat(f"{value}-01")
@@ -98,7 +98,7 @@ def month(project, first: date) -> dict:
     count = ((following - start).days + 6) // 7 * 7
     days = [start + timedelta(days=i) for i in range(count)]
     schedules = list(project.schedules.filter(enabled=True).select_related("template__inventory"))
-    # Vergangene Tage bleiben leer: was wirklich lief, steht bei den Jobs
+    # Past days stay empty: what really ran is with the jobs
     events = [e for e in _events(schedules, days, now, project.pk) if days[e["day"]] >= today]
     _mark_together([e for e in events if not e["many"]])
     cells = [

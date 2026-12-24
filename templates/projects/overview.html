@@ -4,16 +4,19 @@
 {% block content %}
 <div class="page-head">
   <div class="proj-title">{% project_icon project %}
-    <div><div class="page-title"><a class="crumb" href="{% url 'projects:list' %}">{% translate "Projekte" %}</a><span class="sep">›</span><h1>{{ project.name }}</h1></div>{% if project.description %}<p class="lead">{{ project.description }}</p>{% endif %}</div></div>
+    <div><div class="page-title"><a class="crumb" href="{% url 'projects:list' %}">{% translate "Projects" %}</a><span class="sep">›</span><h1>{{ project.name }}</h1></div>{% if project.description %}<p class="lead">{{ project.description }}</p>{% endif %}</div></div>
   <div class="head-actions">
-    {% if has_jobs %}{% include "ui/_range.html" %}{% endif %}
-    {% if may_manage %}<a class="btn btn-md btn-act" href="{% url 'audit:project' project.slug %}" aria-label="{% translate "Prüfprotokoll" %}" data-tip="{% translate "Prüfprotokoll" %}">{% icon "doc" %}</a><a class="btn btn-md btn-act" href="{% url 'projects:edit' project.slug %}" aria-label="{% translate "Projekt bearbeiten" %}" data-tip="{% translate "Projekt bearbeiten" %}">{% icon "edit" %}</a>{% endif %}
+    {% if has_jobs %}<details class="range-pick view-pick"><summary class="btn btn-md{% if view_now.key != "start" %} on{% endif %}" data-tip="{% translate "View" %}">{% icon "sidebar" %}<span>{{ view_now.label }}</span></summary>
+      <nav class="range-form menu-list" aria-label="{% translate "View" %}">{% for g in views %}{% if g.title %}<small>{{ g.title }}</small>{% endif %}{% for v in g.items %}<a href="?view={{ v.key }}"{% if v.on %} aria-current="true"{% endif %}>{{ v.label }}</a>{% endfor %}{% endfor %}</nav></details>
+    {% include "ui/_range.html" %}
+    {% if customize %}<a class="btn btn-md btn-act" href="{{ customize }}" aria-label="{% translate "Customize" %}" data-tip="{% translate "Customize" %}">{% icon "sliders" %}</a>{% endif %}{% endif %}
+    {% if may_manage %}<a class="btn btn-md btn-act" href="{% url 'audit:project' project.slug %}" aria-label="{% translate "Audit log" %}" data-tip="{% translate "Audit log" %}">{% icon "doc" %}</a><a class="btn btn-md btn-act" href="{% url 'projects:edit' project.slug %}" aria-label="{% translate "Edit project" %}" data-tip="{% translate "Edit project" %}">{% icon "edit" %}</a>{% endif %}
   </div>
 </div>
-<nav class="card parts" aria-label="{% translate "Inhalt des Projekts" %}">{% for p in parts %}<a href="{{ p.url }}"><span class="tile">{% icon p.icon %}</span><b>{{ p.n|num }}</b><span>{{ p.label }}</span></a>{% endfor %}</nav>
+<nav class="card parts" aria-label="{% translate "Contents of the project" %}">{% for p in parts %}<a href="{{ p.url }}"><span class="tile">{% icon p.icon %}</span><b>{{ p.n|num }}</b><span>{{ p.label }}</span></a>{% endfor %}</nav>
 {% if steps %}<section class="card onboarding">
-  <div class="card-head"><h2>{% translate "Erste Schritte" %}</h2><span class="muted">{% blocktranslate with done=steps.done total=steps.total %}{{ done }} von {{ total }} erledigt{% endblocktranslate %}</span></div>
+  <div class="card-head"><h2>{% translate "Getting started" %}</h2><span class="muted">{% blocktranslate with done=steps.done total=steps.total %}{{ done }} of {{ total }} done{% endblocktranslate %}</span></div>
   {% include "ui/_steps.html" with steps=steps only %}
-</section>{% elif not has_jobs %}<section class="card">{% include "ui/_empty.html" with icon="play" title=_("Noch keine Jobs") text=_("Sobald der erste Job gelaufen ist, erscheint hier die Auswertung") only %}</section>{% endif %}
-{% if has_jobs %}<div id="dash-grid" class="dash-grid col-{{ color }}" data-refresh="60" hx-get="{{ request.get_full_path }}" hx-trigger="dash-refresh" hx-select="#dash-grid" hx-swap="outerHTML">{% for w in widgets %}{% include "dashboards/_widget.html" with hide_project=True %}{% endfor %}</div>{% endif %}
+</section>{% elif not has_jobs %}<section class="card">{% include "ui/_empty.html" with icon="play" title=_("No jobs yet") text=_("The overview appears here as soon as the first job has run") only %}</section>{% endif %}
+{% if has_jobs %}<div id="dash-grid" class="dash-grid col-{{ color }}" data-refresh="{{ refresh }}" hx-get="{{ request.get_full_path }}" hx-trigger="dash-refresh" hx-select="#dash-grid" hx-swap="outerHTML">{% for w in widgets %}{% include "dashboards/_widget.html" %}{% empty %}<p class="empty dash-empty">{% translate "No widgets yet" %}</p>{% endfor %}</div>{% endif %}
 {% endblock %}

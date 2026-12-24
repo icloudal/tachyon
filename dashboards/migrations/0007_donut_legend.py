@@ -1,4 +1,4 @@
-"""Beim Ring wirkt die Einstellung der Legende neu. Bisher stand sie dort immer rechts, auch bei «Unten»"""
+"""For the ring the legend setting now has an effect. Before, the legend was always on the right, even with "Bottom" """
 
 from django.db import migrations
 

@@ -1,1 +1,1 @@
-{% load ui i18n %}{% if show %}<a class="btn btn-act btn-md" href="{% url 'projects:copy' project.slug %}?art={{ art }}" aria-label="{% translate "In anderes Projekt kopieren" %}" data-tip="{% translate "In anderes Projekt kopieren" %}">{% icon "copy-to" %}</a>{% endif %}
+{% load ui i18n %}{% if show %}<a class="btn btn-act btn-md" href="{% url 'projects:copy' project.slug %}?kind={{ art }}" aria-label="{% translate "Copy to another project" %}" data-tip="{% translate "Copy to another project" %}">{% icon "copy-to" %}</a>{% endif %}
