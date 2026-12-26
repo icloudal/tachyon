@@ -1,0 +1,14 @@
+---
+# Installs security and critical updates, one server after the other. Restarts only with the variable: restart: true
+- name: Update Windows servers
+  hosts: all
+  gather_facts: false
+  serial: 1
+  max_fail_percentage: 0 # stop at the first server with a problem
+  vars:
+    restart: false
+  tasks:
+    - name: Install updates
+      ansible.windows.win_updates:
+        category_names: [SecurityUpdates, CriticalUpdates]
+        reboot: "{{ restart | bool }}"

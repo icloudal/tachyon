@@ -86,16 +86,41 @@ html[data-theme="dark"] .auth-body {
 .auth-eye[hidden] { display: none; }
 .auth-eye:hover { background: var(--over); color: var(--over-ink); } .auth-eye .i { width: 18px; height: 18px; }
 .auth-eye[aria-pressed=true]::after { content: ""; position: absolute; width: 21px; height: 1.6px; background: currentColor; transform: rotate(45deg); }
-.auth-submit { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 10px; flex: none; width: 100%; min-height: 52px; margin: auto 0 0; padding: 8px 16px; border: 0; border-radius: 4px; background: var(--go); color: #fff; font: inherit; font-size: 16.5px; font-weight: 650; cursor: pointer; transition: background .15s; }
-.auth-submit:hover { background: #148596; } .auth-submit:active { background: #0e6370; } .auth-submit:disabled { cursor: progress; }
-.auth-submit .i { width: 18px; height: 18px; transition: transform .2s; } .auth-submit:hover .i { transform: translateX(4px); }
-.auth-submit::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--glow); transform: scaleX(0); transform-origin: 0 0; }
-.is-busy .auth-submit { pointer-events: none; } .is-busy .auth-submit::after { transform: scaleX(.92); transition: transform 2.4s cubic-bezier(.1, .7, .2, 1); }
+.auth-submit { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 12px; flex: none; width: 100%; min-height: 52px; margin: 16px 0 0; padding: 8px 16px; border: 0; border-radius: 4px; background: var(--go); color: #fff; font: inherit; font-size: 16.5px; font-weight: 650; cursor: pointer; transition: background .2s, transform .12s; }
+.auth-submit:hover { background: #0f6876; } .auth-submit:active { background: #0d5d6a; transform: translateY(1px); } .auth-submit:disabled { cursor: progress; }
+.auth :is(.is-busy, .is-done) .auth-submit { pointer-events: none; }
+
+/* Three signs next to the text, they light up one after the other. At the end they become a check mark */
+.auth-go { display: grid; align-items: center; justify-items: center; flex: none; width: 26px; height: 18px; }
+.auth-go > svg { grid-area: 1 / 1; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: opacity .15s; }
+.auth-go path:nth-child(1) { opacity: .3; } .auth-go path:nth-child(2) { opacity: .6; animation-delay: .13s; } .auth-go path:nth-child(3) { animation-delay: .26s; }
+.auth :is(.auth-submit:hover, .auth-submit:focus-visible) .auth-go path { animation-name: auth-go; animation-duration: 1.3s; animation-iteration-count: infinite; }
+.auth :is(.is-busy .auth-submit, .auth-key:is([data-state=wait], [data-state=check]) + .auth-submit) .auth-go path { animation-name: auth-go; animation-duration: .8s; animation-iteration-count: infinite; }
+.auth-go > .i { width: 18px; clip-path: inset(0 100% 0 0); transition: clip-path .32s cubic-bezier(.3, 0, .1, 1) .12s; }
+.is-done .auth-go > .i { clip-path: inset(0); } .is-done .auth-go > :not(.i) { opacity: 0; }
+@keyframes auth-go { 0%, 75%, 100% { opacity: .25; } 32% { opacity: 1; } }
+
+/* Two lines run from the left around the button and meet on the right, drawn by login.js */
+.auth-trace { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; stroke-width: 2; }
+.auth-trace .line { stroke: var(--lit); stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset .5s cubic-bezier(.6, 0, .15, 1), stroke .2s; }
+.auth-trace .beam { stroke: #fff; stroke-dasharray: 16 200; stroke-dashoffset: 16; opacity: 0; }
+.auth :is(.auth-submit:hover, .auth-submit:focus-visible, .is-done .auth-submit) .line { stroke-dashoffset: 0; }
+.auth :is(.is-busy .auth-submit, .auth-key:is([data-state=wait], [data-state=check]) + .auth-submit) .line { stroke-dashoffset: 0; stroke: #ffffff3d; }
+.auth :is(.is-busy .auth-submit, .auth-key:is([data-state=wait], [data-state=check]) + .auth-submit) .beam { opacity: 1; animation: auth-beam .95s cubic-bezier(.45, .05, .5, .95) infinite; }
+.auth .is-wrong .auth-submit { animation: auth-shake .38s cubic-bezier(.3, 0, .3, 1); } .auth .is-wrong .auth-submit .line { stroke-dashoffset: 0; stroke: #ffb3ac; }
+@keyframes auth-beam { to { stroke-dashoffset: -102; } }
+@keyframes auth-shake { 20% { transform: translateX(-5px); } 45% { transform: translateX(4px); } 70% { transform: translateX(-2px); } }
+
 .auth-second { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; margin-top: 10px; box-sizing: border-box; padding: 6px 14px; border: 1px solid var(--edge); border-radius: 4px; color: var(--ink); font-weight: 600; text-decoration: none; text-align: center; }
 .auth-second:hover { border-color: var(--edge-2); text-decoration: none; }
 .auth :is(.auth-submit, .auth-second, .auth-back, .auth-eye, .auth-tabs button, summary):focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; }
 
-/* Messages: the space is reserved, nothing jumps */
+/* Password: 36 px between the field and the button are enough for one line of message, nothing jumps */
+#auth-password { padding-top: 6px; } #auth-password .auth-field { margin-bottom: 20px; }
+#auth-password :is(.auth-alert, .auth-note) { margin: -12px 0 8px; } #auth-password :is(.auth-alert, .auth-note) + :is(.auth-alert, .auth-note) { margin-top: 0; }
+#auth-password :is(.auth-alert, .auth-note:not(:empty)) ~ .auth-submit { margin-top: 0; }
+
+/* Messages */
 .auth-note { margin: 0 0 8px; font-size: 14px; color: var(--mute); } .auth-note:empty { display: none; }
 .auth-alert { display: flex; align-items: flex-start; gap: 8px; margin: -4px 0 10px; color: var(--bad); font-size: 14px; font-weight: 600; line-height: 20px; }
 .auth-alert[hidden] { display: none; } .auth-alert .i { flex: none; width: 16px; height: 16px; margin-top: 2px; }
@@ -133,9 +158,10 @@ html[data-theme="dark"] .auth-body {
 
 @media (max-width: 760px) {
   .auth { padding: 18px 14px; } .auth-window { padding: 28px 24px 44px; min-height: 478px; } .auth-window.has-sso { min-height: 536px; } .auth-head { gap: 12px; } .auth-head b { font-size: 24px; } .auth-head .logo { width: 46px; height: 46px; }
-  .auth-tabs button { padding: 4px 3px; font-size: 13px; white-space: nowrap; }
+  .auth-tabs button { min-width: 0; padding: 4px 3px; font-size: 13px; }
   .auth-info { inset: auto 24px 13px; font-size: 11.5px; } .auth .lang-menu > summary > .i:first-child { display: none; }
 }
 @media (forced-colors: active) { .auth-art { display: none; } }
 @media (prefers-reduced-motion: reduce) { .auth *, .auth *::before, .auth *::after { animation: none !important; transition: none !important; } }
-@media (max-width: 420px) { .auth .lang-menu > summary > span { max-width: 84px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+/* Narrow phone: only the globe, no language name that is cut off */
+@media (max-width: 420px) { .auth .lang-menu > summary > .i:first-child { display: block; } .auth .lang-menu > summary > span { display: none; } }

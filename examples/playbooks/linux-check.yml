@@ -1,0 +1,43 @@
+---
+# Reads only. A server turns red if it needs attention: a full disk or a failed service
+- name: Check Linux servers
+  hosts: all
+  vars:
+    free_percent_min: 10
+  tasks:
+    - name: Look for a pending restart
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: restart
+
+    - name: Show the state
+      ansible.builtin.debug:
+        msg:
+          - "{{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}, kernel {{ ansible_facts['kernel'] }}"
+          - "Running for {{ ansible_facts['uptime_seconds'] // 86400 }} days, restart pending: {{ restart.stat.exists }}"
+          - "Free memory: {{ ansible_facts['memory_mb']['nocache']['free'] }} of {{ ansible_facts['memtotal_mb'] }} MB"
+
+    - name: Check the free space
+      ansible.builtin.assert:
+        that: item.size_available * 100 >= item.size_total * free_percent_min
+        fail_msg: "{{ item.mount }}: only {{ item.size_available * 100 // item.size_total }} % free"
+        quiet: true
+      loop: "{{ disks }}"
+      loop_control:
+        label: "{{ item.mount }}"
+      vars:
+        disks: >-
+          {{ ansible_facts['mounts'] | rejectattr('fstype', 'in', ['squashfs', 'iso9660'])
+          | selectattr('size_total', 'defined') | selectattr('size_total', 'gt', 0) }}
+
+    - name: Read the services
+      ansible.builtin.service_facts:
+
+    - name: Check the services
+      ansible.builtin.assert:
+        that: failed | length == 0
+        fail_msg: "Failed: {{ failed | join(', ') }}"
+        quiet: true
+      vars:
+        known: "{{ ansible_facts['services'].values() | selectattr('status', 'defined') }}"
+        failed: "{{ known | selectattr('status', 'equalto', 'failed') | map(attribute='name') }}"

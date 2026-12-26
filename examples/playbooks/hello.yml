@@ -1,0 +1,16 @@
+---
+# Needs no server. Shows that repository, inventory and job work together
+- name: Say hello
+  hosts: localhost
+  vars:
+    greeting: Hello
+  tasks:
+    - name: Show a message
+      ansible.builtin.debug:
+        msg: "{{ greeting }} from Ansible {{ ansible_version.full }} on {{ ansible_facts['distribution'] }}"
+
+    - name: Write the message to a file in the job
+      ansible.builtin.copy:
+        content: "{{ greeting }}\n"
+        dest: "{{ ansible_facts['user_dir'] }}/hello.txt"
+        mode: "0600"

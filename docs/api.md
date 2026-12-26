@@ -117,7 +117,7 @@ Store the token as a masked and protected CI/CD variable `TACHYON_TOKEN`.
 ```yaml
 deploy:
   stage: deploy
-  image: alpine:3.21
+  image: alpine:3
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
   before_script:

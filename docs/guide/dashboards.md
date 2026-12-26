@@ -72,6 +72,5 @@ To start directly in this view, add `?tv=slides` to the address, and `&sec=20` f
 
 ## Alerts
 
-A dashboard only helps if someone looks at it. Under **Project › Notifications › New alert** you set a limit, for example
-success rate below 90 percent in the last 24 hours. Tachyon checks every 5 minutes and sends a message when the limit is
-crossed and when all is well again.
+A dashboard only helps if someone looks at it. An [alert](automation.md#alerts) watches a number for you and sends a message, for
+example when the success rate falls below 90 percent.

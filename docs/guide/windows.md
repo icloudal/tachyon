@@ -62,45 +62,21 @@ For a failover cluster, enter the own address of each node, not the addresses of
 
 A credential applies to all hosts of a job. Servers with different accounts need one job template each.
 
-## 4. Test the connection
+## 4. Try it
 
-```yaml
----
-- name: Test Windows connection
-  hosts: windows
-  gather_facts: false
-  tasks:
-    - name: Ping
-      ansible.windows.win_ping:
-```
+The [examples](../../examples/README.md) contain three job templates for Windows, ready to import:
 
-Start with **Limit** set to one server. `ok` means that connection and sign-in work.
+| Job template | What it does |
+|---|---|
+| **Windows: test connection** | Changes nothing. `ok` means that connection and sign-in work |
+| **Windows: check services** | Changes nothing. Red if a service is missing or not running |
+| **Windows: install updates** | Security and critical updates, one server after the other |
 
-## Example: check services
+Start each of them with **Limit** set to one server first. If the connection fails: [When a job fails](troubleshooting.md).
 
-Changes nothing. The output has one line per server; only servers with a problem show more.
+### Your own list of services
 
-```yaml
----
-- name: Check Windows services
-  hosts: windows
-  gather_facts: false
-  tasks:
-    - name: Read all services
-      ansible.windows.win_service_info:
-      register: found
-
-    - name: Check services
-      ansible.builtin.assert:
-        quiet: true
-        that: missing | length == 0
-        fail_msg: "Not running: {{ missing | join(', ') }}"
-      vars:
-        running: "{{ found.services | selectattr('state', 'equalto', 'started') | map(attribute='name') }}"
-        missing: "{{ services_expected | difference(running) }}"
-```
-
-Which services belong to which group stands in the inventory, for example in `group_vars/sql.yml`:
+Which services belong to which servers stands in the inventory, for example in `group_vars/sql.yml`:
 
 ```yaml
 ---
@@ -109,26 +85,12 @@ services_expected:
   - MSSQLSERVER
 ```
 
-`Get-Service` on the server shows the names; upper and lower case matter. Every group needs its own list, or a common one
-in `group_vars/windows.yml`. Ansible calls a running service `started`.
+`Get-Service` on the server shows the names; upper and lower case matter. A [schedule](automation.md#schedules) can run the check
+every hour and send a message when it fails.
 
-With many servers, tick **Only changed and failed** above the output, or let a [schedule](automation.md) run the check
-and send a message when it fails.
+### Updates
 
-## Example: install updates
-
-```yaml
----
-- name: Windows updates
-  hosts: windows
-  serial: 1                 # one server after the other
-  max_fail_percentage: 0    # stop at the first failure
-  tasks:
-    - name: Install updates
-      ansible.windows.win_updates:
-        category_names: [SecurityUpdates, CriticalUpdates]
-        reboot: true
-```
-
-Check mode lists the updates and installs nothing. `serial: 1` does not know which node of a cluster is active: move the
-database or the role away first.
+- Check mode lists the updates and installs nothing.
+- Windows says nothing for 10 to 60 minutes while it installs. The time limit of the example is four hours.
+- `serial: 1` in the playbook takes one server after the other, `max_fail_percentage: 0` stops at the first problem. Ansible does not
+  know which node of a cluster is active: move the database or the role away first.

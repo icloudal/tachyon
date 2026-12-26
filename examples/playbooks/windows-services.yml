@@ -1,0 +1,20 @@
+---
+# Reads only. A server turns red if one of the services is missing or not running.
+# Your own list: variable services_expected, best in group_vars of the inventory
+- name: Check Windows services
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Read all services
+      ansible.windows.win_service_info:
+      register: found
+
+    - name: Check the services
+      ansible.builtin.assert:
+        that: missing | length == 0
+        fail_msg: "Not running: {{ missing | join(', ') }}"
+        quiet: true
+      vars:
+        expected: "{{ services_expected | default(['EventLog', 'Dnscache', 'LanmanServer']) }}"
+        running: "{{ found.services | selectattr('state', 'equalto', 'started') | map(attribute='name') }}"
+        missing: "{{ expected | difference(running) }}"

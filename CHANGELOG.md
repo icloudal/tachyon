@@ -29,10 +29,18 @@ First public version.
 - **Updates:** last update, pending reboots and outdated hosts per project; hints about duplicate code and unused files in a
   repository; job templates as a file from one project to another
 - **Interface:** a short menu with the pages of each area as tabs, eight languages, light and dark, for desktop, tablet and phone, usable by keyboard
-- **Documentation:** user guide, installation, configuration, architecture, REST API and a live demo
+- **Examples:** eight playbooks for Linux and Windows with job templates to import. The first one needs no server
+- **Documentation:** user guide with every page and every field, installation, configuration with example values, architecture,
+  REST API and a live demo
 
 ### Changed
 
 - **Addresses are English**, for example `/login` and `/projects/<name>/jobs/`. Update bookmarks and, for OpenID Connect, the
   redirect address at the provider: `/login/oidc/callback`. Webhook and callback addresses stay the same
 - **English is the source language.** The other languages are translations in `locale/`
+- **Sign-in page:** a new button that stays at the same place in both steps
+
+### Fixed
+
+- Cut or overlapping texts in medium-sized windows, on tablets and on narrow phones
+- The help for **Create accounts on first sign-in** and for the encryption of the mail server described a case that does not work

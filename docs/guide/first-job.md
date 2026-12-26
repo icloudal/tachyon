@@ -1,7 +1,10 @@
 # Your first job
 
-You need: an account in Tachyon, a Git repository with a playbook, and a Linux server you can reach by SSH key.
-No playbook yet? Put this in your repository as `playbooks/ping.yml`. It only tests the connection:
+No server at hand? The [examples](../../examples/README.md) start with a job that needs none.
+
+For this guide you need an account in Tachyon, a Git repository with a playbook, and a Linux server you can reach by SSH key.
+For Windows, read [Windows servers](windows.md) as well. No playbook yet? Put this in your repository as `playbooks/ping.yml`. It
+only tests the connection:
 
 ```yaml
 ---
@@ -15,23 +18,26 @@ No playbook yet? Put this in your repository as `playbooks/ping.yml`. It only te
 
 ## 1. Create a project
 
-**Projects › New project**. Only administrators can do this. The short name follows the name; it is part of the
-address and cannot be changed later. Add your colleagues under **Members**:
+**Projects › New project**. No such button? Then an administrator has to create the project or give you the right **Can create
+projects**. The short name is part of the address.
+
+Add your colleagues under **Project › Members**:
 
 | Role | May |
 |---|---|
-| Viewer | see the project and its jobs |
-| Operator | also start jobs |
-| Maintainer | also edit job templates, inventories and credentials |
-| Owner | also manage members and delete the project |
+| **Viewer** | see the project, its jobs and their output |
+| **Operator** | also start and stop jobs, and work on Kanban cards |
+| **Maintainer** | also edit job templates, inventories, credentials and schedules, approve workflows, use ad hoc commands |
+| **Owner** | also manage members, set blocked periods and delete the project |
 
 ## 2. Store the credentials
 
 **Sources › Credentials › New credential**. You usually need two:
 
-- Type **Access token**: lets Tachyon read the Git repository. A token with read access is enough. For a public
-  repository you do not need one.
+- Type **Access token**: lets Tachyon read the Git repository. For a public repository you do not need one.
+  [Where to create the token](sources.md#repositories)
 - Type **SSH key**: signs in to your servers. Paste the private key and enter the user in **SSH user**.
+  [How to make a key only for Tachyon](sources.md#credentials)
 
 ## 3. Connect the repository
 
@@ -54,6 +60,7 @@ web-02 ansible_host=192.0.2.12
 
 Then open the inventory and click **Scan host keys**. Tachyon shows the SSH keys of the servers. Compare them, then
 click **Trust selected**. Without this step Ansible refuses the connection, because it could be the wrong server.
+More types and examples: [Inventories](sources.md#inventories)
 
 ## 5. Create the job template
 
@@ -63,6 +70,8 @@ click **Trust selected**. Without this step Ansible refuses the connection, beca
 2. Name, repository and playbook. The playbook field shows the playbooks from the repository.
 3. Inventory and SSH key. Optional: **Limit** restricts the job to some servers. **Choose from inventory** shows the
    names, so there are no typing mistakes.
+
+All fields are explained under [Job templates](job-templates.md).
 
 ## 6. Start it
 
@@ -79,3 +88,10 @@ At the end of the output is the summary:
 | `failed` | a step went wrong |
 
 Something is red? See [When a job fails](troubleshooting.md).
+
+## 7. What next
+
+- Run it every night in check mode: [Schedules](automation.md#schedules)
+- Get a message when it fails: [Notifications](automation.md#notifications)
+- Let a second person approve changes: [Workflows](workflows.md)
+- See what else there is: [Every page at a glance](pages.md)

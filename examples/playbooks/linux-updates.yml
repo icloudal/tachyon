@@ -1,0 +1,33 @@
+---
+# Installs all updates, one server after the other. Restarts only with the variable: restart: true
+# Check mode on Debian and Ubuntu needs the package python3-apt on the server
+- name: Update Linux servers
+  hosts: all
+  become: true
+  serial: 1
+  max_fail_percentage: 0 # stop at the first server with a problem
+  vars:
+    restart: false
+  tasks:
+    - name: Install updates on Debian and Ubuntu
+      ansible.builtin.apt:
+        update_cache: true
+        upgrade: dist
+      when: ansible_facts['os_family'] == 'Debian'
+
+    - name: Install updates on Red Hat, Rocky, Alma and Fedora
+      ansible.builtin.dnf:
+        name: "*"
+        state: latest # noqa: package-latest
+      when: ansible_facts['os_family'] == 'RedHat'
+
+    - name: Look for a pending restart
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: pending
+
+    - name: Restart if needed
+      ansible.builtin.reboot:
+      when:
+        - restart | bool
+        - pending.stat.exists

@@ -12,18 +12,18 @@
       <div class="auth-tabs" role="group" aria-label="{% translate "Second factor" %}" hidden>
         {% if has_keys %}<button type="button" data-way="key">{% translate "Security key" %}</button>{% endif %}
         {% if has_totp %}<button type="button" data-way="app">{% translate "App code" %}</button>{% endif %}
-        <button type="button" data-way="recovery">{% translate "Recovery code" %}</button>
+        <button type="button" data-way="recovery">{% translate "Recovery code" context "tab" %}</button>
       </div>
       {% if has_keys %}<div data-panel="key">
         <div class="auth-key" data-state="idle"><span class="auth-key-ico" aria-hidden="true">{% icon "fido" %}</span><span class="key-status" role="status" aria-live="polite">{% translate "Insert the key and touch it when it blinks" %}</span></div>
-        <button type="button" class="auth-submit" data-webauthn="login" data-options="{% url 'mfa:verify_key_options' %}" data-submit="{% url 'mfa:verify_key' %}" autofocus>{% translate "Use security key" %}{% icon "arrow-right" %}</button>
+        <button type="button" class="auth-submit" data-webauthn="login" data-options="{% url 'mfa:verify_key_options' %}" data-submit="{% url 'mfa:verify_key' %}" autofocus>{% translate "Use security key" %}{% include "accounts/_go.html" only %}</button>
       </div>{% endif %}
       <div data-panel="code">
         <label for="id_code" data-app="{% translate "Code from the authenticator app" %}" data-recovery="{% translate "Recovery code" %}">{% if has_totp %}{% translate "Code from the authenticator app" %}{% else %}{% translate "Recovery code" %}{% endif %}</label>
         <div class="auth-code"><input type="text" name="code" id="id_code" {% if has_totp %}inputmode="numeric" {% else %}placeholder="XXXXX-XXXXX" {% endif %}autocomplete="one-time-code" maxlength="20" required{% if not has_keys %} autofocus{% endif %}></div>
         {% if has_totp %}<div class="auth-left" id="auth-left" data-text="{% translate "New code in {n} s" %}" hidden><i></i><span></span></div>{% endif %}
         <div class="auth-alert" id="auth-error" role="alert"{% if not error %} hidden{% endif %}>{% icon "alert-circle" %}<span>{{ error|default:"" }}</span></div>
-        <button type="submit" class="auth-submit">{% translate "Confirm code" %}{% icon "arrow-right" %}</button>
+        <button type="submit" class="auth-submit">{% translate "Confirm code" %}{% include "accounts/_go.html" only %}</button>
       </div>
       <a class="auth-back" href="{% url 'login' %}">{% icon "arrow-left" %}{% translate "Cancel and sign in again" %}</a>
     </form>

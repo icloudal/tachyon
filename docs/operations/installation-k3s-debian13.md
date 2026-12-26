@@ -8,9 +8,8 @@ Time needed: about one hour. Requirements:
 - Debian 13 with sudo rights, at least 2 CPU and 2 GB RAM (k3s); for Tachyon 4 CPU and 8 GB are recommended
 - A DNS name for Tachyon (for example `tachyon.example.org`) that points to the server's IP address
 - For a Let's Encrypt certificate, ports 80 and 443 must be reachable from the internet.
-  Internal network only? See [Without Let's Encrypt](#without-lets-encrypt-internal-network-only)
-- The container images: either the prebuilt images from the GitHub Container Registry, your own registry
-  (for example the GitLab Container Registry) or an import directly on the server
+  Internal network only? See [Without Let's Encrypt](#without-lets-encrypt-internal-network-only).
+  You already have a reverse proxy with certificates? See [Behind your own reverse proxy](#behind-your-own-reverse-proxy)
 
 ## 1. Update the system
 
@@ -81,23 +80,42 @@ sudo KUBECONFIG=/etc/rancher/k3s/k3s.yaml helm install cert-manager oci://quay.i
 sudo k3s kubectl -n cert-manager get pods      # all "Running"
 ```
 
-## 6. Container images
+## 6. Source code and container images
 
-**Option A: prebuilt images.** Every release is published to the GitHub Container Registry as
-`ghcr.io/<owner>/tachyon` and `ghcr.io/<owner>/tachyon-runner` (replace `<owner>` with the GitHub user or
-organization of the repository). Use them directly in step 8.
-
-**Option B: build your own.** On a machine with Docker, in the Tachyon folder (adjust the registry address):
+The Helm chart is in the repository. All following commands run in this folder:
 
 ```bash
-docker build -f deploy/Dockerfile        -t registry.example.org/infra/tachyon:0.1.0 .
-docker build -f deploy/Dockerfile.runner -t registry.example.org/infra/tachyon-runner:0.1.0 .
-docker push registry.example.org/infra/tachyon:0.1.0
-docker push registry.example.org/infra/tachyon-runner:0.1.0
+sudo apt-get install -y git
+git clone https://github.com/icloudal/tachyon.git && cd tachyon
 ```
 
-Without a registry: save the images as a file (`docker save … -o tachyon.tar`), copy it to the server and import
-it with `sudo k3s ctr images import tachyon.tar`. Then set `image.pullPolicy=Never`.
+Tachyon consists of two images: the application and the runner for the jobs. Choose one way to get them:
+
+**Option A: ready-made images.** Every [release](https://github.com/icloudal/tachyon/releases) has them. Switch the source code to the
+same version with `git checkout v<version>`. Is there no release yet? Then use option B.
+
+**Option B: build on the server.** This takes a while. With `--network=host` the build uses the network of the server, so the firewall
+from step 2 needs no exception for Podman. Build only source code you trust this way:
+
+```bash
+sudo apt-get install -y podman
+echo 'unqualified-search-registries = ["docker.io"]' | sudo tee /etc/containers/registries.conf.d/50-tachyon.conf
+TAG=$(git rev-parse --short HEAD)      # every state of the source code gets its own name
+sudo podman build --network=host -f deploy/Dockerfile        -t localhost/tachyon:$TAG .
+sudo podman build --network=host -f deploy/Dockerfile.runner -t localhost/tachyon-runner:$TAG .
+sudo podman save localhost/tachyon:$TAG        | sudo k3s ctr images import -
+sudo podman save localhost/tachyon-runner:$TAG | sudo k3s ctr images import -
+```
+
+**Option C: your own registry.** On a machine with Docker (adjust the address):
+
+```bash
+TAG=$(git rev-parse --short HEAD)
+docker build -f deploy/Dockerfile        -t registry.example.org/infra/tachyon:$TAG .
+docker build -f deploy/Dockerfile.runner -t registry.example.org/infra/tachyon-runner:$TAG .
+docker push registry.example.org/infra/tachyon:$TAG
+docker push registry.example.org/infra/tachyon-runner:$TAG
+```
 
 ## 7. Create the secrets
 
@@ -125,13 +143,17 @@ sudo k3s kubectl -n tachyon get secret tachyon-secrets -o jsonpath='{.data.TACHY
 sudo KUBECONFIG=/etc/rancher/k3s/k3s.yaml helm install tachyon deploy/helm/tachyon -n tachyon \
   --set host=tachyon.example.org \
   --set tls.email=admin@example.org \
-  --set image.repository=ghcr.io/<owner>/tachyon \
-  --set runnerImage.repository=ghcr.io/<owner>/tachyon-runner \
-  --set gitAllowedHosts="gitlab.example.org\,dev.azure.com"
-sudo k3s kubectl -n tachyon get pods     # web, worker, postgres, redis "Running"
+  --set image.repository=ghcr.io/icloudal/tachyon \
+  --set runnerImage.repository=ghcr.io/icloudal/tachyon-runner
+sudo k3s kubectl -n tachyon get pods     # web, worker, beat, postgres, redis "Running"
 ```
 
-With your own registry (option B), use its addresses for `image.repository` and `runnerImage.repository`.
+For option B, replace the last two settings. Option C works the same with the addresses in your registry:
+
+```bash
+  --set image.repository=localhost/tachyon --set-string image.tag=$TAG \
+  --set runnerImage.repository=localhost/tachyon-runner --set-string runnerImage.tag=$TAG
+```
 
 Create the first administrator:
 
@@ -153,11 +175,14 @@ sudo k3s kubectl -n tachyon-runs run nettest --rm -it --restart=Never \
 
 ## 10. Updates
 
-Create a backup first (**Administration › Backups**), then:
+1. Create a backup under **Administration › Backups**.
+2. Get the new source code: with option A `git fetch --tags` and `git checkout v<version>`, otherwise `git pull`.
+3. With option B or C, build the images again (step 6).
+4. Update Tachyon. The second line is only for option B and C, leave it and the `\` away with option A:
 
 ```bash
 sudo KUBECONFIG=/etc/rancher/k3s/k3s.yaml helm upgrade tachyon deploy/helm/tachyon -n tachyon --reset-then-reuse-values \
-  --set image.tag=<version> --set runnerImage.tag=<version>
+  --set-string image.tag=$TAG --set-string runnerImage.tag=$TAG
 ```
 
 `--reset-then-reuse-values` keeps your settings and takes over new defaults of the chart. The database is migrated
@@ -204,11 +229,62 @@ Tachyon side only.
 ## Without Let's Encrypt (internal network only)
 
 Use `--set tls.createIssuer=false --set tls.clusterIssuer=<your-issuer>`, for example a cert-manager issuer for
-your internal CA. Without cert-manager: `--set tls.enabled=false` and terminate TLS in the reverse proxy in front.
+your internal CA. Without cert-manager, use a reverse proxy that holds the certificate:
 
-**WebSocket:** the job page receives its live output over `wss://…/ws/`. Traefik in k3s forwards WebSockets
-without extra settings. A reverse proxy in front of it (nginx, HAProxy, F5) must pass the `Upgrade` and
-`Connection` headers for `/ws/`; otherwise the page falls back to polling once per second, which still works.
+## Behind your own reverse proxy
+
+For example Nginx Proxy Manager, nginx or HAProxy. TLS ends there, and cert-manager (step 5) is not needed.
+
+**1. Install without TLS.** In step 8, use `--set tls.enabled=false` instead of `tls.email`.
+
+**2. Let in only the proxy, and believe it who the visitor is.** Save this file as
+`/var/lib/rancher/k3s/server/manifests/traefik-config.yaml`, with the address of your proxy. k3s applies it by itself:
+
+```yaml
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: traefik
+  namespace: kube-system
+spec:
+  valuesContent: |-
+    service:
+      spec:
+        loadBalancerSourceRanges: ["192.0.2.12/32"]   # your reverse proxy
+    ports:
+      web:
+        forwardedHeaders:
+          trustedIPs: ["10.42.0.0/16"]                # pod network: k3s passes the connection on from there
+```
+
+**3. Set up the proxy.** In Nginx Proxy Manager: scheme `http`, address of the server, port `80`, switch on **Websockets Support** and
+**Force SSL**. In nginx:
+
+```nginx
+map $http_upgrade $connection_upgrade { default upgrade; '' close; }
+
+server {
+    listen 443 ssl;
+    server_name tachyon.example.org;
+    # ssl_certificate …; ssl_certificate_key …;
+
+    location / {
+        proxy_pass http://192.0.2.10:80;                # server with k3s
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header Upgrade $http_upgrade;         # live output of the jobs
+        proxy_set_header Connection $connection_upgrade;
+    }
+}
+```
+
+**4. Check the address of the visitor.** Sign in and open **Your name › Security**. **Recent sign-ins** must show the address of
+your own computer. If it shows the proxy, everybody shares one address, and 20 wrong passwords block the sign-in for all.
+
+With Cloudflare in front of the proxy, nginx has to read the address from `CF-Connecting-IP`:
+[instructions by Cloudflare](https://developers.cloudflare.com/support/troubleshooting/restoring-visitor-ips/restoring-original-visitor-ips/).
 
 ## Sources
 
@@ -217,3 +293,5 @@ without extra settings. A reverse proxy in front of it (nginx, HAProxy, F5) must
   [secrets encryption](https://docs.k3s.io/security/secrets-encryption)
 - [Install Helm](https://helm.sh/docs/intro/install/)
 - [cert-manager with Helm](https://cert-manager.io/docs/installation/helm/)
+- Reverse proxy: [settings of Traefik in k3s](https://docs.k3s.io/networking/networking-services),
+  [WebSocket in nginx](https://nginx.org/en/docs/http/websocket.html)

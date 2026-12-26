@@ -42,7 +42,7 @@ METRICS = {
     "failed": (gettext_lazy("Failed"), "count", True, -1),
     "changed": (gettext_lazy("Hosts with changes"), "count", True, 0),
     "rate": (gettext_lazy("Success rate"), "percent", False, 1),
-    "avg": (gettext_lazy("Duration (average)"), "time", False, -1),
+    "avg": (gettext_lazy("Avg. duration"), "time", False, -1),
     "max": (gettext_lazy("Duration (maximum)"), "time", False, -1),
     "sum": (gettext_lazy("Run time (total)"), "time", True, 0),
     "wait": (gettext_lazy("Waiting time before start"), "time", False, -1),

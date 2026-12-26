@@ -2,8 +2,8 @@
 <section class="card facts-strip wf-facts">
   <div class="state-cell"><small>{% translate "Status" %}</small>{% status_icon wrun.status wrun.get_status_display %}</div>
   <div><small>{% translate "Started by" %}</small><b>{% if wrun.created_by %}{{ wrun.created_by.get_username }}{% else %}–{% endif %}</b></div>
-  <div><small>{% translate "Started" %}</small><b>{{ wrun.created_at|date:"d.m.Y H:i:s" }}</b></div>
-  <div><small>{% translate "Finished" %}</small><b>{% if wrun.finished_at %}{{ wrun.finished_at|date:"d.m.Y H:i:s" }}{% else %}–{% endif %}</b></div>
+  <div><small>{% translate "Started" %}</small><b>{{ wrun.created_at|date:"d.m.Y H:i" }}</b></div>
+  <div><small>{% translate "Finished" %}</small><b>{% if wrun.finished_at %}{{ wrun.finished_at|date:"d.m.Y H:i" }}{% else %}–{% endif %}</b></div>
   <div class="wf-cancel">{% if may_cancel %}<form method="post" action="{% url 'workflows:cancel' project.slug wrun.pk %}" data-confirm-title="{% translate "Cancel workflow" %}" data-confirm="{% translate "The running job is stopped and the remaining steps are not run" %}" data-confirm-ok="{% translate "Cancel" %}">{% csrf_token %}<button type="submit" class="btn btn-outline-danger btn-md">{% icon "stop" %}{% translate "Cancel workflow" %}</button></form>{% endif %}</div>
 </section>
 <section class="card">

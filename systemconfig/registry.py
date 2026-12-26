@@ -195,7 +195,7 @@ TIPS = {
     ),
     "TACHYON_SMTP_SECURITY": _(
         "starttls: the connection is encrypted after it starts (port 587). ssl: encrypted from the start (port "
-        "465). none: unencrypted, internal network only"
+        "465). none: unencrypted, only allowed with localhost"
     ),
     "TACHYON_SMTP_USER": _(
         "Account for signing in to the mail server, often the sender address. Empty if the server needs no sign-in"
@@ -226,8 +226,8 @@ TIPS = {
         "Only accounts of these domains may sign in, e.g. “example.com”. Separate several with commas"
     ),
     "TACHYON_OIDC_CREATE_USERS": _(
-        "Yes: anyone signing in for the first time gets an account automatically (without projects). No: "
-        "administrators create accounts beforehand"
+        "Yes: anyone signing in for the first time gets an account automatically (without projects). No: only "
+        "people who have signed in this way before can sign in"
     ),
     "TACHYON_LDAP_NAME": _("Text on the sign-in page, e.g. “Active Directory” or “Company account”"),
     "TACHYON_LDAP_TYPE": _(

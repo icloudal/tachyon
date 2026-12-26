@@ -155,8 +155,8 @@ Open **https://tachyon.localhost** in Windows. At the first sign-in you register
 
 ## 9. Watch a job
 
-Create a job template as described in [your first job](../guide/first-job.md) and start it in check mode. Meanwhile, in two
-WSL windows:
+Take **Hello** from the [examples](../../examples/README.md), it needs no server. Start it in check mode, and meanwhile, in two WSL
+windows:
 
 ```bash
 kubectl -n tachyon-runs get pods -w               # a pod appears, runs and disappears

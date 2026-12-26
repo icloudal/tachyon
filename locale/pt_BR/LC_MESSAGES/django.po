@@ -1472,9 +1472,6 @@ msgstr "Hosts com alterações"
 msgid "Success rate"
 msgstr "Taxa de sucesso"
 
-msgid "Duration (average)"
-msgstr "Duração (média)"
-
 msgid "Duration (maximum)"
 msgstr "Duração (máxima)"
 
@@ -2475,10 +2472,10 @@ msgstr ""
 "ex. «{{ vault_db_password }}»"
 
 msgid "Run a playbook"
-msgstr "Executar um playbook"
+msgstr "Executar playbook"
 
 msgid "Run a role"
-msgstr "Executar uma role"
+msgstr "Executar role"
 
 msgid "Network devices"
 msgstr "Dispositivos de rede"
@@ -3939,11 +3936,12 @@ msgstr ""
 
 msgid ""
 "starttls: the connection is encrypted after it starts (port 587). ssl: "
-"encrypted from the start (port 465). none: unencrypted, internal network only"
+"encrypted from the start (port 465). none: unencrypted, only allowed with "
+"localhost"
 msgstr ""
 "starttls: a conexão é criptografada após o início (porta 587). ssl: "
-"criptografada desde o início (porta 465). none: sem criptografia, só na rede "
-"interna"
+"criptografada desde o início (porta 465). none: sem criptografia, permitido "
+"só com localhost"
 
 msgid ""
 "Account for signing in to the mail server, often the sender address. Empty "
@@ -4026,10 +4024,11 @@ msgstr ""
 
 msgid ""
 "Yes: anyone signing in for the first time gets an account automatically "
-"(without projects). No: administrators create accounts beforehand"
+"(without projects). No: only people who have signed in this way before can "
+"sign in"
 msgstr ""
 "Sim: quem entra pela primeira vez recebe uma conta automaticamente (sem "
-"projetos). Não: a administração cria as contas antes"
+"projetos). Não: só entra quem já entrou dessa forma antes"
 
 msgid "Text on the sign-in page, e.g. “Active Directory” or “Company account”"
 msgstr ""
@@ -5848,7 +5847,11 @@ msgid "Second factor"
 msgstr "Segundo fator"
 
 msgid "App code"
-msgstr "Código do app"
+msgstr "App"
+
+msgctxt "tab"
+msgid "Recovery code"
+msgstr "Recuperação"
 
 msgid "Insert the key and touch it when it blinks"
 msgstr "Insira a chave e toque nela quando piscar"
