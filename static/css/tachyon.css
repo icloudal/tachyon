@@ -1414,7 +1414,8 @@ body.dash-dragging { cursor: grabbing; user-select: none; }
 .st-success, .tl-ok { --c: var(--st-ok); } .st-failed, .tl-bad { --c: var(--st-fail); } .st-error { --c: var(--st-error); } .st-canceled { --c: var(--st-off); } .st-running { --c: var(--b-text); } .st-queued, .tl-mixed { --c: #d9930d; } .tl-none { --c: var(--track); }
 .fill { fill: var(--c); } .line { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .fade { fill: url(#trend-fade); }
-.fill.layer, .chart-plot rect.fill { stroke: var(--card); stroke-width: 1.5; }
+.layer ~ .line { stroke-width: 2.5; }
+.chart-plot rect.fill { stroke: var(--card); stroke-width: 1.5; }
 .sw { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 2px; background: var(--c); }
 
 .dash-widget.is-chart > .dash-body { overflow: auto; }
@@ -1589,7 +1590,6 @@ body.dash-playing .dash-tabs a[aria-current] { border-bottom-color: var(--border
 .dash-widget.col-1, .col-bad, .col-2, .col-3, .col-4, .col-5, .col-6, .col-7, .col-8, .col-9, .col-10, .col-11, .col-12, .col-13, .col-14, .col-15 { --h1: color-mix(in srgb, var(--s1) 26%, var(--card)); --h2: color-mix(in srgb, var(--s1) 46%, var(--card)); --h3: color-mix(in srgb, var(--s1) 66%, var(--card)); --h4: color-mix(in srgb, var(--s1) 86%, var(--card)); --h5: color-mix(in srgb, var(--s1) 78%, var(--text)); }
 .trend-line { stroke: var(--s1); }
 [class^="fo-"] { stop-color: var(--c); } .fo-0, .fo-end { stop-opacity: 0; } .fo-15 { stop-opacity: .15; } .fo-30 { stop-opacity: .3; } .fo-60 { stop-opacity: .6; } .fo-90 { stop-opacity: .9; }
-.layer.fa-0 { fill-opacity: 0; } .layer.fa-15 { fill-opacity: .15; } .layer.fa-30 { fill-opacity: .3; } .layer.fa-60 { fill-opacity: .6; } .layer.fa-90 { fill-opacity: .9; }
 .lw-1 .line { stroke-width: 1; } .lw-3 .line { stroke-width: 3; } .lw-4 .line { stroke-width: 4; } .dash-widget .donut-arc.line { stroke-width: 14; }
 .ld-dash .chart-plot .line, .ld-dash .stat-spark .line { stroke-dasharray: 8 5; } .ld-dots .chart-plot .line, .ld-dots .stat-spark .line { stroke-dasharray: .1 6; }
 .chart-dots circle { fill: var(--card); stroke: var(--c); stroke-width: 2; }
@@ -1710,8 +1710,8 @@ input[type=checkbox]:disabled, input[type=radio]:disabled { opacity: .5; cursor:
 .dash-widget { transition: border-color .15s, box-shadow .15s; }
 .dash-widget:hover { border-color: var(--line-strong); box-shadow: 0 3px 14px rgba(16, 24, 32, .09); }
 .donut { overflow: visible; }
-.donut-arc, .split-bar .fill, .chart-plot .fill, .chart-plot .line, .trend-chart rect, .stat-spark rect, .chart-dots circle, .trend-dots circle, .chart-legend li, .donut-legend li, .rank li, .tl-row, .heat-row > a, .heat-row > i { transition: opacity .15s, stroke-width .15s, r .15s, filter .15s; }
-.is-focus :is(.donut-arc, .split-bar .fill, .stat-spark rect):not(.is-hot), .is-focus .chart-plot .fill:not(.is-hot), .is-focus .chart-plot .line:not(.is-hot), .is-focus .trend-chart rect:not(.is-hot), .is-focus .chart-dots circle:not(.is-hot) { opacity: .28; }
+.donut-arc, .split-bar .fill, .chart-plot .fill, .chart-plot .layer, .chart-plot .line, .trend-chart rect, .stat-spark rect, .chart-dots circle, .trend-dots circle, .chart-legend li, .donut-legend li, .rank li, .tl-row, .heat-row > a, .heat-row > i { transition: opacity .15s, stroke-width .15s, r .15s, filter .15s; }
+.is-focus :is(.donut-arc, .split-bar .fill, .stat-spark rect):not(.is-hot), .is-focus .chart-plot :is(.fill, .layer):not(.is-hot), .is-focus .chart-plot .line:not(.is-hot), .is-focus .trend-chart rect:not(.is-hot), .is-focus .chart-dots circle:not(.is-hot) { opacity: .28; }
 .is-focus .chart-legend li:not(.is-hot), .is-focus .donut-legend li:not(.is-hot), .is-focus .rank li:not(.is-hot), .is-focus .tl-row:not(.is-hot):not(.tl-axis) { opacity: .4; }
 .dash-widget .donut-arc.is-hot { stroke-width: 19; } .chart-plot .line.is-hot { stroke-width: 3.5; } .lw-3 .chart-plot .line.is-hot, .lw-4 .chart-plot .line.is-hot { stroke-width: 5.5; }
 .chart-dots circle.is-hot { r: 5.5px; } .stat-spark rect.is-hot { opacity: 1; } .trend-dots circle.is-hot { r: 6.5px; }

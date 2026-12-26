@@ -39,7 +39,7 @@ First public version.
   redirect address at the provider: `/login/oidc/callback`. Webhook and callback addresses stay the same
 - **English is the source language.** The other languages are translations in `locale/`
 - **Sign-in page:** a new button that stays at the same place in both steps
-- **Charts:** the area, line or piece below the mouse stands out and the others fade, as with the legend
+- **Charts:** the layers of an area chart have a clear line and a gradient, so thin layers stay visible; the area, line or piece below the mouse stands out and the others fade, as with the legend
 
 ### Fixed
 

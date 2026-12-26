@@ -107,7 +107,7 @@
   // Highlight: the series, the piece or the slice below the mouse stays strong, the rest fades. Legend and chart
   // belong together; in the middle of a ring the value of the piece is shown then
   function setupFocus() {
-    var MARKS = ".donut-arc, .split-bar .fill, .chart-plot .fill, .chart-plot .line, .chart-dots circle, .chart-legend li, .donut-legend li, .kpi-grid > div";
+    var MARKS = ".donut-arc, .split-bar .fill, .chart-plot .fill, .chart-plot .layer, .chart-plot .line, .chart-dots circle, .chart-legend li, .donut-legend li, .kpi-grid > div";
     var widget = null, lit = "";
     function key(el) {
       if (el.hasAttribute("data-g")) { return el.getAttribute("data-g"); }
@@ -1048,7 +1048,7 @@
       function need(name, on) { setDialog.querySelectorAll("[data-need=" + name + "]").forEach(function (f) { f.hidden = !on; }); }
       var split = lines && group.value !== "";
       need("line", lines);
-      need("stroke", lines && !(visual === "area" && split));  // stacked areas have no line
+      need("stroke", lines);
       need("fill", lines && !(visual === "line" && split));
       need("metric", visual !== "timeline" && visual !== "table");
       // More than seven colors cannot be told apart
