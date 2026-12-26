@@ -113,6 +113,67 @@ def credential_type(page) -> None:
     expect(page.locator("#id_username")).to_be_visible()
 
 
+def long_description(page) -> None:
+    """Below a short project name the description uses the free width instead of one word per line"""
+    for width in (800, 1100, 1280, 1440, 1920):
+        page.set_viewport_size({"width": width, "height": 900})
+        open_page(page, P + "/")
+        lines = page.evaluate("""() => {
+          const text = document.querySelector('.page-head .lead'), range = document.createRange();
+          document.querySelector('.page-head h1').textContent = 'Linux';
+          text.textContent = 'Playbooks for all servers. '.repeat(6);
+          range.selectNodeContents(text);
+          return range.getClientRects().length;
+        }""")
+        if lines > 3:
+            problems.append(f"the description of a project has {lines} lines in a window of {width}px")
+    page.set_viewport_size({"width": 1440, "height": 900})
+
+
+# A point inside each layer of an area chart, at a place where it is high enough
+POINTS = """box => [...box.querySelectorAll('.layer')].map(layer => {
+  const r = layer.getBoundingClientRect(), to = layer.getScreenCTM().inverse();
+  const inside = (x, y) => layer.isPointInFill(new DOMPoint(x, y).matrixTransform(to));
+  for (let x = r.left + 9; x < r.right; x += 9)
+    for (let y = r.top; y < r.bottom; y += 2)
+      if (inside(x, y) && inside(x, y + 6)) return [x, y + 3];
+})"""
+
+
+def highlight(page) -> None:
+    """The mouse over a layer of an area chart: this layer stays strong, all others fade"""
+    open_page(page, "/")
+    for path in page.evaluate("[...document.querySelectorAll('#dash-tabs a')].map(a => a.getAttribute('href'))"):
+        open_page(page, path)
+        if page.locator(".chart-plot .layer").count():
+            break
+    box = page.locator(".dash-widget", has=page.locator(".layer")).first
+    box.scroll_into_view_if_needed()
+    layers = box.locator(".layer")
+    places = box.evaluate(POINTS)
+    if len([p for p in places if p]) < 2:
+        problems.append(f"{page.url}: the sample data needs an area chart with at least two visible layers")
+    for i, place in enumerate(places):
+        if not place:
+            continue
+        page.mouse.move(*place)
+        for n in range(layers.count()):
+            expect(layers.nth(n)).to_have_css("opacity", "1" if n == i else "0.28")
+        expect(box.locator(".chart-legend li.is-hot")).to_have_count(1)
+
+
+def keyboard_focus(page) -> None:
+    """Fields with an own border around them show the focus too, otherwise the keyboard leads nowhere"""
+    for path, field in ((f"{P}/hosts/", ".search-box"), ("/admin/backups/", ".dt")):
+        open_page(page, path)
+        box = page.locator(field).first
+        box.scroll_into_view_if_needed()
+        before = box.screenshot(animations="disabled")
+        box.locator("input").first.focus()
+        if box.screenshot(animations="disabled") == before:
+            problems.append(f"{path}: {field} looks the same with and without the focus")
+
+
 def theme(page) -> None:
     open_page(page, "/projects/")
     page.click("#theme-toggle")
@@ -136,7 +197,7 @@ def main() -> int:
         watch(page)
         login(page)
         count = every_page(page)
-        for check in (workflow, adhoc, credential_type, theme, logout):
+        for check in (long_description, highlight, keyboard_focus, workflow, adhoc, credential_type, theme, logout):
             try:
                 check(page)
             except Exception as exc:  # noqa: BLE001 (all checks run, the report comes at the end)

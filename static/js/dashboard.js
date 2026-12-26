@@ -107,7 +107,7 @@
   // Highlight: the series, the piece or the slice below the mouse stays strong, the rest fades. Legend and chart
   // belong together; in the middle of a ring the value of the piece is shown then
   function setupFocus() {
-    var MARKS = ".donut-arc, .chart-plot .fill, .chart-plot .line, .chart-dots circle, .chart-legend li, .donut-legend li, .kpi-grid > div";
+    var MARKS = ".donut-arc, .split-bar .fill, .chart-plot .fill, .chart-plot .line, .chart-dots circle, .chart-legend li, .donut-legend li, .kpi-grid > div";
     var widget = null, lit = "";
     function key(el) {
       if (el.hasAttribute("data-g")) { return el.getAttribute("data-g"); }
@@ -137,12 +137,61 @@
       if (el.tagName === "rect") { return Math.floor((parseFloat(el.getAttribute("x")) + parseFloat(el.getAttribute("width")) / 2) / 1000 * n); }
       return Math.floor(parseFloat(el.getAttribute("cx")) / 100 * n);
     }
-    document.addEventListener("pointerover", function (e) {
+    // A line as a list of points, read once from its path (M, L, H, V and C, always from left to right)
+    var shapes = new WeakMap();
+    function shape(line) {
+      if (shapes.has(line)) { return shapes.get(line); }
+      var out = [], x = 0, y = 0;
+      (line.getAttribute("d").match(/[MLHVC][^MLHVC]*/g) || []).forEach(function (part) {
+        var v = part.slice(1).trim().split(/[\s,]+/).map(Number);
+        if (part[0] === "C") {
+          for (var n = 1; n < 8; n++) {
+            var b = n / 8, a = 1 - b;
+            out.push([a * a * a * x + 3 * a * a * b * v[0] + 3 * a * b * b * v[2] + b * b * b * v[4], a * a * a * y + 3 * a * a * b * v[1] + 3 * a * b * b * v[3] + b * b * b * v[5]]);
+          }
+          x = v[4]; y = v[5];
+        } else if (part[0] === "H") { x = v[0]; } else if (part[0] === "V") { y = v[0]; } else { x = v[0]; y = v[1]; }
+        out.push([x, y]);
+      });
+      shapes.set(line, out);
+      return out;
+    }
+    // How far above or below the line is the mouse? Three pixels to both sides count too, for steep places
+    function distance(line, x, y) {
+      var m = line.getScreenCTM(), left = (x - 3 - m.e) / m.a, right = (x + 3 - m.e) / m.a, top = Infinity, bottom = -Infinity;
+      function add(h) { top = Math.min(top, h); bottom = Math.max(bottom, h); }
+      shape(line).forEach(function (p, i, all) {
+        if (p[0] >= left && p[0] <= right) { add(p[1]); }
+        var q = all[i + 1];
+        [left, right].forEach(function (at) { if (q && p[0] < at && q[0] > at) { add(p[1] + (q[1] - p[1]) * (at - p[0]) / (q[0] - p[0])); } });
+      });
+      return Math.max(0, top * m.d + m.f - y, y - bottom * m.d - m.f);
+    }
+    // The slices with the hints lie on top of areas and lines: which of them is at the mouse, or just beside it?
+    function series(col, x, y) {
+      var plot = col.hasAttribute("data-marks") && col.closest(".chart-plot");
+      if (!plot || !plot.querySelector("path")) { return ""; }
+      if (plot.querySelector(".layer")) {
+        for (var n = 0; n < 3; n++) {
+          var el = document.elementsFromPoint(x, y + [0, -3, 3][n]).find(function (one) { return one.matches(".chart-plot .layer"); });
+          if (el) { return key(el); }
+        }
+        return "";
+      }
+      // By its shape, not by what is painted: dashed and dotted lines have gaps
+      var best = "", reach = 10;
+      plot.querySelectorAll(".line").forEach(function (line) {
+        var off = distance(line, x, y);
+        if (off < reach) { reach = off; best = key(line); }
+      });
+      return best;
+    }
+    function look(e) {
       var t = e.target, box = t.closest && t.closest(".dash-widget");
       if (!box || e.pointerType === "touch") { clear(); return; }
-      var mark = t.closest(".donut-arc, .chart-legend li, .donut-legend li, .kpi-grid > div"), col = t.closest(".trend-hit > a"), row = t.closest(".rank li, .tl-row:not(.tl-axis)");
+      var mark = t.closest(".donut-arc, .split-bar .fill, .chart-legend li, .donut-legend li, .kpi-grid > div"), col = t.closest(".trend-hit > a"), row = t.closest(".rank li, .tl-row:not(.tl-axis)");
       var cell = t.closest(".tl-row a, .tl-row i, .heat-row > a, .heat-row > i"), step = t.closest(".heat-scale i");
-      var grid = box.querySelector(".tl, .heat");
+      var grid = box.querySelector(".tl, .heat"), below = col ? series(col, e.clientX, e.clientY) : "";
       if (grid && (step || (mark && mark.closest(".tl")))) {
         // Legend: all boxes of this color
         var kind = key(step || mark);
@@ -155,12 +204,12 @@
         if (widget === box && lit === "z" + rows + kc) { return; }
         var on = Array.prototype.filter.call(box.querySelectorAll(".chart-legend li, .heat-scale i"), function (el) { return key(el) === kc; });
         light(box, "z" + rows + kc, line ? on.concat(line) : on);
-      } else if (mark) {
-        var k = key(mark), id = "g" + k;
+      } else if (mark || below) {
+        var k = below || key(mark), id = "g" + k;
         if (!k || (widget === box && lit === id)) { return; }
         var same = Array.prototype.filter.call(box.querySelectorAll(MARKS), function (el) { return key(el) === k; });
         // Counters without a piece in the ring (e.g. "Running 0") leave the ring alone
-        if (mark.matches(".kpi-grid > div") && same.length < 2) { clear(); return; }
+        if (mark && mark.matches(".kpi-grid > div") && same.length < 2) { clear(); return; }
         light(box, id, same);
         var arc = box.querySelector(".donut-arc.is-hot[data-tip]"), mid = box.querySelector(".donut-rate");
         if (arc && mid) { mid.setAttribute("data-idle", mid.textContent); mid.textContent = arc.getAttribute("data-tip").split("\n")[1].split(": ").pop(); }
@@ -170,7 +219,7 @@
       } else if (col) {
         var cols = col.parentElement.children, i = Array.prototype.indexOf.call(cols, col);
         if (widget === box && lit === "c" + i) { return; }
-        var hot = Array.prototype.filter.call(box.querySelectorAll(".chart-plot rect.fill, .trend-chart rect, .chart-dots circle, .trend-dots circle"), function (el) { return slot(el, cols.length) === i; });
+        var hot = Array.prototype.filter.call(box.querySelectorAll(".chart-plot rect.fill, .trend-chart rect, .stat-spark rect, .chart-dots circle, .trend-dots circle"), function (el) { return slot(el, cols.length) === i; });
         // In the legend the series that appear in this slice stay strong
         var marks = (col.getAttribute("data-marks") || "").split(" ");
         box.querySelectorAll(".chart-legend li").forEach(function (li) { if (marks.indexOf(key(li)) >= 0) { hot.push(li); } });
@@ -182,7 +231,10 @@
         var used = Array.prototype.map.call(row.querySelectorAll("a, i"), key);
         light(box, "r", [row].concat(Array.prototype.filter.call(box.querySelectorAll(".tl .chart-legend li"), function (li) { return used.indexOf(key(li)) >= 0; })));
       } else { clear(); }
-    });
+    }
+    document.addEventListener("pointerover", look);
+    // Several areas or lines lie in the same slice
+    document.addEventListener("pointermove", function (e) { if (e.target.closest && e.target.closest(".chart-plot")) { look(e); } }, { passive: true });
     document.addEventListener("pointerleave", clear);
     document.addEventListener("htmx:afterSettle", clear);
     document.addEventListener("dash-shown", clear);

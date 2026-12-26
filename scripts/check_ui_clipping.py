@@ -1,6 +1,6 @@
 """Checks the pages of the app in four window sizes (also phone) for cut off hints and texts without "…", for
-unnecessary scrolling and for column titles that are not above their content. Needs a running server with data and
-Playwright.
+squeezed texts, unnecessary scrolling and column titles that are not above their content. Needs a running server
+with data and Playwright.
 
     TACHYON_URL=http://127.0.0.1:8000 TACHYON_USER=demo TACHYON_PASSWORD=... TACHYON_TOTP_SECRET=... \\
         TACHYON_PROJECT=infrastructure python scripts/check_ui_clipping.py

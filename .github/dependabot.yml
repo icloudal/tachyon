@@ -1,14 +1,17 @@
 # Keeps GitHub Actions, base images and Python packages up to date (pull requests once a week)
+# New versions wait a week: hacked releases are usually found by then. Security updates do not wait
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: {interval: weekly}
+    cooldown: {default-days: 7}
     groups:
       actions: {patterns: ["*"]}
   - package-ecosystem: docker
     directory: /deploy
     schedule: {interval: weekly}
+    cooldown: {default-days: 7}
     ignore:
       # Raise Python and Go by hand, together with CI and the packages
       - dependency-name: python
@@ -18,6 +21,7 @@ updates:
   - package-ecosystem: pip
     directory: /
     schedule: {interval: weekly}
+    cooldown: {default-days: 7}
     ignore:
       # Django stays on the version with long-term support
       - dependency-name: django

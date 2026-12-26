@@ -247,6 +247,7 @@ pre.code { margin: 0; padding: 12px 16px; font: 13px/1.55 var(--mono); white-spa
 .live-head { flex-wrap: wrap; gap: 10px; }
 .live-tools { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .search-box { display: flex; align-items: center; gap: 6px; border: 1px solid var(--line-strong); border-radius: 4px; padding: 3px 8px; color: var(--faint); }
+.search-box:focus-within { border-color: var(--acc); }
 .search-box input { border: 0; font: inherit; outline: none; width: 200px; background: transparent; color: var(--text); }
 .toggle { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
 .toggle input { accent-color: var(--acc); }
@@ -1709,11 +1710,11 @@ input[type=checkbox]:disabled, input[type=radio]:disabled { opacity: .5; cursor:
 .dash-widget { transition: border-color .15s, box-shadow .15s; }
 .dash-widget:hover { border-color: var(--line-strong); box-shadow: 0 3px 14px rgba(16, 24, 32, .09); }
 .donut { overflow: visible; }
-.donut-arc, .chart-plot .fill, .chart-plot .line, .trend-chart rect, .chart-dots circle, .trend-dots circle, .chart-legend li, .donut-legend li, .rank li, .tl-row, .heat-row > a, .heat-row > i { transition: opacity .15s, stroke-width .15s, r .15s, filter .15s; }
-.is-focus .donut-arc:not(.is-hot), .is-focus .chart-plot .fill:not(.is-hot), .is-focus .chart-plot .line:not(.is-hot), .is-focus .trend-chart rect:not(.is-hot), .is-focus .chart-dots circle:not(.is-hot) { opacity: .28; }
+.donut-arc, .split-bar .fill, .chart-plot .fill, .chart-plot .line, .trend-chart rect, .stat-spark rect, .chart-dots circle, .trend-dots circle, .chart-legend li, .donut-legend li, .rank li, .tl-row, .heat-row > a, .heat-row > i { transition: opacity .15s, stroke-width .15s, r .15s, filter .15s; }
+.is-focus :is(.donut-arc, .split-bar .fill, .stat-spark rect):not(.is-hot), .is-focus .chart-plot .fill:not(.is-hot), .is-focus .chart-plot .line:not(.is-hot), .is-focus .trend-chart rect:not(.is-hot), .is-focus .chart-dots circle:not(.is-hot) { opacity: .28; }
 .is-focus .chart-legend li:not(.is-hot), .is-focus .donut-legend li:not(.is-hot), .is-focus .rank li:not(.is-hot), .is-focus .tl-row:not(.is-hot):not(.tl-axis) { opacity: .4; }
 .dash-widget .donut-arc.is-hot { stroke-width: 19; } .chart-plot .line.is-hot { stroke-width: 3.5; } .lw-3 .chart-plot .line.is-hot, .lw-4 .chart-plot .line.is-hot { stroke-width: 5.5; }
-.chart-dots circle.is-hot { r: 5.5px; } .trend-dots circle.is-hot { r: 6.5px; }
+.chart-dots circle.is-hot { r: 5.5px; } .stat-spark rect.is-hot { opacity: 1; } .trend-dots circle.is-hot { r: 6.5px; }
 .donut-legend li, .chart-legend li, .kpi-grid > div { border-radius: 4px; } .kpi-grid > div.is-hot dt { color: var(--text); }
 .gauge .g-fill { transition: stroke-width .15s; } .gauge:hover .g-fill { stroke-width: 14; }
 .stat-spark .line { transition: stroke-width .15s; } .stat:hover .stat-spark .line { stroke-width: 3; }
@@ -1750,7 +1751,7 @@ body.dash-playing .head-actions [data-tv=pause] { border-color: var(--acc); back
 .dash-table .fix-hint { margin: 2px 0 0; }
 @container (max-width: 480px) { .dash-table .opt { display: none; } }
 @media (min-width: 761px) { .dash-table { height: 100%; } }
-.dash-body > .note, .dash-body > .empty-ok { height: 100%; box-sizing: border-box; margin: 0; padding: 12px 16px; display: flex; align-items: center; justify-content: center; text-align: center; }
+.dash-body > .note, .dash-body > .empty-ok { height: 100%; box-sizing: border-box; margin: 0; padding: 12px 16px; display: flex; align-items: center; justify-content: center; text-align: center; } .dash-body > .empty-ok { text-align: start; }
 /* High, narrow widgets: legend below the ring, curve up to below the number */
 @container (min-width: 220px) and (min-height: 300px) and (max-aspect-ratio: 1) {
   .dash-body .donut-box { flex-direction: column; justify-content: space-evenly; align-items: center; } .dash-body .donut-box .donut-wrap { width: min(100cqw - 48px, 100cqh - 150px, 560px); } .dash-body .donut-box .donut-legend { flex: none; width: min(100%, 360px); }
@@ -2279,7 +2280,7 @@ body.dash-dragging .dash-grid, body.dash-sizing .dash-grid { background: radial-
 /* Date and time (datepicker.js) */
 .dt { position: relative; display: flex; width: 100%; min-width: 128px; } .dt-both { min-width: 178px; }
 .dt > input[type=text], .form .dt > input[type=text], .range-form .dt > input[type=text] { width: 100%; min-height: 34px; box-sizing: border-box; padding: 6px 38px 6px 10px; border: 1px solid var(--line-strong); border-bottom-color: var(--input-line); border-radius: 4px; font: inherit; color: var(--text); background: var(--field); font-variant-numeric: tabular-nums; }
-.dt.is-open > input[type=text] { border-color: var(--acc); }
+.dt.is-open > input[type=text], .dt > input[type=text]:focus { border-color: var(--acc); }
 .dt-btn, .dt-nav { display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--muted); cursor: pointer; }
 .dt-btn { position: absolute; right: 3px; top: 3px; bottom: 3px; width: 32px; } .dt-btn:hover, .dt.is-open .dt-btn, .dt-nav:hover { background: var(--hover); color: var(--text); } .dt-btn:disabled { opacity: .5; cursor: not-allowed; }
 .dt-pop { position: fixed; z-index: 80; box-sizing: border-box; padding: 12px; border: 1px solid var(--border); border-radius: 4px; background: var(--card); color: var(--text); box-shadow: 0 10px 28px rgba(16, 24, 32, .18), 0 2px 6px rgba(16, 24, 32, .08); font-size: 13.5px; font-weight: 400; }
@@ -2517,7 +2518,7 @@ form.form .bk-kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 1101px) { .content:has(> .cal-card) { display: flex; flex-direction: column; } .content:has(> .cal-card) > * { flex: none; } .content > .cal-card { flex: 1 0 auto; display: flex; flex-direction: column; margin-bottom: 0; } .cal-card > :is(.cal-head, .cal-legend) { flex: none; } .cal-card > .cal { flex: 1 0 auto; height: 1px; } .cal-card > .cal > thead > tr { height: 40px; }
   .cal-card > .cal:not(.cal-month) > tbody > tr:not(.cal-gap) > td { height: auto; } .cal-gap > :is(th, td) { height: 20px; box-sizing: border-box; }
   .cal-month > tbody > tr { height: 25%; } .cal-month > tbody:has(> tr:nth-child(5)) > tr { height: 20%; } .cal-month > tbody:has(> tr:nth-child(6)) > tr { height: 16.66%; } }
-.page-head > div:first-child { flex: 1 1 0; min-width: 0; } .page-head .lead { max-width: none; text-wrap: pretty; } @media (max-width: 760px) { .page-head > div:first-child { flex-basis: 100%; } }
+.page-head > div:first-child { flex: 1 1 0; min-width: 0; } .page-head > div:first-child:has(> .lead) { min-width: min(100%, 300px); } .page-head .lead { max-width: none; text-wrap: pretty; } @media (max-width: 760px) { .page-head > div:first-child { flex-basis: 100%; } }
 
 /* Area: the pages that belong together as tabs above the content (ui/nav.py) */
 .nav-group { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-top: 6px; font-weight: 600; }
@@ -2559,8 +2560,8 @@ body.dash-tv .area { display: none; }
 .view-pick > summary > span { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 [data-for=project]:empty { display: none; }
 /* Small windows: everything readable, nothing wider than the screen */
-/* Title of dashboards and projects keeps its width, the buttons move below it if both do not fit */
-@media (min-width: 761px) { .page-head:is(.dash-head, :has(> .proj-title)) > div:first-child { flex: 1 0 auto; max-width: 100%; } .page-head .proj-title .lead { width: 0; min-width: 100%; } }
+/* Title of dashboards and projects, with the text below it, keeps its width: the buttons move below if both do not fit */
+@media (min-width: 761px) { .page-head:is(.dash-head, :has(> .proj-title)) > div:first-child { flex: 1 0 auto; max-width: 100%; } }
 .card-head > .pill { flex: none; white-space: nowrap; }
 @media (min-width: 1101px) and (max-width: 1360px) { .kb-col-head { gap: 6px; padding-inline: 10px; } .kb-col-head > .kb-icon { display: none; } .kb-col-head h2 { font-size: 14px; } }
 @media (min-width: 761px) and (max-width: 1100px) {

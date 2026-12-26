@@ -39,8 +39,10 @@ First public version.
   redirect address at the provider: `/login/oidc/callback`. Webhook and callback addresses stay the same
 - **English is the source language.** The other languages are translations in `locale/`
 - **Sign-in page:** a new button that stays at the same place in both steps
+- **Charts:** the area, line or piece below the mouse stands out and the others fade, as with the legend
 
 ### Fixed
 
 - Cut or overlapping texts in medium-sized windows, on tablets and on narrow phones
+- Search and time fields show the keyboard focus
 - The help for **Create accounts on first sign-in** and for the encryption of the mail server described a case that does not work
