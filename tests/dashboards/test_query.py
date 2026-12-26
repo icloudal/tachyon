@@ -85,6 +85,20 @@ def test_line_skips_days_without_value_and_weekly_average_is_weighted(tpl):  # n
     assert "40 s" in tips or ("10 s" in tips and "1:40" in tips)  # same or two neighboring weeks
 
 
+@pytest.mark.parametrize("curve", ["smooth", "linear", "step"])
+def test_edge_of_a_layer_only_where_it_has_a_height(tpl, curve):  # noqa: F811
+    job(tpl, "A", ago=timedelta(days=6))
+    job(tpl, "A", ago=timedelta(days=1))
+    job(tpl, "B", ago=timedelta(days=3))
+    paths = chart(tpl, visual="area", metric="jobs", group="template", curve=curve)["paths"]
+    # Two separate hills are two pieces, one hill is one piece; the empty days in between draw nothing
+    assert sorted(p["line"].count("M") for p in paths) == [1, 2]
+    assert all(p["area"].endswith("Z") for p in paths)
+    # A single area keeps its line over the whole width
+    (single,) = chart(tpl, visual="area", metric="jobs", curve=curve)["paths"]
+    assert single["line"].count("M") == 1 and single["area"].startswith(single["line"])
+
+
 def test_status_donut_heatmap_timeline_wait_and_hosts(tpl):  # noqa: F811
     job(tpl, "A", wait=30, stats={"h1": {"ok": 1, "changed": 1}, "h2": {"ok": 1}})
     job(tpl, "A", "failed", wait=90, stats={"h1": {"failed": 1}, "h2": {"ok": 1, "changed": 2}})

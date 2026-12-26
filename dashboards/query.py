@@ -3,6 +3,7 @@
 Every query returns sums (count, duration …) per time slice and group. The metric is only calculated from them at
 the end, so averages and rates are also right for "Others" and for weeks"""
 
+import re
 from bisect import bisect_right
 from collections import defaultdict
 from dataclasses import dataclass, fields
@@ -492,6 +493,18 @@ def _step(points) -> str:
 CURVES = {"smooth": _curve, "linear": _linear, "step": _step}
 
 
+def _edge(points, values, line: str) -> str:
+    """The upper edge of a layer, only where the layer has a height: empty layers do not draw over the others"""
+    out, drawn = "", False
+    for i, part in enumerate(re.findall(r"C[^C]+|L[^L]+|H\S+ V\S+ H\S+", line)):
+        high = values[i] or values[i + 1]
+        if high:
+            start = "" if drawn else f" M{points[i][0]:.1f} {points[i][1]:.1f}"
+            out += f"{start} {part.strip()}"
+        drawn = high
+    return out.strip()
+
+
 def _dots(points) -> list[dict]:
     return [{"x": f"{a / 10:.2f}%", "y": f"{b:.2f}%"} for a, b in points]
 
@@ -545,7 +558,8 @@ def _over_time(q: Query, opts, unit) -> dict:
             line = draw(points)
             # Only the band between the layer below and this one: that way half transparent colors do not mix
             area = f"{line} L{draw(below[::-1])[1:]} Z"
-            paths.append({"cls": colors[k], "line": line, "area": area, "dots": _dots(points) if dots else []})
+            edge = _edge(points, values[k], line) if opts["group"] else line
+            paths.append({"cls": colors[k], "line": edge, "area": area, "dots": _dots(points) if dots else []})
             continue
         points = [(a, y(v)) for a, v in zip(x, values[k], strict=True) if v is not None]
         if points:
@@ -834,5 +848,8 @@ def build(projects, rng, opts, project_id=None) -> dict:
     unit = METRICS[opts["metric"]][1]
     q = Query(projects, rng, opts, project_id)
     # Every gradient needs its own ID on the page, otherwise the color of the first one applies everywhere
-    out = {"uid": token_hex(4), "fade": opts["fill"] or ("30" if opts["visual"] in ("area", "number") else "0")}
+    # Layers on top of each other start strong, a single area stays light
+    layers = opts["visual"] == "area" and opts["group"]
+    auto = "90" if layers else "30" if opts["visual"] in ("area", "number") else "0"
+    out = {"uid": token_hex(4), "fade": opts["fill"] or auto}
     return {**out, "visual": opts["visual"], "c": RENDER[opts["visual"]](q, opts, unit), "url": q.link()}
