@@ -80,7 +80,7 @@ jobs:
           gunicorn tachyon.asgi:application -k tachyon.workers.TachyonWorker -b 127.0.0.1:8000 > /tmp/server.log 2>&1 &
           for _ in $(seq 30); do curl -sf -o /dev/null http://127.0.0.1:8000/login && break; sleep 1; done
           python scripts/build_demo.py site || { tail -50 /tmp/server.log; exit 1; }
-      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site
 
@@ -95,4 +95,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
