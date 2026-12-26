@@ -1482,9 +1482,6 @@ msgstr "Hosts mit Änderungen"
 msgid "Success rate"
 msgstr "Erfolgsquote"
 
-msgid "Duration (average)"
-msgstr "Dauer (Durchschnitt)"
-
 msgid "Duration (maximum)"
 msgstr "Dauer (Maximum)"
 
@@ -1592,7 +1589,7 @@ msgid "failed"
 msgstr "fehlgeschlagen"
 
 msgid "Avg. duration"
-msgstr "Dauer Ø"
+msgstr "Ø Dauer"
 
 msgid "Max. duration"
 msgstr "Dauer max."
@@ -3964,11 +3961,12 @@ msgstr ""
 
 msgid ""
 "starttls: the connection is encrypted after it starts (port 587). ssl: "
-"encrypted from the start (port 465). none: unencrypted, internal network only"
+"encrypted from the start (port 465). none: unencrypted, only allowed with "
+"localhost"
 msgstr ""
 "starttls: Verbindung wird nach dem Start verschlüsselt (Port 587). ssl: von "
-"Anfang an verschlüsselt (Port 465). none: unverschlüsselt, nur im internen "
-"Netz"
+"Anfang an verschlüsselt (Port 465). none: unverschlüsselt, nur mit localhost "
+"erlaubt"
 
 msgid ""
 "Account for signing in to the mail server, often the sender address. Empty "
@@ -4051,10 +4049,11 @@ msgstr ""
 
 msgid ""
 "Yes: anyone signing in for the first time gets an account automatically "
-"(without projects). No: administrators create accounts beforehand"
+"(without projects). No: only people who have signed in this way before can "
+"sign in"
 msgstr ""
 "Ja: Wer sich zum ersten Mal anmeldet, bekommt automatisch ein Konto (ohne "
-"Projekte). Nein: Konten legt die Administration vorher an"
+"Projekte). Nein: Nur wer sich schon einmal so angemeldet hat, kommt hinein"
 
 msgid "Text on the sign-in page, e.g. “Active Directory” or “Company account”"
 msgstr "Text auf der Anmeldeseite, z. B. «Active Directory» oder «Firmenkonto»"
@@ -5888,6 +5887,10 @@ msgstr "Zweiter Faktor"
 
 msgid "App code"
 msgstr "App-Code"
+
+msgctxt "tab"
+msgid "Recovery code"
+msgstr "Recovery-Code"
 
 msgid "Insert the key and touch it when it blinks"
 msgstr "Key einstecken und berühren, wenn er blinkt"

@@ -193,6 +193,26 @@
     leds.forEach(function (l) { l.el.animate([{ fill: l.color }, { fill: "var(--lit-led)", offset: 0.4 }, { fill: LED.ok }], { duration: 600, delay: 250 + l.far * 0.9, fill: "forwards" }); });
   }
 
+  // Two lines from the middle of the left side around the button to the middle of the right side, see .auth-trace
+  function trace(button) {
+    var svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("class", "auth-trace"); svg.setAttribute("aria-hidden", "true");
+    button.appendChild(svg);
+    new ResizeObserver(function () {
+      var w = button.offsetWidth, h = button.offsetHeight, start = "M1 " + h / 2 + "V";
+      if (!w) { return; }
+      svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+      svg.innerHTML = [[1, 4], [h - 1, h - 4]].map(function (y) {
+        var d = 'pathLength="100" d="' + start + y[1] + "Q1 " + y[0] + " 4 " + y[0] + "H" + (w - 4) + "Q" + (w - 1) + " " + y[0] + " " + (w - 1) + " " + y[1] + "V" + h / 2 + '"/>';
+        return '<path class="line" ' + d + '<path class="beam" ' + d;
+      }).join("");
+    }).observe(button);
+  }
+  function wrong(form) {
+    fail(); form.classList.add("is-wrong");
+    window.setTimeout(function () { form.classList.remove("is-wrong"); }, 1300);
+  }
+
   function setupPassword(form) {
     var user = document.getElementById("id_username"), pass = document.getElementById("id_password"), eye = document.getElementById("auth-eye"), caps = document.getElementById("auth-caps");
     eye.hidden = false;
@@ -212,7 +232,7 @@
       wires.forEach(function (w, i) { if (w.i % 2) { window.setTimeout(function () { pulse(w); }, i * 40); } });
     });
     window.addEventListener("pageshow", function (e) { if (e.persisted) { form.classList.remove("is-busy"); } });
-    if (form.querySelector(".auth-alert")) { fail(); }
+    if (form.querySelector(".auth-alert")) { wrong(form); }
   }
 
   function setupCode(form) {
@@ -247,11 +267,11 @@
       cellsUpdate();
     }
     function send() {
-      if (form.classList.contains("is-busy")) { return; }
-      form.classList.add("is-busy"); say("");
+      if (form.matches(".is-busy, .is-done")) { return; }
+      form.classList.remove("is-wrong"); form.classList.add("is-busy"); say("");
       window.fetch(window.location.href, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" }, credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (r) {
-        if (r.redirect) { win(); window.setTimeout(function () { window.location.assign(r.redirect); }, calm ? 0 : 1150); return; }
-        form.classList.remove("is-busy"); say(r.error); fail();
+        if (r.redirect) { form.classList.replace("is-busy", "is-done"); win(); window.setTimeout(function () { window.location.assign(r.redirect); }, calm ? 0 : 1150); return; }
+        form.classList.remove("is-busy"); say(r.error); wrong(form);
         input.value = ""; input.focus({ preventScroll: true }); cellsUpdate();
       }).catch(function () { form.submit(); });  // Answer not readable: submit in the normal way
     }
@@ -265,9 +285,9 @@
       tick(); window.setInterval(tick, 1000);
     }
     var key = form.querySelector(".auth-key");
-    if (key) { new MutationObserver(function () { var s = key.getAttribute("data-state"); if (s === "ok") { win(); } else if (s === "error") { fail(); } }).observe(key, { attributes: true, attributeFilter: ["data-state"] }); }
+    if (key) { new MutationObserver(function () { var s = key.getAttribute("data-state"); if (s === "ok") { form.classList.add("is-done"); win(); } else if (s === "error") { wrong(form); } }).observe(key, { attributes: true, attributeFilter: ["data-state"] }); }
     choose(buttons[0].getAttribute("data-way"));
-    if (!error.hidden) { choose(left ? "app" : "recovery"); if (left) { left.hidden = true; } fail(); }
+    if (!error.hidden) { choose(left ? "app" : "recovery"); if (left) { left.hidden = true; } wrong(form); }
   }
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -275,6 +295,7 @@
     paint();
     new ResizeObserver(paint).observe(document.getElementById("auth"));
     var password = document.getElementById("auth-password"), code = document.getElementById("auth-code");
+    document.querySelectorAll(".auth-submit").forEach(trace);
     if (password) { setupPassword(password); }
     if (code) { setupCode(code); }
     if (calm) { return; }

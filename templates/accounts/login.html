@@ -16,7 +16,7 @@
       {% if sso_error %}<div class="auth-alert" role="alert">{% icon "alert-circle" %}<span>{{ sso_error }}</span></div>{% endif %}
       {% if form.non_field_errors %}<div class="auth-alert" role="alert">{% icon "alert-circle" %}<span>{% for e in form.non_field_errors %}{{ e }}{% endfor %}</span></div>{% endif %}
       <p class="auth-note" id="auth-caps" role="status" data-text="{% translate "Caps lock is on" %}"></p>
-      <button type="submit" class="auth-submit">{% translate "Sign in" %}{% icon "arrow-right" %}</button>
+      <button type="submit" class="auth-submit">{% translate "Sign in" %}{% include "accounts/_go.html" only %}</button>
       {% if oidc_name %}<a class="auth-second" href="{% url 'sso:oidc_login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{% icon "key" %}{% blocktranslate with name=oidc_name %}Sign in with {{ name }}{% endblocktranslate %}</a>{% endif %}
     </form>
 {% include "accounts/_auth_shell_bottom.html" %}

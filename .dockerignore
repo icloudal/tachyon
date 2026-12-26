@@ -7,4 +7,5 @@ __pycache__
 static_collected
 tests
 docs
+examples
 deploy/helm

@@ -9,6 +9,7 @@
 <p align="center">
   <a href="https://icloudal.github.io/tachyon/"><b>Live demo</b></a> ·
   <a href="#quick-start">Quick start</a> ·
+  <a href="examples/README.md">Examples</a> ·
   <a href="docs/guide/README.md">User guide</a> ·
   <a href="docs/operations/installation-k3s-debian13.md">Installation</a> ·
   <a href="docs/api.md">REST API</a>
@@ -113,18 +114,32 @@ git clone https://github.com/icloudal/tachyon.git ~/tachyon
 bash ~/tachyon/scripts/wsl-start.sh
 ```
 
-Next: [your first job](docs/guide/first-job.md).
+Next: the [examples](examples/README.md). The first job needs no server.
 
-## Production
+## Documentation
 
-Tachyon runs on **k3s** and is installed with a Helm chart. One server with 4 CPU cores and 8 GB of memory is enough for a
-team.
+| You want to | Read |
+|---|---|
+| **Try something right away** | [Examples](examples/README.md): eight job templates for Linux and Windows to import |
+| **Run your own playbooks** | [Your first job](docs/guide/first-job.md) |
+| **Know what a page is for** | [Every page at a glance](docs/guide/pages.md) |
+| **Connect Git, servers and passwords** | [Repositories, credentials, inventories, environments](docs/guide/sources.md) |
+| **Run jobs automatically** | [Schedules, notifications and webhooks](docs/guide/automation.md) |
+| **Understand an error** | [When a job fails](docs/guide/troubleshooting.md) |
+| **Use it from a script or pipeline** | [REST API](docs/api.md) |
+| **Know how it works inside** | [Architecture](docs/architecture.md) |
 
-- [Installation on Debian 13](docs/operations/installation-k3s-debian13.md)
-- [Learning lab in WSL](docs/operations/k3s-lab-wsl.md): the same setup on your own computer
-- [Configuration](docs/operations/configuration.md): single sign-on, e-mail, webhooks, secret stores, monitoring
-- [Backups, retention and logs](docs/operations/backups.md): what is saved, for how long, and how to restore
-- [Architecture](docs/architecture.md): components, the path of a job, data model
+Everything else is in the [user guide](docs/guide/README.md).
+
+## Installation for a team
+
+Tachyon runs on **k3s** and is installed with a Helm chart. One server with 4 CPU cores and 8 GB of memory is enough.
+
+1. [Installation on Debian 13](docs/operations/installation-k3s-debian13.md), also behind your own reverse proxy
+2. [Configuration](docs/operations/configuration.md): e-mail, single sign-on, Active Directory, monitoring
+3. [Backups, retention and logs](docs/operations/backups.md): what is saved, for how long, and how to restore
+
+To practice on your own computer first: [learning lab in WSL](docs/operations/k3s-lab-wsl.md).
 
 ## Contributing
 

@@ -32,7 +32,7 @@ tell your administrator.
 ## API tokens
 
 **Your name › API tokens** creates tokens for scripts and pipelines. A token has your rights, or only **Read only**. It is
-shown once. All calls are described in [api.md](../api.md).
+shown once. All calls are described under [REST API](../api.md).
 
 ## Make it comfortable
 

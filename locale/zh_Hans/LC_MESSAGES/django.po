@@ -1421,9 +1421,6 @@ msgstr "有更改的主机"
 msgid "Success rate"
 msgstr "成功率"
 
-msgid "Duration (average)"
-msgstr "时长（平均）"
-
 msgid "Duration (maximum)"
 msgstr "时长（最大）"
 
@@ -3798,10 +3795,11 @@ msgstr ""
 
 msgid ""
 "starttls: the connection is encrypted after it starts (port 587). ssl: "
-"encrypted from the start (port 465). none: unencrypted, internal network only"
+"encrypted from the start (port 465). none: unencrypted, only allowed with "
+"localhost"
 msgstr ""
 "starttls：连接建立后再加密（端口 587）。ssl：从一开始就加密（端口 465）。"
-"none：不加密，仅限内部网络"
+"none：不加密，仅允许用于 localhost"
 
 msgid ""
 "Account for signing in to the mail server, often the sender address. Empty "
@@ -3866,8 +3864,11 @@ msgstr "只有这些域的账户可以登录，例如“example.com”。多个�
 
 msgid ""
 "Yes: anyone signing in for the first time gets an account automatically "
-"(without projects). No: administrators create accounts beforehand"
-msgstr "是：首次登录的人会自动获得账户（无项目）。否：由管理员预先创建账户"
+"(without projects). No: only people who have signed in this way before can "
+"sign in"
+msgstr ""
+"是：首次登录的人会自动获得账户（无项目）。否：只有以前用这种方式登录过的人才"
+"能登录"
 
 msgid "Text on the sign-in page, e.g. “Active Directory” or “Company account”"
 msgstr "登录页上的文字，例如“Active Directory”或“公司账户”"
@@ -5572,6 +5573,10 @@ msgstr "第二因素"
 
 msgid "App code"
 msgstr "应用验证码"
+
+msgctxt "tab"
+msgid "Recovery code"
+msgstr "恢复码"
 
 msgid "Insert the key and touch it when it blinks"
 msgstr "插入密钥，闪烁时触摸它"

@@ -1474,9 +1474,6 @@ msgstr "Host con modifiche"
 msgid "Success rate"
 msgstr "Tasso di successo"
 
-msgid "Duration (average)"
-msgstr "Durata (media)"
-
 msgid "Duration (maximum)"
 msgstr "Durata (massima)"
 
@@ -3955,10 +3952,12 @@ msgstr ""
 
 msgid ""
 "starttls: the connection is encrypted after it starts (port 587). ssl: "
-"encrypted from the start (port 465). none: unencrypted, internal network only"
+"encrypted from the start (port 465). none: unencrypted, only allowed with "
+"localhost"
 msgstr ""
 "starttls: la connessione viene cifrata dopo l’avvio (porta 587). ssl: "
-"cifrata dall’inizio (porta 465). none: non cifrata, solo rete interna"
+"cifrata dall’inizio (porta 465). none: non cifrata, consentita solo con "
+"localhost"
 
 msgid ""
 "Account for signing in to the mail server, often the sender address. Empty "
@@ -4040,10 +4039,11 @@ msgstr ""
 
 msgid ""
 "Yes: anyone signing in for the first time gets an account automatically "
-"(without projects). No: administrators create accounts beforehand"
+"(without projects). No: only people who have signed in this way before can "
+"sign in"
 msgstr ""
 "Sì: chi accede per la prima volta riceve automaticamente un account (senza "
-"progetti). No: gli account li crea prima l’amministrazione"
+"progetti). No: entra solo chi ha già effettuato l’accesso in questo modo"
 
 msgid "Text on the sign-in page, e.g. “Active Directory” or “Company account”"
 msgstr ""
@@ -5868,7 +5868,11 @@ msgid "Second factor"
 msgstr "Secondo fattore"
 
 msgid "App code"
-msgstr "Codice app"
+msgstr "App"
+
+msgctxt "tab"
+msgid "Recovery code"
+msgstr "Recupero"
 
 msgid "Insert the key and touch it when it blinks"
 msgstr "Inserisci la chiave e toccala quando lampeggia"

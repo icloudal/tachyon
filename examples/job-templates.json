@@ -1,0 +1,104 @@
+{
+  "type": "tachyon-job-templates",
+  "version": 1,
+  "templates": [
+    {
+      "name": "Hello",
+      "description": "Needs no server",
+      "labels": "example",
+      "repository": "Examples",
+      "playbook": "examples/playbooks/hello.yml",
+      "platform": "",
+      "inventory": "This job",
+      "diff": true,
+      "survey_spec": "- var: greeting\n  label: Greeting\n  default: Hello\n  required: true\n"
+    },
+    {
+      "name": "Linux: test connection",
+      "description": "Changes nothing",
+      "labels": "example",
+      "repository": "Examples",
+      "playbook": "examples/playbooks/ping.yml",
+      "platform": "linux",
+      "inventory": "Linux servers",
+      "ssh_credential": "SSH key"
+    },
+    {
+      "name": "Linux: check servers",
+      "description": "Reads only: free space, services, pending restart",
+      "labels": "example",
+      "repository": "Examples",
+      "playbook": "examples/playbooks/linux-check.yml",
+      "platform": "linux",
+      "inventory": "Linux servers",
+      "store_facts": true,
+      "ssh_credential": "SSH key"
+    },
+    {
+      "name": "Linux: manage a file",
+      "description": "One harmless file, to try check mode, Apply and drift",
+      "labels": "example",
+      "repository": "Examples",
+      "playbook": "examples/playbooks/linux-file.yml",
+      "platform": "linux",
+      "inventory": "Linux servers",
+      "diff": true,
+      "ask_variables": true,
+      "ssh_credential": "SSH key"
+    },
+    {
+      "name": "Linux: install updates",
+      "description": "One server after the other",
+      "labels": "example",
+      "repository": "Examples",
+      "playbook": "examples/playbooks/linux-updates.yml",
+      "platform": "linux",
+      "inventory": "Linux servers",
+      "timeout_seconds": 7200,
+      "require_check_hours": 24,
+      "ask_limit": true,
+      "survey_spec": "- var: restart\n  label: Restart if needed\n  type: boolean\n  default: false\n",
+      "ssh_credential": "SSH key"
+    },
+    {
+      "name": "Windows: test connection",
+      "description": "Changes nothing",
+      "labels": "example",
+      "repository": "Examples",
+      "playbook": "examples/playbooks/windows-ping.yml",
+      "platform": "windows",
+      "inventory": "Windows servers",
+      "extra_credentials": [
+        "Windows account"
+      ]
+    },
+    {
+      "name": "Windows: check services",
+      "description": "Reads only",
+      "labels": "example",
+      "repository": "Examples",
+      "playbook": "examples/playbooks/windows-services.yml",
+      "platform": "windows",
+      "inventory": "Windows servers",
+      "extra_credentials": [
+        "Windows account"
+      ]
+    },
+    {
+      "name": "Windows: install updates",
+      "description": "Security and critical updates, one server after the other",
+      "labels": "example",
+      "repository": "Examples",
+      "playbook": "examples/playbooks/windows-updates.yml",
+      "platform": "windows",
+      "inventory": "Windows servers",
+      "timeout_seconds": 14400,
+      "require_check_hours": 24,
+      "ask_limit": true,
+      "survey_spec": "- var: restart\n  label: Restart if needed\n  type: boolean\n  default: false\n",
+      "extra_credentials": [
+        "Windows account"
+      ]
+    }
+  ]
+}

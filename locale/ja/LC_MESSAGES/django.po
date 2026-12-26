@@ -1465,9 +1465,6 @@ msgstr "変更のあったホスト"
 msgid "Success rate"
 msgstr "成功率"
 
-msgid "Duration (average)"
-msgstr "所要時間（平均）"
-
 msgid "Duration (maximum)"
 msgstr "所要時間（最大）"
 
@@ -2371,7 +2368,7 @@ msgid "Execution options"
 msgstr "実行オプション"
 
 msgid "None in this project yet"
-msgstr "このプロジェクトにはまだありません"
+msgstr "まだありません"
 
 msgid "Please choose the SSH key for the hosts first"
 msgstr "先にホスト用の SSH 鍵を選択してください"
@@ -3912,10 +3909,11 @@ msgstr ""
 
 msgid ""
 "starttls: the connection is encrypted after it starts (port 587). ssl: "
-"encrypted from the start (port 465). none: unencrypted, internal network only"
+"encrypted from the start (port 465). none: unencrypted, only allowed with "
+"localhost"
 msgstr ""
 "starttls：接続開始後に暗号化（ポート 587）。ssl：最初から暗号化（ポート "
-"465）。none：暗号化なし、社内ネットワークのみ"
+"465）。none：暗号化なし、localhost でのみ使用可"
 
 msgid ""
 "Account for signing in to the mail server, often the sender address. Empty "
@@ -3995,10 +3993,11 @@ msgstr ""
 
 msgid ""
 "Yes: anyone signing in for the first time gets an account automatically "
-"(without projects). No: administrators create accounts beforehand"
+"(without projects). No: only people who have signed in this way before can "
+"sign in"
 msgstr ""
 "はい：初めてサインインした人にアカウントを自動作成（プロジェクトなし）。いい"
-"え：管理者が事前に作成"
+"え：以前にこの方法でサインインしたことがある人のみ"
 
 msgid "Text on the sign-in page, e.g. “Active Directory” or “Company account”"
 msgstr "サインインページの文字（例：「Active Directory」「会社のアカウント」）"
@@ -5785,7 +5784,11 @@ msgid "Second factor"
 msgstr "2 要素目"
 
 msgid "App code"
-msgstr "アプリのコード"
+msgstr "アプリ"
+
+msgctxt "tab"
+msgid "Recovery code"
+msgstr "リカバリー"
 
 msgid "Insert the key and touch it when it blinks"
 msgstr "キーを差し込み、点滅したらタッチしてください"

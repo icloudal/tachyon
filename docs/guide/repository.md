@@ -74,10 +74,39 @@ windows:
 `serial: 1` takes one server after the other, `max_fail_percentage: 0` stops at the first problem.
 The second role waits until the SQL services are running again.
 
+## Collections and roles from others
+
+List what you need in one of these files at the top of the repository. Every job installs it before the playbook starts:
+
+```yaml
+# collections/requirements.yml
+---
+collections:
+  - name: community.general
+    version: ">=14.0.0,<15.0.0"
+```
+
+```yaml
+# roles/requirements.yml
+---
+roles:
+  - name: hardening
+    src: https://gitlab.example.org/ops/ansible-role-hardening.git
+    scm: git
+    version: v1.2.0
+```
+
+`requirements.yml` at the top works for both. `ansible.windows`, `community.proxmox` and `azure.azcollection` are already
+included. Installed collections are used again for 24 hours.
+
+For a private server such as Red Hat Automation Hub, create a credential of the type **Galaxy / Automation Hub token** and choose it
+in the job template under **Galaxy / Automation Hub**.
+
 ## See what Tachyon finds
 
 The folder icon in **Sources › Repositories** opens the content as a job will use it: files, playbooks, roles and a check
-for roles that are missing, playbooks that repeat the work of a role, and `group_vars` without a group. Nothing is executed. **ansible-lint** on the same page checks the style of your playbooks.
+for roles that are missing, playbooks that repeat the work of a role, and `group_vars` without a group. Nothing is executed.
+**ansible-lint** on the same page checks the style of your playbooks.
 
 - **Submodules** and **Git LFS** are switched on in the settings of the repository. Submodules must be on the same server.
 - After a push, **Reload** shows the new state at once. Otherwise it takes up to five minutes.
