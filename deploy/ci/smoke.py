@@ -77,7 +77,10 @@ if lint.status != Run.Status.SUCCESS or repo.lint_result.get("commit") != lint.c
     raise SystemExit(f"ansible-lint failed: {lint.status} {lint.error}")
 print("ansible-lint:", repo.lint_result["total"], "findings")
 
-# This is how the CronJob calls it, with the same environment variables. It must create a backup
+# This is how the CronJob calls it, with the same environment variables. It must create a backup. The real CronJob runs
+# every 15 minutes: it may have made one before the job above. Then none would be due, and the older one be restored
+for old in service.list_backups():
+    service.delete(old.name)
 ConfigValue.objects.update_or_create(key="TACHYON_BACKUP_TIME", defaults={"value": "00:00"})
 runtime.clear()
 call_command("tachyon_backup", "--if-due")

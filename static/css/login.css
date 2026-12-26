@@ -53,7 +53,7 @@ html[data-theme="dark"] .auth-body {
 .auth-art .run { fill: none; stroke-linecap: round; }
 
 /* Window: the same size in every step, with light corners */
-.auth-window { position: relative; display: flex; flex-direction: column; align-items: center; box-sizing: border-box; width: min(620px, 100%); min-height: 494px; padding: 44px 24px 48px; background: var(--pane); border: 1px solid var(--pane-line); }
+.auth-window { position: relative; display: flex; flex-direction: column; align-items: center; box-sizing: border-box; width: min(620px, 100%); min-height: 494px; padding: 44px 24px 13px; background: var(--pane); border: 1px solid var(--pane-line); }
 .auth-window.has-sso { min-height: 552px; }
 .auth-window::before { content: ""; position: absolute; inset: -1px; pointer-events: none;
   background: linear-gradient(var(--glow) 0 0) 0 0 / 14px 2px, linear-gradient(var(--glow) 0 0) 0 0 / 2px 14px, linear-gradient(var(--glow) 0 0) 100% 0 / 14px 2px, linear-gradient(var(--glow) 0 0) 100% 0 / 2px 14px, linear-gradient(var(--glow) 0 0) 0 100% / 14px 2px, linear-gradient(var(--glow) 0 0) 0 100% / 2px 14px, linear-gradient(var(--glow) 0 0) 100% 100% / 14px 2px, linear-gradient(var(--glow) 0 0) 100% 100% / 2px 14px; background-repeat: no-repeat; }
@@ -64,8 +64,9 @@ html[data-theme="dark"] .auth-body {
 .auth-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 22px 0 20px; }
 .auth-steps i { height: 3px; border-radius: 2px; background: var(--track); }
 .auth-steps i.on { background: var(--mark); }
-.auth-info { position: absolute; inset: auto 20px 13px; display: flex; justify-content: space-between; gap: 16px; font-size: 12px; color: var(--mute); }
-.auth-conn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* One line where there is room, otherwise two: the address is never cut off, not even a long IPv6 one */
+.auth-info { align-self: stretch; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; margin: 17px -4px 0; font-size: 12px; line-height: 18px; color: var(--mute); }
+.auth-conn { min-width: 0; overflow-wrap: anywhere; }
 .auth-info > :last-child { flex: none; }
 
 .auth .lang-menu > summary { height: 36px; padding: 0 10px; border: 1px solid var(--pane-line); color: var(--ink); font-size: 14px; }
@@ -144,7 +145,7 @@ html[data-theme="dark"] .auth-body {
 .auth-code > i { align-self: center; height: 2px; background: var(--edge); }
 .auth-form:has(.auth-alert:not([hidden])) .auth-code.is-cells input { border-color: #0000; } .auth-form:has(.auth-alert:not([hidden])) .auth-code span { border-color: var(--bad); }
 @keyframes auth-caret { 50% { background: transparent; } }
-.auth-left { display: flex; align-items: center; gap: 12px; margin-top: 13px; color: var(--mute); font-size: 14px; font-variant-numeric: tabular-nums; } .auth-left[hidden] { display: none; }
+.auth-left { display: flex; align-items: center; gap: 12px; margin-top: 13px; color: var(--mute); font-size: 14px; font-variant-numeric: tabular-nums; } .auth-left[hidden] { display: none; } .auth-left:has(+ [hidden]) { margin-bottom: 14px; }
 .auth-left i { flex: 1; height: 3px; border-radius: 2px; background: var(--track); overflow: hidden; } .auth-left i::after { content: ""; display: block; height: 100%; background: var(--mark); transform: scaleX(var(--left, 1)); transform-origin: 0 0; transition: transform 1s linear; }
 .auth-back { display: flex; align-items: center; gap: 9px; align-self: flex-start; min-height: 40px; margin: 8px 0 -14px -8px; padding: 0 8px; border-radius: 4px; color: var(--mute); font-size: 14.5px; font-weight: 600; text-decoration: none; }
 .auth-back:hover { background: var(--over); color: var(--over-ink); text-decoration: none; } .auth-back .i { width: 16px; height: 16px; }
@@ -157,11 +158,11 @@ html[data-theme="dark"] .auth-body {
 @keyframes auth-ring { 0% { opacity: .9; transform: scale(.92); } 100% { opacity: 0; transform: scale(1.3); } }
 
 @media (max-width: 760px) {
-  .auth { padding: 18px 14px; } .auth-window { padding: 28px 24px 44px; min-height: 478px; } .auth-window.has-sso { min-height: 536px; } .auth-head { gap: 12px; } .auth-head b { font-size: 24px; } .auth-head .logo { width: 46px; height: 46px; }
+  .auth { padding: 18px 14px; } .auth-window { padding: 28px 24px 13px; min-height: 478px; } .auth-window.has-sso { min-height: 536px; } .auth-head { gap: 12px; } .auth-head b { font-size: 24px; } .auth-head .logo { width: 46px; height: 46px; }
   .auth-tabs button { min-width: 0; padding: 4px 3px; font-size: 13px; }
-  .auth-info { inset: auto 24px 13px; font-size: 11.5px; } .auth .lang-menu > summary > .i:first-child { display: none; }
+  .auth-info { margin-inline: 0; font-size: 11.5px; } .auth .lang-menu > summary > .i:first-child { display: none; }
 }
 @media (forced-colors: active) { .auth-art { display: none; } }
 @media (prefers-reduced-motion: reduce) { .auth *, .auth *::before, .auth *::after { animation: none !important; transition: none !important; } }
-/* Narrow phone: only the globe, no language name that is cut off */
-@media (max-width: 420px) { .auth .lang-menu > summary > .i:first-child { display: block; } .auth .lang-menu > summary > span { display: none; } }
+/* Narrow phone: only the globe, no language name that is cut off. Higher, so three lines at the bottom fit in every step */
+@media (max-width: 420px) { .auth-window { min-height: 490px; } .auth .lang-menu > summary > .i:first-child { display: block; } .auth .lang-menu > summary > span { display: none; } }
