@@ -43,6 +43,7 @@ colors, line shape, fill and legend.
   chart is red. Green, yellow and red for a status keep their meaning, so those widgets have no color to choose.
 - Notes and **Longest jobs** can have a color as well.
 - **Warning at** and **Critical at** color a number or a gauge.
+- Move the mouse over an area, a line or a piece of a ring: it stands out, the others fade. The legend does the same.
 
 **Settings** at the top apply to the whole dashboard: period, automatic refresh, color, home page and sharing.
 

@@ -201,7 +201,7 @@ def make_projects(demo, others):
 def infrastructure(p, demo, hosts):
     """The project in which the demo shows everything: credentials, environments, workflow, schedules, channels,
     webhooks"""
-    p.description = "Servers and network"
+    p.description = "All servers and the network: updates, users, firewall, monitoring and backups"
     p.save()
     token = credential(p, "gitlab-deploy-token", Kind.TOKEN, "x" * 24, description="Read access to ansible-infra")
     key = credential(p, "ansible-ssh", Kind.SSH_KEY, ssh_key(), username="ansible", description="All Linux servers")
