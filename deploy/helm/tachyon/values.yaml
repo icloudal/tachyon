@@ -121,7 +121,13 @@ worker:
     requests: {cpu: 50m, memory: 192Mi}
     limits: {cpu: 500m, memory: 384Mi}
 
-# Schedules, always exactly one copy
+# Short tasks: due schedules, notifications, alerts, clean-up. They do not wait for running jobs
+tasks:
+  resources:
+    requests: {cpu: 50m, memory: 192Mi}
+    limits: {cpu: 500m, memory: 512Mi}
+
+# Clock for the schedules, always exactly one copy
 beat:
   resources:
     requests: {cpu: 10m, memory: 96Mi}

@@ -1,5 +1,6 @@
 """Lost jobs: worker crashed or queue emptied"""
 
+from contextlib import nullcontext
 from datetime import timedelta
 
 import pytest
@@ -53,6 +54,26 @@ def test_full_or_unknown_queue_is_left_alone(tpl, monkeypatch, length):  # noqa:
     age(make_run(tpl, status=Run.Status.QUEUED), created_at=900)
     tasks.reap()
     assert sent == []
+
+
+def test_empty_queue_is_not_unknown(monkeypatch):
+    """Redis has no key for an empty queue and reports it as missing. Lost jobs were then never queued again"""
+    from types import SimpleNamespace
+
+    from amqp.exceptions import ChannelError
+    from celery import current_app
+
+    def fails_with(error):
+        def declare(*args, **kwargs):
+            raise error
+
+        conn = SimpleNamespace(default_channel=SimpleNamespace(queue_declare=declare))
+        monkeypatch.setattr(current_app, "connection_for_read", lambda: nullcontext(conn))
+
+    fails_with(ChannelError("NOT_FOUND - no queue"))
+    assert tasks._queue_length() == 0
+    fails_with(ConnectionError("Redis unreachable"))
+    assert tasks._queue_length() == -1
 
 
 def test_heartbeat_writes_rarely(tpl, django_assert_num_queries):  # noqa: F811

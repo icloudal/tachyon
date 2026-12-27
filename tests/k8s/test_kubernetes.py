@@ -104,6 +104,31 @@ def test_execute_streams_and_cleans_up(run, monkeypatch):
     assert ("job", f"tachyon-run-{run.pk}") in batch.deleted
 
 
+def test_heartbeat_survives_a_database_restart(run, monkeypatch):
+    """Without a heartbeat the running job counts as lost, and its pod is deleted"""
+    from django.db import OperationalError
+
+    from runs import kubernetes
+
+    beats, closed = [], []
+
+    class Flaky:
+        def __init__(self, run):
+            pass
+
+        def beat(self):
+            beats.append(1)
+            if len(beats) == 1:
+                raise OperationalError("server closed the connection")
+
+    monkeypatch.setattr(kubernetes, "Heartbeat", Flaky)
+    monkeypatch.setattr(kubernetes, "connection", SimpleNamespace(close=lambda: closed.append(1)))
+    stop = SimpleNamespace(wait=lambda seconds: len(beats) >= 3)
+    state = {}
+    KubernetesExecutor(FakeCore([]), FakeBatch())._watch_cancel(run, stop, state)
+    assert len(beats) == 3 and closed == [1] and "canceled" not in state
+
+
 def test_prod_uses_redis_cache():
     from tachyon.config import load
     from tests.test_settings import PROD

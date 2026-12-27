@@ -5,6 +5,8 @@ version numbers follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-27
+
 First public version.
 
 ### Added
@@ -43,6 +45,11 @@ First public version.
 
 ### Fixed
 
+- A long job no longer holds up schedules, notifications, alerts and the expiry of approvals: they have their own worker, `tachyon-tasks`
+- Waiting jobs that were lost when Redis restarted are queued again
 - Cut or overlapping texts in medium-sized windows, on tablets and on narrow phones
 - Search and time fields show the keyboard focus
 - The help for **Create accounts on first sign-in** and for the encryption of the mail server described a case that does not work
+
+[Unreleased]: https://github.com/icloudal/tachyon/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/icloudal/tachyon/releases/tag/v0.1.0

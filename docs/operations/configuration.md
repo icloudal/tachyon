@@ -215,7 +215,7 @@ sudo k3s kubectl -n tachyon patch secret tachyon-secrets --type merge -p '{"stri
 Running pods do not notice a new password by themselves. If you change nothing else with `helm upgrade`, restart them:
 
 ```bash
-sudo k3s kubectl -n tachyon rollout restart deploy/tachyon-web deploy/tachyon-worker deploy/tachyon-beat
+sudo k3s kubectl -n tachyon rollout restart deploy/tachyon-web deploy/tachyon-worker deploy/tachyon-tasks deploy/tachyon-beat
 ```
 
 ### Internal CA

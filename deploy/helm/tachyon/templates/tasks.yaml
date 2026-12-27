@@ -1,0 +1,43 @@
+# Short tasks (queue "tasks"): start schedules, send notifications, check alerts, clean up. Their own worker, so that a
+# long job does not hold them up
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tachyon-tasks
+  labels: {{- include "tachyon.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: tachyon-tasks}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: tachyon-tasks
+        tachyon/db-access: "true"
+        tachyon/redis-access: "true"
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      # Same account as the worker: ends the pods of lost jobs
+      serviceAccountName: tachyon-worker
+      terminationGracePeriodSeconds: 60
+      securityContext: {{- include "tachyon.podSecurity" . | nindent 8 }}
+      containers:
+        - name: tasks
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["celery", "-A", "tachyon", "worker", "--loglevel=INFO", "--queues=tasks", "--concurrency=2", "--without-gossip", "--without-mingle"]
+          envFrom: [{configMapRef: {name: tachyon-config}}]
+          env: {{- include "tachyon.appEnv" . | nindent 12 }}
+          securityContext: {{- include "tachyon.containerSecurity" . | nindent 12 }}
+          resources: {{- toYaml .Values.tasks.resources | nindent 12 }}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+            {{- if .Values.secretStores.caConfigMap }}
+            - {name: secret-store-ca, mountPath: /etc/tachyon/secret-store-ca, readOnly: true}
+            {{- end }}
+      volumes:
+        - {name: tmp, emptyDir: {medium: Memory, sizeLimit: 64Mi}}
+        {{- if .Values.secretStores.caConfigMap }}
+        - {name: secret-store-ca, configMap: {name: {{ .Values.secretStores.caConfigMap }}}}
+        {{- end }}

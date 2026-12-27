@@ -145,7 +145,7 @@ sudo KUBECONFIG=/etc/rancher/k3s/k3s.yaml helm install tachyon deploy/helm/tachy
   --set tls.email=admin@example.org \
   --set image.repository=ghcr.io/icloudal/tachyon \
   --set runnerImage.repository=ghcr.io/icloudal/tachyon-runner
-sudo k3s kubectl -n tachyon get pods     # web, worker, beat, postgres, redis "Running"
+sudo k3s kubectl -n tachyon get pods     # web, worker, tasks, beat, postgres, redis "Running"
 ```
 
 For option B, replace the last two settings. Option C works the same with the addresses in your registry:
@@ -207,7 +207,7 @@ with Tachyon in the [user guide](../guide/README.md).
 |---|---|---|
 | Web | `--set web.replicas=2` (or 3). From 2 on, the chart adds a PodDisruptionBudget | A crashed pod, downtime during updates |
 | Worker | `--set worker.replicas=2`; each copy runs up to `runs.maxParallel` jobs | A crashed worker, more parallel jobs |
-| Schedules | `tachyon-beat`, always 1 copy; Kubernetes restarts it if it fails | Schedules never start twice |
+| Schedules, notifications | `tachyon-beat` and `tachyon-tasks`, always 1 copy each; Kubernetes restarts them if they fail | Schedules never start twice |
 | PostgreSQL | `postgres.external.enabled=true` with a cluster from the CloudNativePG operator (1 primary, 1–2 replicas, automatic failover) | Loss of the database pod or its node |
 | Redis | 1 copy. Only the queue lives there; if it restarts, new jobs wait, nothing is lost | – |
 
