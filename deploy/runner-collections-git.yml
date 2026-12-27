@@ -1,0 +1,15 @@
+# Fallback when galaxy.ansible.com fails: the collections of runner-collections.yml from their official Git repositories.
+# Pinned commits: to update, change the commit and the version in the comment. None of the three depends on others.
+collections:
+  # ansible.windows 3.10.0
+  - name: https://github.com/ansible-collections/ansible.windows.git
+    type: git
+    version: 98db4820cc64ffaecaa2098c367e0419b9e2143d
+  # community.proxmox 2.1.0
+  - name: https://github.com/ansible-collections/community.proxmox.git
+    type: git
+    version: db51fb20d0188635f8a411e28acbdf87d08d0def
+  # azure.azcollection 4.3.0
+  - name: https://github.com/ansible-collections/azure.git
+    type: git
+    version: df5c01c7ef1597ab001468b4f0766a3e673a842a

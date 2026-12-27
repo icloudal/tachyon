@@ -29,14 +29,18 @@ RUN pip install --require-hashes -r requirements-runner.txt
 # Dynamic inventories: collections for the whole system and the Python packages that azure.azcollection asks for.
 # Without Azure (WITH_AZURE=false) the image is about 800 MB smaller, then only Proxmox and static inventories work.
 ARG WITH_AZURE=true
-COPY deploy/runner-collections.yml /tmp/runner-collections.yml
-RUN ansible-galaxy collection install -r /tmp/runner-collections.yml -p /usr/share/ansible/collections \
+# Ansible Galaxy first. If it fails, start clean and take pinned commits from the official Git repositories.
+COPY deploy/runner-collections.yml deploy/runner-collections-git.yml /tmp/
+RUN { ansible-galaxy collection install -r /tmp/runner-collections.yml -p /usr/share/ansible/collections \
+      || { echo "Ansible Galaxy failed, using the official Git repositories" >&2; \
+           rm -rf /usr/share/ansible/collections /root/.ansible; \
+           ansible-galaxy collection install -r /tmp/runner-collections-git.yml -p /usr/share/ansible/collections; }; } \
  && if [ "$WITH_AZURE" = "true" ]; then \
       pip install -r /usr/share/ansible/collections/ansible_collections/azure/azcollection/requirements.txt; \
     else \
       rm -rf /usr/share/ansible/collections/ansible_collections/azure; \
     fi \
- && rm -rf /root/.ansible /tmp/runner-collections.yml
+ && rm -rf /root/.ansible /tmp/runner-collections.yml /tmp/runner-collections-git.yml
 COPY runner/ runner/
 USER 10001
 WORKDIR /work

@@ -76,7 +76,8 @@ Inside the job (folder or pod):
 | Secret volume (pod only) | Spec with secrets, in memory, read-only | yes |
 
 Collections that are baked into the runner image (`deploy/runner-collections.yml`: Proxmox, Azure) stay in the
-image and are not downloaded for each job.
+image and are not downloaded for each job. The build takes them from Ansible Galaxy, or from their official Git
+repositories if Galaxy fails (`deploy/runner-collections-git.yml`).
 
 ## Data model
 
