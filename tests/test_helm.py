@@ -82,6 +82,23 @@ def test_beat_separate_and_worker_scalable(docs):
     assert not [d for d in docs if d["kind"] == "PodDisruptionBudget"]
 
 
+def test_short_tasks_do_not_wait_for_jobs(docs):
+    """Two workers, each with its own queue: a long job must not hold up schedules and notifications"""
+    jobs = by(docs, "Deployment", "tachyon-worker")["spec"]["template"]
+    tasks = by(docs, "Deployment", "tachyon-tasks")["spec"]["template"]
+    assert "--queues=celery" in jobs["spec"]["containers"][0]["command"]
+    assert "--queues=tasks" in tasks["spec"]["containers"][0]["command"]
+    # Ends the pods of lost jobs, and reaches database and queue
+    assert tasks["spec"]["serviceAccountName"] == "tachyon-worker"
+    assert tasks["metadata"]["labels"] == {
+        "app.kubernetes.io/name": "tachyon-tasks",
+        "tachyon/db-access": "true",
+        "tachyon/redis-access": "true",
+    }
+    c = tasks["spec"]["containers"][0]["securityContext"]
+    assert c["readOnlyRootFilesystem"] is True and c["capabilities"]["drop"] == ["ALL"]
+
+
 def render(*sets):
     args = [HELM, "template", "t", str(ROOT / "deploy/helm/tachyon"), "-n", "tachyon", "--set", "tls.email=a@b.ch"]
     for s in sets:

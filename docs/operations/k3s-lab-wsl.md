@@ -15,7 +15,8 @@ flowchart LR
   subgraph tachyon [Namespace tachyon]
     W[tachyon-web<br>interface, API, WebSocket]
     K[tachyon-worker<br>starts job pods]
-    S[tachyon-beat<br>schedules]
+    T2[tachyon-tasks<br>schedules, notifications]
+    S[tachyon-beat<br>clock]
     P[(tachyon-postgres)]
     R[(tachyon-redis<br>queue)]
     C[CronJob tachyon-backup]
@@ -26,7 +27,7 @@ flowchart LR
   T --> W
   W --> P & R
   S --> R
-  R --> K
+  R --> K & T2
   K --> J
   C --> P
 ```
@@ -129,7 +130,7 @@ helm install tachyon deploy/helm/tachyon -n tachyon \
   --set tls.createIssuer=false \
   --set image.repository=tachyon --set image.tag=dev \
   --set runnerImage.repository=tachyon-runner --set runnerImage.tag=dev
-kubectl -n tachyon get pods -w      # wait until web, worker, beat, postgres and redis are "Running", then Ctrl+C
+kubectl -n tachyon get pods -w      # wait until web, worker, tasks, beat, postgres and redis are "Running", then Ctrl+C
 ```
 
 There is no Let's Encrypt in the lab. Traefik answers with its own self-signed certificate, so the browser warns you once.

@@ -1,3 +1,4 @@
+# Runs the jobs (queue "celery"). Everything else is done by tachyon-tasks
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -25,7 +26,7 @@ spec:
         - name: worker
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
-          command: ["celery", "-A", "tachyon", "worker", "--loglevel=INFO", "--concurrency={{ .Values.runs.maxParallel }}", "--without-gossip", "--without-mingle"]
+          command: ["celery", "-A", "tachyon", "worker", "--loglevel=INFO", "--queues=celery", "--concurrency={{ .Values.runs.maxParallel }}", "--without-gossip", "--without-mingle"]
           envFrom: [{configMapRef: {name: tachyon-config}}]
           env: {{- include "tachyon.appEnv" . | nindent 12 }}
           securityContext: {{- include "tachyon.containerSecurity" . | nindent 12 }}

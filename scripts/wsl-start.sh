@@ -122,12 +122,14 @@ if ! .venv/bin/python manage.py shell -v0 -c "from django.contrib.auth import ge
 fi
 
 echo "6/6 Start (Ctrl+C to stop)"
-# -B: schedules in the worker. State outside the code folder
+# One worker for jobs, one for everything else (-B: with the clock for schedules). State outside the code folder
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/tachyon"
 mkdir -p "$STATE_DIR" && chmod 700 "$STATE_DIR"
-.venv/bin/celery -A tachyon worker -B --schedule "$STATE_DIR/celerybeat-schedule" --concurrency 2 --loglevel WARNING &
+.venv/bin/celery -A tachyon worker -n jobs@%h -Q celery --concurrency 2 --loglevel WARNING &
 WORKER=$!
-trap 'kill "$WORKER" 2>/dev/null; wait "$WORKER" 2>/dev/null' EXIT
+.venv/bin/celery -A tachyon worker -n tasks@%h -Q tasks -B --schedule "$STATE_DIR/celerybeat-schedule" --concurrency 1 --loglevel WARNING &
+TASKS=$!
+trap 'kill "$WORKER" "$TASKS" 2>/dev/null; wait "$WORKER" "$TASKS" 2>/dev/null' EXIT
 echo
 echo "   Tachyon is running: http://localhost:8000"
 echo

@@ -24,7 +24,9 @@ flowchart LR
     W --> DB[(PostgreSQL)]
     W -- queue job --> R[(Redis)]
     R --> WK[Worker<br>Celery]
-    BT[Beat<br>schedules, expiry] --> R
+    R --> TK[Tasks<br>Celery]
+    BT[Beat<br>clock] --> R
+    TK --> DB
     WK --> DB
     WK -- local --> L[ansible-playbook<br>in /tmp on the same machine]
     WK -- kubernetes --> P[Job pod<br>runner image]
@@ -37,7 +39,8 @@ flowchart LR
 |---|---|---|
 | Web | Interface, REST API, live output over WebSocket | 1 or more |
 | Worker | Takes jobs from the queue, starts and follows them, stores the output | 1 or more |
-| Beat | Schedules, drift runs, expiry of approvals | always exactly 1 |
+| Tasks | Everything short: starts due schedules and drift runs, sends notifications, checks alerts, ends expired approvals and lost jobs. Its own queue, so it never waits for a job | 1 |
+| Beat | Clock: tells Tasks every minute what to check | always exactly 1 |
 | PostgreSQL | All data, including the encrypted secrets | 1 (or CloudNativePG) |
 | Redis | Job queue and live output channel | 1 |
 | Job pod | Runs exactly one job, then disappears | 1 per running job |

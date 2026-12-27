@@ -191,6 +191,11 @@ AUTHENTICATION_BACKENDS = ["django.contrib.auth.backends.ModelBackend", "sso.lda
 
 # Queue (Celery with Redis) and running of the runs
 CELERY_BROKER_URL = globals()["TACHYON_REDIS_URL"] or "memory://"
+# Two queues: "celery" only holds jobs, everything else (schedules, notifications, alerts, clean-up) goes to "tasks" and
+# has its own worker. Otherwise a long job would hold up the schedules and messages
+JOB_QUEUE = "celery"
+CELERY_TASK_DEFAULT_QUEUE = "tasks"
+CELERY_TASK_ROUTES = {"tachyon.execute_run": {"queue": JOB_QUEUE}}
 CELERY_TASK_ACKS_LATE = True
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_TASK_SERIALIZER = "json"

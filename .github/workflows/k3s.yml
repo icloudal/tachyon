@@ -46,7 +46,7 @@ jobs:
             --set host=tachyon.localhost --set tls.createIssuer=false \
             --set image.repository=tachyon --set image.tag=ci \
             --set runnerImage.repository=tachyon-runner --set runnerImage.tag=ci
-          for d in web worker beat; do kubectl -n tachyon rollout status "deploy/tachyon-$d" --timeout=5m; done
+          for d in web worker tasks beat; do kubectl -n tachyon rollout status "deploy/tachyon-$d" --timeout=5m; done
       - name: Login page through the ingress
         run: |
           for _ in $(seq 60); do
@@ -90,5 +90,5 @@ jobs:
         run: |
           kubectl get pods,jobs,pvc -A -o wide || true
           kubectl get events -A --sort-by=.lastTimestamp | tail -40 || true
-          for d in web worker beat; do echo "== $d"; kubectl -n tachyon logs "deploy/tachyon-$d" --tail=80 || true; done
+          for d in web worker tasks beat; do echo "== $d"; kubectl -n tachyon logs "deploy/tachyon-$d" --tail=80 || true; done
           kubectl -n tachyon-runs describe pods || true

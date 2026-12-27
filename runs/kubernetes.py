@@ -10,6 +10,7 @@ import threading
 import time
 
 from django.conf import settings
+from django.db import DatabaseError, connection
 from django.utils.translation import gettext
 
 from runs.executors import Heartbeat, LineSink, handle_event
@@ -154,8 +155,14 @@ class KubernetesExecutor:
     def _watch_cancel(self, run: Run, stop: threading.Event, state: dict) -> None:
         heartbeat = Heartbeat(run)
         while not stop.wait(1.0):
-            heartbeat.beat()
-            if Run.objects.filter(pk=run.pk, cancel_requested=True).exists():
+            try:
+                heartbeat.beat()
+                cancel = Run.objects.filter(pk=run.pk, cancel_requested=True).exists()
+            except DatabaseError:
+                # Database restarted: connect again, otherwise the running job would count as lost without a heartbeat
+                connection.close()
+                continue
+            if cancel:
                 state["canceled"] = True
                 self.delete(run)
                 return

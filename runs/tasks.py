@@ -140,13 +140,17 @@ def reap() -> dict:
 
 
 def _queue_length() -> int:
-    """Entries in the queue; -1 if it cannot be queried"""
+    """Waiting jobs in the queue; -1 if it cannot be queried"""
+    from amqp.exceptions import ChannelError
     from celery import current_app
+    from django.conf import settings
 
     try:
         with current_app.connection_for_read() as conn:
-            return conn.default_channel.queue_declare("celery", passive=True).message_count
-    except Exception:  # noqa: BLE001 (queue not created yet or Redis unreachable)
+            return conn.default_channel.queue_declare(settings.JOB_QUEUE, passive=True).message_count
+    except ChannelError:
+        return 0  # Redis has no key for an empty queue
+    except Exception:  # noqa: BLE001 (Redis unreachable)
         return -1
 
 

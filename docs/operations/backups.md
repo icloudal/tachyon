@@ -117,7 +117,7 @@ Without a target, copy the file into the pod and use the command line:
 WEB=$(sudo k3s kubectl -n tachyon get pod -l app.kubernetes.io/name=tachyon-web -o jsonpath='{.items[0].metadata.name}')
 sudo k3s kubectl -n tachyon cp tachyon-20261224-021700.tbk "$WEB":/var/lib/tachyon/backups/
 sudo k3s kubectl -n tachyon exec -it "$WEB" -- python manage.py tachyon_restore tachyon-20261224-021700.tbk
-sudo k3s kubectl -n tachyon rollout restart deploy/tachyon-web deploy/tachyon-worker deploy/tachyon-beat
+sudo k3s kubectl -n tachyon rollout restart deploy/tachyon-web deploy/tachyon-worker deploy/tachyon-tasks deploy/tachyon-beat
 ```
 
 A restore replaces everything in the database. A backup of an older version is brought up to date automatically. Practice it
@@ -140,7 +140,7 @@ last 50 calls of each webhook. Entries of the audit log are never deleted; expor
 
 | Setup | Where | Rotation |
 |---|---|---|
-| k3s | `sudo k3s kubectl -n tachyon logs deploy/tachyon-web` (also `-worker`, `-beat`) | By Kubernetes, by default 5 files of 10 MiB per container ([documentation](https://kubernetes.io/docs/concepts/cluster-administration/logging/#log-rotation)) |
+| k3s | `sudo k3s kubectl -n tachyon logs deploy/tachyon-web` (also `-worker`, `-tasks`, `-beat`) | By Kubernetes, by default 5 files of 10 MiB per container ([documentation](https://kubernetes.io/docs/concepts/cluster-administration/logging/#log-rotation)) |
 | Test setup in WSL or Linux | `~/.local/state/tachyon/logs/tachyon.log` | By Tachyon: 10 MB per file, 10 older files |
 
 Logs are not part of a backup. To keep them longer, collect them with the tool you use for your other servers. Who did what is
